@@ -17,12 +17,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     data: { session },
   } = await supabase.auth.getSession();
   const user = session?.user ?? null;
-  const [{ data: me }, { count: unread }] = user
+  const [{ data: me }, { count: unread }, { count: orgCount }] = user
     ? await Promise.all([
         supabase.from("profiles").select("is_admin").eq("id", user.id).maybeSingle(),
         supabase.from("support_tickets").select("id", { count: "exact", head: true }).eq("unread_by_user", true),
+        supabase.from("org_members").select("id", { count: "exact", head: true }), // RLS: only your own organization's rows
       ])
-    : [{ data: null }, { count: 0 }];
+    : [{ data: null }, { count: 0 }, { count: 0 }];
   return (
     <html lang="en">
       <body className="min-h-screen font-sans antialiased">
@@ -36,6 +37,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               {user ? (
                 <>
                   {me?.is_admin && <Link href="/admin" className="px-2 font-semibold text-brand">Admin</Link>}
+                  {(orgCount || 0) > 0 && <Link href="/employers" className="px-2 font-semibold text-brand">Employers</Link>}
                   <Link href="/cv" className="px-2 text-muted hover:text-ink">CV Studio</Link>
                   <Link href="/support" className="relative px-2 text-muted hover:text-ink">
                     Help

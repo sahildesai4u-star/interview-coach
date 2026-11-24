@@ -53,3 +53,13 @@ export const QUESTIONS_PER_INTERVIEW = 6;
 export const MAX_CV_BYTES = 5 * 1024 * 1024;
 export const MAX_CV_UPLOADS_30D = 5;
 export const MAX_ANSWER_SECONDS = 180;
+
+// ---------- For Employers (recruiter side) ----------
+export const ORG_MAX_CV_BYTES = 4 * 1024 * 1024; // Vercel request bodies are capped near 4.5 MB
+export const ORG_SCREEN_BATCH = 5; // CVs screened per request (the browser sends batches in order)
+export const ORG_SCREEN_BATCH_BYTES = 4 * 1024 * 1024;
+export const ORG_DAILY_SCREEN_CAP = 500; // abuse guard per organization per rolling 24 hours
+export const ORG_MIN_QUESTIONS = 3;
+export const ORG_MAX_QUESTIONS = 10;
+export const ORG_DEFAULT_QUESTIONS = 6;
+export const ORG_DEFAULT_THRESHOLD = 70;
