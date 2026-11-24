@@ -8,5 +8,5 @@ export async function GET(req: Request) {
     headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01" },
     body: JSON.stringify({ model: process.env.CLAUDE_FAST_MODEL || "claude-haiku-5-5", max_tokens: 5, messages: [{ role: "user", content: "Say ok" }] }),
   });
-  return NextResponse.json({ status: r.status, keyStarts: key.slice(0, 11), keyLength: key.length, body: r.ok ? "ok" : (await r.text()).slice(0, 200) });
+  return NextResponse.json({ status: r.status, keyStarts: key.slice(0, 11), keyLength: key.length, keyEnds: key.slice(-4), body: r.ok ? "ok" : (await r.text()).slice(0, 200) });
 }
