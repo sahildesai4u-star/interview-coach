@@ -25,15 +25,15 @@ async function structured<T>(opts: {
     body: JSON.stringify({
       model: opts.model || MODEL,
       max_tokens: opts.maxTokens || 2000,
-      system: opts.system,
+      system: `${opts.system}\n\nAlways answer by calling the ${opts.toolName} tool exactly once with the complete result. Do not reply with plain text.`,
       tools: [
         {
           name: opts.toolName,
-          description: "Return the result in this exact structure.",
+          description: "Return the complete result in this exact structure.",
           input_schema: { type: "object", ...opts.schema },
         },
       ],
-      tool_choice: { type: "tool", name: opts.toolName },
+      tool_choice: { type: "auto" },
       messages: [{ role: "user", content: opts.prompt }],
     }),
   });
@@ -41,10 +41,22 @@ async function structured<T>(opts: {
     // Log status and error type only — never the key.
     throw new Error(`Claude API ${res.status}: ${(await res.text()).slice(0, 300)}`);
   }
-  const data = (await res.json()) as { content: { type: string; input?: unknown }[] };
+  const data = (await res.json()) as { content: { type: string; input?: unknown; text?: string }[] };
   const block = data.content.find((b) => b.type === "tool_use");
-  if (!block) throw new Error("Claude returned no structured result");
-  return block.input as T;
+  if (block?.input) return block.input as T;
+
+  // Fallback: the model answered in text — pull out the JSON object.
+  const text = data.content.filter((b) => b.type === "text").map((b) => b.text).join("\n");
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start >= 0 && end > start) {
+    try {
+      return JSON.parse(text.slice(start, end + 1)) as T;
+    } catch {
+      /* fall through */
+    }
+  }
+  throw new Error("Claude returned no structured result");
 }
 
 // ---------- CV reading ----------
