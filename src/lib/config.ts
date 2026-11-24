@@ -1,4 +1,4 @@
-export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "Interview Coach";
+export const APP_NAME = "Interviewly";
 export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "sahildesai4u@gmail.com";
 export const BUSINESS_NAME = process.env.NEXT_PUBLIC_BUSINESS_NAME || "Sahil Desai (Sole Proprietor)";
 export const BUSINESS_ADDRESS = process.env.NEXT_PUBLIC_BUSINESS_ADDRESS || "Navi Mumbai, Maharashtra, India";

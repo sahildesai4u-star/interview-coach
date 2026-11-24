@@ -20,6 +20,9 @@ export async function POST(request: Request) {
 
   const admin = createAdminClient();
   const { data: profile } = await admin.from("profiles").select("*").eq("id", user.id).single();
+  if (profile?.blocked) {
+    return NextResponse.json({ error: "Your account is on hold. Please contact support from the Help page." }, { status: 403 });
+  }
   if (!profile?.onboarded || !profile.cv_text) {
     return NextResponse.json({ error: "Please finish your profile first." }, { status: 400 });
   }

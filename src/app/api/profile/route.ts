@@ -18,6 +18,10 @@ export async function POST(request: Request) {
   const { data: profile } = await admin.from("profiles").select("*").eq("id", user.id).single();
   if (!profile) return NextResponse.json({ error: "Profile not found. Please sign out and in again." }, { status: 404 });
 
+  if (profile.blocked) {
+    return NextResponse.json({ error: "Your account is on hold. Please contact support from the Help page." }, { status: 403 });
+  }
+
   const form = await request.formData();
   const fullName = String(form.get("full_name") || "").trim();
   const targetRole = String(form.get("target_role") || "").trim().slice(0, 150);

@@ -69,7 +69,7 @@ export default function PayButton({
       order_id: order.orderId,
       amount: order.amount,
       currency: order.currency,
-      name: process.env.NEXT_PUBLIC_APP_NAME || "Interview Coach",
+      name: "Interviewly",
       description: order.description,
       prefill: { email: order.email },
       theme: { color: "#4f46e5" },

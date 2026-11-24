@@ -11,19 +11,30 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { user } = await getUser();
+  const { supabase, user } = await getUser();
+  const { data: me } = user
+    ? await supabase.from("profiles").select("is_admin").eq("id", user.id).maybeSingle()
+    : { data: null };
+  const { count: unread } = user
+    ? await supabase.from("support_tickets").select("id", { count: "exact", head: true }).eq("unread_by_user", true)
+    : { count: 0 };
   return (
     <html lang="en">
       <body className="min-h-screen font-sans antialiased">
         <header className="sticky top-0 z-20 border-b border-line bg-white/90 backdrop-blur">
           <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
             <Link href="/" className="flex items-center gap-2 font-bold">
-              <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand text-xs text-white">AI</span>
+              <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand text-sm text-white">I</span>
               {APP_NAME}
             </Link>
             <nav className="flex items-center gap-2 text-sm">
               {user ? (
                 <>
+                  {me?.is_admin && <Link href="/admin" className="px-2 font-semibold text-brand">Admin</Link>}
+                  <Link href="/support" className="relative px-2 text-muted hover:text-ink">
+                    Help
+                    {(unread || 0) > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-red-500" />}
+                  </Link>
                   <Link href="/dashboard" className="btn-ghost !py-1.5">Dashboard</Link>
                   <form action="/auth/signout" method="post">
                     <button className="px-2 text-muted hover:text-ink">Sign out</button>
@@ -42,6 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Link href="/privacy" className="hover:text-ink">Privacy</Link>
             <Link href="/refund" className="hover:text-ink">Refunds</Link>
             <Link href="/contact" className="hover:text-ink">Contact</Link>
+            <Link href="/support" className="hover:text-ink">Help &amp; support</Link>
           </nav>
           <p>© {new Date().getFullYear()} {APP_NAME}. Practice tool only — feedback is AI-generated guidance, not a hiring decision.</p>
         </footer>

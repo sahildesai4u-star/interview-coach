@@ -46,7 +46,10 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <Link href="/dashboard" className="text-sm text-muted hover:text-ink">← Dashboard</Link>
+      <div className="flex justify-between text-sm">
+        <Link href="/dashboard" className="text-muted hover:text-ink">← Dashboard</Link>
+        <Link href={`/support?interview=${id}`} className="text-muted hover:text-ink">Report a problem</Link>
+      </div>
 
       <div className="card flex flex-col items-center gap-2 text-center">
         <p className="text-sm text-muted">{MODES[mode].label} · {interview.target_role}</p>
