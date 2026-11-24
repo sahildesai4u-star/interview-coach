@@ -71,7 +71,12 @@ function LoginInner() {
         setInfo(`Check your inbox — we sent a sign-in link to ${email}.`);
       }
     } catch (err) {
-      setError((err as Error).message || "Something went wrong.");
+      const msg = (err as Error).message || "";
+      setError(
+        /sending|smtp|email rate|rate limit/i.test(msg)
+          ? "We couldn't send the email right now. Please try again in a minute, or continue with Google."
+          : msg || "Something went wrong.",
+      );
     }
     setBusy(false);
   }
