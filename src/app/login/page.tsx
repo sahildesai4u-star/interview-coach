@@ -15,7 +15,13 @@ function LoginInner() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [info, setInfo] = useState("");
-  const [error, setError] = useState(params.get("error") ? "Sign-in failed. Please try again." : "");
+  const [error, setError] = useState(
+    params.get("error") === "link"
+      ? "That email link has expired or was already used. Please sign in, or request a new link."
+      : params.get("error")
+        ? "Sign-in failed. Please try again."
+        : "",
+  );
   const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_LOGIN === "true";
 
   const callback = (to: string) => `${window.location.origin}/auth/callback?next=${encodeURIComponent(to)}`;
@@ -58,7 +64,7 @@ function LoginInner() {
           router.refresh();
           return;
         }
-        setInfo(`Almost done — we sent a confirmation link to ${email}. Click it to activate your account.`);
+        setInfo(`Almost done — we sent a confirmation link to ${email}. Click it to activate your account (check Spam or Promotions if it isn't in your inbox).`);
       }
       if (tab === "forgot") {
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: callback("/auth/update-password") });
@@ -68,7 +74,7 @@ function LoginInner() {
       if (tab === "link") {
         const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: callback(next) } });
         if (error) throw error;
-        setInfo(`Check your inbox — we sent a sign-in link to ${email}.`);
+        setInfo(`Check your inbox — we sent a sign-in link to ${email} (it may be in Spam or Promotions).`);
       }
     } catch (err) {
       const msg = (err as Error).message || "";
