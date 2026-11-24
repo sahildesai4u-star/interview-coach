@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
-import { MODES, type InterviewMode } from "@/lib/config";
+import { MODES, PACKS, type InterviewMode } from "@/lib/config";
+import PayButton from "@/components/pay-button";
 import type { CvSummary } from "@/lib/claude";
 import StartButton from "./start-button";
 
@@ -62,13 +63,34 @@ export default async function Dashboard() {
                   <h3 className="font-semibold">{m.label}</h3>
                   <span className="text-sm font-bold">{m.priceInr ? `₹${m.priceInr}` : "Free"}</span>
                 </div>
-                <p className="mt-2 flex-1 text-sm text-muted">{m.blurb}</p>
+                <p className="mt-2 text-sm text-muted">{m.blurb}</p>
+                <ul className="mt-3 flex-1 space-y-1 text-xs">
+                  {m.features.map((f) => <li key={f}>✓ {f}</li>)}
+                </ul>
+                {mode !== "text" && (profile[`credits_${mode}`] ?? 0) > 0 && (
+                  <p className="mt-3 text-xs font-semibold text-emerald-600">{profile[`credits_${mode}`]} prepaid left — report unlocks automatically</p>
+                )}
+                {mode !== "text" && !(profile[`credits_${mode}`] > 0) && (
+                  <p className="mt-3 text-xs text-muted">Pay only after the interview, to see your full report.</p>
+                )}
                 <div className="mt-4">
                   {m.available ? <StartButton mode={mode} /> : <span className="text-xs font-semibold text-accent">Coming soon</span>}
                 </div>
               </div>
             );
           })}
+        </div>
+      </section>
+
+      <section className="card flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="font-semibold">Save with interview packs</h2>
+          <p className="text-sm text-muted">Practise more for less. Credits never expire.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {Object.entries(PACKS).map(([pid, p]) => (
+            <PayButton key={pid} body={{ pack: pid }} label={`${p.label} · ₹${p.priceInr}`} className="btn-ghost" />
+          ))}
         </div>
       </section>
 

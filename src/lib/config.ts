@@ -1,30 +1,43 @@
 export const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || "Interview Coach";
+export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@example.com";
+export const BUSINESS_NAME = process.env.NEXT_PUBLIC_BUSINESS_NAME || "Sahil Desai (Sole Proprietor)";
+export const BUSINESS_ADDRESS = process.env.NEXT_PUBLIC_BUSINESS_ADDRESS || "Navi Mumbai, Maharashtra, India";
 
 export type InterviewMode = "text" | "audio" | "video";
 
 export const MODES: Record<
   InterviewMode,
-  { label: string; priceInr: number; blurb: string; available: boolean }
+  { label: string; priceInr: number; blurb: string; available: boolean; features: string[] }
 > = {
   text: {
     label: "Chat interview",
     priceInr: 0,
     blurb: "Type your answers. Free practice with full feedback.",
     available: true,
+    features: ["Questions from your CV", "Answer quality & structure", "Better sample answers"],
   },
   audio: {
     label: "Audio interview",
     priceInr: 49,
-    blurb: "Speak your answers. Feedback on pauses, pace, filler words, tone and content.",
-    available: false,
+    blurb: "Speak your answers out loud, like a phone round.",
+    available: true,
+    features: ["Everything in Chat", "Pace (words per minute)", "Pauses & hesitation", "Filler words (um, basically…)", "Tone & energy", "7-day prep plan"],
   },
   video: {
     label: "Video interview",
     priceInr: 99,
-    blurb: "Full mock interview on camera. Adds posture, eye contact, gestures and composure.",
-    available: false,
+    blurb: "Full mock interview on camera, like a video panel.",
+    available: true,
+    features: ["Everything in Audio", "Eye contact", "Posture", "Hand gestures & fidgeting", "Facial expression & composure", "7-day prep plan"],
   },
 };
+
+/** Packs: prepaid interviews. Credits are used automatically when starting that interview type. */
+export const PACKS = {
+  pack_audio5: { label: "5 Audio interviews", mode: "audio" as const, count: 5, priceInr: 199, saveInr: 46 },
+  pack_video5: { label: "5 Video interviews", mode: "video" as const, count: 5, priceInr: 399, saveInr: 96 },
+};
+export type PackId = keyof typeof PACKS;
 
 export const EXPERIENCE_LEVELS = [
   { value: "fresher", label: "Fresher (0–1 yr)" },
@@ -36,3 +49,5 @@ export const EXPERIENCE_LEVELS = [
 
 export const QUESTIONS_PER_INTERVIEW = 6;
 export const MAX_CV_BYTES = 5 * 1024 * 1024;
+export const MAX_CV_UPLOADS_30D = 5;
+export const MAX_ANSWER_SECONDS = 180;

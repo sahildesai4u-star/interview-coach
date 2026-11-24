@@ -1,19 +1,41 @@
 import { NextResponse } from "next/server";
 import { getUser } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { loadOwnInterview } from "@/lib/interviews";
+import { PACKS, type PackId } from "@/lib/config";
+import { fulfil } from "@/lib/payments";
 
-// Creates a Razorpay order for unlocking a report.
-// If Razorpay isn't configured and DEV_FREE_UNLOCK=true, the report is unlocked for testing.
+// Creates a Razorpay order — either to unlock one report, or to buy a pack of interviews.
+// If Razorpay isn't configured and DEV_FREE_UNLOCK=true, the purchase completes for free (testing only).
 export async function POST(request: Request) {
   const { user } = await getUser();
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
 
-  const { interviewId } = (await request.json()) as { interviewId: string };
-  const { admin, interview } = await loadOwnInterview(interviewId, user.id);
-  if (!interview) return NextResponse.json({ error: "Interview not found." }, { status: 404 });
-  if (interview.paid || interview.price_inr === 0) return NextResponse.json({ alreadyPaid: true });
-  if (interview.status !== "completed") {
-    return NextResponse.json({ error: "Finish the interview first." }, { status: 400 });
+  const body = (await request.json()) as { interviewId?: string; pack?: PackId };
+  const admin = createAdminClient();
+
+  let amountInr: number;
+  let purpose: string;
+  let interviewId: string | null = null;
+  let description: string;
+
+  if (body.pack) {
+    const pack = PACKS[body.pack];
+    if (!pack) return NextResponse.json({ error: "Unknown pack." }, { status: 400 });
+    amountInr = pack.priceInr;
+    purpose = body.pack;
+    description = pack.label;
+  } else if (body.interviewId) {
+    const { interview } = await loadOwnInterview(body.interviewId, user.id);
+    if (!interview) return NextResponse.json({ error: "Interview not found." }, { status: 404 });
+    if (interview.paid || interview.price_inr === 0) return NextResponse.json({ alreadyPaid: true });
+    if (interview.status !== "completed") return NextResponse.json({ error: "Finish the interview first." }, { status: 400 });
+    amountInr = interview.price_inr;
+    purpose = "unlock";
+    interviewId = interview.id;
+    description = "Full interview report";
+  } else {
+    return NextResponse.json({ error: "Nothing to pay for." }, { status: 400 });
   }
 
   const keyId = process.env.RAZORPAY_KEY_ID;
@@ -21,13 +43,12 @@ export async function POST(request: Request) {
 
   if (!keyId || !keySecret) {
     if (process.env.DEV_FREE_UNLOCK === "true") {
-      await admin.from("interviews").update({ paid: true }).eq("id", interviewId);
+      await fulfil(admin, { userId: user.id, purpose, interviewId });
       return NextResponse.json({ alreadyPaid: true, devUnlock: true });
     }
-    return NextResponse.json({ error: "Payments are not set up yet." }, { status: 503 });
+    return NextResponse.json({ error: "Payments are being set up — please try again soon." }, { status: 503 });
   }
 
-  const amountPaise = interview.price_inr * 100;
   const res = await fetch("https://api.razorpay.com/v1/orders", {
     method: "POST",
     headers: {
@@ -35,14 +56,14 @@ export async function POST(request: Request) {
       Authorization: "Basic " + Buffer.from(`${keyId}:${keySecret}`).toString("base64"),
     },
     body: JSON.stringify({
-      amount: amountPaise,
+      amount: amountInr * 100,
       currency: "INR",
-      receipt: `int_${interviewId.slice(0, 30)}`,
-      notes: { interview_id: interviewId, user_id: user.id },
+      receipt: `${purpose}_${Date.now()}`.slice(0, 40),
+      notes: { user_id: user.id, purpose, interview_id: interviewId || "" },
     }),
   });
   if (!res.ok) {
-    console.error("Razorpay order failed", await res.text());
+    console.error("Razorpay order failed", res.status, await res.text());
     return NextResponse.json({ error: "Couldn't start the payment. Please try again." }, { status: 502 });
   }
   const order = (await res.json()) as { id: string; amount: number };
@@ -51,14 +72,9 @@ export async function POST(request: Request) {
     user_id: user.id,
     interview_id: interviewId,
     provider_order_id: order.id,
-    amount_inr: interview.price_inr,
+    amount_inr: amountInr,
+    purpose,
   });
 
-  return NextResponse.json({
-    keyId,
-    orderId: order.id,
-    amount: order.amount,
-    currency: "INR",
-    email: user.email,
-  });
+  return NextResponse.json({ keyId, orderId: order.id, amount: order.amount, currency: "INR", email: user.email, description });
 }

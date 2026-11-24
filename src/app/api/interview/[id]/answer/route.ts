@@ -27,7 +27,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     [body.questionId]: {
       text: String(body.text || "").slice(0, 6000),
       seconds: typeof body.seconds === "number" ? Math.round(body.seconds) : undefined,
-      metrics: body.metrics,
+      metrics: body.metrics
+        ? Object.fromEntries(
+            Object.entries(body.metrics)
+              .filter(([k, v]) => typeof v === "number" && Number.isFinite(v) && /^[a-z_]{2,40}$/.test(k))
+              .slice(0, 30),
+          )
+        : undefined,
     },
   };
 

@@ -1,0 +1,33 @@
+import { APP_NAME, SUPPORT_EMAIL } from "@/lib/config";
+
+export const metadata = { title: `Refund & Cancellation Policy — ${APP_NAME}` };
+
+export default function Refund() {
+  return (
+    <>
+      <h1>Refund &amp; Cancellation Policy</h1>
+      <p className="text-muted">Last updated: 24 November 2026</p>
+
+      <h2>Pay after you practise</h2>
+      <p>
+        With {APP_NAME} you take the audio or video interview first and see your overall score for free. You only pay if you choose to unlock the full report. Because you can see the result before paying, unlocked reports are generally non-refundable.
+      </p>
+
+      <h2>When we refund</h2>
+      <ul>
+        <li>You were charged but the report did not unlock — we unlock it or refund you in full.</li>
+        <li>You were charged twice for the same report or pack — we refund the duplicate.</li>
+        <li>A technical fault on our side made the report clearly unusable (for example, it failed to analyse your answers) — we refund or give you a free replacement interview, your choice.</li>
+        <li>Unused pack credits can be refunded within 7 days of purchase if none of the pack has been used.</li>
+      </ul>
+
+      <h2>How to request</h2>
+      <p>
+        Email {SUPPORT_EMAIL} within 7 days of the payment with your registered email and the Razorpay payment ID (in your payment confirmation). We reply within 3 working days. Approved refunds go back to the original payment method within 5–7 working days.
+      </p>
+
+      <h2>Cancellation</h2>
+      <p>There are no subscriptions or automatic renewals. You can stop using the Service at any time.</p>
+    </>
+  );
+}

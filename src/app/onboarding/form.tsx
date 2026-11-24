@@ -82,6 +82,7 @@ export default function OnboardingForm({ initial }: { initial: Initial }) {
         <label className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed border-line bg-paper p-6 text-center text-sm hover:border-brand">
           <span className="font-semibold text-brand">{fileName || "Choose PDF or Word file"}</span>
           <span className="text-xs text-muted">Max 5 MB · stays private to you</span>
+          <span className="text-xs text-muted">Your account is linked to the name on your CV — one person per account.</span>
           <input
             type="file"
             name="cv"

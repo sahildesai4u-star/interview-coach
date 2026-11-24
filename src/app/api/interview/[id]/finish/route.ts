@@ -26,6 +26,20 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     .eq("id", user.id)
     .single();
 
+  // Average each numeric delivery metric across answers (audio/video only).
+  const sums: Record<string, { total: number; n: number }> = {};
+  for (const a of Object.values(answers)) {
+    for (const [k, v] of Object.entries(a.metrics || {})) {
+      if (typeof v !== "number" || !Number.isFinite(v)) continue;
+      sums[k] ||= { total: 0, n: 0 };
+      sums[k].total += v;
+      sums[k].n += 1;
+    }
+  }
+  const deliveryMetrics = Object.keys(sums).length
+    ? Object.fromEntries(Object.entries(sums).map(([k, { total, n }]) => [k, Math.round((total / n) * 100) / 100]))
+    : undefined;
+
   let report;
   try {
     report = await evaluateInterview({
@@ -34,6 +48,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
       experienceLevel: profile?.experience_level || "not specified",
       questions: interview.questions as Question[],
       answers,
+      deliveryMetrics,
     });
   } catch (e) {
     console.error("Evaluation failed", e);
@@ -42,7 +57,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
 
   const { error: fbErr } = await admin
     .from("interview_feedback")
-    .upsert({ interview_id: id, user_id: user.id, report });
+    .upsert({ interview_id: id, user_id: user.id, report: { ...report, delivery_metrics: deliveryMetrics || null } });
   if (fbErr) return NextResponse.json({ error: "Couldn't save your report." }, { status: 500 });
 
   await admin

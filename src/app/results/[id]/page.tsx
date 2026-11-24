@@ -2,11 +2,26 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import type { FeedbackReport, Question } from "@/lib/claude";
-import UnlockButton from "./unlock-button";
+import { MODES, PACKS, type InterviewMode } from "@/lib/config";
+import PayButton from "@/components/pay-button";
 
 function scoreColour(s: number) {
   return s >= 75 ? "text-emerald-600" : s >= 55 ? "text-accent" : "text-red-600";
 }
+
+// Friendly labels and "good range" for delivery metrics.
+const METRICS: Record<string, { label: string; unit?: string; good: (v: number) => boolean; hint: string }> = {
+  wpm: { label: "Speaking pace", unit: "wpm", good: (v) => v >= 120 && v <= 165, hint: "Aim for 120–160" },
+  fillers_per_min: { label: "Filler words", unit: "/min", good: (v) => v <= 3, hint: "Under 3 per minute" },
+  long_pauses: { label: "Long pauses per answer", good: (v) => v <= 1, hint: "0–1 is ideal" },
+  start_delay_s: { label: "Time to start answering", unit: "s", good: (v) => v <= 4, hint: "Under 4s" },
+  pitch_variation_st: { label: "Voice expressiveness", unit: "st", good: (v) => v >= 2, hint: "2+ sounds engaged" },
+  eye_contact_pct: { label: "Eye contact", unit: "%", good: (v) => v >= 60, hint: "60%+ of the time" },
+  upright_pct: { label: "Upright posture", unit: "%", good: (v) => v >= 70, hint: "70%+ of the time" },
+  smile_pct: { label: "Warm expression", unit: "%", good: (v) => v >= 10 && v <= 50, hint: "10–40% light smile" },
+  head_movement: { label: "Head restlessness", good: (v) => v <= 0.5, hint: "Lower is calmer" },
+  hand_visible_pct: { label: "Hand gestures visible", unit: "%", good: (v) => v >= 15, hint: "Some natural gestures help" },
+};
 
 export default async function ResultsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -18,21 +33,23 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
   if (interview.status !== "completed") redirect(`/interview/${id}`);
 
   const unlocked = interview.paid || interview.price_inr === 0;
-  // RLS only returns this row once the interview is unlocked.
+  // Row Level Security only returns this once the interview is unlocked.
   const { data: fb } = unlocked
     ? await supabase.from("interview_feedback").select("report").eq("interview_id", id).single()
     : { data: null };
-  const report = fb?.report as FeedbackReport | undefined;
+  const report = fb?.report as (FeedbackReport & { delivery_metrics?: Record<string, number> | null }) | undefined;
   const questions = interview.questions as Question[];
   const answers = interview.answers as Record<string, { text: string }>;
   const score = interview.overall_score ?? 0;
+  const mode = interview.mode as InterviewMode;
+  const metrics = Object.entries(report?.delivery_metrics || {}).filter(([k]) => METRICS[k]);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <Link href="/dashboard" className="text-sm text-muted hover:text-ink">← Dashboard</Link>
 
       <div className="card flex flex-col items-center gap-2 text-center">
-        <p className="text-sm text-muted">Overall score · {interview.target_role}</p>
+        <p className="text-sm text-muted">{MODES[mode].label} · {interview.target_role}</p>
         <p className={`text-6xl font-extrabold ${scoreColour(score)}`}>{score}<span className="text-2xl text-muted">/100</span></p>
         {report && <p className="max-w-xl text-sm">{report.verdict}</p>}
       </div>
@@ -42,12 +59,12 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
           <h2 className="text-lg font-semibold">Unlock your full report</h2>
           <ul className="mx-auto max-w-sm space-y-1 text-left text-sm text-muted">
             <li>✓ Scores for every skill the interviewer judged</li>
-            <li>✓ Question-by-question feedback</li>
-            <li>✓ A better sample answer for every question</li>
-            <li>✓ Your top strengths and what to fix first</li>
+            <li>✓ {mode === "video" ? "Eye contact, posture, gestures, " : ""}pace, pauses and filler words</li>
+            <li>✓ Question-by-question feedback with better sample answers</li>
+            <li>✓ Your personal 7-day prep plan</li>
           </ul>
-          <UnlockButton interviewId={id} price={interview.price_inr} />
-          <p className="text-xs text-muted">UPI, cards and net banking · secure payment</p>
+          <PayButton body={{ interviewId: id }} label={`Unlock for ₹${interview.price_inr}`} />
+          <p className="text-xs text-muted">UPI, cards and net banking · secure payment by Razorpay</p>
         </div>
       )}
 
@@ -79,6 +96,39 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
               </div>
             ))}
           </div>
+
+          {metrics.length > 0 && (
+            <div className="card">
+              <h2 className="font-semibold">How you came across</h2>
+              <p className="text-xs text-muted">Measured on your device, averaged across your answers.</p>
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {metrics.map(([k, v]) => {
+                  const m = METRICS[k];
+                  const ok = m.good(v);
+                  return (
+                    <div key={k} className="rounded-xl border border-line p-3">
+                      <p className="text-xs text-muted">{m.label}</p>
+                      <p className={`text-xl font-bold ${ok ? "text-emerald-600" : "text-accent"}`}>
+                        {v}{m.unit && <span className="text-xs font-medium text-muted"> {m.unit}</span>}
+                      </p>
+                      <p className="text-[11px] text-muted">{ok ? "✓ " : ""}{m.hint}</p>
+                    </div>
+                  );
+                })}
+              </div>
+              {report.delivery_notes && report.delivery_notes.length > 0 && (
+                <div className="mt-5 space-y-3">
+                  {report.delivery_notes.map((n) => (
+                    <div key={n.area + n.observation} className="text-sm">
+                      <p className="font-semibold">{n.area}</p>
+                      <p className="text-muted">{n.observation}</p>
+                      <p className="mt-0.5">👉 {n.tip}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="space-y-4">
             <h2 className="text-lg font-semibold">Question by question</h2>
@@ -113,10 +163,43 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
             })}
           </div>
 
+          {report.prep_plan && report.prep_plan.length > 0 && (
+            <div className="card">
+              <h2 className="font-semibold">Your 7-day prep plan</h2>
+              <ol className="mt-3 space-y-2 text-sm">
+                {report.prep_plan.map((d) => (
+                  <li key={d.day} className="flex gap-3">
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand/10 text-xs font-bold text-brand">D{d.day}</span>
+                    <span><b>{d.focus}:</b> {d.task}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+
           <div className="card">
             <h2 className="font-semibold">Your next steps</h2>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">{report.next_steps.map((s) => <li key={s}>{s}</li>)}</ol>
-            <Link href="/dashboard" className="btn-primary mt-4">Practise again</Link>
+          </div>
+
+          {/* Upsell: the moment of highest motivation is right after seeing what to fix. */}
+          <div className="card space-y-4 border-brand/30 bg-brand/5">
+            <div>
+              <h2 className="font-semibold">Practise until it's second nature</h2>
+              <p className="text-sm text-muted">
+                Candidates who practise 3–5 times walk in calmer and sharper. Retake the interview and watch your score climb.
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {Object.entries(PACKS).map(([pid, p]) => (
+                <div key={pid} className="rounded-xl border border-line bg-white p-4">
+                  <p className="font-semibold">{p.label}</p>
+                  <p className="text-sm"><b className="text-lg">₹{p.priceInr}</b> <span className="text-muted line-through">₹{p.priceInr + p.saveInr}</span> <span className="font-semibold text-emerald-600">Save ₹{p.saveInr}</span></p>
+                  <PayButton body={{ pack: pid }} label="Get pack" className="btn-primary mt-3 w-full" />
+                </div>
+              ))}
+            </div>
+            <Link href="/dashboard" className="btn-ghost">Practise again</Link>
           </div>
         </>
       )}

@@ -26,7 +26,15 @@ function loadCheckout(): Promise<boolean> {
   });
 }
 
-export default function UnlockButton({ interviewId, price }: { interviewId: string; price: number }) {
+export default function PayButton({
+  body,
+  label,
+  className = "btn-primary",
+}: {
+  body: { interviewId?: string; pack?: string };
+  label: string;
+  className?: string;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -37,7 +45,7 @@ export default function UnlockButton({ interviewId, price }: { interviewId: stri
     const res = await fetch("/api/payments/order", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ interviewId }),
+      body: JSON.stringify(body),
     });
     const order = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -62,7 +70,7 @@ export default function UnlockButton({ interviewId, price }: { interviewId: stri
       amount: order.amount,
       currency: order.currency,
       name: process.env.NEXT_PUBLIC_APP_NAME || "Interview Coach",
-      description: "Full interview report",
+      description: order.description,
       prefill: { email: order.email },
       theme: { color: "#4f46e5" },
       handler: async (r: RazorpayResponse) => {
@@ -82,8 +90,8 @@ export default function UnlockButton({ interviewId, price }: { interviewId: stri
 
   return (
     <div>
-      <button onClick={pay} disabled={busy} className="btn-primary">
-        {busy ? "Opening payment…" : `Unlock for ₹${price}`}
+      <button onClick={pay} disabled={busy} className={className}>
+        {busy ? "Opening payment…" : label}
       </button>
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
     </div>

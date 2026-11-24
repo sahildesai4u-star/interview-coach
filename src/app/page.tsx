@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MODES } from "@/lib/config";
+import { MODES, PACKS } from "@/lib/config";
 
 const steps = [
   { t: "Upload your CV", d: "Add your latest CV and the role you're aiming for." },
@@ -65,11 +65,19 @@ export default function Home() {
               <h3 className="font-semibold">{m.label}</h3>
               <p className="mt-2 text-3xl font-extrabold">{m.priceInr === 0 ? "Free" : `₹${m.priceInr}`}</p>
               <p className="mt-2 text-sm text-muted">{m.blurb}</p>
+              <ul className="mt-3 space-y-1 text-xs">{m.features.map((f) => <li key={f}>✓ {f}</li>)}</ul>
               {!m.available && <p className="mt-3 text-xs font-semibold text-accent">Coming soon</p>}
             </div>
           ))}
         </div>
         <p className="text-center text-sm text-muted">See your overall score free. Pay by UPI or card to unlock the full report.</p>
+        <p className="text-center text-sm">
+          Practising a lot?{" "}
+          {Object.values(PACKS).map((p, i) => (
+            <span key={p.label}>{i > 0 && " · "}<b>{p.label} for ₹{p.priceInr}</b></span>
+          ))}
+        </p>
+        <p className="text-center text-xs text-muted">🔒 Your audio and video never leave your phone — only your words and scores are saved.</p>
       </section>
     </div>
   );

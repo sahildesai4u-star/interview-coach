@@ -1,0 +1,16 @@
+import "server-only";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { PACKS, type PackId } from "@/lib/config";
+
+/** Delivers a purchase: unlocks a report or adds pack credits. */
+export async function fulfil(
+  admin: ReturnType<typeof createAdminClient>,
+  { userId, purpose, interviewId }: { userId: string; purpose: string; interviewId: string | null },
+) {
+  if (purpose === "unlock" && interviewId) {
+    await admin.from("interviews").update({ paid: true }).eq("id", interviewId).eq("user_id", userId);
+  } else if (purpose in PACKS) {
+    const pack = PACKS[purpose as PackId];
+    await admin.rpc("add_credits", { p_user: userId, p_mode: pack.mode, p_n: pack.count });
+  }
+}

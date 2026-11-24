@@ -36,8 +36,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </div>
         </header>
         <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
-        <footer className="mx-auto max-w-5xl px-4 pb-10 pt-4 text-xs text-muted">
-          © {new Date().getFullYear()} {APP_NAME}. Practice tool only — feedback is AI-generated guidance, not a hiring decision.
+        <footer className="mx-auto max-w-5xl space-y-2 px-4 pb-10 pt-4 text-xs text-muted">
+          <nav className="flex flex-wrap gap-4">
+            <Link href="/terms" className="hover:text-ink">Terms</Link>
+            <Link href="/privacy" className="hover:text-ink">Privacy</Link>
+            <Link href="/refund" className="hover:text-ink">Refunds</Link>
+            <Link href="/contact" className="hover:text-ink">Contact</Link>
+          </nav>
+          <p>© {new Date().getFullYear()} {APP_NAME}. Practice tool only — feedback is AI-generated guidance, not a hiring decision.</p>
         </footer>
       </body>
     </html>

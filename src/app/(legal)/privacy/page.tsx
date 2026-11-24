@@ -1,0 +1,56 @@
+import { APP_NAME, BUSINESS_ADDRESS, BUSINESS_NAME, SUPPORT_EMAIL } from "@/lib/config";
+
+export const metadata = { title: `Privacy Policy — ${APP_NAME}` };
+
+export default function Privacy() {
+  return (
+    <>
+      <h1>Privacy Policy</h1>
+      <p className="text-muted">Last updated: 24 November 2026</p>
+      <p>
+        This policy explains how {BUSINESS_NAME}, {BUSINESS_ADDRESS}, the operator of {APP_NAME}, collects and uses your personal data, in line with India's Digital Personal Data Protection Act, 2023. By using the Service you consent to this processing for the purposes below.
+      </p>
+
+      <h2>What we collect</h2>
+      <ul>
+        <li><b>Account details:</b> your email address and, if you sign in with Google, your name.</li>
+        <li><b>Profile and CV:</b> the CV you upload, the text we read from it, and the role, experience and industry you enter.</li>
+        <li><b>Interview answers:</b> your typed answers, or the text of your spoken answers produced by your browser's speech recognition.</li>
+        <li><b>Delivery measurements:</b> for audio and video interviews, numbers such as speaking pace, pauses, filler words, eye-contact percentage and posture percentage.</li>
+        <li><b>Payment records:</b> order and payment IDs and amounts from Razorpay. We never receive your card, UPI PIN or bank details.</li>
+      </ul>
+
+      <h2>What we do NOT collect</h2>
+      <p>
+        <b>Your audio and video are never uploaded or stored by us.</b> They are analysed on your own device while you answer; only the resulting text and numbers are saved. Note that your browser's speech recognition may be provided by your browser maker (for example Google in Chrome or Apple in Safari) under their own privacy terms.
+      </p>
+
+      <h2>How we use it</h2>
+      <ul>
+        <li>To generate interview questions from your CV and target role, and to score your answers and write your report.</li>
+        <li>To prevent account sharing (matching the name on new CVs to your account).</li>
+        <li>To process payments and give you what you paid for.</li>
+        <li>To keep the Service secure and fix problems.</li>
+      </ul>
+      <p>We do not sell your data and do not use it for advertising profiles.</p>
+
+      <h2>Who processes it for us</h2>
+      <ul>
+        <li><b>Anthropic</b> (Claude AI) — reads your CV and answers to create questions and feedback. Anthropic does not use API data to train its models by default.</li>
+        <li><b>Supabase</b> — secure database, sign-in and file storage.</li>
+        <li><b>Vercel</b> — website hosting.</li>
+        <li><b>Razorpay</b> — payments.</li>
+      </ul>
+      <p>Some of these providers may process data outside India, with appropriate safeguards.</p>
+
+      <h2>How long we keep it</h2>
+      <p>We keep your data while your account is active. If you ask us to delete your account, we delete your CV, answers and reports within 30 days, except payment records we must keep by law.</p>
+
+      <h2>Your rights</h2>
+      <p>You can ask to access, correct or delete your data, or withdraw consent, by emailing {SUPPORT_EMAIL}. You can update your CV and details at any time from your dashboard.</p>
+
+      <h2>Contact / Grievance officer</h2>
+      <p>{BUSINESS_NAME} — {SUPPORT_EMAIL}. We aim to respond within 7 days.</p>
+    </>
+  );
+}

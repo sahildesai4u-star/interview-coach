@@ -9,7 +9,7 @@ export const maxDuration = 60;
 const FREE_TEXT_PER_DAY = 3;
 
 export async function POST(request: Request) {
-  const { supabase, user } = await getUser();
+  const { user } = await getUser();
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
 
   const { mode } = (await request.json()) as { mode: InterviewMode };
@@ -18,14 +18,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "This interview type is coming soon." }, { status: 400 });
   }
 
-  const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).single();
+  const admin = createAdminClient();
+  const { data: profile } = await admin.from("profiles").select("*").eq("id", user.id).single();
   if (!profile?.onboarded || !profile.cv_text) {
     return NextResponse.json({ error: "Please finish your profile first." }, { status: 400 });
   }
 
-  const admin = createAdminClient();
-
-  // Limits that keep AI costs under control.
+  // Cost guards.
   if (config.priceInr === 0) {
     const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
     const { count } = await admin
@@ -35,10 +34,9 @@ export async function POST(request: Request) {
       .eq("price_inr", 0)
       .gte("created_at", since);
     if ((count || 0) >= FREE_TEXT_PER_DAY) {
-      return NextResponse.json({ error: `You've used today's ${FREE_TEXT_PER_DAY} free chat interviews. Try again tomorrow.` }, { status: 429 });
+      return NextResponse.json({ error: `You've used today's ${FREE_TEXT_PER_DAY} free chat interviews. Try an audio interview, or come back tomorrow.` }, { status: 429 });
     }
   } else {
-    // Only one unpaid paid-mode session at a time: unlock the last report before starting another.
     const { count } = await admin
       .from("interviews")
       .select("id", { count: "exact", head: true })
@@ -48,6 +46,18 @@ export async function POST(request: Request) {
       .eq("status", "completed");
     if ((count || 0) > 0) {
       return NextResponse.json({ error: "Please unlock your previous report before starting a new paid interview." }, { status: 402 });
+    }
+    // Abandoned unpaid sessions also cost AI: allow at most 3 open paid sessions a day.
+    const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    const { count: open } = await admin
+      .from("interviews")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .gt("price_inr", 0)
+      .eq("paid", false)
+      .gte("created_at", since);
+    if ((open || 0) >= 3) {
+      return NextResponse.json({ error: "Please finish one of your open interviews first (see your dashboard)." }, { status: 429 });
     }
   }
 
@@ -60,10 +70,18 @@ export async function POST(request: Request) {
       language: profile.interview_language || "English",
       cvText: profile.cv_text,
       count: QUESTIONS_PER_INTERVIEW,
+      spoken: mode !== "text",
     });
   } catch (e) {
     console.error("Question generation failed", e);
     return NextResponse.json({ error: "Couldn't prepare your interview. Please try again." }, { status: 502 });
+  }
+
+  // Prepaid pack credit? Use it now so the report is unlocked automatically.
+  let paid = false;
+  if (config.priceInr > 0) {
+    const { data: used } = await admin.rpc("use_credit", { p_user: user.id, p_mode: mode });
+    paid = used === true;
   }
 
   const { data, error } = await admin
@@ -74,10 +92,14 @@ export async function POST(request: Request) {
       target_role: profile.target_role,
       questions,
       price_inr: config.priceInr,
+      paid,
     })
     .select("id")
     .single();
-  if (error) return NextResponse.json({ error: "Couldn't start the interview." }, { status: 500 });
+  if (error) {
+    if (paid) await admin.rpc("add_credits", { p_user: user.id, p_mode: mode, p_n: 1 });
+    return NextResponse.json({ error: "Couldn't start the interview." }, { status: 500 });
+  }
 
   return NextResponse.json({ id: data.id });
 }
