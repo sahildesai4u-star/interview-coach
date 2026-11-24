@@ -1,0 +1,18 @@
+# Backlog (agreed 24 Nov 2026)
+
+## Wed 25 Nov 2026
+4. **Razorpay goes live.** Switch payments from test to live: turn off the free-unlock test mode (`DEV_FREE_UNLOCK`), confirm the live Razorpay keys are the ones in Vercel (Sahil enters keys himself), run one real low-value payment end to end, and confirm receipts and unlocks.
+
+## On or after Sun 29 Nov 2026
+1. **Navigation after sign-in.** The For Candidates / For Employers / Pricing menus show only on the public homepage. Signed-in candidates, employers and admins see only their own navigation.
+2. **Plan user guide for admins.** A page or panel in Admin that explains every employer plan (price, allowances, overage, who it's for), next to the "add employer on a plan" option.
+3. **Multiple employer logins.** Several HR users per workspace for Growth, Founding partner and Enterprise plans (Trial, Starter and PAYG stay single-user).
+5. **CV Studio limit.** 1 free ATS check per account per week. After that: pay for another check, or buy the ATS rewrite.
+6. **Plan changes with effective date (admins).** Super admin and admin can change an employer's plan with an effective date. Admins see when the current plan expires. Employers set up Razorpay autopay; without autopay they must pay the monthly cost on or before the billing date.
+7. **Billing override (super admin only).**
+8. **Employer self-serve plan change.** "Change plan" lets the employer pick a plan; it takes effect at the next billing date. It also creates a ticket for admins (retention or resolve). The change happens even if no admin acts on the ticket.
+9. **Sign-in.** Hide "Change password" for Google (and Microsoft) sign-ins. Add Microsoft login.
+10. **Separate employer accounts from candidate accounts** in Admin → Candidates → Accounts.
+11. **More employer detail for admins:** email, current plan, due date, expiry date (if cancelling).
+12. **Cancellation requests.** Employers raise cancellation as a ticket. They are charged in advance, so access runs to the end of the paid month. Admins can try retention before or after that date, then activate or deactivate.
+13. **Feature switches:** more employer options, grouped into Candidate side and Employer side.
