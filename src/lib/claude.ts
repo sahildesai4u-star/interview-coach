@@ -3,8 +3,8 @@ import "server-only";
 const MODEL = process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
 const FAST_MODEL = process.env.CLAUDE_FAST_MODEL || "claude-haiku-5-5";
 
-/** Calls Claude and forces a structured JSON answer through a single tool. */
-async function structured<T>(opts: {
+/** Calls Claude once and reads a structured JSON answer from a single tool. */
+async function structuredOnce<T>(opts: {
   model?: string;
   system: string;
   prompt: string;
@@ -41,7 +41,7 @@ async function structured<T>(opts: {
     // Log status and error type only — never the key.
     throw new Error(`Claude API ${res.status}: ${(await res.text()).slice(0, 300)}`);
   }
-  const data = (await res.json()) as { content: { type: string; input?: unknown; text?: string }[] };
+  const data = (await res.json()) as { content: { type: string; input?: unknown; text?: string }[]; stop_reason?: string };
   const block = data.content.find((b) => b.type === "tool_use");
   if (block?.input) return block.input as T;
 
@@ -56,7 +56,19 @@ async function structured<T>(opts: {
       /* fall through */
     }
   }
-  throw new Error("Claude returned no structured result");
+  throw new Error(`Claude returned no structured result (stop_reason: ${data.stop_reason}, tool: ${opts.toolName})`);
+}
+
+type StructuredOpts = Parameters<typeof structuredOnce>[0];
+
+/** Structured call with one automatic retry: more room to answer, on the main model. */
+async function structured<T>(opts: StructuredOpts): Promise<T> {
+  try {
+    return await structuredOnce<T>(opts);
+  } catch (e) {
+    console.warn("Structured call failed, retrying once:", (e as Error).message);
+    return await structuredOnce<T>({ ...opts, model: MODEL, maxTokens: Math.min(16000, (opts.maxTokens || 2000) * 2) });
+  }
 }
 
 // ---------- CV reading ----------
@@ -318,7 +330,7 @@ export type AtsReport = {
 export function atsReview(input: { cvText: string; targetRole: string; jobDescription?: string | null }) {
   return structured<AtsReport>({
     model: FAST_MODEL,
-    maxTokens: 2500,
+    maxTokens: 4000,
     system:
       "You are an expert in Applicant Tracking Systems (ATS) and Indian corporate hiring. You score how well a CV would pass ATS screening and a recruiter's 6-second scan for the target role. Be strict but fair, specific, and never invent facts about the candidate.",
     prompt: `Score this CV for ATS-readiness for the role: ${input.targetRole}.
