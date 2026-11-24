@@ -30,7 +30,10 @@ export default async function Dashboard() {
             Practising for <b className="text-ink">{profile.target_role}</b>
           </p>
         </div>
-        <Link href="/onboarding" className="btn-ghost !py-1.5">Edit profile / CV</Link>
+        <div className="flex gap-2">
+          <Link href="/auth/update-password" className="btn-ghost !py-1.5">Change password</Link>
+          <Link href="/onboarding" className="btn-ghost !py-1.5">Edit profile / CV</Link>
+        </div>
       </div>
 
       {cv && (
