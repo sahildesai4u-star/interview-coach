@@ -1,0 +1,91 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
+type RazorpayResponse = {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+};
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
+  }
+}
+
+function loadCheckout(): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (window.Razorpay) return resolve(true);
+    const s = document.createElement("script");
+    s.src = "https://checkout.razorpay.com/v1/checkout.js";
+    s.onload = () => resolve(true);
+    s.onerror = () => resolve(false);
+    document.body.appendChild(s);
+  });
+}
+
+export default function UnlockButton({ interviewId, price }: { interviewId: string; price: number }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function pay() {
+    setBusy(true);
+    setError("");
+    const res = await fetch("/api/payments/order", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ interviewId }),
+    });
+    const order = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setError(order.error || "Couldn't start payment.");
+      setBusy(false);
+      return;
+    }
+    if (order.alreadyPaid) {
+      router.refresh();
+      return;
+    }
+
+    if (!(await loadCheckout()) || !window.Razorpay) {
+      setError("Couldn't load the payment window. Check your connection.");
+      setBusy(false);
+      return;
+    }
+
+    const rzp = new window.Razorpay({
+      key: order.keyId,
+      order_id: order.orderId,
+      amount: order.amount,
+      currency: order.currency,
+      name: process.env.NEXT_PUBLIC_APP_NAME || "Interview Coach",
+      description: "Full interview report",
+      prefill: { email: order.email },
+      theme: { color: "#4f46e5" },
+      handler: async (r: RazorpayResponse) => {
+        const v = await fetch("/api/payments/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(r),
+        });
+        if (v.ok) router.refresh();
+        else setError("Payment received but not verified yet. Please refresh in a minute.");
+        setBusy(false);
+      },
+      modal: { ondismiss: () => setBusy(false) },
+    });
+    rzp.open();
+  }
+
+  return (
+    <div>
+      <button onClick={pay} disabled={busy} className="btn-primary">
+        {busy ? "Opening payment…" : `Unlock for ₹${price}`}
+      </button>
+      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+    </div>
+  );
+}
