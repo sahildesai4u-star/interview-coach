@@ -9,6 +9,13 @@ const steps = [
   { t: "Get your report", d: "Scores, what went well, what to fix, and better sample answers for every question." },
 ];
 
+const cvFeatures = [
+  "Free ATS score for your target role",
+  "Missing keywords recruiters search for",
+  "AI rewrite into an ATS-friendly CV",
+  "Download as Word or PDF",
+];
+
 const feedback = [
   "Answer quality & structure (STAR)",
   "Role knowledge",
@@ -59,6 +66,19 @@ export default async function Home() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="card grid gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
+        <div>
+          <h2 className="text-xl font-bold">CV Studio — get past the ATS filter</h2>
+          <p className="mt-1 text-sm text-muted">Most companies use ATS software to filter CVs before a human reads them. See your score free, then get a rewrite that never invents experience.</p>
+          <ul className="mt-3 grid gap-1 text-sm sm:grid-cols-2">{cvFeatures.map((f) => <li key={f}>✓ {f}</li>)}</ul>
+        </div>
+        <div className="text-center">
+          <p className="text-3xl font-extrabold"><Price price={prices.cvBuild.price} full={prices.cvBuild.full} /></p>
+          <p className="text-xs text-muted">per CV · ATS score free</p>
+          <Link href="/login" className="btn-primary mt-3">Check my CV</Link>
+        </div>
       </section>
 
       <section id="pricing" className="space-y-4">

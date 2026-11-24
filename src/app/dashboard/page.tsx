@@ -90,6 +90,14 @@ export default async function Dashboard() {
         </div>
       </section>
 
+      <section className="card flex flex-col gap-4 border-brand/30 bg-brand/5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="font-semibold">Is your CV getting past the filters?</h2>
+          <p className="text-sm text-muted">Free ATS score for {profile.target_role} — then an ATS-friendly rewrite for ₹{prices.cvBuild.price}.</p>
+        </div>
+        <Link href="/cv" className="btn-primary">Check my CV free</Link>
+      </section>
+
       <section className="card flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="font-semibold">Save with interview packs</h2>

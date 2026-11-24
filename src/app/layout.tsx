@@ -21,7 +21,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en">
       <body className="min-h-screen font-sans antialiased">
-        <header className="sticky top-0 z-20 border-b border-line bg-white/90 backdrop-blur">
+        <header className="sticky top-0 z-20 border-b border-line bg-white/90 backdrop-blur print:hidden">
           <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
             <Link href="/" className="flex items-center gap-2 font-bold">
               <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand text-sm text-white">I</span>
@@ -31,6 +31,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               {user ? (
                 <>
                   {me?.is_admin && <Link href="/admin" className="px-2 font-semibold text-brand">Admin</Link>}
+                  <Link href="/cv" className="px-2 text-muted hover:text-ink">CV Studio</Link>
                   <Link href="/support" className="relative px-2 text-muted hover:text-ink">
                     Help
                     {(unread || 0) > 0 && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-red-500" />}
@@ -47,7 +48,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </div>
         </header>
         <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
-        <footer className="mx-auto max-w-5xl space-y-2 px-4 pb-10 pt-4 text-xs text-muted">
+        <footer className="mx-auto max-w-5xl space-y-2 px-4 pb-10 pt-4 text-xs text-muted print:hidden">
           <nav className="flex flex-wrap gap-4">
             <Link href="/about" className="hover:text-ink">About</Link>
             <Link href="/pricing" className="hover:text-ink">Pricing</Link>

@@ -31,7 +31,7 @@ export default function PayButton({
   label,
   className = "btn-primary",
 }: {
-  body: { interviewId?: string; pack?: string };
+  body: { interviewId?: string; pack?: string; cvBuildId?: string };
   label: string;
   className?: string;
 }) {

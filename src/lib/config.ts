@@ -47,6 +47,7 @@ export const EXPERIENCE_LEVELS = [
   { value: "10+", label: "10+ years" },
 ];
 
+export const CV_BUILD_PRICE = 25;
 export const QUESTIONS_PER_INTERVIEW = 6;
 export const MAX_CV_BYTES = 5 * 1024 * 1024;
 export const MAX_CV_UPLOADS_30D = 5;

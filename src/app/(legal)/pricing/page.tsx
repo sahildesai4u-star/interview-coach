@@ -35,6 +35,12 @@ export default async function Pricing() {
         Free chat interviews are limited to 3 per day.
       </p>
 
+      <h2>CV Studio</h2>
+      <ul>
+        <li><b>ATS score</b> — free (up to 5 checks a day).</li>
+        <li><b>ATS-friendly CV rewrite</b> — <Price price={prices.cvBuild.price} full={prices.cvBuild.full} /> per CV, downloadable as Word and PDF. You see the new score and a preview before paying.</li>
+      </ul>
+
       <h2>Packs (save more)</h2>
       <ul>
         {(Object.keys(PACKS) as PackId[]).map((id) => (

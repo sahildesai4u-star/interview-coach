@@ -12,12 +12,13 @@ export async function POST(request: Request) {
   const { user } = await getUser();
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
 
-  const body = (await request.json()) as { interviewId?: string; pack?: PackId };
+  const body = (await request.json()) as { interviewId?: string; pack?: PackId; cvBuildId?: string };
   const admin = createAdminClient();
 
   let amountInr: number;
   let purpose: string;
   let interviewId: string | null = null;
+  let cvBuildId: string | null = null;
   let description: string;
 
   if (body.pack) {
@@ -26,6 +27,14 @@ export async function POST(request: Request) {
     amountInr = (await getPrices()).packs[body.pack].price;
     purpose = body.pack;
     description = pack.label;
+  } else if (body.cvBuildId) {
+    const { data: build } = await admin.from("cv_builds").select("id, user_id, paid, price_inr").eq("id", body.cvBuildId).maybeSingle();
+    if (!build || build.user_id !== user.id) return NextResponse.json({ error: "CV not found." }, { status: 404 });
+    if (build.paid) return NextResponse.json({ alreadyPaid: true });
+    amountInr = build.price_inr;
+    purpose = "cv_build";
+    cvBuildId = build.id;
+    description = "ATS-friendly CV";
   } else if (body.interviewId) {
     const { interview } = await loadOwnInterview(body.interviewId, user.id);
     if (!interview) return NextResponse.json({ error: "Interview not found." }, { status: 404 });
@@ -44,7 +53,7 @@ export async function POST(request: Request) {
 
   if (!keyId || !keySecret) {
     if (process.env.DEV_FREE_UNLOCK === "true") {
-      await fulfil(admin, { userId: user.id, purpose, interviewId });
+      await fulfil(admin, { userId: user.id, purpose, interviewId, cvBuildId });
       return NextResponse.json({ alreadyPaid: true, devUnlock: true });
     }
     return NextResponse.json({ error: "Payments are being set up — please try again soon." }, { status: 503 });
@@ -60,7 +69,7 @@ export async function POST(request: Request) {
       amount: amountInr * 100,
       currency: "INR",
       receipt: `${purpose}_${Date.now()}`.slice(0, 40),
-      notes: { user_id: user.id, purpose, interview_id: interviewId || "" },
+      notes: { user_id: user.id, purpose, interview_id: interviewId || "", cv_build_id: cvBuildId || "" },
     }),
   });
   if (!res.ok) {
@@ -75,6 +84,7 @@ export async function POST(request: Request) {
     provider_order_id: order.id,
     amount_inr: amountInr,
     purpose,
+    cv_build_id: cvBuildId,
   });
 
   return NextResponse.json({ keyId, orderId: order.id, amount: order.amount, currency: "INR", email: user.email, description });

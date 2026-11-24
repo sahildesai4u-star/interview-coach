@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     .maybeSingle();
 
   if (payment) {
-    await fulfil(admin, { userId: user.id, purpose: payment.purpose, interviewId: payment.interview_id });
+    await fulfil(admin, { userId: user.id, purpose: payment.purpose, interviewId: payment.interview_id, cvBuildId: payment.cv_build_id });
   }
   return NextResponse.json({ ok: true });
 }
