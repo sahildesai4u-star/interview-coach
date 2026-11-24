@@ -1,7 +1,5 @@
 import "server-only";
-import Anthropic from "@anthropic-ai/sdk";
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 const MODEL = process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
 const FAST_MODEL = process.env.CLAUDE_FAST_MODEL || "claude-haiku-5-5";
 
@@ -14,22 +12,38 @@ async function structured<T>(opts: {
   schema: Record<string, unknown>;
   maxTokens?: number;
 }): Promise<T> {
-  const res = await client.messages.create({
-    model: opts.model || MODEL,
-    max_tokens: opts.maxTokens || 2000,
-    system: opts.system,
-    tools: [
-      {
-        name: opts.toolName,
-        description: "Return the result in this exact structure.",
-        input_schema: { type: "object", ...opts.schema } as Anthropic.Tool.InputSchema,
-      },
-    ],
-    tool_choice: { type: "tool", name: opts.toolName },
-    messages: [{ role: "user", content: opts.prompt }],
+  const key = (process.env.ANTHROPIC_API_KEY || "").trim();
+  if (!key) throw new Error("ANTHROPIC_API_KEY is not set");
+
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-api-key": key,
+      "anthropic-version": "2023-06-01",
+    },
+    body: JSON.stringify({
+      model: opts.model || MODEL,
+      max_tokens: opts.maxTokens || 2000,
+      system: opts.system,
+      tools: [
+        {
+          name: opts.toolName,
+          description: "Return the result in this exact structure.",
+          input_schema: { type: "object", ...opts.schema },
+        },
+      ],
+      tool_choice: { type: "tool", name: opts.toolName },
+      messages: [{ role: "user", content: opts.prompt }],
+    }),
   });
-  const block = res.content.find((b) => b.type === "tool_use");
-  if (!block || block.type !== "tool_use") throw new Error("Claude returned no structured result");
+  if (!res.ok) {
+    // Log status and error type only — never the key.
+    throw new Error(`Claude API ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  }
+  const data = (await res.json()) as { content: { type: string; input?: unknown }[] };
+  const block = data.content.find((b) => b.type === "tool_use");
+  if (!block) throw new Error("Claude returned no structured result");
   return block.input as T;
 }
 
