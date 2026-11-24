@@ -29,7 +29,7 @@ export default function Terms() {
         <li>Audio interviews cost ₹{MODES.audio.priceInr} and video interviews cost ₹{MODES.video.priceInr} per session. You take the interview first and pay only if you want to unlock the full report. Your overall score is shown free.</li>
         <li>Packs: {Object.values(PACKS).map((p) => `${p.label} for ₹${p.priceInr}`).join("; ")}. Pack credits do not expire and are used automatically when you start that type of interview.</li>
         <li>Payments are processed securely by Razorpay. We do not see or store your card, UPI or bank details.</li>
-        <li>Prices include applicable taxes unless stated otherwise and may change; the price shown before you pay is the price you pay.</li>
+        <li>We may run time-limited offers (for example, a launch discount). The price of an interview is fixed when you start it, and the price shown before you pay is the price you pay. Prices include applicable taxes unless stated otherwise and may change.</li>
       </ul>
 
       <h2>4. Fair use</h2>

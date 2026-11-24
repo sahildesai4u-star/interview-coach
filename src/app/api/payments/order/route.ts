@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { loadOwnInterview } from "@/lib/interviews";
 import { PACKS, type PackId } from "@/lib/config";
 import { fulfil } from "@/lib/payments";
+import { getPrices } from "@/lib/pricing";
 
 // Creates a Razorpay order — either to unlock one report, or to buy a pack of interviews.
 // If Razorpay isn't configured and DEV_FREE_UNLOCK=true, the purchase completes for free (testing only).
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
   if (body.pack) {
     const pack = PACKS[body.pack];
     if (!pack) return NextResponse.json({ error: "Unknown pack." }, { status: 400 });
-    amountInr = pack.priceInr;
+    amountInr = (await getPrices()).packs[body.pack].price;
     purpose = body.pack;
     description = pack.label;
   } else if (body.interviewId) {

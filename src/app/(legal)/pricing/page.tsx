@@ -1,12 +1,18 @@
 import Link from "next/link";
-import { APP_NAME, MODES, PACKS } from "@/lib/config";
+import { APP_NAME, MODES, PACKS, type InterviewMode, type PackId } from "@/lib/config";
+import { getPrices, formatEnds } from "@/lib/pricing";
+import { Price } from "@/components/price";
 
 export const metadata = { title: `Pricing — ${APP_NAME}` };
 
-export default function Pricing() {
+export default async function Pricing() {
+  const prices = await getPrices();
   return (
     <>
       <h1>Pricing</h1>
+      {prices.promo.active && (
+        <p className="rounded-xl bg-brand/10 p-3 font-semibold text-brand">Launch offer: {prices.promo.pct}% off all paid interviews and packs until {formatEnds(prices.promo.endsAt)}. Prices below already include it.</p>
+      )}
       <p>Simple, one-time prices in Indian Rupees (inclusive of applicable taxes). No subscriptions, no auto-renewal.</p>
 
       <h2>Per interview</h2>
@@ -15,13 +21,13 @@ export default function Pricing() {
           <tr><th className="py-2">Interview</th><th className="py-2">Price</th><th className="py-2">What you get</th></tr>
         </thead>
         <tbody className="divide-y divide-line">
-          {Object.values(MODES).map((m) => (
+          {(Object.keys(MODES) as InterviewMode[]).map((k) => { const m = MODES[k]; return (
             <tr key={m.label}>
               <td className="py-2 pr-3 font-medium">{m.label}</td>
-              <td className="py-2 pr-3 font-semibold">{m.priceInr ? `₹${m.priceInr}` : "Free"}</td>
+              <td className="py-2 pr-3 font-semibold"><Price price={prices.modes[k].price} full={m.priceInr} /></td>
               <td className="py-2 text-xs">{m.features.join(" · ")}</td>
             </tr>
-          ))}
+          ); })}
         </tbody>
       </table>
       <p className="text-xs text-muted">
@@ -31,8 +37,8 @@ export default function Pricing() {
 
       <h2>Packs (save more)</h2>
       <ul>
-        {Object.values(PACKS).map((p) => (
-          <li key={p.label}><b>{p.label}</b> — ₹{p.priceInr} (save ₹{p.saveInr}). Credits never expire and unlock reports automatically.</li>
+        {(Object.keys(PACKS) as PackId[]).map((id) => (
+          <li key={id}><b>{PACKS[id].label}</b> — ₹{prices.packs[id].price} (save ₹{prices.packs[id].save}). Credits never expire and unlock reports automatically.</li>
         ))}
       </ul>
 

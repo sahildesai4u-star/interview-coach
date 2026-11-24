@@ -3,6 +3,7 @@ import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { generateQuestions } from "@/lib/claude";
 import { MODES, QUESTIONS_PER_INTERVIEW, type InterviewMode } from "@/lib/config";
+import { getPrices } from "@/lib/pricing";
 
 export const maxDuration = 60;
 
@@ -18,6 +19,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "This interview type is coming soon." }, { status: 400 });
   }
 
+  const price = (await getPrices()).modes[mode].price;
   const admin = createAdminClient();
   const { data: profile } = await admin.from("profiles").select("*").eq("id", user.id).single();
   if (profile?.blocked) {
@@ -28,7 +30,7 @@ export async function POST(request: Request) {
   }
 
   // Cost guards.
-  if (config.priceInr === 0) {
+  if (price === 0) {
     const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
     const { count } = await admin
       .from("interviews")
@@ -82,7 +84,7 @@ export async function POST(request: Request) {
 
   // Prepaid pack credit? Use it now so the report is unlocked automatically.
   let paid = false;
-  if (config.priceInr > 0) {
+  if (price > 0) {
     const { data: used } = await admin.rpc("use_credit", { p_user: user.id, p_mode: mode });
     paid = used === true;
   }
@@ -94,7 +96,7 @@ export async function POST(request: Request) {
       mode,
       target_role: profile.target_role,
       questions,
-      price_inr: config.priceInr,
+      price_inr: price,
       paid,
     })
     .select("id")

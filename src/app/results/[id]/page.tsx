@@ -4,6 +4,8 @@ import { getUser } from "@/lib/supabase/server";
 import type { FeedbackReport, Question } from "@/lib/claude";
 import { MODES, PACKS, type InterviewMode } from "@/lib/config";
 import PayButton from "@/components/pay-button";
+import { getPrices } from "@/lib/pricing";
+import type { PackId } from "@/lib/config";
 
 function scoreColour(s: number) {
   return s >= 75 ? "text-emerald-600" : s >= 55 ? "text-accent" : "text-red-600";
@@ -42,6 +44,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
   const answers = interview.answers as Record<string, { text: string }>;
   const score = interview.overall_score ?? 0;
   const mode = interview.mode as InterviewMode;
+  const prices = await getPrices();
   const metrics = Object.entries(report?.delivery_metrics || {}).filter(([k]) => METRICS[k]);
 
   return (
@@ -194,10 +197,10 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
               </p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              {Object.entries(PACKS).map(([pid, p]) => (
+              {(Object.keys(PACKS) as PackId[]).map((pid) => (
                 <div key={pid} className="rounded-xl border border-line bg-white p-4">
-                  <p className="font-semibold">{p.label}</p>
-                  <p className="text-sm"><b className="text-lg">₹{p.priceInr}</b> <span className="text-muted line-through">₹{p.priceInr + p.saveInr}</span> <span className="font-semibold text-emerald-600">Save ₹{p.saveInr}</span></p>
+                  <p className="font-semibold">{PACKS[pid].label}</p>
+                  <p className="text-sm"><b className="text-lg">₹{prices.packs[pid].price}</b> <span className="text-muted line-through">₹{prices.packs[pid].price + prices.packs[pid].save}</span> <span className="font-semibold text-emerald-600">Save ₹{prices.packs[pid].save}</span></p>
                   <PayButton body={{ pack: pid }} label="Get pack" className="btn-primary mt-3 w-full" />
                 </div>
               ))}

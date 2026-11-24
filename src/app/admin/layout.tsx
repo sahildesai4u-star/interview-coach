@@ -10,6 +10,7 @@ const TABS = [
   { href: "/admin/customers", label: "Customers" },
   { href: "/admin/payments", label: "Payments" },
   { href: "/admin/activity", label: "Activity log" },
+  { href: "/admin/settings", label: "Offers" },
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

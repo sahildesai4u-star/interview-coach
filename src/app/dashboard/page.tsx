@@ -3,6 +3,9 @@ import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { MODES, PACKS, type InterviewMode } from "@/lib/config";
 import PayButton from "@/components/pay-button";
+import { getPrices, formatEnds } from "@/lib/pricing";
+import { Price, PromoBanner } from "@/components/price";
+import type { PackId } from "@/lib/config";
 import type { CvSummary } from "@/lib/claude";
 import StartButton from "./start-button";
 
@@ -20,9 +23,11 @@ export default async function Dashboard() {
     .limit(20);
 
   const cv = profile.cv_summary as CvSummary | null;
+  const prices = await getPrices();
 
   return (
     <div className="space-y-8">
+      {prices.promo.active && <PromoBanner pct={prices.promo.pct} ends={formatEnds(prices.promo.endsAt)} />}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Hi{profile.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""} 👋</h1>
@@ -64,7 +69,7 @@ export default async function Dashboard() {
               <div key={mode} className="card flex flex-col">
                 <div className="flex items-baseline justify-between">
                   <h3 className="font-semibold">{m.label}</h3>
-                  <span className="text-sm font-bold">{m.priceInr ? `₹${m.priceInr}` : "Free"}</span>
+                  <Price className="text-sm font-bold" price={prices.modes[mode].price} full={m.priceInr} />
                 </div>
                 <p className="mt-2 text-sm text-muted">{m.blurb}</p>
                 <ul className="mt-3 flex-1 space-y-1 text-xs">
@@ -91,8 +96,8 @@ export default async function Dashboard() {
           <p className="text-sm text-muted">Practise more for less. Credits never expire.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {Object.entries(PACKS).map(([pid, p]) => (
-            <PayButton key={pid} body={{ pack: pid }} label={`${p.label} · ₹${p.priceInr}`} className="btn-ghost" />
+          {(Object.keys(PACKS) as PackId[]).map((pid) => (
+            <PayButton key={pid} body={{ pack: pid }} label={`${PACKS[pid].label} · ₹${prices.packs[pid].price}`} className="btn-ghost" />
           ))}
         </div>
       </section>

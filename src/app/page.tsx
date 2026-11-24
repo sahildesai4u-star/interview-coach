@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { MODES, PACKS } from "@/lib/config";
+import { MODES, PACKS, type InterviewMode, type PackId } from "@/lib/config";
+import { getPrices, formatEnds } from "@/lib/pricing";
+import { Price, PromoBanner } from "@/components/price";
 
 const steps = [
   { t: "Upload your CV", d: "Add your latest CV and the role you're aiming for." },
@@ -16,9 +18,11 @@ const feedback = [
   "Composure under pressure",
 ];
 
-export default function Home() {
+export default async function Home() {
+  const prices = await getPrices();
   return (
     <div className="space-y-16">
+      {prices.promo.active && <PromoBanner pct={prices.promo.pct} ends={formatEnds(prices.promo.endsAt)} />}
       <section className="pt-6 text-center">
         <p className="mx-auto mb-4 w-fit rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold text-brand">
           AI mock interviews for your exact role
@@ -63,7 +67,7 @@ export default function Home() {
           {Object.entries(MODES).map(([key, m]) => (
             <div key={key} className={`card ${key === "video" ? "ring-2 ring-brand" : ""}`}>
               <h3 className="font-semibold">{m.label}</h3>
-              <p className="mt-2 text-3xl font-extrabold">{m.priceInr === 0 ? "Free" : `₹${m.priceInr}`}</p>
+              <p className="mt-2 text-3xl font-extrabold"><Price price={prices.modes[key as InterviewMode].price} full={m.priceInr} /></p>
               <p className="mt-2 text-sm text-muted">{m.blurb}</p>
               <ul className="mt-3 space-y-1 text-xs">{m.features.map((f) => <li key={f}>✓ {f}</li>)}</ul>
               {!m.available && <p className="mt-3 text-xs font-semibold text-accent">Coming soon</p>}
@@ -73,8 +77,8 @@ export default function Home() {
         <p className="text-center text-sm text-muted">See your overall score free. Pay by UPI or card to unlock the full report.</p>
         <p className="text-center text-sm">
           Practising a lot?{" "}
-          {Object.values(PACKS).map((p, i) => (
-            <span key={p.label}>{i > 0 && " · "}<b>{p.label} for ₹{p.priceInr}</b></span>
+          {(Object.keys(PACKS) as PackId[]).map((id, i) => (
+            <span key={id}>{i > 0 && " · "}<b>{PACKS[id].label} for ₹{prices.packs[id].price}</b></span>
           ))}
         </p>
         <p className="text-center text-xs text-muted">🔒 Your audio and video never leave your phone — only your words and scores are saved.</p>

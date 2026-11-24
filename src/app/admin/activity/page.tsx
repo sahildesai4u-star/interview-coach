@@ -13,6 +13,8 @@ const LABELS: Record<string, string> = {
   remove_admin: "Removed admin",
   ticket_reply: "Replied to ticket",
   ticket_status: "Changed ticket status",
+  offer_start: "Started launch offer",
+  offer_stop: "Ended launch offer",
 };
 
 export default async function AdminActivity() {
