@@ -1,4 +1,5 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CV_BUILD_PRICE, MODES, PACKS, type InterviewMode, type PackId } from "@/lib/config";
 
@@ -16,7 +17,7 @@ function discounted(full: number, pct: number) {
   return Math.max(1, Math.floor((full * (100 - pct)) / 100));
 }
 
-export async function getPromo(): Promise<Promo> {
+async function loadPromo(): Promise<Promo> {
   try {
     const { data } = await createAdminClient().from("app_settings").select("value").eq("key", "launch_offer").maybeSingle();
     const v = (data?.value || {}) as { pct?: number; ends_at?: string | null };
@@ -26,6 +27,16 @@ export async function getPromo(): Promise<Promo> {
   } catch {
     return { active: false, pct: 0, endsAt: null };
   }
+}
+
+/** Launch offer, cached for 5 minutes (refreshed immediately when an admin changes it). */
+const cachedPromo = unstable_cache(loadPromo, ["launch-offer"], { revalidate: 300, tags: ["prices"] });
+
+export async function getPromo(): Promise<Promo> {
+  const p = await cachedPromo();
+  // Re-check the end time on every request so an expired offer never shows.
+  if (p.active && p.endsAt && new Date(p.endsAt).getTime() <= Date.now()) return { active: false, pct: 0, endsAt: null };
+  return p;
 }
 
 /** Current prices, including any running launch offer. Use this everywhere money is shown or charged. */

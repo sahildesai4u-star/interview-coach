@@ -13,17 +13,18 @@ export default async function Dashboard() {
   const { supabase, user } = await getUser();
   if (!user) redirect("/login");
 
-  const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).single();
+  const [{ data: profile }, { data: interviews }, prices] = await Promise.all([
+    supabase.from("profiles").select("*").eq("id", user.id).single(),
+    supabase
+      .from("interviews")
+      .select("id, mode, status, overall_score, paid, price_inr, target_role, created_at")
+      .order("created_at", { ascending: false })
+      .limit(20),
+    getPrices(),
+  ]);
   if (!profile?.onboarded) redirect("/onboarding");
 
-  const { data: interviews } = await supabase
-    .from("interviews")
-    .select("id, mode, status, overall_score, paid, price_inr, target_role, created_at")
-    .order("created_at", { ascending: false })
-    .limit(20);
-
   const cv = profile.cv_summary as CvSummary | null;
-  const prices = await getPrices();
 
   return (
     <div className="space-y-8">

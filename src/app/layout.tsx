@@ -12,12 +12,12 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { supabase, user } = await getUser();
-  const { data: me } = user
-    ? await supabase.from("profiles").select("is_admin").eq("id", user.id).maybeSingle()
-    : { data: null };
-  const { count: unread } = user
-    ? await supabase.from("support_tickets").select("id", { count: "exact", head: true }).eq("unread_by_user", true)
-    : { count: 0 };
+  const [{ data: me }, { count: unread }] = user
+    ? await Promise.all([
+        supabase.from("profiles").select("is_admin").eq("id", user.id).maybeSingle(),
+        supabase.from("support_tickets").select("id", { count: "exact", head: true }).eq("unread_by_user", true),
+      ])
+    : [{ data: null }, { count: 0 }];
   return (
     <html lang="en">
       <body className="min-h-screen font-sans antialiased">

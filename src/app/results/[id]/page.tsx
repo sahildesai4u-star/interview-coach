@@ -30,21 +30,22 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
   const { supabase, user } = await getUser();
   if (!user) redirect("/login");
 
-  const { data: interview } = await supabase.from("interviews").select("*").eq("id", id).single();
+  const [{ data: interview }, { data: fbRow }, prices] = await Promise.all([
+    supabase.from("interviews").select("*").eq("id", id).single(),
+    // Row Level Security returns this only when the report is unlocked, so it's safe to ask in parallel.
+    supabase.from("interview_feedback").select("report").eq("interview_id", id).maybeSingle(),
+    getPrices(),
+  ]);
   if (!interview) notFound();
   if (interview.status !== "completed") redirect(`/interview/${id}`);
 
   const unlocked = interview.paid || interview.price_inr === 0;
-  // Row Level Security only returns this once the interview is unlocked.
-  const { data: fb } = unlocked
-    ? await supabase.from("interview_feedback").select("report").eq("interview_id", id).single()
-    : { data: null };
+  const fb = unlocked ? fbRow : null;
   const report = fb?.report as (FeedbackReport & { delivery_metrics?: Record<string, number> | null }) | undefined;
   const questions = interview.questions as Question[];
   const answers = interview.answers as Record<string, { text: string }>;
   const score = interview.overall_score ?? 0;
   const mode = interview.mode as InterviewMode;
-  const prices = await getPrices();
   const metrics = Object.entries(report?.delivery_metrics || {}).filter(([k]) => METRICS[k]);
 
   return (

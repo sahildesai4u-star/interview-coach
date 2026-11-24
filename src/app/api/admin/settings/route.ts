@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { requireAdmin, logAdminAction } from "@/lib/admin";
 
 // Turn the launch offer on (pct % off for N days) or off.
@@ -22,6 +23,7 @@ export async function POST(request: Request) {
 
   const { error } = await admin.from("app_settings").upsert({ key: "launch_offer", value, updated_at: new Date().toISOString() });
   if (error) return NextResponse.json({ error: "Couldn't save." }, { status: 500 });
+  revalidateTag("prices");
   await logAdminAction(admin, { adminId: user.id, action: body.action === "start" ? "offer_start" : "offer_stop", details: value });
   return NextResponse.json({ ok: true });
 }
