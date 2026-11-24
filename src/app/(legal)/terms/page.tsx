@@ -1,4 +1,5 @@
-import { APP_NAME, BUSINESS_ADDRESS, BUSINESS_NAME, SUPPORT_EMAIL, MODES, PACKS } from "@/lib/config";
+import { ContactLink } from "@/components/contact-link";
+import { APP_NAME, BUSINESS_ADDRESS, BUSINESS_NAME, MODES, PACKS } from "@/lib/config";
 
 export const metadata = { title: `Terms of Service — ${APP_NAME}` };
 
@@ -8,7 +9,7 @@ export default function Terms() {
       <h1>Terms of Service</h1>
       <p className="text-muted">Last updated: 24 November 2026</p>
       <p>
-        These terms govern your use of {APP_NAME} (the "Service"), operated by {BUSINESS_NAME}, {BUSINESS_ADDRESS} ("we", "us"). By creating an account or using the Service you agree to these terms.
+        These terms govern your use of {APP_NAME} (the "Service"), operated by {BUSINESS_NAME}, a sole proprietorship based in {BUSINESS_ADDRESS} ("we", "us"). By creating an account or using the Service you agree to these terms.
       </p>
 
       <h2>1. What the Service does</h2>
@@ -49,13 +50,13 @@ export default function Terms() {
       </p>
 
       <h2>7. Ending your account</h2>
-      <p>You can stop using the Service at any time and ask us to delete your account by emailing {SUPPORT_EMAIL}. We may suspend accounts that break these terms.</p>
+      <p>You can stop using the Service at any time and ask us to delete your account by contacting us through <ContactLink />. We may suspend accounts that break these terms.</p>
 
       <h2>8. Governing law</h2>
       <p>These terms are governed by the laws of India. Courts in Mumbai, Maharashtra have jurisdiction.</p>
 
       <h2>9. Contact</h2>
-      <p>Questions about these terms: {SUPPORT_EMAIL}</p>
+      <p>Questions about these terms: <ContactLink /></p>
     </>
   );
 }

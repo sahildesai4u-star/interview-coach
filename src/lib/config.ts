@@ -1,6 +1,7 @@
 export const APP_NAME = "Interviewly";
-export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "sahildesai4u@gmail.com";
-export const BUSINESS_NAME = process.env.NEXT_PUBLIC_BUSINESS_NAME || "Sahil Desai (Sole Proprietor)";
+// Public contact email. Leave unset to point people to the Help page instead.
+export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "";
+export const BUSINESS_NAME = process.env.NEXT_PUBLIC_BUSINESS_NAME || "Interviewly";
 export const BUSINESS_ADDRESS = process.env.NEXT_PUBLIC_BUSINESS_ADDRESS || "Navi Mumbai, Maharashtra, India";
 
 export type InterviewMode = "text" | "audio" | "video";

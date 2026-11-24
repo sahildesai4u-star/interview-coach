@@ -1,4 +1,5 @@
-import { APP_NAME, BUSINESS_ADDRESS, BUSINESS_NAME, SUPPORT_EMAIL } from "@/lib/config";
+import { ContactLink } from "@/components/contact-link";
+import { APP_NAME, BUSINESS_ADDRESS } from "@/lib/config";
 
 export const metadata = { title: `Privacy Policy — ${APP_NAME}` };
 
@@ -8,7 +9,7 @@ export default function Privacy() {
       <h1>Privacy Policy</h1>
       <p className="text-muted">Last updated: 24 November 2026</p>
       <p>
-        This policy explains how {BUSINESS_NAME}, {BUSINESS_ADDRESS}, the operator of {APP_NAME}, collects and uses your personal data, in line with India's Digital Personal Data Protection Act, 2023. By using the Service you consent to this processing for the purposes below.
+        This policy explains how {APP_NAME} (a sole proprietorship based in {BUSINESS_ADDRESS}) collects and uses your personal data, in line with India's Digital Personal Data Protection Act, 2023. By using the Service you consent to this processing for the purposes below.
       </p>
 
       <h2>What we collect</h2>
@@ -47,10 +48,10 @@ export default function Privacy() {
       <p>We keep your data while your account is active. If you ask us to delete your account, we delete your CV, answers and reports within 30 days, except payment records we must keep by law.</p>
 
       <h2>Your rights</h2>
-      <p>You can ask to access, correct or delete your data, or withdraw consent, by emailing {SUPPORT_EMAIL}. You can update your CV and details at any time from your dashboard.</p>
+      <p>You can ask to access, correct or delete your data, or withdraw consent, through <ContactLink />. You can update your CV and details at any time from your dashboard.</p>
 
       <h2>Contact / Grievance officer</h2>
-      <p>{BUSINESS_NAME} — {SUPPORT_EMAIL}. We aim to respond within 7 days.</p>
+      <p>Contact our grievance officer through <ContactLink />. We aim to respond within 7 days.</p>
     </>
   );
 }

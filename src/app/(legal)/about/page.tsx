@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { APP_NAME, BUSINESS_ADDRESS, BUSINESS_NAME, SUPPORT_EMAIL } from "@/lib/config";
+import { ContactLink } from "@/components/contact-link";
+import { APP_NAME, BUSINESS_ADDRESS } from "@/lib/config";
 
 export const metadata = { title: `About us — ${APP_NAME}` };
 
@@ -32,8 +32,7 @@ export default function About() {
 
       <h2>Who we are</h2>
       <p>
-        {APP_NAME} is operated by {BUSINESS_NAME}, {BUSINESS_ADDRESS}. Reach us at {SUPPORT_EMAIL} or through our{" "}
-        <Link href="/support" className="text-brand underline">help page</Link>.
+        {APP_NAME} is an independent business based in {BUSINESS_ADDRESS}. Reach us through <ContactLink />.
       </p>
     </>
   );

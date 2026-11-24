@@ -1,4 +1,5 @@
-import { APP_NAME, SUPPORT_EMAIL } from "@/lib/config";
+import { ContactLink } from "@/components/contact-link";
+import { APP_NAME } from "@/lib/config";
 
 export const metadata = { title: `Refund & Cancellation Policy — ${APP_NAME}` };
 
@@ -23,7 +24,7 @@ export default function Refund() {
 
       <h2>How to request</h2>
       <p>
-        Email {SUPPORT_EMAIL} within 7 days of the payment with your registered email and the Razorpay payment ID (in your payment confirmation). We reply within 3 working days. Approved refunds go back to the original payment method within 5–7 working days.
+        Contact us through <ContactLink /> within 7 days of the payment with your registered email and the Razorpay payment ID (in your payment confirmation). We reply within 3 working days. Approved refunds go back to the original payment method within 5–7 working days.
       </p>
 
       <h2>Cancellation</h2>
