@@ -15,19 +15,31 @@ export function loadVisionModels() {
     models = (async () => {
       const vision = await import("@mediapipe/tasks-vision");
       const files = await vision.FilesetResolver.forVisionTasks(WASM);
-      const face = await vision.FaceLandmarker.createFromOptions(files, {
-        baseOptions: { modelAssetPath: FACE_MODEL, delegate: "GPU" },
-        runningMode: "VIDEO",
-        numFaces: 1,
-        outputFaceBlendshapes: true,
-      });
+      // Try the phone's GPU first; fall back to CPU on devices that don't support it.
+      const withFallback = async <T,>(make: (delegate: "GPU" | "CPU") => Promise<T>) => {
+        try {
+          return await make("GPU");
+        } catch {
+          return await make("CPU");
+        }
+      };
+      const face = await withFallback((delegate) =>
+        vision.FaceLandmarker.createFromOptions(files, {
+          baseOptions: { modelAssetPath: FACE_MODEL, delegate },
+          runningMode: "VIDEO",
+          numFaces: 1,
+          outputFaceBlendshapes: true,
+        }),
+      );
       let pose: PoseLandmarker | null = null;
       try {
-        pose = await vision.PoseLandmarker.createFromOptions(files, {
-          baseOptions: { modelAssetPath: POSE_MODEL, delegate: "GPU" },
-          runningMode: "VIDEO",
-          numPoses: 1,
-        });
+        pose = await withFallback((delegate) =>
+          vision.PoseLandmarker.createFromOptions(files, {
+            baseOptions: { modelAssetPath: POSE_MODEL, delegate },
+            runningMode: "VIDEO",
+            numPoses: 1,
+          }),
+        );
       } catch (e) {
         console.warn("Pose model unavailable", e);
       }

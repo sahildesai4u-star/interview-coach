@@ -66,6 +66,8 @@ export default function VoiceInterview({
 
   async function begin() {
     setError("");
+    // iPhone Safari only allows speech output that starts during a tap — unlock it now.
+    if ("speechSynthesis" in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(" "));
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true },
