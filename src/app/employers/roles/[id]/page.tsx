@@ -1,12 +1,25 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
-import { inactiveOrgMessage, screensBlocked, type Org, type OrgRole, type CvScreenRow } from "@/lib/employers";
+import { inactiveOrgMessage, screensBlocked, type Org, type OrgRole } from "@/lib/employers";
+import type { BoardScreen } from "@/lib/employers-shared";
+import { isOn } from "@/lib/switches";
 import QuestionsPanel from "./questions-panel";
 import Screening from "./screening";
+import Board from "./board";
+import InvitesList from "./invites-list";
 
-export default async function RolePage({ params }: { params: Promise<{ id: string }> }) {
+const TABS = [
+  { id: "board", label: "Hiring board" },
+  { id: "screen", label: "CVs" },
+  { id: "invites", label: "Invitations" },
+  { id: "questions", label: "Questions" },
+  { id: "jd", label: "Job description" },
+] as const;
+
+export default async function RolePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const { id } = await params;
+  const { tab: tabParam } = await searchParams;
   const { supabase, user } = await getUser();
   if (!user) redirect(`/login?next=/employers/roles/${id}`);
 
@@ -15,53 +28,95 @@ export default async function RolePage({ params }: { params: Promise<{ id: strin
   if (!roleRow) notFound();
   const role = roleRow as OrgRole;
 
-  const [{ data: orgRow }, { data: screenRows }] = await Promise.all([
+  const [{ data: orgRow }, { data: screenRows }, { data: reportRows }, { data: inviteRows }, screeningOn, invitesOn] = await Promise.all([
     supabase.from("organizations").select("*").eq("id", role.org_id).maybeSingle(),
     supabase
       .from("cv_screens")
-      .select("id, org_role_id, candidate_name, candidate_email, storage_path, match_pct, summary, missing_must_haves, status, created_at")
+      .select("id, org_role_id, candidate_name, candidate_email, storage_path, match_pct, summary, missing_must_haves, status, created_at, decision, rating, notes")
       .eq("org_role_id", id)
       .order("match_pct", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: true }),
+    supabase.from("org_interview_reports").select("cv_screen_id, overall_score").eq("org_role_id", id),
+    supabase.from("candidate_invites").select("id, token, cv_screen_id, email, email_status, sent_at, reminded_at, consent_at, interview_id, expires_at, created_at").eq("org_role_id", id).order("created_at", { ascending: false }),
+    isOn("employer_screening"),
+    isOn("employer_invites"),
   ]);
   const org = orgRow as Org | null;
   if (!org) notFound();
-  const screens = (screenRows || []) as CvScreenRow[];
+  const screens = (screenRows || []) as BoardScreen[];
+  const scores = Object.fromEntries((reportRows || []).filter((r) => r.overall_score !== null).map((r) => [r.cv_screen_id, r.overall_score as number]));
+  const tab = TABS.some((t) => t.id === tabParam) ? tabParam : screens.length ? "board" : "screen";
 
-  const blocked = screensBlocked(org);
-  const blockedMessage =
-    org.status !== "active"
+  const blocked = screensBlocked(org) || !screeningOn;
+  const blockedMessage = !screeningOn
+    ? "CV screening is paused for maintenance. Please try again later."
+    : org.status !== "active"
       ? inactiveOrgMessage(org)
       : "Your trial has no screens left. Contact us to continue.";
 
+  const counts = {
+    screened: screens.length,
+    invited: screens.filter((s) => s.status !== "screened").length,
+    interviewed: screens.filter((s) => s.status === "completed").length,
+    shortlisted: screens.filter((s) => s.decision === "shortlisted" || s.decision === "hired").length,
+  };
+  const names = Object.fromEntries(screens.map((s) => [s.id, s.candidate_name || s.candidate_email || "Candidate"]));
+
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="space-y-6">
       <div>
         <Link href="/employers" className="text-sm text-muted hover:text-ink">← All roles</Link>
         <div className="mt-1 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-bold">{role.title}</h1>
-          <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${role.questions_locked ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
-            {role.questions_locked ? "Questions locked" : "Questions not locked yet"}
+          <h1 className="font-serif text-3xl font-semibold">{role.title}</h1>
+          <span className={`chip ${role.questions_locked ? "!bg-emerald-50 !text-emerald-700" : "!bg-amber-50 !text-amber-700"}`}>
+            {role.questions_locked ? "Question bank locked" : "Question bank not locked"}
           </span>
+          <span className="chip">{role.interview_mode === "video" ? "Video" : "Audio"} · {role.question_mode === "random" ? "randomised" : "same questions"}</span>
         </div>
-        <p className="mt-1 text-sm text-muted">
-          {org.name} · {org.used_screens} of {org.included_screens} CV screens used{org.plan === "trial" ? " (trial)" : ""}
-        </p>
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {(
+            [
+              ["CVs screened", counts.screened],
+              ["Invited", counts.invited],
+              ["Interviewed", counts.interviewed],
+              ["Shortlisted / hired", counts.shortlisted],
+            ] as const
+          ).map(([l, v], i) => (
+            <div key={l} className="rounded-2xl border border-line bg-surface p-4">
+              <p className="text-xs text-muted">{l}</p>
+              <p className="mt-1 font-serif text-3xl font-semibold">{v}</p>
+              <div className="mt-2 h-1 rounded-full bg-line">
+                <div className="h-full rounded-full bg-brand" style={{ width: `${counts.screened ? Math.round((v / counts.screened) * 100) : 0}%`, opacity: 1 - i * 0.15 }} />
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
-      <details className="card">
-        <summary className="cursor-pointer font-semibold">Interview questions ({role.questions.length})</summary>
-        <div className="mt-4">
-          <QuestionsPanel roleId={role.id} initial={role.questions} locked={role.questions_locked} />
+      <nav aria-label="Role sections" className="-mx-4 overflow-x-auto px-4">
+        <div className="flex w-fit gap-1 rounded-full border border-line bg-deep p-1">
+          {TABS.map((t) => (
+            <Link
+              key={t.id}
+              href={`/employers/roles/${id}?tab=${t.id}`}
+              aria-current={tab === t.id ? "page" : undefined}
+              className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition ${tab === t.id ? "bg-ink text-deep" : "text-muted hover:text-ink"}`}
+            >
+              {t.label}
+            </Link>
+          ))}
         </div>
-      </details>
+      </nav>
 
-      <details className="card">
-        <summary className="cursor-pointer font-semibold">Job description</summary>
-        <p className="mt-3 whitespace-pre-wrap text-sm text-muted">{role.jd_text}</p>
-      </details>
-
-      <Screening roleId={role.id} initialThreshold={role.threshold} screens={screens} canScreen={!blocked} blockedMessage={blockedMessage} />
+      {tab === "board" && (
+        <Board roleId={id} threshold={role.threshold} locked={role.questions_locked} canInvite={invitesOn && org.status === "active"} screens={screens} scores={scores} />
+      )}
+      {tab === "screen" && <Screening roleId={id} initialThreshold={role.threshold} screens={screens} canScreen={!blocked} blockedMessage={blockedMessage} />}
+      {tab === "invites" && <InvitesList invites={inviteRows || []} names={names} />}
+      {tab === "questions" && (
+        <QuestionsPanel roleId={id} initial={role.questions} locked={role.questions_locked} questionMode={role.question_mode} interviewMode={role.interview_mode} />
+      )}
+      {tab === "jd" && <p className="card whitespace-pre-wrap text-sm text-muted">{role.jd_text}</p>}
     </div>
   );
 }

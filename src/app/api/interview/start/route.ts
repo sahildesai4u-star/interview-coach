@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { generateQuestions } from "@/lib/claude";
 import { MODES, QUESTIONS_PER_INTERVIEW, type InterviewMode } from "@/lib/config";
 import { getPrices } from "@/lib/pricing";
+import { isOn } from "@/lib/switches";
 
 export const maxDuration = 60;
 
@@ -19,9 +20,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "This interview type is coming soon." }, { status: 400 });
   }
 
+  if ((mode === "audio" && !(await isOn("audio_interviews"))) || (mode === "video" && !(await isOn("video_interviews")))) {
+    return NextResponse.json({ error: "This interview type is paused for maintenance. Please try again later." }, { status: 503 });
+  }
+
   const price = (await getPrices()).modes[mode].price;
   const admin = createAdminClient();
   const { data: profile } = await admin.from("profiles").select("*").eq("id", user.id).single();
+  if (profile?.is_admin) return NextResponse.json({ error: "Admin accounts can't take interviews." }, { status: 403 });
   if (profile?.blocked) {
     return NextResponse.json({ error: "Your account is on hold. Please contact support from the Help page." }, { status: 403 });
   }

@@ -63,7 +63,7 @@ export default async function CvBuildPage({ params }: { params: Promise<{ id: st
               </div>
             ))}
           </div>
-          <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 bg-gradient-to-t from-white via-white/95 to-transparent px-6 pb-6 pt-20 text-center">
+          <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 bg-gradient-to-t from-surface via-surface/95 to-transparent px-6 pb-6 pt-20 text-center">
             <p className="font-semibold">Unlock your full ATS-friendly CV</p>
             <p className="text-xs text-muted">Download as Word (best for job portals) and PDF</p>
             <PayButton body={{ cvBuildId: id }} label={`Unlock for ₹${build.price_inr}`} />
@@ -85,7 +85,7 @@ export default async function CvBuildPage({ params }: { params: Promise<{ id: st
             </div>
           )}
 
-          <article className="card space-y-4 bg-white font-serif text-[13px] leading-relaxed print:border-0 print:p-0 print:shadow-none">
+          <article className="card sheet space-y-4 font-serif text-[13px] leading-relaxed print:border-0 print:p-0 print:shadow-none">
             <header className="text-center">
               <h1 className="text-2xl font-bold">{r.name}</h1>
               <p>{r.headline}</p>

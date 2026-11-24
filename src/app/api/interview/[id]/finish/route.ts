@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getUser } from "@/lib/supabase/server";
 import { loadOwnInterview } from "@/lib/interviews";
-import { evaluateInterview, type AnswerRecord, type Question } from "@/lib/claude";
+import { evaluateInterview, evaluateForEmployer, type AnswerRecord, type Question } from "@/lib/claude";
 
 export const maxDuration = 120;
 
@@ -19,6 +19,8 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   if (answered === 0) {
     return NextResponse.json({ error: "Answer at least one question before finishing." }, { status: 400 });
   }
+
+  if (interview.org_id) return finishSponsored(admin, interview, answers);
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -66,4 +68,49 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     .eq("id", id);
 
   return NextResponse.json({ ok: true });
+}
+
+/**
+ * Employer-sponsored interview: the report goes to the employer only (the candidate doesn't get one).
+ * It is built from the questions and the candidate's words ONLY. No delivery or body-language data exists for
+ * these interviews (the answer route never stores it), and none is passed to the evaluator or saved here.
+ */
+async function finishSponsored(
+  admin: Awaited<ReturnType<typeof loadOwnInterview>>["admin"],
+  interview: Record<string, unknown> & { id: string; questions: unknown; mode: string; target_role: string; integrity?: unknown; invite_id?: string | null },
+  answers: Record<string, AnswerRecord>,
+) {
+  const questions = interview.questions as Question[];
+  const { data: invite } = await admin.from("candidate_invites").select("id, cv_screen_id, org_role_id").eq("id", interview.invite_id).single();
+  if (!invite) return NextResponse.json({ error: "Invitation not found." }, { status: 404 });
+
+  let report;
+  try {
+    report = await evaluateForEmployer({ roleTitle: interview.target_role, questions, answers });
+  } catch (e) {
+    console.error("Employer evaluation failed", e);
+    return NextResponse.json({ error: "Couldn't submit your interview. Please try again." }, { status: 502 });
+  }
+
+  const transcript = questions.map((q) => ({ id: q.id, area: q.area || null, question: q.question, answer: answers[q.id]?.text?.trim() || "" }));
+  const integrity = {
+    mode: interview.mode,
+    answered: transcript.filter((t) => t.answer).length,
+    total: questions.length,
+    tab_switches: Number((interview.integrity as { tab_switches?: number } | null)?.tab_switches) || 0,
+  };
+  const { error } = await admin.from("org_interview_reports").upsert({
+    interview_id: interview.id,
+    cv_screen_id: invite.cv_screen_id,
+    org_role_id: invite.org_role_id,
+    overall_score: report.overall_score,
+    report: { ...report, transcript, integrity },
+  });
+  if (error) {
+    console.error("Saving employer report failed", error.message);
+    return NextResponse.json({ error: "Couldn't submit your interview. Please try again." }, { status: 500 });
+  }
+  await admin.from("interviews").update({ status: "completed", completed_at: new Date().toISOString() }).eq("id", interview.id);
+  await admin.from("cv_screens").update({ status: "completed" }).eq("id", invite.cv_screen_id);
+  return NextResponse.json({ ok: true, sponsored: true });
 }

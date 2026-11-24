@@ -86,7 +86,7 @@ export default async function AdminCustomers({ searchParams }: { searchParams: P
         <div className="card divide-y divide-line !p-0">
           {!list?.length && <p className="p-5 text-sm text-muted">No customers found.</p>}
           {list?.map((p) => (
-            <Link key={p.id} href={`/admin/customers?q=${encodeURIComponent(p.email || "")}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-paper">
+            <Link key={p.id} href={`/admin/customers?q=${encodeURIComponent(p.email || "")}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-raised">
               <div>
                 <p className="text-sm font-medium">{p.full_name || "—"} {p.is_admin && <span className="text-xs text-brand">ADMIN</span>} {p.blocked && <span className="text-xs text-red-600">BLOCKED</span>}</p>
                 <p className="text-xs text-muted">{p.email} · {p.target_role || "no role yet"}</p>

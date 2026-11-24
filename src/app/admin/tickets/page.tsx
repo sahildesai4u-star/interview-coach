@@ -25,7 +25,7 @@ export default async function AdminTickets({ searchParams }: { searchParams: Pro
       <div className="card divide-y divide-line !p-0">
         {!data?.length && <p className="p-5 text-sm text-muted">No tickets here.</p>}
         {data?.map((t) => (
-          <Link key={t.id} href={`/admin/tickets/${t.id}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-paper">
+          <Link key={t.id} href={`/admin/tickets/${t.id}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-raised">
             <div>
               <p className="text-sm font-medium">{t.unread_by_admin && <span className="mr-2 text-brand">●</span>}{t.subject}</p>
               <p className="text-xs text-muted">

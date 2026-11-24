@@ -18,16 +18,24 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     text: string;
     seconds?: number;
     metrics?: Record<string, number | string>;
+    tabSwitches?: number;
   };
   const valid = (interview.questions as { id: string }[]).some((q) => q.id === body.questionId);
   if (!valid) return NextResponse.json({ error: "Unknown question." }, { status: 400 });
+
+  // Employer-sponsored interviews: one attempt per answer, and NO delivery or body-language metrics are stored,
+  // because this result goes to an employer (only the words are kept).
+  const sponsored = Boolean(interview.org_id);
+  if (sponsored && (interview.answers as Record<string, { text?: string }>)[body.questionId]?.text) {
+    return NextResponse.json({ error: "This answer is already saved." }, { status: 409 });
+  }
 
   const answers = {
     ...(interview.answers as Record<string, unknown>),
     [body.questionId]: {
       text: String(body.text || "").slice(0, 6000),
       seconds: typeof body.seconds === "number" ? Math.round(body.seconds) : undefined,
-      metrics: body.metrics
+      metrics: body.metrics && !sponsored
         ? Object.fromEntries(
             Object.entries(body.metrics)
               .filter(([k, v]) => typeof v === "number" && Number.isFinite(v) && /^[a-z_]{2,40}$/.test(k))
@@ -37,7 +45,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     },
   };
 
-  const { error } = await admin.from("interviews").update({ answers }).eq("id", id);
+  const update: Record<string, unknown> = { answers };
+  if (sponsored) {
+    const prev = Number((interview.integrity as { tab_switches?: number } | null)?.tab_switches) || 0;
+    const now = Math.max(prev, Math.min(1000, Math.round(Number(body.tabSwitches) || 0)));
+    update.integrity = { ...(interview.integrity || {}), tab_switches: now };
+  }
+  const { error } = await admin.from("interviews").update(update).eq("id", id);
   if (error) return NextResponse.json({ error: "Couldn't save your answer." }, { status: 500 });
   return NextResponse.json({ ok: true });
 }

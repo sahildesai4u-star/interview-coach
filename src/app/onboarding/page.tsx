@@ -1,10 +1,12 @@
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import OnboardingForm from "./form";
+import { isAdminUser } from "@/lib/admin";
 
 export default async function OnboardingPage() {
   const { supabase, user } = await getUser();
   if (!user) redirect("/login");
+  if (await isAdminUser(user.id)) redirect("/admin"); // admins don't take interviews
   const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).single();
 
   return (

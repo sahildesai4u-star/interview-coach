@@ -1,3 +1,4 @@
+import { isAdminUser } from "@/lib/admin";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
@@ -12,6 +13,7 @@ function colour(s: number) {
 export default async function CvStudio() {
   const { supabase, user } = await getUser();
   if (!user) redirect("/login?next=/cv");
+  if (await isAdminUser(user.id)) redirect("/admin");
 
   const [{ data: profile }, { data: checks }, { data: builds }, prices] = await Promise.all([
     supabase.from("profiles").select("cv_text, target_role, onboarded").eq("id", user.id).single(),
@@ -98,7 +100,7 @@ export default async function CvStudio() {
         <div className="card divide-y divide-line !p-0">
           <p className="px-5 py-3 text-sm font-semibold">Your CVs</p>
           {builds.map((b) => (
-            <Link key={b.id} href={`/cv/${b.id}`} className="flex items-center justify-between px-5 py-3 hover:bg-paper">
+            <Link key={b.id} href={`/cv/${b.id}`} className="flex items-center justify-between px-5 py-3 hover:bg-raised">
               <div>
                 <p className="text-sm font-medium">{b.target_role}</p>
                 <p className="text-xs text-muted">{new Date(b.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p>

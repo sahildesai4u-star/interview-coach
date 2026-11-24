@@ -1,0 +1,44 @@
+import { NextResponse } from "next/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { sendInviteEmail, siteOrigin } from "@/lib/invite-mail";
+import { REMIND_AFTER_DAYS } from "@/lib/config";
+
+export const maxDuration = 60;
+
+// Daily (vercel.json): one reminder to candidates who were emailed an invite REMIND_AFTER_DAYS+ days ago and haven't
+// started. Safe to call any time: it only ever sends one reminder per invite, and only to people already invited.
+export async function GET(request: Request) {
+  const secret = process.env.CRON_SECRET;
+  if (secret && request.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const admin = createAdminClient();
+  const cutoff = new Date(Date.now() - REMIND_AFTER_DAYS * 86400000).toISOString();
+  const { data: due } = await admin
+    .from("candidate_invites")
+    .select("id, token, email, org_role_id")
+    .eq("email_status", "sent")
+    .is("interview_id", null)
+    .is("reminded_at", null)
+    .lt("sent_at", cutoff)
+    .gt("expires_at", new Date().toISOString())
+    .limit(40);
+
+  const origin = siteOrigin(request);
+  let sent = 0;
+  for (const inv of due || []) {
+    // Mark first so a retry or a second call can never send twice.
+    const { data: claimed } = await admin.from("candidate_invites").update({ reminded_at: new Date().toISOString() }).eq("id", inv.id).is("reminded_at", null).select("id");
+    if (!claimed?.length || !inv.email) continue;
+    const { data: role } = await admin.from("org_roles").select("title, organizations(name)").eq("id", inv.org_role_id).single();
+    const orgName = (role?.organizations as unknown as { name: string } | null)?.name || "An employer";
+    const status = await sendInviteEmail({
+      email: inv.email,
+      org: orgName,
+      note: `for an online interview for the role of ${role?.title || "the role"} (reminder: your invitation is still open)`,
+      path: `/invite/${inv.token}`,
+      origin,
+    });
+    if (status === "sent") sent += 1;
+  }
+  return NextResponse.json({ checked: due?.length || 0, sent });
+}

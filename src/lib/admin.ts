@@ -2,14 +2,29 @@ import "server-only";
 import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+export type AdminLevel = "super" | "support";
+
 /** Returns the signed-in admin, or null if the user isn't an admin. */
 export async function requireAdmin() {
   const { user } = await getUser();
   if (!user) return null;
   const admin = createAdminClient();
-  const { data } = await admin.from("profiles").select("is_admin").eq("id", user.id).single();
+  const { data } = await admin.from("profiles").select("is_admin, admin_level").eq("id", user.id).single();
   if (!data?.is_admin) return null;
-  return { user, admin };
+  const level: AdminLevel = data.admin_level === "super" ? "super" : "support";
+  return { user, admin, level };
+}
+
+/** Super admins only: team, plans and quotas, feature switches. */
+export async function requireSuperAdmin() {
+  const ctx = await requireAdmin();
+  return ctx && ctx.level === "super" ? ctx : null;
+}
+
+/** True when the signed-in user is an admin (admins don't take interviews). */
+export async function isAdminUser(userId: string) {
+  const { data } = await createAdminClient().from("profiles").select("is_admin").eq("id", userId).maybeSingle();
+  return Boolean(data?.is_admin);
 }
 
 export async function logAdminAction(

@@ -7,7 +7,7 @@ export function TicketThread({ messages, viewer }: { messages: Msg[]; viewer: "u
         const mine = viewer === "admin" ? m.is_admin : !m.is_admin;
         return (
           <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-            <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${mine ? "bg-brand text-white" : "border border-line bg-white"}`}>
+            <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${mine ? "bg-brand-dark text-white" : "border border-line bg-deep"}`}>
               <p className={`mb-1 text-[11px] font-semibold ${mine ? "text-white/80" : "text-muted"}`}>
                 {m.is_admin ? "Support team" : "Customer"} · {new Date(m.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
               </p>

@@ -17,6 +17,7 @@ export default function VoiceInterview({
   language,
   questions,
   answeredIds,
+  sponsored = null,
 }: {
   interviewId: string;
   role: string;
@@ -24,6 +25,8 @@ export default function VoiceInterview({
   language: string;
   questions: Q[];
   answeredIds: string[];
+  /** Employer-invited interview: no re-dos, no coaching prompts, result goes to the employer. */
+  sponsored?: { orgName: string; doneUrl: string } | null;
 }) {
   const router = useRouter();
   const video = mode === "video";
@@ -46,9 +49,20 @@ export default function VoiceInterview({
   const trans = useRef<LiveTranscriber | null>(null);
   const metricsRef = useRef<Record<string, number>>({});
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const tabSwitches = useRef(0);
 
   const q = questions[index];
   const isLast = index === questions.length - 1;
+
+  // Sponsored interviews: count how often the candidate leaves the tab (shown to the employer as information only).
+  useEffect(() => {
+    if (!sponsored) return;
+    const onVis = () => {
+      if (document.visibilityState === "hidden") tabSwitches.current += 1;
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [sponsored]);
 
   useEffect(() => {
     setCanTranscribe(speechSupported());
@@ -153,7 +167,8 @@ export default function VoiceInterview({
         questionId: q.id,
         text,
         seconds: metricsRef.current.duration_s,
-        metrics: metricsRef.current,
+        metrics: sponsored ? undefined : metricsRef.current,
+        tabSwitches: sponsored ? tabSwitches.current : undefined,
       }),
     });
     if (!res.ok) {
@@ -169,7 +184,7 @@ export default function VoiceInterview({
         setPhase("review");
         return;
       }
-      router.push(`/results/${interviewId}`);
+      router.push(sponsored ? sponsored.doneUrl : `/results/${interviewId}`);
       return;
     }
     const next = index + 1;
@@ -183,8 +198,10 @@ export default function VoiceInterview({
     return (
       <div className="card mx-auto max-w-xl text-center">
         <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-brand/20 border-t-brand" />
-        <h2 className="text-lg font-semibold">Scoring your interview…</h2>
-        <p className="mt-1 text-sm text-muted">Reviewing your answers{video ? ", voice and body language" : " and voice"}. About 30–60 seconds.</p>
+        <h2 className="text-lg font-semibold">{sponsored ? "Submitting your interview…" : "Scoring your interview…"}</h2>
+        <p className="mt-1 text-sm text-muted">
+          {sponsored ? `Sending your answers to ${sponsored.orgName}. Please keep this page open, about 30–60 seconds.` : `Reviewing your answers${video ? ", voice and body language" : " and voice"}. About 30–60 seconds.`}
+        </p>
       </div>
     );
   }
@@ -192,7 +209,7 @@ export default function VoiceInterview({
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <div className="flex items-center justify-between text-sm text-muted">
-        <span>{video ? "Video" : "Audio"} interview · {role}</span>
+        <span>{video ? "Video" : "Audio"} interview · {role}{sponsored ? ` · ${sponsored.orgName}` : ""}</span>
         <span>Question {index + 1} of {questions.length}</span>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-line">
@@ -200,19 +217,19 @@ export default function VoiceInterview({
       </div>
 
       {video && (
-        <div className="relative overflow-hidden rounded-2xl bg-ink">
+        <div className="relative overflow-hidden rounded-2xl bg-black">
           <video ref={videoRef} muted playsInline className="aspect-[4/3] w-full -scale-x-100 object-cover" />
           {phase === "recording" && (
             <div className="absolute left-3 top-3 flex flex-wrap gap-1.5 text-xs font-semibold">
               <span className="rounded-full bg-red-600 px-2 py-0.5 text-white">● REC {mm}</span>
               {!live.face && <span className="rounded-full bg-amber-500 px-2 py-0.5 text-white">Move into frame</span>}
-              {live.face && !live.eyeContact && <span className="rounded-full bg-amber-500 px-2 py-0.5 text-white">Look at the camera</span>}
-              {!live.upright && <span className="rounded-full bg-amber-500 px-2 py-0.5 text-white">Sit up straight</span>}
+              {!sponsored && live.face && !live.eyeContact && <span className="rounded-full bg-amber-500 px-2 py-0.5 text-white">Look at the camera</span>}
+              {!sponsored && !live.upright && <span className="rounded-full bg-amber-500 px-2 py-0.5 text-white">Sit up straight</span>}
             </div>
           )}
           {phase === "setup" && (
             <div className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-white/80">
-              Your camera preview will appear here. Video is analysed on your phone and never uploaded.
+              {sponsored ? "Your camera preview will appear here. Video stays on your device and is never uploaded." : "Your camera preview will appear here. Video is analysed on your phone and never uploaded."}
             </div>
           )}
         </div>
@@ -227,7 +244,14 @@ export default function VoiceInterview({
               <li>The interviewer reads each question aloud — turn your volume up.</li>
               <li>Tap <b>Start answering</b>, speak naturally, then tap <b>Done</b>. Up to 3 minutes per answer.</li>
               {video && <li>Keep your phone at eye level, about an arm's length away, with your shoulders in view.</li>}
-              <li>{video ? "Your video and voice are" : "Your voice is"} analysed on this device — only your words and scores are saved.</li>
+              {sponsored ? (
+                <>
+                  <li>Once you save an answer you can&apos;t change it, just like a real interview.</li>
+                  <li>Only your words are sent to {sponsored.orgName}. {video ? "Your video and voice stay" : "Your voice stays"} on this device.</li>
+                </>
+              ) : (
+                <li>{video ? "Your video and voice are" : "Your voice is"} analysed on this device — only your words and scores are saved.</li>
+              )}
             </ul>
             {!canTranscribe && (
               <p className="rounded-xl bg-accent/10 p-3 text-sm">
@@ -280,8 +304,12 @@ export default function VoiceInterview({
                   </div>
                 )}
                 <div className="flex flex-wrap justify-between gap-3">
-                  <button className="btn-ghost" onClick={() => ask(index)}>↺ Re-record</button>
-                  <button className="btn-primary" onClick={submitAnswer}>{isLast ? "Finish & get my score" : "Save & next question"}</button>
+                  {(!sponsored || !(canTranscribe ? transcript : typed).trim()) && (
+                    <button className="btn-ghost" onClick={() => ask(index)}>↺ {sponsored ? "Try again" : "Re-record"}</button>
+                  )}
+                  <button className="btn-primary" onClick={submitAnswer}>
+                    {isLast ? (sponsored ? "Finish & submit" : "Finish & get my score") : "Save & next question"}
+                  </button>
                 </div>
               </div>
             )}

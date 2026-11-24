@@ -8,6 +8,7 @@ import { Price, PromoBanner } from "@/components/price";
 import type { PackId } from "@/lib/config";
 import type { CvSummary } from "@/lib/claude";
 import StartButton from "./start-button";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export default async function Dashboard() {
   const { supabase, user } = await getUser();
@@ -22,13 +23,47 @@ export default async function Dashboard() {
       .limit(20),
     getPrices(),
   ]);
-  if (!profile?.onboarded) redirect("/onboarding");
+  if (profile?.is_admin) redirect("/admin"); // admins manage the platform; they don't take interviews
+
+  // Interview invitations from employers, matched by the signed-in email.
+  const svc = createAdminClient();
+  const { data: invites } = user.email
+    ? await svc
+        .from("candidate_invites")
+        .select("token, expires_at, interview_id, org_roles(title, organizations(name))")
+        .eq("email", user.email.toLowerCase())
+        .gt("expires_at", new Date().toISOString())
+        .limit(10)
+    : { data: [] };
+  const doneIds = new Set(
+    ((await svc.from("interviews").select("id").in("id", (invites || []).map((i) => i.interview_id).filter(Boolean) as string[]).eq("status", "completed")).data || []).map((i) => i.id),
+  );
+  const openInvites = (invites || []).filter((i) => !i.interview_id || !doneIds.has(i.interview_id)) as unknown as {
+    token: string; expires_at: string; interview_id: string | null; org_roles: { title: string; organizations: { name: string } } | null;
+  }[];
+
+  if (!profile?.onboarded) {
+    if (openInvites.length) redirect(`/invite/${openInvites[0].token}`);
+    const { count: orgs } = await supabase.from("org_members").select("id", { count: "exact", head: true });
+    if ((orgs || 0) > 0) redirect("/employers");
+    redirect("/onboarding");
+  }
 
   const cv = profile.cv_summary as CvSummary | null;
 
   return (
     <div className="space-y-8">
       {prices.promo.active && <PromoBanner pct={prices.promo.pct} ends={formatEnds(prices.promo.endsAt)} />}
+      {openInvites.map((i) => (
+        <a key={i.token} href={`/invite/${i.token}`} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand/40 bg-brand-dark/15 p-4 transition hover:bg-brand-dark/25">
+          <div>
+            <p className="text-sm text-brand">Interview invitation</p>
+            <p className="font-semibold">{i.org_roles?.organizations?.name} · {i.org_roles?.title}</p>
+            <p className="text-xs text-muted">Valid until {new Date(i.expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}</p>
+          </div>
+          <span className="btn-primary">{i.interview_id ? "Continue" : "Open invitation"}</span>
+        </a>
+      ))}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Hi{profile.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""} 👋</h1>
@@ -121,7 +156,7 @@ export default async function Dashboard() {
               <Link
                 key={i.id}
                 href={i.status === "completed" ? `/results/${i.id}` : `/interview/${i.id}`}
-                className="flex items-center justify-between px-5 py-3 hover:bg-paper"
+                className="flex items-center justify-between px-5 py-3 hover:bg-raised"
               >
                 <div>
                   <p className="text-sm font-medium">{MODES[i.mode as InterviewMode].label} · {i.target_role}</p>

@@ -62,7 +62,7 @@ export default async function AdminOverview() {
         ) : (
           <div className="divide-y divide-line">
             {tickets.data.map((t) => (
-              <Link key={t.id} href={`/admin/tickets/${t.id}`} className="flex items-center justify-between gap-3 py-2.5 hover:bg-paper">
+              <Link key={t.id} href={`/admin/tickets/${t.id}`} className="flex items-center justify-between gap-3 py-2.5 hover:bg-raised">
                 <div>
                   <p className="text-sm font-medium">{t.unread_by_admin && <span className="mr-2 text-brand">●</span>}{t.subject}</p>
                   <p className="text-xs text-muted">{t.email}</p>

@@ -2,12 +2,14 @@ import { NextResponse } from "next/server";
 import { requireOrg, cleanQuestions } from "@/lib/employers";
 import { ORG_DEFAULT_THRESHOLD } from "@/lib/config";
 
-// Creates a job opening. lock=true also locks the question set (every candidate then gets these exact questions).
+// Creates a job opening with its question bank. lock=true also locks the bank.
 export async function POST(request: Request) {
   const g = await requireOrg();
   if (!g.ok) return g.response;
 
-  const body = (await request.json().catch(() => ({}))) as { title?: string; jd?: string; questions?: unknown; lock?: boolean };
+  const body = (await request.json().catch(() => ({}))) as {
+    title?: string; jd?: string; questions?: unknown; lock?: boolean; questionMode?: string; interviewMode?: string;
+  };
   const title = String(body.title || "").trim();
   const jd = String(body.jd || "").trim();
   if (!title || title.length > 150) return NextResponse.json({ error: "Add a job title (up to 150 characters)." }, { status: 400 });
@@ -22,7 +24,10 @@ export async function POST(request: Request) {
       title,
       jd_text: jd,
       questions: cleaned.questions,
+      areas: cleaned.areas,
       questions_locked: body.lock === true,
+      question_mode: body.questionMode === "fixed" ? "fixed" : "random",
+      interview_mode: body.interviewMode === "audio" ? "audio" : "video",
       threshold: ORG_DEFAULT_THRESHOLD,
       created_by: g.user.id,
     })

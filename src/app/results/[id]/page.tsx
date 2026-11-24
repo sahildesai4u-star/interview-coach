@@ -199,7 +199,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               {(Object.keys(PACKS) as PackId[]).map((pid) => (
-                <div key={pid} className="rounded-xl border border-line bg-white p-4">
+                <div key={pid} className="rounded-xl border border-line bg-deep p-4">
                   <p className="font-semibold">{PACKS[pid].label}</p>
                   <p className="text-sm"><b className="text-lg">₹{prices.packs[pid].price}</b> <span className="text-muted line-through">₹{prices.packs[pid].price + prices.packs[pid].save}</span> <span className="font-semibold text-emerald-600">Save ₹{prices.packs[pid].save}</span></p>
                   <PayButton body={{ pack: pid }} label="Get pack" className="btn-primary mt-3 w-full" />

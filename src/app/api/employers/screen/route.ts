@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireOrg, screensBlocked, type Org } from "@/lib/employers";
+import { isOn } from "@/lib/switches";
 import { extractCvText } from "@/lib/cv";
 import { screenCvAgainstJd } from "@/lib/claude";
 import { ORG_DAILY_SCREEN_CAP, ORG_MAX_CV_BYTES, ORG_SCREEN_BATCH } from "@/lib/config";
@@ -27,6 +28,7 @@ export async function POST(request: Request) {
 
   const g = await requireOrg(roleId);
   if (!g.ok) return g.response;
+  if (!(await isOn("employer_screening"))) return NextResponse.json({ error: "CV screening is paused for maintenance. Please try again later." }, { status: 503 });
   const { admin } = g;
   const role = g.role!;
   if (!role.jd_text) return NextResponse.json({ error: "This role has no job description to match against." }, { status: 400 });
@@ -127,6 +129,7 @@ export async function POST(request: Request) {
         summary: summary.slice(0, 500),
         missing_must_haves: (scored.missing_must_haves || []).slice(0, 8).map((s) => String(s).slice(0, 120)),
         status: "screened",
+        cv_text: text.slice(0, 20000), // kept for the CV follow-up questions in the interview
       });
       if (insErr) {
         console.error("Saving screen failed", insErr.message);
