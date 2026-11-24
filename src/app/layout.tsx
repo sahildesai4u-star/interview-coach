@@ -3,7 +3,7 @@ import "@fontsource-variable/inter";
 import Link from "next/link";
 import "./globals.css";
 import { APP_NAME } from "@/lib/config";
-import { getUser } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: `${APP_NAME} — AI mock interviews`,
@@ -11,7 +11,12 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { supabase, user } = await getUser();
+  // Header only: read the session from the cookie (no network call). Pages and APIs still verify the user properly.
+  const supabase = await createClient();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  const user = session?.user ?? null;
   const [{ data: me }, { count: unread }] = user
     ? await Promise.all([
         supabase.from("profiles").select("is_admin").eq("id", user.id).maybeSingle(),
