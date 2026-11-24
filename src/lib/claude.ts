@@ -382,7 +382,7 @@ export function buildResume(input: { cvText: string; targetRole: string; jobDesc
       "You are a senior CV writer for the Indian job market who writes ATS-friendly CVs. You rewrite the candidate's CV for their target role. STRICT RULES: never invent employers, titles, dates, degrees, certifications or numbers. Only use facts in the CV or the candidate's notes. Where a bullet would be stronger with a number the candidate didn't give, write the bullet without inventing it and add a suggestion to notes_for_candidate instead. Use strong action verbs, standard section names, plain text (no tables, icons or columns), and keywords from the target role and job description wherever they truthfully apply.",
     prompt: `Rewrite this CV as an ATS-friendly CV for the role: ${input.targetRole}.
 ${input.jobDescription ? `\nTailor it to this job description:\n<jd>\n${input.jobDescription.slice(0, 6000)}\n</jd>\n` : ""}${input.notes ? `\nCandidate's notes (facts they want included):\n<notes>\n${input.notes.slice(0, 2000)}\n</notes>\n` : ""}
-Keep it to what fits 1-2 pages: summary of 3-4 lines, 8-14 skills, 3-6 bullets per recent role (fewer for older roles), most recent first. Dates in "Mon YYYY" format; use "Present" for a current role.
+Keep it to what fits 1-2 pages: summary of 3-4 lines, 8-14 skills, 3-6 bullets per recent role (fewer for older roles), most recent first. Dates: use "Mon YYYY" only when the CV gives the month; if it gives only the year, write just the year (never guess a month). Use "Present" for a current role. If dates overlap or look inconsistent, keep them as given and mention it in notes_for_candidate.
 
 <cv>
 ${input.cvText.slice(0, 15000)}
