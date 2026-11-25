@@ -1,7 +1,7 @@
 # Backlog (agreed 24 Nov 2026)
 
 ## Wed 25 Nov 2026
-4. **Razorpay goes live.** Switch payments from test to live: turn off the free-unlock test mode (`DEV_FREE_UNLOCK`), confirm the live Razorpay keys are the ones in Vercel (Sahil enters keys himself), run one real low-value payment end to end, and confirm receipts and unlocks.
+4. ✅ **Done by Sahil on 25 Nov.** Razorpay goes live. Switch payments from test to live: turn off the free-unlock test mode (`DEV_FREE_UNLOCK`), confirm the live Razorpay keys are the ones in Vercel (Sahil enters keys himself), run one real low-value payment end to end, and confirm receipts and unlocks.
 
 ## On or after Sun 29 Nov 2026
 1. **Navigation after sign-in.** The For Candidates / For Employers / Pricing menus show only on the public homepage. Signed-in candidates, employers and admins see only their own navigation.
@@ -16,3 +16,5 @@
 11. **More employer detail for admins:** email, current plan, due date, expiry date (if cancelling).
 12. **Cancellation requests.** Employers raise cancellation as a ticket. They are charged in advance, so access runs to the end of the paid month. Admins can try retention before or after that date, then activate or deactivate.
 13. **Feature switches:** more employer options, grouped into Candidate side and Employer side.
+14. **Aptitude test and English (Versant-style) test for employers.** Employers can send candidates an aptitude test and a spoken-English test, alongside or instead of the AI interview. Use our own name for the English test: "Versant" is Pearson's trademark.
+15. **Free English test for candidates.** Each candidate gets 1 free English (Versant-style) test; more are paid. To confirm: 1 per account, or 1 per week like the ATS check?
