@@ -46,7 +46,7 @@ export default async function ComparePage({ params, searchParams }: { params: Pr
                 return (
                   <td key={s.id} className={cell}>
                     <div className="flex gap-3">
-                      <ScoreRing value={s.match_pct ?? 0} label="CV match" size={64} />
+                      {s.match_pct != null ? <ScoreRing value={s.match_pct} label="CV match" size={64} /> : <span className="chip">Direct invite</span>}
                       {r ? <ScoreRing value={r.overall_score} label="Interview" size={64} /> : <p className="self-center text-xs text-muted">Not interviewed</p>}
                     </div>
                   </td>

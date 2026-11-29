@@ -53,7 +53,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   }
   if (org.status !== "active") return <Message title="Interviews are paused" body={`${org.name} isn't running interviews right now. Please contact them.`} />;
 
-  const videoMode = role.interview_mode === "video";
+  const videoMode = (invite.mode || role.interview_mode) === "video";
   const signedIn = Boolean(user);
   const emailOk = signedIn && (user!.email || "").toLowerCase() === (invite.email || "").toLowerCase();
   const isAdmin = signedIn ? await isAdminUser(user!.id) : false;

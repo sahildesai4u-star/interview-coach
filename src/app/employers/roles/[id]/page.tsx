@@ -8,10 +8,12 @@ import QuestionsPanel from "./questions-panel";
 import Screening from "./screening";
 import Board from "./board";
 import InvitesList from "./invites-list";
+import DirectInvite from "./direct-invite";
 
 const TABS = [
   { id: "board", label: "Hiring board" },
   { id: "screen", label: "CVs" },
+  { id: "direct", label: "Invite by email" },
   { id: "invites", label: "Invitations" },
   { id: "questions", label: "Questions" },
   { id: "jd", label: "Job description" },
@@ -28,7 +30,7 @@ export default async function RolePage({ params, searchParams }: { params: Promi
   if (!roleRow) notFound();
   const role = roleRow as OrgRole;
 
-  const [{ data: orgRow }, { data: screenRows }, { data: reportRows }, { data: inviteRows }, screeningOn, invitesOn] = await Promise.all([
+  const [{ data: orgRow }, { data: screenRows }, { data: reportRows }, { data: inviteRows }, screeningOn, invitesOn, directOn] = await Promise.all([
     supabase.from("organizations").select("*").eq("id", role.org_id).maybeSingle(),
     supabase
       .from("cv_screens")
@@ -40,6 +42,7 @@ export default async function RolePage({ params, searchParams }: { params: Promi
     supabase.from("candidate_invites").select("id, token, cv_screen_id, email, email_status, sent_at, reminded_at, consent_at, interview_id, expires_at, created_at").eq("org_role_id", id).order("created_at", { ascending: false }),
     isOn("employer_screening"),
     isOn("employer_invites"),
+    isOn("employer_direct_invites"),
   ]);
   const org = orgRow as Org | null;
   if (!org) notFound();
@@ -112,6 +115,14 @@ export default async function RolePage({ params, searchParams }: { params: Promi
         <Board roleId={id} threshold={role.threshold} locked={role.questions_locked} canInvite={invitesOn && org.status === "active"} screens={screens} scores={scores} />
       )}
       {tab === "screen" && <Screening roleId={id} initialThreshold={role.threshold} screens={screens} canScreen={!blocked} blockedMessage={blockedMessage} />}
+      {tab === "direct" && (
+        <DirectInvite
+          roleId={id}
+          defaultMode={role.interview_mode}
+          canInvite={directOn && invitesOn && org.status === "active" && role.questions_locked}
+          blockedMessage={!directOn || !invitesOn ? "Invites are paused for maintenance. Please try again later." : org.status !== "active" ? inactiveOrgMessage(org) : "Lock the question bank first (Questions tab), so every candidate is measured the same way."}
+        />
+      )}
       {tab === "invites" && <InvitesList invites={inviteRows || []} names={names} />}
       {tab === "questions" && (
         <QuestionsPanel roleId={id} initial={role.questions} locked={role.questions_locked} questionMode={role.question_mode} interviewMode={role.interview_mode} />

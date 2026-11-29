@@ -32,6 +32,7 @@ export default async function Dashboard() {
         .from("candidate_invites")
         .select("token, expires_at, interview_id, org_roles(title, organizations(name))")
         .eq("email", user.email.toLowerCase())
+        .eq("direct", false)
         .gt("expires_at", new Date().toISOString())
         .limit(10)
     : { data: [] };

@@ -34,7 +34,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
 
   const body = (await request.json().catch(() => ({}))) as { consent?: boolean; noCamera?: boolean };
   if (body.consent !== true) return NextResponse.json({ error: "Please read and accept the notice to continue." }, { status: 400 });
-  const mode: "video" | "audio" = role.interview_mode === "audio" || body.noCamera ? "audio" : "video";
+  const mode: "video" | "audio" = (invite.mode || role.interview_mode) === "audio" || body.noCamera ? "audio" : "video";
 
   const admin = createAdminClient();
   // Claim the invite (stops a double click from starting two interviews or charging twice).

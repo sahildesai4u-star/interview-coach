@@ -42,7 +42,7 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
         <div className="space-y-6">
           <section className="card space-y-3">
             <div className="flex items-center gap-4">
-              <ScoreRing value={s.match_pct ?? 0} label="CV match" />
+              {s.match_pct != null && <ScoreRing value={s.match_pct} label="CV match" />}
               <div>
                 <h2 className="font-semibold">CV against the job description</h2>
                 <p className="text-sm text-muted">{s.summary}</p>

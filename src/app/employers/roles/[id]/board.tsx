@@ -149,7 +149,7 @@ export default function Board({
                           <Link href={`/employers/candidates/${s.id}`} className="min-w-0 flex-1">
                             <p className="truncate text-sm font-semibold hover:text-brand">{screenLabel(s)}</p>
                             <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                              <span className="chip" title="CV match">CV {s.match_pct ?? 0}%</span>
+                              <span className="chip" title={s.match_pct == null ? "Invited directly, CV not scored" : "CV match"}>{s.match_pct == null ? "Direct invite" : `CV ${s.match_pct}%`}</span>
                               {scores[s.id] !== undefined && <span className="chip !bg-brand-dark/25 !text-brand" title="Interview score">Int. {scores[s.id]}</span>}
                               {s.status === "started" && <span className="chip !bg-amber-50 !text-amber-700">In progress</span>}
                             </div>

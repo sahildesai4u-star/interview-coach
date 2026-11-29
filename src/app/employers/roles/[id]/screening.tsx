@@ -261,7 +261,7 @@ export default function Screening({
                       {s.candidate_email && <p className="text-xs text-muted">{s.candidate_email}</p>}
                     </td>
                     <td className="py-3 pr-3">
-                      <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${band(s.match_pct ?? 0)}`}>{s.match_pct ?? 0}%</span>
+                      <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${band(s.match_pct ?? 0)}`}>{s.match_pct == null ? "Direct" : `${s.match_pct}%`}</span>
                     </td>
                     <td className="py-3 pr-3 text-muted">{s.summary}</td>
                     <td className="py-3 pr-3">

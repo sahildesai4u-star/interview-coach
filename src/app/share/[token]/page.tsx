@@ -43,7 +43,7 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
         return (
           <section key={s.id} className="card space-y-4">
             <div className="flex flex-wrap items-center gap-4">
-              <ScoreRing value={s.match_pct ?? 0} label="CV match" size={64} />
+              {s.match_pct != null ? <ScoreRing value={s.match_pct} label="CV match" size={64} /> : <span className="chip">Direct invite</span>}
               <div>
                 <h2 className="font-serif text-2xl font-semibold">{screenLabel(s)}</h2>
                 <p className="text-sm text-muted">{s.summary}</p>

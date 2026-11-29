@@ -3,7 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { Question } from "@/lib/claude";
 
 export type InviteBundle = {
-  invite: { id: string; token: string; email: string | null; expires_at: string; consent_at: string | null; interview_id: string | null; cv_screen_id: string; org_role_id: string };
+  invite: { id: string; token: string; email: string | null; expires_at: string; consent_at: string | null; interview_id: string | null; cv_screen_id: string; org_role_id: string; mode: "audio" | "video" | null; direct: boolean };
   role: { id: string; title: string; org_id: string; interview_mode: "video" | "audio"; question_mode: "random" | "fixed"; questions: Question[]; jd_text: string | null; questions_locked: boolean };
   org: { id: string; name: string; status: string };
   screen: { id: string; cv_text: string | null; status: string; candidate_name: string | null };
@@ -16,7 +16,7 @@ export async function loadInvite(token: string): Promise<InviteBundle | null> {
   const admin = createAdminClient();
   const { data: invite } = await admin
     .from("candidate_invites")
-    .select("id, token, email, expires_at, consent_at, interview_id, cv_screen_id, org_role_id")
+    .select("id, token, email, expires_at, consent_at, interview_id, cv_screen_id, org_role_id, mode, direct")
     .eq("token", token)
     .maybeSingle();
   if (!invite) return null;
