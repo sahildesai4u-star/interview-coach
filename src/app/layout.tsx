@@ -32,6 +32,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     isAdmin: Boolean(me?.is_admin),
     isEmployer: !me?.is_admin && (orgCount || 0) > 0,
     unread: unread || 0,
+    // Google / Microsoft sign-ins have no password to change; only accounts with an email identity do.
+    canChangePassword: Array.isArray(user?.app_metadata?.providers) ? (user!.app_metadata.providers as string[]).includes("email") : user?.app_metadata?.provider === "email",
     initial: ((me?.full_name || user?.email || "?").trim()[0] || "?").toUpperCase(),
   };
 

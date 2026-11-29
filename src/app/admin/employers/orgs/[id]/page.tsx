@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
 import { ORG_PLANS, type OrgPlan } from "@/lib/config";
 import { OrgSettings, Members } from "./org-actions";
+import { billingState, fmtDate, isRecurring } from "@/lib/billing";
 
 // Read-only view of an employer workspace for support, plus plan and member management.
 export default async function OrgDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -29,6 +30,10 @@ export default async function OrgDetail({ params }: { params: Promise<{ id: stri
       ])
     : [{ data: [] }, { data: [] }];
   const plan = ORG_PLANS[org.plan as OrgPlan];
+  const { data: bill } = await admin.from("org_billing_admin").select("*").eq("org_id", id).maybeSingle();
+  const bstate = billingState(org, bill?.override_until);
+  const ownerProfile = (profiles || []).find((p) => p.id === ((members || []).find((m) => m.role === "owner") || (members || [])[0])?.user_id);
+  const pendingPlan = org.pending_plan ? ORG_PLANS[org.pending_plan as OrgPlan] : null;
 
   return (
     <div className="space-y-6">
@@ -45,6 +50,21 @@ export default async function OrgDetail({ params }: { params: Promise<{ id: stri
           <b>{org.used_screens}</b>/{org.included_screens} screens · <b>{org.used_interviews}</b>/{org.included_interviews} interviews · period from {new Date(org.period_start).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
         </p>
       </div>
+
+      <section className="card">
+        <h3 className="mb-4 font-semibold">Billing at a glance</h3>
+        <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+          <div><dt className="text-xs uppercase text-muted">Account email</dt><dd className="font-medium">{ownerProfile?.email || req?.email || "—"}</dd></div>
+          <div><dt className="text-xs uppercase text-muted">Current plan</dt><dd className="font-medium">{plan?.label}{plan && plan.priceInr > 0 && <span className="text-muted"> · ₹{(bill?.price_override_inr ?? plan.priceInr).toLocaleString("en-IN")}/{plan.period}{bill?.price_override_inr != null ? " (custom)" : ""}</span>}</dd></div>
+          <div><dt className="text-xs uppercase text-muted">{org.plan === "trial" ? "Trial ends" : "Next payment due"}</dt><dd className="font-medium">{fmtDate(org.period_end)}</dd></div>
+          <div><dt className="text-xs uppercase text-muted">Expiry (if cancelling)</dt><dd className={`font-medium ${org.cancel_at ? "text-red-600" : ""}`}>{org.cancel_at ? fmtDate(org.cancel_at) : "Not cancelling"}</dd></div>
+          <div><dt className="text-xs uppercase text-muted">Payment</dt><dd className="font-medium">{isRecurring(org.plan) && org.plan !== "trial" ? <>{org.payment_status}{bstate === "overdue" && <span className="text-red-600"> · blocked for new work</span>}{bstate === "overridden" && <span className="text-amber-700"> · override until {fmtDate(bill?.override_until)}</span>}</> : "n/a"}</dd></div>
+          <div><dt className="text-xs uppercase text-muted">Autopay</dt><dd className="font-medium">{org.autopay ? "On" : isRecurring(org.plan) && org.plan !== "trial" ? "Off, pays manually" : "n/a"}</dd></div>
+          <div><dt className="text-xs uppercase text-muted">Last paid</dt><dd className="font-medium">{fmtDate(org.last_paid_at)}</dd></div>
+          <div><dt className="text-xs uppercase text-muted">Plan change queued</dt><dd className="font-medium">{pendingPlan ? `${pendingPlan.label} from ${fmtDate(org.pending_effective)}` : "None"}</dd></div>
+        </dl>
+        <p className="mt-3 text-xs text-muted"><Link href="/admin/employers/plans" className="text-brand">Plan guide</Link>: what each plan includes, how billing, changes and cancellation work.</p>
+      </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="card">

@@ -11,10 +11,21 @@ export default async function AdminCustomers({ searchParams }: { searchParams: P
   const admin = createAdminClient();
   const term = q.trim().toLowerCase();
 
-  const { data: list } = term
-    ? await admin.from("profiles").select("id, email, full_name, target_role, created_at, blocked, is_admin, credits_audio, credits_video").or(`email.ilike.%${term.replace(/[%,()]/g, "")}%,full_name.ilike.%${term.replace(/[%,()]/g, "")}%`).limit(20)
-    : await admin.from("profiles").select("id, email, full_name, target_role, created_at, blocked, is_admin, credits_audio, credits_video").order("created_at", { ascending: false }).limit(30);
+  // Employer accounts live under Admin > Employers, not here.
+  const [{ data: memberRows }, { data: pendingRows }] = await Promise.all([
+    admin.from("org_members").select("user_id"),
+    admin.from("org_pending_members").select("email"),
+  ]);
+  const employerIds = new Set((memberRows || []).map((m) => m.user_id as string));
+  const employerEmails = new Set((pendingRows || []).map((m) => String(m.email).toLowerCase()));
+  const isEmployer = (p: { id: string; email: string | null }) => employerIds.has(p.id) || (p.email ? employerEmails.has(p.email.toLowerCase()) : false);
 
+  const { data: rawList } = term
+    ? await admin.from("profiles").select("id, email, full_name, target_role, created_at, blocked, is_admin, credits_audio, credits_video").or(`email.ilike.%${term.replace(/[%,()]/g, "")}%,full_name.ilike.%${term.replace(/[%,()]/g, "")}%`).limit(40)
+    : await admin.from("profiles").select("id, email, full_name, target_role, created_at, blocked, is_admin, credits_audio, credits_video").order("created_at", { ascending: false }).limit(60);
+
+  const list = (rawList || []).filter((p) => !isEmployer(p)).slice(0, 30);
+  const employerMatch = term ? (rawList || []).find((p) => isEmployer(p)) : undefined;
   const selected = term && list?.length === 1 ? list[0] : list?.find((p) => p.email?.toLowerCase() === term);
   const detail = selected
     ? await Promise.all([
@@ -38,6 +49,12 @@ export default async function AdminCustomers({ searchParams }: { searchParams: P
         </div>
         <CustomerActions mode="grant-only" defaultEmail={selected?.email || ""} />
       </div>
+
+      {employerMatch && !selected && (
+        <p className="rounded-xl border border-line bg-surface p-4 text-sm">
+          {employerMatch.email} is an employer account, so it isn&apos;t listed here. <Link href="/admin/employers/orgs" className="font-semibold text-brand">Find it under Employers → Organizations</Link>.
+        </p>
+      )}
 
       {selected && detail ? (
         <div className="card space-y-4">

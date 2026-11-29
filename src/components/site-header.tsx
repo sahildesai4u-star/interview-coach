@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BoardArt, CameraArt, ChatArt, CvArt, MicArt, ReportArt, ScreenArt, ShieldArt } from "@/components/art";
 
-type Who = { signedIn: boolean; isAdmin: boolean; isEmployer: boolean; unread: number; initial: string };
+type Who = { signedIn: boolean; isAdmin: boolean; isEmployer: boolean; unread: number; initial: string; canChangePassword: boolean };
 
 type Tile = { href: string; label: string; sub: string; Art: (p: { className?: string }) => React.ReactNode };
 type Menu = { id: string; label: string; heading: string; tiles: Tile[]; more: { href: string; label: string }[]; cta: { href: string; label: string } };
@@ -87,8 +87,14 @@ export default function SiteHeader({ who }: { who: Who }) {
     else closeTimer.current = setTimeout(() => setOpen(null), 160);
   };
 
-  const menu = MENUS.find((m) => m.id === open);
+  const menu = who.signedIn ? undefined : MENUS.find((m) => m.id === open);
   const home = who.isAdmin ? { href: "/admin", label: "Admin" } : who.isEmployer ? { href: "/employers", label: "Workspace" } : { href: "/dashboard", label: "Dashboard" };
+  // Signed-in people see only their own navigation. The For Candidates / For Employers / Pricing menus are for the public homepage.
+  const links = who.isAdmin
+    ? [{ href: "/admin", label: "Admin" }]
+    : who.isEmployer
+      ? [{ href: "/employers", label: "Workspace" }, { href: "/employers/billing", label: "Plan & usage" }]
+      : [{ href: "/dashboard", label: "Dashboard" }, { href: "/cv", label: "CV Studio" }, { href: "/pricing", label: "Pricing" }];
 
   return (
     <div ref={ref} className="sticky top-0 z-30 px-3 pt-3 print:hidden">
@@ -100,19 +106,27 @@ export default function SiteHeader({ who }: { who: Who }) {
           </Link>
 
           <div className="hidden items-center gap-0.5 md:flex" onMouseLeave={() => hover(null)}>
-            {MENUS.map((m) => (
-              <button
-                key={m.id}
-                aria-expanded={open === m.id}
-                aria-controls="mega-menu"
-                onMouseEnter={() => hover(m.id)}
-                onClick={() => setOpen(open === m.id ? null : m.id)}
-                className={`rounded-full px-4 py-2 text-sm font-medium transition ${open === m.id ? "bg-raised text-ink" : "text-ink/85 hover:bg-raised"}`}
-              >
-                {m.label}
-              </button>
-            ))}
-            <Link href="/pricing" className="rounded-full px-4 py-2 text-sm font-medium text-ink/85 hover:bg-raised">Pricing</Link>
+            {!who.signedIn ? (
+              <>
+                {MENUS.map((m) => (
+                  <button
+                    key={m.id}
+                    aria-expanded={open === m.id}
+                    aria-controls="mega-menu"
+                    onMouseEnter={() => hover(m.id)}
+                    onClick={() => setOpen(open === m.id ? null : m.id)}
+                    className={`rounded-full px-4 py-2 text-sm font-medium transition ${open === m.id ? "bg-raised text-ink" : "text-ink/85 hover:bg-raised"}`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+                <Link href="/pricing" className="rounded-full px-4 py-2 text-sm font-medium text-ink/85 hover:bg-raised">Pricing</Link>
+              </>
+            ) : (
+              links.map((l) => (
+                <Link key={l.href} href={l.href} className={`rounded-full px-4 py-2 text-sm font-medium transition ${pathname === l.href || pathname.startsWith(`${l.href}/`) ? "bg-raised text-ink" : "text-ink/85 hover:bg-raised"}`}>{l.label}</Link>
+              ))
+            )}
             <Link href="/support" className="relative rounded-full px-4 py-2 text-sm font-medium text-ink/85 hover:bg-raised">
               Support
               {who.unread > 0 && <span className="absolute right-2 top-1.5 h-2 w-2 rounded-full bg-brand" aria-label="New reply" />}
@@ -122,7 +136,6 @@ export default function SiteHeader({ who }: { who: Who }) {
           <div className="ml-auto flex items-center gap-2">
             {who.signedIn ? (
               <>
-                <Link href={home.href} className="btn-ghost hidden !py-1.5 sm:inline-flex">{home.label}</Link>
                 <div className="relative">
                   <button
                     onClick={() => setAccount((v) => !v)}
@@ -138,7 +151,7 @@ export default function SiteHeader({ who }: { who: Who }) {
                       {!who.isAdmin && !who.isEmployer && <Link href="/cv" className="block px-4 py-2 hover:bg-raised">CV Studio</Link>}
                       {who.isEmployer && <Link href="/employers/billing" className="block px-4 py-2 hover:bg-raised">Plan &amp; usage</Link>}
                       <Link href="/support" className="block px-4 py-2 hover:bg-raised">Help &amp; support</Link>
-                      <Link href="/auth/update-password" className="block px-4 py-2 hover:bg-raised">Change password</Link>
+                      {who.canChangePassword && <Link href="/auth/update-password" className="block px-4 py-2 hover:bg-raised">Change password</Link>}
                       <form action="/auth/signout" method="post" className="border-t border-line">
                         <button className="block w-full px-4 py-2 text-left text-muted hover:bg-raised hover:text-ink">Sign out</button>
                       </form>
@@ -204,20 +217,26 @@ export default function SiteHeader({ who }: { who: Who }) {
 
         {mobile && (
           <div className="absolute inset-x-0 top-full mt-2 space-y-4 rounded-3xl border border-line bg-surface p-4 shadow-2xl shadow-black/50 md:hidden">
-            {MENUS.map((m) => (
-              <div key={m.id}>
-                <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted">{m.label}</p>
-                {m.tiles.map((t) => (
-                  <Link key={t.label} href={t.href} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-raised">
-                    <span className="h-8 w-12 shrink-0"><t.Art /></span>
-                    <span className="text-sm">{t.label}</span>
-                  </Link>
-                ))}
-                <Link href={m.cta.href} className="mt-1 block rounded-xl px-2 py-2 text-sm font-semibold text-brand">{m.cta.label} →</Link>
+            {!who.signedIn ? (
+              MENUS.map((m) => (
+                <div key={m.id}>
+                  <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted">{m.label}</p>
+                  {m.tiles.map((t) => (
+                    <Link key={t.label} href={t.href} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-raised">
+                      <span className="h-8 w-12 shrink-0"><t.Art /></span>
+                      <span className="text-sm">{t.label}</span>
+                    </Link>
+                  ))}
+                  <Link href={m.cta.href} className="mt-1 block rounded-xl px-2 py-2 text-sm font-semibold text-brand">{m.cta.label} →</Link>
+                </div>
+              ))
+            ) : (
+              <div className="space-y-1">
+                {links.map((l) => <Link key={l.href} href={l.href} className="block rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-raised">{l.label}</Link>)}
               </div>
-            ))}
+            )}
             <div className="flex gap-2 border-t border-line pt-3 text-sm">
-              <Link href="/pricing" className="btn-ghost flex-1 !py-2">Pricing</Link>
+              {!who.signedIn && <Link href="/pricing" className="btn-ghost flex-1 !py-2">Pricing</Link>}
               <Link href="/support" className="btn-ghost flex-1 !py-2">Support</Link>
             </div>
           </div>

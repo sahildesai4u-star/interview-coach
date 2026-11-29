@@ -34,6 +34,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         { href: "/admin/employers", label: "Overview" },
         { href: "/admin/employers/requests", label: "Access requests", badge: requests.count || 0 },
         { href: "/admin/employers/orgs", label: "Organizations", badge: pendingOrgs.count || 0 },
+        { href: "/admin/employers/plans", label: "Plan guide" },
       ],
     },
     {

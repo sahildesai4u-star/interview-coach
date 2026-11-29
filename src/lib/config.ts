@@ -77,14 +77,21 @@ export const SHARE_LINK_DAYS = 7;
 
 /** Employer plans. Commercials are shown only to signed-in employers and admins, never on public pages. */
 export const ORG_PLANS = {
-  trial: { label: "Trial", priceInr: 0, period: "30 days", interviews: 10, screens: 100, overInterview: 0, overScreen: 0, selfServe: true },
-  starter: { label: "Starter", priceInr: 4999, period: "month", interviews: 100, screens: 1000, overInterview: 40, overScreen: 2, selfServe: true },
-  growth: { label: "Growth", priceInr: 11999, period: "month", interviews: 300, screens: 3000, overInterview: 40, overScreen: 2, selfServe: true },
-  payg: { label: "Pay as you go", priceInr: 2499, period: "one-off", interviews: 50, screens: 500, overInterview: 40, overScreen: 2, selfServe: true },
-  founding: { label: "Founding partner", priceInr: 5999, period: "month", interviews: 100, screens: 1000, overInterview: 30, overScreen: 2, selfServe: false },
-  enterprise: { label: "Enterprise", priceInr: 0, period: "custom", interviews: 0, screens: 0, overInterview: 0, overScreen: 0, selfServe: false },
+  trial: { label: "Trial", priceInr: 0, period: "30 days", interviews: 10, screens: 100, overInterview: 0, overScreen: 0, selfServe: true, seats: 1, bestFor: "Trying the product on one real opening. Stops when the 30 days or the screens run out." },
+  starter: { label: "Starter", priceInr: 4999, period: "month", interviews: 100, screens: 1000, overInterview: 40, overScreen: 2, selfServe: true, seats: 1, bestFor: "A single recruiter or founder hiring regularly." },
+  growth: { label: "Growth", priceInr: 11999, period: "month", interviews: 300, screens: 3000, overInterview: 40, overScreen: 2, selfServe: true, seats: 5, bestFor: "A small HR team hiring across several openings at once." },
+  payg: { label: "Pay as you go", priceInr: 2499, period: "one-off", interviews: 50, screens: 500, overInterview: 40, overScreen: 2, selfServe: true, seats: 1, bestFor: "A one-off hiring drive. No monthly commitment, no autopay." },
+  founding: { label: "Founding partner", priceInr: 5999, period: "month", interviews: 100, screens: 1000, overInterview: 30, overScreen: 2, selfServe: false, seats: 5, bestFor: "Early customers we work with closely. Set by an admin only; discounted rate in return for feedback." },
+  enterprise: { label: "Enterprise", priceInr: 0, period: "custom", interviews: 0, screens: 0, overInterview: 0, overScreen: 0, selfServe: false, seats: 25, bestFor: "Large teams that need custom volumes, SSO or invoicing. Price and allowance agreed per customer." },
 } as const;
 export type OrgPlan = keyof typeof ORG_PLANS;
+
+/** Employer logins (owner + recruiters) allowed per plan. An admin can raise it for one workspace. */
+export const SEATS_NOTE = "Trial, Starter and Pay as you go are single-user; Growth, Founding partner and Enterprise allow several HR logins.";
+/** GST added on top of employer plan prices when charging (set ORG_GST_PERCENT in Vercel; 0 if not registered). */
+export const ORG_GST_PERCENT = Number(process.env.ORG_GST_PERCENT ?? 18);
+/** Days after the billing date before an unpaid workspace is paused for new work. */
+export const BILLING_GRACE_DAYS = 3;
 
 /** Feature switches an admin can turn off without a deploy (stored in app_settings as "switches"). */
 export const FEATURE_SWITCHES = {

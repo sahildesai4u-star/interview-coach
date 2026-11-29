@@ -21,14 +21,15 @@ export default async function AdminOverview() {
   const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString();
   const head = { count: "exact" as const, head: true };
 
-  const [users, usersToday, ivAll, ivToday, ivDone, ivAudio, ivVideo, unpaidDone, openTickets, payments, tickets] = await Promise.all([
+  const [users, usersToday, employerAccounts, ivAll, ivToday, ivDone, ivAudio, ivVideo, unpaidDone, openTickets, payments, tickets] = await Promise.all([
     admin.from("profiles").select("id", head),
     admin.from("profiles").select("id", head).gte("created_at", dayAgo),
-    admin.from("interviews").select("id", head),
-    admin.from("interviews").select("id", head).gte("created_at", dayAgo),
-    admin.from("interviews").select("id", head).eq("status", "completed"),
-    admin.from("interviews").select("id", head).eq("mode", "audio"),
-    admin.from("interviews").select("id", head).eq("mode", "video"),
+    admin.from("org_members").select("id", head),
+    admin.from("interviews").select("id", head).is("org_id", null),
+    admin.from("interviews").select("id", head).gte("created_at", dayAgo).is("org_id", null),
+    admin.from("interviews").select("id", head).eq("status", "completed").is("org_id", null),
+    admin.from("interviews").select("id", head).eq("mode", "audio").is("org_id", null),
+    admin.from("interviews").select("id", head).eq("mode", "video").is("org_id", null),
     admin.from("interviews").select("id", head).eq("status", "completed").gt("price_inr", 0).eq("paid", false),
     admin.from("support_tickets").select("id", head).neq("status", "resolved"),
     admin.from("payments").select("amount_inr, created_at").eq("status", "paid"),
@@ -42,7 +43,7 @@ export default async function AdminOverview() {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label="Customers" value={users.count ?? 0} sub={`+${usersToday.count ?? 0} today`} />
+        <Stat label="Customers" value={Math.max(0, (users.count ?? 0) - (employerAccounts.count ?? 0))} sub={`+${usersToday.count ?? 0} today`} />
         <Stat label="Interviews" value={ivAll.count ?? 0} sub={`${ivToday.count ?? 0} today · ${ivDone.count ?? 0} finished`} />
         <Stat label="Revenue (all time)" value={`₹${revenue}`} sub={`₹${revenueWeek} last 7 days · ${paid.length} payments`} />
         <Stat label="Open tickets" value={openTickets.count ?? 0} />

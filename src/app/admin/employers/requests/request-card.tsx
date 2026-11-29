@@ -74,6 +74,7 @@ export default function RequestCard({ r, isSuper }: { r: Req; isSuper: boolean }
           <button className="btn-primary" disabled={!isSuper || busy !== ""} onClick={() => call("POST", { plan }, "approve")} title={!isSuper ? "Super admins only" : undefined}>
             {busy === "approve" ? "Creating…" : "Approve & create workspace"}
           </button>
+          <Link href="/admin/employers/plans" className="text-sm text-brand" target="_blank">Plan guide ↗</Link>
         </div>
       )}
       {msg && <p className="text-sm text-emerald-700">{msg}</p>}
