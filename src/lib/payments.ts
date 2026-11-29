@@ -7,7 +7,9 @@ export async function fulfil(
   admin: ReturnType<typeof createAdminClient>,
   { userId, purpose, interviewId, cvBuildId = null }: { userId: string; purpose: string; interviewId: string | null; cvBuildId?: string | null },
 ) {
-  if (purpose === "ats_check") {
+  if (purpose === "english_test") {
+    await admin.rpc("add_english_credit", { p_user: userId, p_n: 1 });
+  } else if (purpose === "ats_check") {
     await admin.rpc("add_ats_credit", { p_user: userId, p_n: 1 });
   } else if (purpose === "cv_build" && cvBuildId) {
     await admin.from("cv_builds").update({ paid: true }).eq("id", cvBuildId).eq("user_id", userId);

@@ -1,0 +1,52 @@
+import { NextResponse } from "next/server";
+import { getUser } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { scoreEnglish } from "@/lib/assessments/english-score";
+import { scoreAptitude } from "@/lib/assessments/aptitude-bank";
+import type { EnglishItem } from "@/lib/assessments/english-content";
+
+export const maxDuration = 60;
+
+// Scores a finished test. [id] is the secret token from the test link. A test can be submitted once.
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id: token } = await params;
+  const { user } = await getUser();
+  if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
+  if (!/^[0-9a-f]{64}$/.test(token)) return NextResponse.json({ error: "This link isn't valid." }, { status: 404 });
+
+  const admin = createAdminClient();
+  const { data: a } = await admin.from("assessments").select("id, kind, source, user_id, status, items, expires_at, started_at").eq("token", token).maybeSingle();
+  if (!a || a.user_id !== user.id) return NextResponse.json({ error: "This test isn't yours." }, { status: 403 });
+  if (a.status === "completed") return NextResponse.json({ error: "This test was already submitted." }, { status: 409 });
+  if (a.status !== "in_progress") return NextResponse.json({ error: "Start the test first." }, { status: 409 });
+
+  const body = (await request.json().catch(() => ({}))) as { answers?: Record<string, unknown> };
+  const raw = body.answers && typeof body.answers === "object" ? body.answers : {};
+
+  // Claim it first so a double submit can't score (and spend AI tokens) twice.
+  const { data: claimed } = await admin.from("assessments").update({ status: "completed", completed_at: new Date().toISOString() }).eq("id", a.id).eq("status", "in_progress").select("id");
+  if (!claimed?.length) return NextResponse.json({ error: "This test was already submitted." }, { status: 409 });
+
+  try {
+    let result;
+    let stored: Record<string, unknown>;
+    if (a.kind === "english") {
+      const answers: Record<string, string> = {};
+      for (const [k, v] of Object.entries(raw)) answers[k] = String(v ?? "").slice(0, 2500);
+      result = await scoreEnglish(a.items as EnglishItem[], answers);
+      stored = answers;
+    } else {
+      const answers: Record<string, number | null> = {};
+      for (const [k, v] of Object.entries(raw)) answers[k] = typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 3 ? v : null;
+      result = scoreAptitude(a.items as string[], answers);
+      stored = answers;
+    }
+    await admin.from("assessments").update({ answers: stored, result, score: result.overall }).eq("id", a.id);
+    return NextResponse.json({ ok: true, source: a.source, result: a.source === "self" ? result : null });
+  } catch (e) {
+    console.error("Scoring failed", (e as Error).message);
+    // Put it back so the person can submit again; nothing is lost on their side.
+    await admin.from("assessments").update({ status: "in_progress", completed_at: null }).eq("id", a.id);
+    return NextResponse.json({ error: "We couldn't score your test just now. Please press Submit again." }, { status: 502 });
+  }
+}

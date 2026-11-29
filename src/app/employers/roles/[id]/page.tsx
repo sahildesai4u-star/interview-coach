@@ -4,16 +4,19 @@ import { getUser } from "@/lib/supabase/server";
 import { inactiveOrgMessage, screensBlocked, type Org, type OrgRole } from "@/lib/employers";
 import type { BoardScreen } from "@/lib/employers-shared";
 import { isOn } from "@/lib/switches";
+import { createAdminClient } from "@/lib/supabase/admin";
 import QuestionsPanel from "./questions-panel";
 import Screening from "./screening";
 import Board from "./board";
 import InvitesList from "./invites-list";
 import DirectInvite from "./direct-invite";
+import TestsPanel from "./tests-panel";
 
 const TABS = [
   { id: "board", label: "Hiring board" },
   { id: "screen", label: "CVs" },
   { id: "direct", label: "Invite by email" },
+  { id: "tests", label: "Tests" },
   { id: "invites", label: "Invitations" },
   { id: "questions", label: "Questions" },
   { id: "jd", label: "Job description" },
@@ -30,7 +33,7 @@ export default async function RolePage({ params, searchParams }: { params: Promi
   if (!roleRow) notFound();
   const role = roleRow as OrgRole;
 
-  const [{ data: orgRow }, { data: screenRows }, { data: reportRows }, { data: inviteRows }, screeningOn, invitesOn, directOn] = await Promise.all([
+  const [{ data: orgRow }, { data: screenRows }, { data: reportRows }, { data: inviteRows }, screeningOn, invitesOn, directOn, englishOn, aptitudeOn, { data: testRows }] = await Promise.all([
     supabase.from("organizations").select("*").eq("id", role.org_id).maybeSingle(),
     supabase
       .from("cv_screens")
@@ -43,6 +46,9 @@ export default async function RolePage({ params, searchParams }: { params: Promi
     isOn("employer_screening"),
     isOn("employer_invites"),
     isOn("employer_direct_invites"),
+    isOn("employer_english"),
+    isOn("employer_aptitude"),
+    createAdminClient().from("assessments").select("id, token, kind, cv_screen_id, email, candidate_name, status, score, result, created_at, completed_at, expires_at").eq("org_role_id", id).eq("source", "employer").order("created_at", { ascending: false }),
   ]);
   const org = orgRow as Org | null;
   if (!org) notFound();
@@ -121,6 +127,15 @@ export default async function RolePage({ params, searchParams }: { params: Promi
           defaultMode={role.interview_mode}
           canInvite={directOn && invitesOn && org.status === "active" && role.questions_locked}
           blockedMessage={!directOn || !invitesOn ? "Invites are paused for maintenance. Please try again later." : org.status !== "active" ? inactiveOrgMessage(org) : "Lock the question bank first (Questions tab), so every candidate is measured the same way."}
+        />
+      )}
+      {tab === "tests" && (
+        <TestsPanel
+          roleId={id}
+          englishOn={englishOn && org.status === "active"}
+          aptitudeOn={aptitudeOn && org.status === "active"}
+          candidates={screens.map((s) => ({ id: s.id, name: s.candidate_name || s.candidate_email || "Candidate", email: s.candidate_email }))}
+          tests={testRows || []}
         />
       )}
       {tab === "invites" && <InvitesList invites={inviteRows || []} names={names} />}

@@ -120,3 +120,10 @@ export const FEATURE_SWITCHES = {
   employer_plan_requests: { side: "employer", label: "Plan change and cancellation", hint: "Employers can change plan or cancel from Plan & usage (each raises a ticket)." },
 } as const;
 export type SwitchId = keyof typeof FEATURE_SWITCHES;
+
+/** Spoken English test: one free per candidate account (in total), every extra attempt is bought one at a time. */
+export const ENGLISH_TEST_PRICE = 49;
+/** How long an employer's test link stays valid. */
+export const ASSESSMENT_DAYS = 14;
+/** Abuse guard: tests one organization can send in a rolling 24 hours. */
+export const ORG_DAILY_TEST_CAP = 200;
