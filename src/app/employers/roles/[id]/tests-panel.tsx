@@ -18,6 +18,7 @@ export default function TestsPanel({ roleId, candidates, tests, englishOn, aptit
   const [out, setOut] = useState<{ name: string; status: string; message?: string; link?: string }[]>([]);
   const [open, setOpen] = useState("");
   const [copied, setCopied] = useState("");
+  const [typed, setTyped] = useState("");
 
   const sentFor = new Set(tests.filter((t) => t.kind === kind && (t.status === "completed" || new Date(t.expires_at) > new Date())).map((t) => t.cv_screen_id));
   const eligible = candidates.filter((c) => c.email && !sentFor.has(c.id));
@@ -34,12 +35,22 @@ export default function TestsPanel({ roleId, candidates, tests, englishOn, aptit
     setBusy(true);
     setError("");
     setOut([]);
-    const res = await fetch("/api/employers/assessments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ roleId, kind, screenIds: [...picked] }) });
+    // Lines like "Priya Shah, priya@example.com" or just "priya@example.com".
+    const people = typed
+      .split(/\n|;/)
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .map((l) => {
+        const m = l.match(/[^\s,<>]+@[^\s,<>]+/);
+        return { email: m ? m[0] : l, name: m ? l.replace(m[0], "").replace(/[<>,]/g, " ").trim() : "" };
+      });
+    const res = await fetch("/api/employers/assessments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ roleId, kind, screenIds: [...picked], people }) });
     const json = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) return setError(json.error || "Something went wrong. Please try again.");
     setOut(json.results || []);
     setPicked(new Set());
+    setTyped("");
     router.refresh();
   }
 
@@ -65,13 +76,10 @@ export default function TestsPanel({ roleId, candidates, tests, englishOn, aptit
         </div>
         <p className="text-xs text-muted">{kind === "english" ? "About 8 minutes. Read aloud, listen and repeat, two spoken answers. Scored out of 100." : "20 minutes, 15 questions: numerical, logical and verbal reasoning. Scored out of 100."}</p>
 
-        {!candidates.length ? (
-          <p className="text-sm text-muted">No candidates in this role yet. Screen CVs or invite someone directly first.</p>
-        ) : !eligible.length ? (
-          <p className="text-sm text-muted">Everyone with an email address already has this test.</p>
-        ) : (
+        {candidates.length > 0 && (eligible.length > 0 ? (
           <>
             <div className="flex items-center gap-3 text-sm">
+              <span className="font-medium">From this role</span>
               <button type="button" className="text-brand" onClick={() => setPicked(new Set(eligible.map((c) => c.id)))}>Select all ({eligible.length})</button>
               <button type="button" className="text-muted" onClick={() => setPicked(new Set())}>Clear</button>
             </div>
@@ -86,9 +94,16 @@ export default function TestsPanel({ roleId, candidates, tests, englishOn, aptit
                 </li>
               ))}
             </ul>
-            <button className="btn-primary" disabled={busy || !picked.size || !enabled} onClick={send}>{busy ? "Sending…" : `Send to ${picked.size || "…"} candidate${picked.size === 1 ? "" : "s"}`}</button>
           </>
-        )}
+        ) : (
+          <p className="text-sm text-muted">Everyone in this role with an email address already has this test.</p>
+        ))}
+        <div>
+          <label className="label" htmlFor="tp-emails">Or send to any email address</label>
+          <textarea id="tp-emails" className="input min-h-[5rem]" placeholder={"priya@example.com\nArjun Mehta, arjun@example.com"} value={typed} onChange={(e) => setTyped(e.target.value)} />
+          <p className="mt-1 text-xs text-muted">One person per line, name optional. They don&apos;t need an Interviewly account or a CV in this role.</p>
+        </div>
+        <button className="btn-primary" disabled={busy || !enabled || (!picked.size && !typed.trim())} onClick={send}>{busy ? "Sending…" : "Send test"}</button>
         {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
         {out.length > 0 && (
           <ul className="space-y-1 text-sm">

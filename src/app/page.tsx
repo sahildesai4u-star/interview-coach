@@ -5,6 +5,8 @@ import { Price, PromoBanner } from "@/components/price";
 import { BoardArt, CameraArt, ChatArt, CvArt, MicArt, ReportArt, ScreenArt, ShieldArt } from "@/components/art";
 import EmployerRequestForm from "@/components/employer-request-form";
 import { isOn } from "@/lib/switches";
+import { serverTranscribeEnabled } from "@/lib/transcribe";
+import { ATS_FREE_PER_MONTH } from "@/lib/config";
 
 function Toggle({ employers }: { employers: boolean }) {
   const tab = (on: boolean) => `rounded-full px-5 py-2 text-sm font-semibold transition ${on ? "bg-ink text-deep" : "text-muted hover:text-ink"}`;
@@ -104,6 +106,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
 
 async function CandidatesHome() {
   const prices = await getPrices();
+  const fallback = serverTranscribeEnabled();
   const steps = [
     { t: "Upload your CV", d: "Add your latest CV and the role you're aiming for." },
     { t: "Take the interview", d: "An AI interviewer asks the questions real hiring managers ask for your role." },
@@ -135,6 +138,16 @@ async function CandidatesHome() {
         </div>
       </section>
 
+      <Link href="/login?next=/tests" className="group grid items-center gap-6 rounded-[32px] border border-line bg-surface p-6 transition hover:border-brand/40 sm:grid-cols-[160px_1fr_auto] sm:p-8">
+        <div className="mx-auto aspect-[3/2] w-40"><MicArt /></div>
+        <div>
+          <p className="text-sm text-brand">New · Spoken English test</p>
+          <h2 className="mt-1 font-serif text-2xl font-semibold">How good is your spoken English? Find out in 8 minutes.</h2>
+          <p className="mt-1 text-sm text-muted">Read aloud, repeat what you hear and answer two short questions. Get a score out of 100 and feedback. Your first test is free, and a retake is ₹{prices.englishTest.price}.</p>
+        </div>
+        <span className="btn-primary group-hover:opacity-90">Take the free test</span>
+      </Link>
+
       <section id="how" className="grid gap-4 sm:grid-cols-3">
         {steps.map((s, i) => (
           <div key={s.t} className="card">
@@ -153,7 +166,7 @@ async function CandidatesHome() {
               <li key={f} className="flex items-center gap-2 text-sm"><span className="text-brand">✓</span> {f}</li>
             ))}
           </ul>
-          <p className="mt-5 text-xs text-muted">🔒 Your audio and video never leave your phone. Only your words and scores are saved.</p>
+          <p className="mt-5 text-xs text-muted">{fallback ? "🔒 Your video stays on your phone. If live captions fail, one answer's audio may be turned into text and then discarded. Only your words and scores are saved." : "🔒 Your audio and video never leave your phone. Only your words and scores are saved."}</p>
         </div>
         <div className="mx-auto w-full max-w-md"><ReportArt /></div>
       </section>
@@ -174,7 +187,7 @@ async function CandidatesHome() {
           })}
         </div>
         <p className="text-center text-sm text-muted">
-          See your overall score free. Practising a lot?{" "}
+          See your overall score free. CV Studio gives you {ATS_FREE_PER_MONTH} free ATS check a month (₹{prices.atsCheck.price} for each extra). Practising a lot?{" "}
           {(Object.keys(PACKS) as PackId[]).map((id, i) => (
             <span key={id}>{i > 0 && " · "}<b className="text-ink">{PACKS[id].label} for ₹{prices.packs[id].price}</b></span>
           ))}
@@ -197,6 +210,8 @@ async function EmployersHome() {
   const features = [
     { id: "screening", Art: ScreenArt, t: "Screen every CV in minutes", d: "Upload 20, 50 or 500 CVs. Each is matched to your job description with a one-line reason and the must-haves it's missing." },
     { id: "interviews", Art: CameraArt, t: "AI interviews that are hard to game", d: "Each role gets a bank of 18 questions across 6 skill areas. Every candidate gets a different mix that still covers every area, plus questions about their own CV." },
+    { id: "tests", Art: ShieldArt, t: "Aptitude and spoken English tests", d: "Send a short aptitude test or a spoken English test to any candidate by email. Each gets a personal link, and you see scores per section." },
+    { id: "invite", Art: CvArt, t: "Invite anyone by email", d: "Already have a candidate? Type their name and email, add their CV and choose audio or video. No screening step, and the candidate pays nothing." },
     { id: "board", Art: BoardArt, t: "A hiring board your team decides on", d: "Move candidates from screened to interviewed to shortlisted. Add notes and ratings, and compare finalists side by side." },
     { id: "reports", Art: ReportArt, t: "Reports you can share", d: "Scores per skill area with the candidate's own answers, and a read-only link for hiring managers that expires." },
   ];
@@ -206,7 +221,7 @@ async function EmployersHome() {
     ["Consent first", "Candidates see who is hiring and that AI reviews their interview, and agree before they start."],
     ["Same yardstick", "Every interview covers the same skill areas, so scores stay comparable even when the questions differ."],
   ];
-  const steps = ["Paste the job description", "Upload CVs and get a ranked list", "Invite your shortlist to an AI interview", "Compare, shortlist and decide"];
+  const steps = ["Paste the job description", "Upload CVs and get a ranked list", "Invite your shortlist, or anyone by email, to an interview or test", "Compare, shortlist and decide"];
 
   return (
     <>
@@ -266,7 +281,7 @@ async function EmployersHome() {
           <p className="mt-3 text-muted">Tell us a little about your hiring. We&apos;ll set up your workspace, usually within one working day, and share plans that fit your volume.</p>
           <ul className="mt-5 space-y-2 text-sm">
             <li><span className="text-brand">✓</span> Free trial with 100 CV screens and 10 interviews</li>
-            <li><span className="text-brand">✓</span> Unlimited recruiters on your workspace</li>
+            <li><span className="text-brand">✓</span> Add HR colleagues to your workspace (logins depend on your plan)</li>
             <li><span className="text-brand">✓</span> Built for bulk hiring in India</li>
           </ul>
         </div>

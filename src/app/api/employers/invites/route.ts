@@ -84,7 +84,7 @@ export async function POST(request: Request) {
       name,
       status: mail,
       link: `${origin}${path}`,
-      message: mail === "link_only" ? "Already has an Interviewly account: they'll see it when they sign in. You can also send them the link." : mail === "failed" ? "Email didn't send. Copy the link and send it yourself." : undefined,
+      message: mail === "link_only" ? "They already have an account: the invitation waits on their dashboard when they sign in. You can also send them the link." : mail === "failed" ? "Email didn't send. Copy the link and send it yourself." : undefined,
     });
   }
 

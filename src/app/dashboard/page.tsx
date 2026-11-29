@@ -32,7 +32,6 @@ export default async function Dashboard() {
         .from("candidate_invites")
         .select("token, expires_at, interview_id, org_roles(title, organizations(name))")
         .eq("email", user.email.toLowerCase())
-        .eq("direct", false)
         .gt("expires_at", new Date().toISOString())
         .limit(10)
     : { data: [] };
@@ -43,8 +42,17 @@ export default async function Dashboard() {
     token: string; expires_at: string; interview_id: string | null; org_roles: { title: string; organizations: { name: string } } | null;
   }[];
 
+  // Tests an employer sent to this email (open and not expired).
+  const { data: openTests } = user.email
+    ? await svc.from("assessments").select("token, kind, org_id, expires_at").eq("source", "employer").eq("email", user.email.toLowerCase()).neq("status", "completed").gt("expires_at", new Date().toISOString()).limit(5)
+    : { data: [] };
+  const testOrgIds = [...new Set((openTests || []).map((t) => t.org_id).filter(Boolean) as string[])];
+  const { data: testOrgs } = testOrgIds.length ? await svc.from("organizations").select("id, name").in("id", testOrgIds) : { data: [] };
+  const orgName = (id: string | null) => (testOrgs || []).find((o) => o.id === id)?.name || "An employer";
+
   if (!profile?.onboarded) {
     if (openInvites.length) redirect(`/invite/${openInvites[0].token}`);
+    if (openTests?.length) redirect(`/test/${openTests[0].token}`);
     const { count: orgs } = await supabase.from("org_members").select("id", { count: "exact", head: true });
     if ((orgs || 0) > 0) redirect("/employers");
     redirect("/onboarding");
@@ -55,6 +63,15 @@ export default async function Dashboard() {
   return (
     <div className="space-y-8">
       {prices.promo.active && <PromoBanner pct={prices.promo.pct} ends={formatEnds(prices.promo.endsAt)} />}
+      {(openTests || []).map((t) => (
+        <a key={t.token} href={`/test/${t.token}`} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand/40 bg-brand-dark/15 p-4 transition hover:bg-brand-dark/25">
+          <div>
+            <p className="font-semibold">{orgName(t.org_id)} sent you a {t.kind === "english" ? "spoken English" : "aptitude"} test</p>
+            <p className="text-sm text-muted">Free for you. Valid until {new Date(t.expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}.</p>
+          </div>
+          <span className="btn-primary">Start the test</span>
+        </a>
+      ))}
       {openInvites.map((i) => (
         <a key={i.token} href={`/invite/${i.token}`} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand/40 bg-brand-dark/15 p-4 transition hover:bg-brand-dark/25">
           <div>

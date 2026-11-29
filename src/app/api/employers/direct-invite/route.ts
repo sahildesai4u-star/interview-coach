@@ -112,6 +112,6 @@ export async function POST(request: Request) {
     ok: true,
     status: mail,
     link: `${origin}${link}`,
-    message: mail === "sent" ? `Invitation emailed to ${email}.` : mail === "link_only" ? "They already have an Interviewly account. Send them the link below." : "The email didn't send. Copy the link below and send it yourself.",
+    message: mail === "sent" ? `Invitation emailed to ${email}.` : mail === "link_only" ? "They already have an account: the invitation waits on their dashboard when they sign in. You can also send them the link below." : "The email didn't send. Copy the link below and send it yourself.",
   });
 }

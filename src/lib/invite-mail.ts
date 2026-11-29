@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { emailConfigured, sendEmail } from "@/lib/email";
 
 export type MailStatus = "sent" | "link_only" | "failed";
 
@@ -10,6 +11,17 @@ export type MailStatus = "sent" | "link_only" | "failed";
  * "link_only", they see the invitation on their dashboard, and the recruiter can copy the link.
  */
 export async function sendInviteEmail(input: { email: string; org: string; note: string; path: string; origin: string }): Promise<MailStatus> {
+  // With a transactional email key (Brevo) the invitation reaches anyone, whether or not they already have an account:
+  // the link opens the invitation and asks them to sign in or create a free account with that same address.
+  if (emailConfigured()) {
+    const link = `${input.origin}${input.path}`;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+    const text = `${input.org} has invited you ${input.note}.\n\nOpen your invitation:\n${link}\n\nSign in, or create a free account, with this same email address. You don't need to upload anything.\n\nTeam Interviewly`;
+    const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:auto;color:#1b1b1b;line-height:1.55"><p><b>${esc(input.org)}</b> has invited you ${esc(input.note)}.</p><p><a href="${link}" style="display:inline-block;background:#c6613f;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:bold">Open my invitation</a></p><p style="font-size:14px;color:#555">Sign in, or create a free account, with this same email address. You don't need to upload anything.</p><p style="font-size:12px;color:#777">If the button doesn't work, copy this link into your browser:<br>${link}</p></div>`;
+    const res = await sendEmail({ to: input.email, subject: `${input.org} has invited you on Interviewly`, text, html });
+    if (res === "sent") return "sent";
+    console.error("Branded invite email failed, falling back to the sign-in mailer");
+  }
   const admin = createAdminClient();
   const { error } = await admin.auth.admin.inviteUserByEmail(input.email, {
     redirectTo: `${input.origin}${input.path}`,

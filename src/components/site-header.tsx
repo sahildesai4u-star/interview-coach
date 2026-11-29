@@ -22,6 +22,7 @@ const MENUS: Menu[] = [
       { href: "/login?next=/cv", label: "CV Studio", sub: "Free ATS score", Art: CvArt },
     ],
     more: [
+      { href: "/login?next=/tests", label: "Spoken English test" },
       { href: "/pricing", label: "Pricing" },
       { href: "/#how", label: "How it works" },
       { href: "/support", label: "Help & support" },
@@ -39,6 +40,8 @@ const MENUS: Menu[] = [
       { href: "/?for=employers#reports", label: "Reports", sub: "Share with managers", Art: ReportArt },
     ],
     more: [
+      { href: "/?for=employers#tests", label: "Aptitude and English tests" },
+      { href: "/?for=employers#invite", label: "Invite anyone by email" },
       { href: "/?for=employers#fair", label: "How we keep it fair" },
       { href: "/login?next=/employers", label: "Employer sign in" },
     ],

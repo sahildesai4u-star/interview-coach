@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { APP_NAME, MODES, PACKS, type InterviewMode, type PackId } from "@/lib/config";
+import { APP_NAME, ATS_FREE_PER_MONTH, MODES, PACKS, type InterviewMode, type PackId } from "@/lib/config";
 import { getPrices, formatEnds } from "@/lib/pricing";
 import { Price } from "@/components/price";
 
@@ -37,8 +37,14 @@ export default async function Pricing() {
 
       <h2>CV Studio</h2>
       <ul>
-        <li><b>ATS score</b> — free (up to 5 checks a day).</li>
+        <li><b>ATS score</b> — {ATS_FREE_PER_MONTH} free check a month. Each extra check is <Price price={prices.atsCheck.price} full={prices.atsCheck.full} />.</li>
         <li><b>ATS-friendly CV rewrite</b> — <Price price={prices.cvBuild.price} full={prices.cvBuild.full} /> per CV, downloadable as Word and PDF. You see the new score and a preview before paying.</li>
+      </ul>
+
+      <h2>Spoken English test</h2>
+      <ul>
+        <li><b>First test</b> — free, one per account.</li>
+        <li><b>Each further attempt</b> — <Price price={prices.englishTest.price} full={prices.englishTest.full} />. Tests an employer sends you are always free for you.</li>
       </ul>
 
       <h2>Packs (save more)</h2>
