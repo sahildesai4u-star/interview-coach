@@ -5,7 +5,7 @@ import { ORG_PLANS, type OrgPlan } from "@/lib/config";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { billingState, fmtDate, isRecurring } from "@/lib/billing";
 import { nextCharge, type BillingOrg } from "@/lib/org-billing";
-import BillingActions, { planOptions } from "./billing-actions";
+import BillingActions from "./billing-actions";
 
 // Behind sign-in by design: commercials are never shown on public pages.
 export default async function BillingPage() {
@@ -102,7 +102,7 @@ export default async function BillingPage() {
           currentPlan={org.plan as OrgPlan}
           canPay={canPay}
           payLabel={payg ? `Buy a pack · ₹${charge.total.toLocaleString("en-IN")}` : `Pay now · ₹${charge.total.toLocaleString("en-IN")}`}
-          plans={planOptions((Object.keys(ORG_PLANS) as OrgPlan[]).filter((k) => ORG_PLANS[k].selfServe))}
+          plans={(Object.keys(ORG_PLANS) as OrgPlan[]).filter((k) => ORG_PLANS[k].selfServe).map((k) => ({ key: k, label: ORG_PLANS[k].label, priceInr: ORG_PLANS[k].priceInr, period: ORG_PLANS[k].period }))}
           hasPending={Boolean(org.pending_plan)}
           cancelling={Boolean(org.cancel_at)}
           canCancel={recurring}

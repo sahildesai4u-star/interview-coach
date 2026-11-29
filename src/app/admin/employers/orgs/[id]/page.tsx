@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/admin";
 import { ORG_PLANS, type OrgPlan } from "@/lib/config";
 import { OrgSettings, Members, BillingPanel } from "./org-actions";
 import { billingState, fmtDate, isRecurring } from "@/lib/billing";
+import { seatInfo } from "@/lib/orgs";
 
 // Read-only view of an employer workspace for support, plus plan and member management.
 export default async function OrgDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -85,6 +86,8 @@ export default async function OrgDetail({ params }: { params: Promise<{ id: stri
               return { user_id: m.user_id, role: m.role, email: p?.email || null, name: p?.full_name || null };
             })}
             pending={pending || []}
+            seats={await seatInfo(admin, id, org.plan)}
+            planLabel={ORG_PLANS[org.plan as OrgPlan]?.label || org.plan}
           />
         </section>
       </div>

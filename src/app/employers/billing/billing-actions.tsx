@@ -118,4 +118,3 @@ export default function BillingActions({
   );
 }
 
-export const planOptions = (keys: OrgPlan[]): Plan[] => keys.map((k) => ({ key: k, label: ORG_PLANS[k].label, priceInr: ORG_PLANS[k].priceInr, period: ORG_PLANS[k].period }));

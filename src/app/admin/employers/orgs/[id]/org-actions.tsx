@@ -64,8 +64,12 @@ export function Members({
   orgId,
   members,
   pending,
+  seats,
+  planLabel,
 }: {
   orgId: string;
+  seats: { used: number; limit: number };
+  planLabel: string;
   members: { user_id: string; role: string; email: string | null; name: string | null }[];
   pending: { id: string; email: string; role: string }[];
 }) {
@@ -91,8 +95,12 @@ export function Members({
     router.refresh();
   }
 
+  const full = seats.used >= seats.limit;
   return (
     <div className="space-y-3">
+      <p className="text-sm">
+        <b>{seats.used} of {seats.limit}</b> HR login{seats.limit === 1 ? "" : "s"} used <span className="text-muted">({planLabel} plan{seats.limit > 1 ? "" : ", one login"}; invited people count)</span>
+      </p>
       <ul className="divide-y divide-line text-sm">
         {members.map((m) => (
           <li key={m.user_id} className="flex items-center justify-between gap-3 py-2">
@@ -114,8 +122,9 @@ export function Members({
           <option value="recruiter">Recruiter</option>
           <option value="owner">Owner</option>
         </select>
-        <button className="btn-primary" disabled={busy || !email} onClick={() => call("POST", { email, role })}>Add member</button>
+        <button className="btn-primary" disabled={busy || !email || full} onClick={() => call("POST", { email, role })}>Add member</button>
       </div>
+      {full && <p className="text-xs text-amber-700">This plan&apos;s logins are all in use. Remove someone, move the workspace to a bigger plan, or ask a super admin to raise &ldquo;HR logins allowed&rdquo; in Billing.</p>}
       {msg && <p className="text-sm text-emerald-700">{msg}</p>}
       {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
     </div>
