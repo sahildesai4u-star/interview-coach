@@ -26,7 +26,7 @@ export function AtsCheckForm({ hasResult, canCheck, price, fullPrice }: { hasRes
   if (!canCheck) {
     return (
       <div className="space-y-3 rounded-xl bg-paper p-4">
-        <p className="text-sm">You&apos;ve used this week&apos;s free check. You can buy one more check, or get the ATS-friendly rewrite below (it re-scores your new CV for you).</p>
+        <p className="text-sm">You&apos;ve used this month&apos;s free check. You can buy one more check, or get the ATS-friendly rewrite below (it re-scores your new CV for you).</p>
         <div className="flex flex-wrap items-center gap-3">
           <PayButton body={{ atsCheck: true }} label={`Buy 1 more check · ₹${price}${price < fullPrice ? ` (was ₹${fullPrice})` : ""}`} />
           <a href="#rewrite" className="text-sm font-semibold text-brand">Get my ATS-friendly CV instead →</a>

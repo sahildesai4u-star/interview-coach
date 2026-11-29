@@ -51,8 +51,10 @@ export const EXPERIENCE_LEVELS = [
 export const CV_BUILD_PRICE = 25;
 /** One extra ATS score check in CV Studio, after the free one for the week. */
 export const ATS_CHECK_PRICE = 10;
-/** Free ATS checks per account per rolling 7 days. */
-export const ATS_FREE_PER_WEEK = 1;
+/** Free ATS checks per account per rolling 30 days. */
+export const ATS_FREE_PER_MONTH = 1;
+/** Length of the free-check window, in days. */
+export const ATS_FREE_WINDOW_DAYS = 30;
 export const QUESTIONS_PER_INTERVIEW = 6;
 export const MAX_CV_BYTES = 5 * 1024 * 1024;
 export const MAX_CV_UPLOADS_30D = 5;
@@ -92,8 +94,8 @@ export type OrgPlan = keyof typeof ORG_PLANS;
 
 /** Employer logins (owner + recruiters) allowed per plan. An admin can raise it for one workspace. */
 export const SEATS_NOTE = "Trial, Starter and Pay as you go are single-user; Growth, Founding partner and Enterprise allow several HR logins.";
-/** GST added on top of employer plan prices when charging (set ORG_GST_PERCENT in Vercel; 0 if not registered). */
-export const ORG_GST_PERCENT = Number(process.env.ORG_GST_PERCENT ?? 18);
+/** GST added on top of employer plan prices when charging (set ORG_GST_PERCENT in Vercel; 0 while not GST registered, which is the default). */
+export const ORG_GST_PERCENT = Number(process.env.ORG_GST_PERCENT ?? 0);
 /** Days after the billing date before an unpaid workspace is paused for new work. */
 export const BILLING_GRACE_DAYS = 3;
 

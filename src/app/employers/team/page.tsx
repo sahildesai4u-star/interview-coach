@@ -6,7 +6,7 @@ import { seatInfo } from "@/lib/orgs";
 import { ORG_PLANS, type OrgPlan } from "@/lib/config";
 import TeamForm from "./team-form";
 
-// The people who can work in this workspace at the same time. Growth, Founding partner and Enterprise allow several HR logins.
+// The people who can work in this workspace at the same time. Larger plans allow several HR logins.
 export default async function TeamPage() {
   const { supabase, user, org } = await getMyOrg();
   if (!user) redirect("/login?next=/employers/team");

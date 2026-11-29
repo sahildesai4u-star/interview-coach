@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getMyOrg } from "@/lib/employers";
-import { ORG_PLANS, type OrgPlan } from "@/lib/config";
+import { ORG_GST_PERCENT, ORG_PLANS, type OrgPlan } from "@/lib/config";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { billingState, fmtDate, isRecurring } from "@/lib/billing";
 import { nextCharge, type BillingOrg } from "@/lib/org-billing";
@@ -90,7 +90,7 @@ export default async function BillingPage() {
             <div><p className="text-xs uppercase text-muted">Next payment due</p><p className="font-medium">{fmtDate(org.period_end)}</p></div>
             <div><p className="text-xs uppercase text-muted">Payment method</p><p className="font-medium">{org.autopay ? "Autopay" : "Manual, pay on or before the due date"}</p></div>
             <div><p className="text-xs uppercase text-muted">Status</p><p className={`font-medium ${state === "overdue" ? "text-red-500" : state === "due" ? "text-amber-500" : ""}`}>{state === "overdue" ? "Overdue: new work paused" : state === "due" ? "Payment due" : org.payment_status === "paid" ? "Paid" : "OK"}</p></div>
-            <div><p className="text-xs uppercase text-muted">Amount for next month</p><p className="font-medium">₹{charge.total.toLocaleString("en-IN")} <span className="text-xs text-muted">incl. GST{charge.overage ? ` · includes ₹${charge.overage.toLocaleString("en-IN")} extra usage` : ""}</span></p></div>
+            <div><p className="text-xs uppercase text-muted">Amount for next month</p><p className="font-medium">₹{charge.total.toLocaleString("en-IN")} <span className="text-xs text-muted">{ORG_GST_PERCENT > 0 ? "incl. GST" : "no GST charged"}{charge.overage ? ` · includes ₹${charge.overage.toLocaleString("en-IN")} extra usage` : ""}</span></p></div>
           </div>
         )}
         {state === "overdue" && <p className="rounded-xl bg-red-500/10 p-3 text-sm text-red-400">Your payment is past its due date, so new CV screens and interviews are paused. Your candidates and reports are untouched. Pay below and everything resumes straight away.</p>}
@@ -109,7 +109,7 @@ export default async function BillingPage() {
           autopay={org.autopay}
           canAutopay={recurring && !org.cancel_at && !org.pending_plan}
         />
-        <p className="text-xs text-muted">Prices exclude GST; GST is added at payment. Monthly plans are charged in advance. Enterprise and Founding partner plans are arranged with our team: <Link href="/support" className="text-brand">contact support</Link>.</p>
+        <p className="text-xs text-muted">{ORG_GST_PERCENT > 0 ? "Prices exclude GST; GST is added at payment. " : ""}Monthly plans are charged in advance. Custom plans are arranged with our team: <Link href="/support" className="text-brand">contact support</Link>.</p>
       </section>
     </div>
   );

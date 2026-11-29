@@ -2,13 +2,13 @@ import { NextResponse } from "next/server";
 import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { atsReview } from "@/lib/claude";
-import { ATS_FREE_PER_WEEK } from "@/lib/config";
+import { ATS_FREE_PER_MONTH, ATS_FREE_WINDOW_DAYS } from "@/lib/config";
 import { isOn } from "@/lib/switches";
 
 export const maxDuration = 60;
 
 // ATS score for the CV on file (optionally against a pasted job description).
-// One free check per account per week; extra checks are bought one at a time.
+// One free check per account per month; extra checks are bought one at a time.
 export async function POST(request: Request) {
   const { user } = await getUser();
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
@@ -20,8 +20,8 @@ export async function POST(request: Request) {
   if (profile?.blocked) return NextResponse.json({ error: "Your account is on hold. Please contact support." }, { status: 403 });
   if (!profile?.cv_text) return NextResponse.json({ error: "Upload your CV first (Edit profile / CV)." }, { status: 400 });
 
-  // Free allowance: rolling 7 days, counting only checks that were not paid for and not part of a CV rewrite.
-  const since = new Date(Date.now() - 7 * 86400000).toISOString();
+  // Free allowance: rolling 30 days, counting only checks that were not paid for and not part of a CV rewrite.
+  const since = new Date(Date.now() - ATS_FREE_WINDOW_DAYS * 86400000).toISOString();
   const { count } = await admin
     .from("ats_checks")
     .select("id", { count: "exact", head: true })
@@ -30,10 +30,10 @@ export async function POST(request: Request) {
     .eq("via_credit", false)
     .gte("created_at", since);
   let viaCredit = false;
-  if ((count || 0) >= ATS_FREE_PER_WEEK) {
+  if ((count || 0) >= ATS_FREE_PER_MONTH) {
     const { data: used } = await admin.rpc("consume_ats_credit", { p_user: user.id });
     if (!used) {
-      return NextResponse.json({ error: "You've used this week's free ATS check. Buy another check, or get your ATS-friendly CV rewrite below.", needsPayment: true }, { status: 402 });
+      return NextResponse.json({ error: "You've used this month's free ATS check. Buy another check, or get your ATS-friendly CV rewrite below.", needsPayment: true }, { status: 402 });
     }
     viaCredit = true;
   }

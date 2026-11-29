@@ -5,7 +5,7 @@ import { getUser } from "@/lib/supabase/server";
 import { getPrices } from "@/lib/pricing";
 import type { AtsReport } from "@/lib/claude";
 import { AtsCheckForm, BuildCvForm } from "./forms";
-import { ATS_FREE_PER_WEEK } from "@/lib/config";
+import { ATS_FREE_PER_MONTH, ATS_FREE_WINDOW_DAYS } from "@/lib/config";
 
 function colour(s: number) {
   return s >= 75 ? "text-emerald-600" : s >= 55 ? "text-accent" : "text-red-600";
@@ -26,11 +26,11 @@ export default async function CvStudio() {
 
   const latest = checks?.[0];
   const report = latest?.report as AtsReport | undefined;
-  // One free check per rolling 7 days (rewrites and paid checks don't use it).
-  const weekAgo = Date.now() - 7 * 86400000;
+  // One free check per rolling 30 days (rewrites and paid checks don't use it).
+  const weekAgo = Date.now() - ATS_FREE_WINDOW_DAYS * 86400000;
   const freeUsed = (checks || []).filter((c) => c.source === "check" && !c.via_credit && new Date(c.created_at).getTime() >= weekAgo);
-  const freeLeft = freeUsed.length < ATS_FREE_PER_WEEK;
-  const nextFree = freeLeft ? null : new Date(Math.min(...freeUsed.map((c) => new Date(c.created_at).getTime())) + 7 * 86400000);
+  const freeLeft = freeUsed.length < ATS_FREE_PER_MONTH;
+  const nextFree = freeLeft ? null : new Date(Math.min(...freeUsed.map((c) => new Date(c.created_at).getTime())) + ATS_FREE_WINDOW_DAYS * 86400000);
   const credits = profile.ats_credits || 0;
 
   return (
@@ -47,7 +47,7 @@ export default async function CvStudio() {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="font-semibold">Your ATS score</h2>
-            <p className="text-xs text-muted">{freeLeft ? "Your free check for this week is ready" : `Free check used. Next free check on ${nextFree?.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`}{credits > 0 ? ` · ${credits} paid check${credits === 1 ? "" : "s"} left` : ""}</p>
+            <p className="text-xs text-muted">{freeLeft ? "Your free check for this month is ready" : `Free check used. Next free check on ${nextFree?.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`}{credits > 0 ? ` · ${credits} paid check${credits === 1 ? "" : "s"} left` : ""}</p>
           </div>
           {report && <p className={`text-4xl font-extrabold ${colour(report.score)}`}>{report.score}<span className="text-base text-muted">/100</span></p>}
         </div>

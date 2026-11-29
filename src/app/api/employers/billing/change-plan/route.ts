@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   const plan = body.plan as OrgPlan;
   const target = ORG_PLANS[plan];
   if (!target) return NextResponse.json({ error: "Choose a plan." }, { status: 400 });
-  if (!target.selfServe && plan !== g.org.plan) return NextResponse.json({ error: `${target.label} is arranged with our team. Tell us what you need in a message instead.` }, { status: 400 });
+  if (!target.selfServe && plan !== g.org.plan) return NextResponse.json({ error: "That plan is arranged with our team. Tell us what you need in a message instead." }, { status: 400 });
 
   const { org } = await loadBilling(g.admin, g.org.id);
   if (!org) return NextResponse.json({ error: "Workspace not found." }, { status: 404 });

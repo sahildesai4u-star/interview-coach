@@ -19,7 +19,7 @@ export async function POST() {
   if (!payg && org.payment_status === "paid") return NextResponse.json({ error: "You're paid up for this month." }, { status: 400 });
 
   const charge = payg
-    ? (() => { const base = ORG_PLANS.payg.priceInr; const gst = Math.round((base * Number(process.env.ORG_GST_PERCENT ?? 18)) / 100); return { plan, base, overage: 0, subtotal: base, gst, total: base + gst }; })()
+    ? (() => { const base = ORG_PLANS.payg.priceInr; const gst = Math.round((base * Number(process.env.ORG_GST_PERCENT ?? 0)) / 100); return { plan, base, overage: 0, subtotal: base, gst, total: base + gst }; })()
     : nextCharge(org, bill, { includeCurrentOverage: true });
   if (charge.total <= 0) return NextResponse.json({ error: "Nothing to pay." }, { status: 400 });
 
@@ -47,5 +47,5 @@ export async function POST() {
     period_for: org.period_end,
   });
   const label = payg ? "Pay as you go pack" : `${ORG_PLANS[charge.plan].label} plan, 1 month${charge.overage ? " + extra usage" : ""}`;
-  return NextResponse.json({ keyId: process.env.RAZORPAY_KEY_ID, orderId: res.data.id, amount: charge.total * 100, currency: "INR", email: g.user.email, description: `${label} (incl. GST)` });
+  return NextResponse.json({ keyId: process.env.RAZORPAY_KEY_ID, orderId: res.data.id, amount: charge.total * 100, currency: "INR", email: g.user.email, description: Number(process.env.ORG_GST_PERCENT ?? 0) > 0 ? `${label} (incl. GST)` : label });
 }
