@@ -49,6 +49,10 @@ export const EXPERIENCE_LEVELS = [
 ];
 
 export const CV_BUILD_PRICE = 25;
+/** One extra ATS score check in CV Studio, after the free one for the week. */
+export const ATS_CHECK_PRICE = 10;
+/** Free ATS checks per account per rolling 7 days. */
+export const ATS_FREE_PER_WEEK = 1;
 export const QUESTIONS_PER_INTERVIEW = 6;
 export const MAX_CV_BYTES = 5 * 1024 * 1024;
 export const MAX_CV_UPLOADS_30D = 5;
@@ -95,11 +99,22 @@ export const BILLING_GRACE_DAYS = 3;
 
 /** Feature switches an admin can turn off without a deploy (stored in app_settings as "switches"). */
 export const FEATURE_SWITCHES = {
-  audio_interviews: { label: "Audio interviews", hint: "Candidates can start paid audio interviews." },
-  video_interviews: { label: "Video interviews", hint: "Candidates can start paid video interviews." },
-  cv_rewrite: { label: "CV rewrite (₹)", hint: "The paid ATS-friendly CV rewrite in CV Studio." },
-  employer_requests: { label: "Employer access requests", hint: "The public Request access form for employers." },
-  employer_screening: { label: "Employer CV screening", hint: "Employers can upload and screen CVs." },
-  employer_invites: { label: "Employer interview invites", hint: "Employers can invite candidates to AI interviews." },
+  // ---- Candidate side
+  audio_interviews: { side: "candidate", label: "Audio interviews", hint: "Candidates can start paid audio interviews." },
+  video_interviews: { side: "candidate", label: "Video interviews", hint: "Candidates can start paid video interviews." },
+  ats_checks: { side: "candidate", label: "CV Studio ATS checks", hint: "The free weekly and paid ATS score checks in CV Studio." },
+  cv_rewrite: { side: "candidate", label: "CV rewrite (₹)", hint: "The paid ATS-friendly CV rewrite in CV Studio." },
+  english_test: { side: "candidate", label: "Spoken English test", hint: "Candidates can take the spoken English test (one free per account, more are paid)." },
+  // ---- Employer side
+  employer_requests: { side: "employer", label: "Employer access requests", hint: "The public Request access form for employers." },
+  employer_screening: { side: "employer", label: "Employer CV screening", hint: "Employers can upload and screen CVs." },
+  employer_invites: { side: "employer", label: "Employer interview invites", hint: "Employers can invite screened candidates to AI interviews." },
+  employer_direct_invites: { side: "employer", label: "Invite anyone by email", hint: "Employers can invite a person who has no CV screen straight to an AI interview." },
+  employer_aptitude: { side: "employer", label: "Aptitude tests", hint: "Employers can send candidates an aptitude test." },
+  employer_english: { side: "employer", label: "Spoken English tests", hint: "Employers can send candidates the spoken English test." },
+  employer_team: { side: "employer", label: "Add HR colleagues", hint: "Workspace owners can add and remove HR logins." },
+  employer_sharing: { side: "employer", label: "Share links", hint: "Employers can share a candidate report with a colleague by link." },
+  employer_online_payments: { side: "employer", label: "Online plan payments and autopay", hint: "Employers can pay their plan and set up autopay from Plan & usage." },
+  employer_plan_requests: { side: "employer", label: "Plan change and cancellation", hint: "Employers can change plan or cancel from Plan & usage (each raises a ticket)." },
 } as const;
 export type SwitchId = keyof typeof FEATURE_SWITCHES;

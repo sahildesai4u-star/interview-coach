@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireOwner } from "@/lib/employers";
+import { isOn } from "@/lib/switches";
 import { loadBilling } from "@/lib/org-billing";
 import { raiseOrgTicket, resolveOrgTickets } from "@/lib/org-tickets";
 import { fmtDate, isRecurring } from "@/lib/billing";
@@ -11,6 +12,7 @@ import { razorpay } from "@/lib/org-billing";
 export async function POST(request: Request) {
   const g = await requireOwner();
   if (!g.ok) return g.response;
+  if (!(await isOn("employer_plan_requests"))) return NextResponse.json({ error: "Plan requests are paused for maintenance. Please email us from Help & support." }, { status: 503 });
   const body = (await request.json().catch(() => ({}))) as { reason?: string };
   const { org } = await loadBilling(g.admin, g.org.id);
   if (!org) return NextResponse.json({ error: "Workspace not found." }, { status: 404 });

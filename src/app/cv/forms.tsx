@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import PayButton from "@/components/pay-button";
 
-export function AtsCheckForm({ hasResult }: { hasResult: boolean }) {
+export function AtsCheckForm({ hasResult, canCheck, price, fullPrice }: { hasResult: boolean; canCheck: boolean; price: number; fullPrice: number }) {
   const router = useRouter();
   const [jd, setJd] = useState("");
   const [open, setOpen] = useState(false);
@@ -15,8 +16,23 @@ export function AtsCheckForm({ hasResult }: { hasResult: boolean }) {
     setError("");
     const res = await fetch("/api/cv/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jobDescription: jd }) });
     setBusy(false);
-    if (!res.ok) return setError((await res.json().catch(() => ({}))).error || "Failed.");
+    if (!res.ok) {
+      setError((await res.json().catch(() => ({}))).error || "Failed.");
+      return router.refresh();
+    }
     router.refresh();
+  }
+
+  if (!canCheck) {
+    return (
+      <div className="space-y-3 rounded-xl bg-paper p-4">
+        <p className="text-sm">You&apos;ve used this week&apos;s free check. You can buy one more check, or get the ATS-friendly rewrite below (it re-scores your new CV for you).</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <PayButton body={{ atsCheck: true }} label={`Buy 1 more check · ₹${price}${price < fullPrice ? ` (was ₹${fullPrice})` : ""}`} />
+          <a href="#rewrite" className="text-sm font-semibold text-brand">Get my ATS-friendly CV instead →</a>
+        </div>
+      </div>
+    );
   }
 
   return (

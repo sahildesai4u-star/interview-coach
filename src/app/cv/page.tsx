@@ -5,6 +5,7 @@ import { getUser } from "@/lib/supabase/server";
 import { getPrices } from "@/lib/pricing";
 import type { AtsReport } from "@/lib/claude";
 import { AtsCheckForm, BuildCvForm } from "./forms";
+import { ATS_FREE_PER_WEEK } from "@/lib/config";
 
 function colour(s: number) {
   return s >= 75 ? "text-emerald-600" : s >= 55 ? "text-accent" : "text-red-600";
@@ -16,8 +17,8 @@ export default async function CvStudio() {
   if (await isAdminUser(user.id)) redirect("/admin");
 
   const [{ data: profile }, { data: checks }, { data: builds }, prices] = await Promise.all([
-    supabase.from("profiles").select("cv_text, target_role, onboarded").eq("id", user.id).single(),
-    supabase.from("ats_checks").select("id, score, report, target_role, created_at").order("created_at", { ascending: false }).limit(1),
+    supabase.from("profiles").select("cv_text, target_role, onboarded, ats_credits").eq("id", user.id).single(),
+    supabase.from("ats_checks").select("id, score, report, target_role, created_at, source, via_credit").order("created_at", { ascending: false }).limit(20),
     supabase.from("cv_builds").select("id, score_before, score_after, paid, created_at, target_role").order("created_at", { ascending: false }).limit(10),
     getPrices(),
   ]);
@@ -25,6 +26,12 @@ export default async function CvStudio() {
 
   const latest = checks?.[0];
   const report = latest?.report as AtsReport | undefined;
+  // One free check per rolling 7 days (rewrites and paid checks don't use it).
+  const weekAgo = Date.now() - 7 * 86400000;
+  const freeUsed = (checks || []).filter((c) => c.source === "check" && !c.via_credit && new Date(c.created_at).getTime() >= weekAgo);
+  const freeLeft = freeUsed.length < ATS_FREE_PER_WEEK;
+  const nextFree = freeLeft ? null : new Date(Math.min(...freeUsed.map((c) => new Date(c.created_at).getTime())) + 7 * 86400000);
+  const credits = profile.ats_credits || 0;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -40,7 +47,7 @@ export default async function CvStudio() {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="font-semibold">Your ATS score</h2>
-            <p className="text-xs text-muted">Free · up to 5 checks a day</p>
+            <p className="text-xs text-muted">{freeLeft ? "Your free check for this week is ready" : `Free check used. Next free check on ${nextFree?.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`}{credits > 0 ? ` · ${credits} paid check${credits === 1 ? "" : "s"} left` : ""}</p>
           </div>
           {report && <p className={`text-4xl font-extrabold ${colour(report.score)}`}>{report.score}<span className="text-base text-muted">/100</span></p>}
         </div>
@@ -75,10 +82,10 @@ export default async function CvStudio() {
         ) : (
           <p className="text-sm text-muted">Get your score in about 10 seconds.</p>
         )}
-        <AtsCheckForm hasResult={Boolean(report)} />
+        <AtsCheckForm hasResult={Boolean(report)} canCheck={freeLeft || credits > 0} price={prices.atsCheck.price} fullPrice={prices.atsCheck.full} />
       </div>
 
-      <div className="card space-y-4 border-brand/30">
+      <div id="rewrite" className="card space-y-4 border-brand/30">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="font-semibold">Build my ATS-friendly CV</h2>

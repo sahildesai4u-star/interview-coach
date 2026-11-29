@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   const { user } = await getUser();
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
 
-  const body = (await request.json()) as { interviewId?: string; pack?: PackId; cvBuildId?: string };
+  const body = (await request.json()) as { interviewId?: string; pack?: PackId; cvBuildId?: string; atsCheck?: boolean };
   const admin = createAdminClient();
 
   let amountInr: number;
@@ -21,7 +21,11 @@ export async function POST(request: Request) {
   let cvBuildId: string | null = null;
   let description: string;
 
-  if (body.pack) {
+  if (body.atsCheck) {
+    amountInr = (await getPrices()).atsCheck.price;
+    purpose = "ats_check";
+    description = "One extra ATS check";
+  } else if (body.pack) {
     const pack = PACKS[body.pack];
     if (!pack) return NextResponse.json({ error: "Unknown pack." }, { status: 400 });
     amountInr = (await getPrices()).packs[body.pack].price;

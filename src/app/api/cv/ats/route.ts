@@ -2,14 +2,17 @@ import { NextResponse } from "next/server";
 import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { atsReview } from "@/lib/claude";
+import { ATS_FREE_PER_WEEK } from "@/lib/config";
+import { isOn } from "@/lib/switches";
 
 export const maxDuration = 60;
-const FREE_CHECKS_PER_DAY = 5;
 
-// Free ATS score for the CV on file (optionally against a pasted job description).
+// ATS score for the CV on file (optionally against a pasted job description).
+// One free check per account per week; extra checks are bought one at a time.
 export async function POST(request: Request) {
   const { user } = await getUser();
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
+  if (!(await isOn("ats_checks"))) return NextResponse.json({ error: "ATS checks are paused for maintenance. Please try again later." }, { status: 503 });
   const { jobDescription } = (await request.json().catch(() => ({}))) as { jobDescription?: string };
 
   const admin = createAdminClient();
@@ -17,10 +20,22 @@ export async function POST(request: Request) {
   if (profile?.blocked) return NextResponse.json({ error: "Your account is on hold. Please contact support." }, { status: 403 });
   if (!profile?.cv_text) return NextResponse.json({ error: "Upload your CV first (Edit profile / CV)." }, { status: 400 });
 
-  const since = new Date(Date.now() - 86400000).toISOString();
-  const { count } = await admin.from("ats_checks").select("id", { count: "exact", head: true }).eq("user_id", user.id).gte("created_at", since);
-  if ((count || 0) >= FREE_CHECKS_PER_DAY) {
-    return NextResponse.json({ error: `You've used today's ${FREE_CHECKS_PER_DAY} free ATS checks. Try again tomorrow.` }, { status: 429 });
+  // Free allowance: rolling 7 days, counting only checks that were not paid for and not part of a CV rewrite.
+  const since = new Date(Date.now() - 7 * 86400000).toISOString();
+  const { count } = await admin
+    .from("ats_checks")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .eq("source", "check")
+    .eq("via_credit", false)
+    .gte("created_at", since);
+  let viaCredit = false;
+  if ((count || 0) >= ATS_FREE_PER_WEEK) {
+    const { data: used } = await admin.rpc("consume_ats_credit", { p_user: user.id });
+    if (!used) {
+      return NextResponse.json({ error: "You've used this week's free ATS check. Buy another check, or get your ATS-friendly CV rewrite below.", needsPayment: true }, { status: 402 });
+    }
+    viaCredit = true;
   }
 
   let report;
@@ -28,12 +43,14 @@ export async function POST(request: Request) {
     report = await atsReview({ cvText: profile.cv_text, targetRole: profile.target_role || "the role in the CV", jobDescription: jobDescription?.trim() || null });
   } catch (e) {
     console.error("ATS review failed", e);
+    // A paid check that failed is given back.
+    if (viaCredit) await admin.rpc("add_ats_credit", { p_user: user.id, p_n: 1 });
     return NextResponse.json({ error: "Couldn't score your CV right now. Please try again." }, { status: 502 });
   }
 
   const { data, error } = await admin
     .from("ats_checks")
-    .insert({ user_id: user.id, target_role: profile.target_role, score: report.score, report })
+    .insert({ user_id: user.id, target_role: profile.target_role, score: report.score, report, source: "check", via_credit: viaCredit })
     .select("id")
     .single();
   if (error) return NextResponse.json({ error: "Couldn't save the result." }, { status: 500 });

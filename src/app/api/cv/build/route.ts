@@ -69,6 +69,6 @@ export async function POST(request: Request) {
   if (error) return NextResponse.json({ error: "Couldn't save your CV." }, { status: 500 });
 
   await admin.from("cv_build_results").insert({ build_id: build.id, user_id: user.id, resume });
-  await admin.from("ats_checks").insert({ user_id: user.id, target_role: targetRole, score: before.score, report: before });
+  await admin.from("ats_checks").insert({ user_id: user.id, target_role: targetRole, score: before.score, report: before, source: "build" });
   return NextResponse.json({ id: build.id });
 }

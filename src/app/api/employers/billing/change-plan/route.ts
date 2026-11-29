@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireOwner } from "@/lib/employers";
+import { isOn } from "@/lib/switches";
 import { dropAutopay, loadBilling, startPlanNow } from "@/lib/org-billing";
 import { raiseOrgTicket, resolveOrgTickets } from "@/lib/org-tickets";
 import { fmtDate, isRecurring } from "@/lib/billing";
@@ -11,6 +12,7 @@ import { logAdminAction } from "@/lib/admin";
 export async function POST(request: Request) {
   const g = await requireOwner();
   if (!g.ok) return g.response;
+  if (!(await isOn("employer_plan_requests"))) return NextResponse.json({ error: "Plan requests are paused for maintenance. Please email us from Help & support." }, { status: 503 });
   const body = (await request.json().catch(() => ({}))) as { plan?: string; note?: string };
   const plan = body.plan as OrgPlan;
   const target = ORG_PLANS[plan];

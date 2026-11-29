@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireOwner } from "@/lib/employers";
 import { addMemberByEmail } from "@/lib/orgs";
 import { siteOrigin } from "@/lib/invite-mail";
+import { isOn } from "@/lib/switches";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -10,6 +11,7 @@ export async function POST(request: Request) {
   const g = await requireOwner();
   if (!g.ok) return g.response;
   if (g.org.status !== "active") return NextResponse.json({ error: "Your workspace must be active to add people." }, { status: 403 });
+  if (!(await isOn("employer_team"))) return NextResponse.json({ error: "Adding people is paused for maintenance. Please try again later." }, { status: 503 });
   const body = (await request.json().catch(() => ({}))) as { email?: string };
   const email = String(body.email || "").trim().toLowerCase();
   if (!EMAIL_RE.test(email)) return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });

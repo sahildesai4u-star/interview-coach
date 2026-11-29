@@ -33,7 +33,7 @@ export default function PayButton({
   orderUrl = "/api/payments/order",
   verifyUrl = "/api/payments/verify",
 }: {
-  body: { interviewId?: string; pack?: string; cvBuildId?: string };
+  body: { interviewId?: string; pack?: string; cvBuildId?: string; atsCheck?: boolean };
   label: string;
   className?: string;
   /** Employer plan payments use their own order and verify routes. */

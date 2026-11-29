@@ -1,7 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { CV_BUILD_PRICE, MODES, PACKS, type InterviewMode, type PackId } from "@/lib/config";
+import { ATS_CHECK_PRICE, CV_BUILD_PRICE, MODES, PACKS, type InterviewMode, type PackId } from "@/lib/config";
 
 export type Promo = { active: boolean; pct: number; endsAt: string | null };
 export type Prices = {
@@ -9,6 +9,7 @@ export type Prices = {
   modes: Record<InterviewMode, { price: number; full: number }>;
   packs: Record<PackId, { price: number; full: number; save: number }>;
   cvBuild: { price: number; full: number };
+  atsCheck: { price: number; full: number };
 };
 
 /** Discounted price, rounded down so prices end nicely (₹99 → ₹49, ₹199 → ₹99). */
@@ -54,7 +55,7 @@ export async function getPrices(): Promise<Prices> {
       return [id, { full: p.priceInr, price, save: Math.max(0, save) }];
     }),
   ) as Prices["packs"];
-  return { promo, modes, packs, cvBuild: { full: CV_BUILD_PRICE, price: discounted(CV_BUILD_PRICE, promo.pct) } };
+  return { promo, modes, packs, cvBuild: { full: CV_BUILD_PRICE, price: discounted(CV_BUILD_PRICE, promo.pct) }, atsCheck: { full: ATS_CHECK_PRICE, price: discounted(ATS_CHECK_PRICE, promo.pct) } };
 }
 
 export function formatEnds(endsAt: string | null) {

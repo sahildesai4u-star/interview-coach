@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireOwner } from "@/lib/employers";
+import { isOn } from "@/lib/switches";
 import { loadBilling, nextCharge, razorpay } from "@/lib/org-billing";
 import { ORG_PLANS, type OrgPlan } from "@/lib/config";
 import { isRecurring } from "@/lib/billing";
@@ -8,6 +9,7 @@ import { isRecurring } from "@/lib/billing";
 export async function POST() {
   const g = await requireOwner();
   if (!g.ok) return g.response;
+  if (!(await isOn("employer_online_payments"))) return NextResponse.json({ error: "Online payments are paused for maintenance. Please try again later." }, { status: 503 });
   const { org, bill } = await loadBilling(g.admin, g.org.id);
   if (!org) return NextResponse.json({ error: "Workspace not found." }, { status: 404 });
 

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireOrg } from "@/lib/employers";
 import { siteOrigin } from "@/lib/invite-mail";
 import { SHARE_LINK_DAYS } from "@/lib/config";
+import { isOn } from "@/lib/switches";
 
 // Creates a read-only link to 1-10 candidates of one role, for a hiring manager without an account.
 export async function POST(request: Request) {
@@ -9,6 +10,7 @@ export async function POST(request: Request) {
   if (!body.roleId) return NextResponse.json({ error: "Missing role." }, { status: 400 });
   const g = await requireOrg(body.roleId, { allowInactive: true });
   if (!g.ok) return g.response;
+  if (!(await isOn("employer_sharing"))) return NextResponse.json({ error: "Share links are paused for maintenance. Please try again later." }, { status: 503 });
 
   const ids = Array.isArray(body.screenIds) ? [...new Set(body.screenIds)].slice(0, 10) : [];
   if (ids.length === 0) return NextResponse.json({ error: "Choose at least one candidate." }, { status: 400 });
