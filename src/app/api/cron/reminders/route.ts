@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendInviteEmail, siteOrigin } from "@/lib/invite-mail";
 import { REMIND_AFTER_DAYS } from "@/lib/config";
+import { runNudges } from "@/lib/nudges";
 
 export const maxDuration = 60;
 
@@ -40,5 +41,7 @@ export async function GET(request: Request) {
     });
     if (status === "sent") sent += 1;
   }
-  return NextResponse.json({ checked: due?.length || 0, sent });
+  // Same daily run: reminder emails to candidates who finished an interview but haven't unlocked the report.
+  const nudges = await runNudges(origin).catch((e) => ({ error: (e as Error).message }));
+  return NextResponse.json({ checked: due?.length || 0, sent, nudges });
 }

@@ -106,6 +106,7 @@ export const FEATURE_SWITCHES = {
   video_interviews: { side: "candidate", label: "Video interviews", hint: "Candidates can start paid video interviews." },
   ats_checks: { side: "candidate", label: "CV Studio ATS checks", hint: "The free weekly and paid ATS score checks in CV Studio." },
   cv_rewrite: { side: "candidate", label: "CV rewrite (₹)", hint: "The paid ATS-friendly CV rewrite in CV Studio." },
+  candidate_nudges: { side: "candidate", label: "Reminder emails", hint: "Soft reminder emails to candidates who finished an interview but haven't unlocked the report." },
   english_test: { side: "candidate", label: "Spoken English test", hint: "Candidates can take the spoken English test (one free per account, more are paid)." },
   // ---- Employer side
   employer_requests: { side: "employer", label: "Employer access requests", hint: "The public Request access form for employers." },
