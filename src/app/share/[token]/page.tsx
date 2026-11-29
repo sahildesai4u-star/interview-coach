@@ -3,7 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { recruiterSafeReport, screenLabel } from "@/lib/employers-shared";
 import { ReportView, ScoreRing } from "@/components/report-view";
 
-export const metadata: Metadata = { title: "Shared candidates · Interviewly", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Shared candidates · Proveo", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 // Read-only view for a hiring manager. Opened by secret token, expires, can be revoked. No CV files are exposed.

@@ -229,7 +229,7 @@ async function EmployersHome() {
         eyebrow="For recruiters and hiring teams"
         title="Screen hundreds of CVs. Interview the best,"
         accent="automatically."
-        body="Interviewly ranks every CV against your job description, runs consistent AI video interviews with your shortlist, and gives your team a clear board to decide on."
+        body="Proveo ranks every CV against your job description, runs consistent AI video interviews with your shortlist, and gives your team a clear board to decide on."
         visual={<BoardMock />}
       >
         <a href="#request" className="btn-primary !px-6 !py-3">Request access</a>

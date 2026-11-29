@@ -21,3 +21,8 @@
 
 ## Database migrations (all applied)
 011 ATS credits; 012 direct invites; 013 assessments + English credits; 014 reminder email tracking.
+
+## Rename to Proveo (29 Nov, late)
+- Product name changed from Interviewly to Proveo everywhere: APP_NAME and BUSINESS_NAME default (src/lib/config.ts), header logo (letter P), Razorpay checkout and autopay names, email text (invites, nudges), page titles, legal pages (they read APP_NAME), .env.example.
+- New: icon.svg (favicon, replaces favicon.ico), social share image (opengraph-image.tsx), robots.ts and sitemap.ts, canonical domain https://proveo.in via NEXT_PUBLIC_SITE_URL, richer page metadata.
+- To reverse: revert the commit titled "Rename to Proveo".

@@ -9,7 +9,7 @@ import { getPrices } from "@/lib/pricing";
 import PayButton from "@/components/pay-button";
 import StartEnglish from "./start-button";
 
-export const metadata: Metadata = { title: "English test · Interviewly" };
+export const metadata: Metadata = { title: "English test · Proveo" };
 export const dynamic = "force-dynamic";
 
 export default async function TestsPage() {

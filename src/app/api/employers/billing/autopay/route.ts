@@ -22,7 +22,7 @@ export async function POST() {
   const plan = ORG_PLANS[org.plan as OrgPlan];
   const rp = await razorpay<{ id?: string; error?: { description?: string } }>("/plans", {
     method: "POST",
-    body: { period: "monthly", interval: 1, item: { name: ORG_GST_PERCENT > 0 ? `Interviewly ${plan.label} (incl. GST)` : `Interviewly ${plan.label}`, amount: (charge.base + Math.round((charge.base * ORG_GST_PERCENT) / 100)) * 100, currency: "INR" }, notes: { org_id: org.id } },
+    body: { period: "monthly", interval: 1, item: { name: ORG_GST_PERCENT > 0 ? `Proveo ${plan.label} (incl. GST)` : `Proveo ${plan.label}`, amount: (charge.base + Math.round((charge.base * ORG_GST_PERCENT) / 100)) * 100, currency: "INR" }, notes: { org_id: org.id } },
   });
   if (!rp.ok || !rp.data.id) {
     console.error("Razorpay plan failed", rp.status, JSON.stringify(rp.data).slice(0, 300));

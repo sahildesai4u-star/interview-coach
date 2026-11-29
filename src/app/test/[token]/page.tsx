@@ -10,7 +10,7 @@ import BeginTest from "./begin";
 import EnglishRunner from "./english-runner";
 import AptitudeRunner from "./aptitude-runner";
 
-export const metadata: Metadata = { title: "Online test · Interviewly", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Online test · Proveo", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 function Message({ title, body, action }: { title: string; body: string; action?: React.ReactNode }) {
@@ -78,7 +78,7 @@ export default async function TestPage({ params }: { params: Promise<{ token: st
         </div>
       );
     }
-    return <Message title="Thank you, your test is submitted" body={`${org?.name || "The employer"} will review your result and be in touch about next steps. Good luck!`} action={<Link href="/" className="btn-ghost">Go to Interviewly</Link>} />;
+    return <Message title="Thank you, your test is submitted" body={`${org?.name || "The employer"} will review your result and be in touch about next steps. Good luck!`} action={<Link href="/" className="btn-ghost">Go to Proveo</Link>} />;
   }
   if (new Date(a.expires_at) < new Date()) {
     return <Message title="This test link has expired" body={isEmployer ? `Please contact ${org?.name || "the employer"} and ask them to send a new one.` : "Please start a new test from the Tests page."} />;

@@ -41,7 +41,7 @@ export default function AutopayButton() {
     new window.Razorpay({
       key: sub.keyId,
       subscription_id: sub.subscriptionId,
-      name: "Interviewly",
+      name: "Proveo",
       description: sub.description,
       prefill: { email: sub.email },
       theme: { color: "#c96442" },

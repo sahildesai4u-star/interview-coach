@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   const email = String(body.email || "").trim().toLowerCase();
   const level = body.level === "super" ? "super" : "support";
   const { data: p } = await ctx.admin.from("profiles").select("id").eq("email", email).maybeSingle();
-  if (!p) return NextResponse.json({ error: "No account with that email. Ask them to sign in to Interviewly once first." }, { status: 404 });
+  if (!p) return NextResponse.json({ error: "No account with that email. Ask them to sign in to Proveo once first." }, { status: 404 });
   // Admins don't belong to employer organizations or take interviews.
   const { count } = await ctx.admin.from("org_members").select("id", { count: "exact", head: true }).eq("user_id", p.id);
   if ((count || 0) > 0) return NextResponse.json({ error: "This account belongs to an employer workspace. Use a separate email for admin work." }, { status: 400 });

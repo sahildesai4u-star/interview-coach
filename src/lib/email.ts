@@ -16,7 +16,7 @@ export async function sendEmail(input: { to: string; subject: string; html: stri
       method: "POST",
       headers: { "content-type": "application/json", accept: "application/json", "api-key": process.env.BREVO_API_KEY!.trim() },
       body: JSON.stringify({
-        sender: { email: process.env.BREVO_SENDER_EMAIL!.trim(), name: (process.env.BREVO_SENDER_NAME || "Interviewly").trim() },
+        sender: { email: process.env.BREVO_SENDER_EMAIL!.trim(), name: (process.env.BREVO_SENDER_NAME || "Proveo").trim() },
         to: [{ email: input.to }],
         subject: input.subject,
         htmlContent: input.html,

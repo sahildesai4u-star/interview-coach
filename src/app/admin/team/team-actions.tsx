@@ -25,7 +25,7 @@ export function AddAdmin() {
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
-        <input type="email" className="input flex-1" placeholder="Their Interviewly account email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input type="email" className="input flex-1" placeholder="Their Proveo account email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <select className="input !w-auto" value={level} onChange={(e) => setLevel(e.target.value)}>
           <option value="support">Support admin</option>
           <option value="super">Super admin</option>

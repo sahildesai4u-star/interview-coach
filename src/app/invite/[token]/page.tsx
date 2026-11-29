@@ -7,7 +7,7 @@ import { serverTranscribeEnabled } from "@/lib/transcribe";
 import { CameraArt, ShieldArt } from "@/components/art";
 import AcceptInvite from "./accept";
 
-export const metadata: Metadata = { title: "Interview invitation · Interviewly", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Interview invitation · Proveo", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 function Shell({ children }: { children: React.ReactNode }) {
@@ -39,7 +39,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
       <Message
         title="Thank you, your interview is submitted"
         body={`${org.name} will review your answers and contact you about next steps. Good luck!`}
-        action={<Link href="/" className="btn-ghost">Go to Interviewly</Link>}
+        action={<Link href="/" className="btn-ghost">Go to Proveo</Link>}
       />
     );
   }

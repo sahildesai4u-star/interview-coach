@@ -33,14 +33,14 @@ function compose(kind: 1 | 2, o: { name: string | null; role: string | null; lin
   const subject = kind === 1 ? "Your interview feedback is ready" : "Your interview feedback is still waiting";
   const lines =
     kind === 1
-      ? [`You finished your practice interview${forRole} on Interviewly. Your full feedback report is ready: what you did well, what to improve, and a review of each answer.`, "Open it whenever you like:"]
+      ? [`You finished your practice interview${forRole} on Proveo. Your full feedback report is ready: what you did well, what to improve, and a review of each answer.`, "Open it whenever you like:"]
       : [`A quick reminder that your feedback report${forRole} is still waiting for you. It takes a few minutes to read and shows exactly what to work on before your next real interview.`, "You can open it here:"];
-  const text = `${hi}\n\n${lines.join("\n\n")}\n${o.link}\n\nGood luck with your preparation,\nTeam Interviewly\n\nYou get this because you took an interview on Interviewly. Unsubscribe from reminder emails: ${o.unsub}`;
+  const text = `${hi}\n\n${lines.join("\n\n")}\n${o.link}\n\nGood luck with your preparation,\nTeam Proveo\n\nYou get this because you took an interview on Proveo. Unsubscribe from reminder emails: ${o.unsub}`;
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:auto;color:#1b1b1b;line-height:1.55">
 <p>${esc(hi)}</p><p>${esc(lines[0])}</p><p>${esc(lines[1])}</p>
 <p><a href="${o.link}" style="display:inline-block;background:#c6613f;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:bold">View my feedback</a></p>
-<p>Good luck with your preparation,<br>Team Interviewly</p>
-<p style="font-size:12px;color:#777">You get this because you took an interview on Interviewly. <a href="${o.unsub}" style="color:#777">Unsubscribe from reminder emails</a>.</p></div>`;
+<p>Good luck with your preparation,<br>Team Proveo</p>
+<p style="font-size:12px;color:#777">You get this because you took an interview on Proveo. <a href="${o.unsub}" style="color:#777">Unsubscribe from reminder emails</a>.</p></div>`;
   return { subject, text, html };
 }
 

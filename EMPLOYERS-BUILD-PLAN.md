@@ -116,5 +116,5 @@ so every tier above has healthy margin even before fixed costs are covered.
 ## After the four chunks
 
 - Microsoft login (Azure app registration → Supabase provider). Small, independent.
-- LinkedIn login — needs a LinkedIn company page for Interviewly first.
+- LinkedIn login — needs a LinkedIn company page for Proveo first.
 - Enterprise SSO (Okta etc.) — needs Supabase paid plan. Defer until a client asks.

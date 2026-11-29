@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { validUnsubToken } from "@/lib/nudges";
 
-export const metadata: Metadata = { title: "Unsubscribe · Interviewly", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Unsubscribe · Proveo", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function UnsubscribePage({ searchParams }: { searchParams: Promise<{ u?: string; t?: string; done?: string }> }) {

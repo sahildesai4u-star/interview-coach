@@ -7,9 +7,16 @@ import { APP_NAME } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
 import SiteHeader from "@/components/site-header";
 
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://proveo.in").replace(/\/$/, "");
+const DESC = "Practise real interviews with AI feedback and take a spoken English test, or screen, test and interview candidates fairly at scale.";
 export const metadata: Metadata = {
-  title: `${APP_NAME} — AI mock interviews and hiring`,
-  description: "Practise real interviews with AI feedback, or screen and interview candidates fairly at scale.",
+  metadataBase: new URL(SITE),
+  title: { default: `${APP_NAME} — AI mock interviews, English test and hiring`, template: `%s` },
+  description: DESC,
+  applicationName: APP_NAME,
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: APP_NAME, url: SITE, title: `${APP_NAME} — Prove you're ready. Hire with proof.`, description: DESC, locale: "en_IN" },
+  twitter: { card: "summary_large_image", title: `${APP_NAME} — Prove you're ready. Hire with proof.`, description: DESC },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

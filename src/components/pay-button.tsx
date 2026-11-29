@@ -74,7 +74,7 @@ export default function PayButton({
       order_id: order.orderId,
       amount: order.amount,
       currency: order.currency,
-      name: "Interviewly",
+      name: "Proveo",
       description: order.description,
       prefill: { email: order.email },
       theme: { color: "#4f46e5" },

@@ -104,8 +104,8 @@ export default function SiteHeader({ who }: { who: Who }) {
       <div className="relative mx-auto max-w-6xl">
         <nav aria-label="Main" className="flex h-14 items-center gap-1 rounded-full border border-line bg-deep/95 px-2 pl-4 shadow-lg shadow-black/30 backdrop-blur">
           <Link href="/" className="mr-2 flex items-center gap-2 font-serif text-lg font-semibold">
-            <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand-dark font-sans text-sm font-bold text-white">I</span>
-            Interviewly
+            <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand-dark font-sans text-sm font-bold text-white">P</span>
+            Proveo
           </Link>
 
           <div className="hidden items-center gap-0.5 md:flex" onMouseLeave={() => hover(null)}>

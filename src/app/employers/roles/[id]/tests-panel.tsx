@@ -101,7 +101,7 @@ export default function TestsPanel({ roleId, candidates, tests, englishOn, aptit
         <div>
           <label className="label" htmlFor="tp-emails">Or send to any email address</label>
           <textarea id="tp-emails" className="input min-h-[5rem]" placeholder={"priya@example.com\nArjun Mehta, arjun@example.com"} value={typed} onChange={(e) => setTyped(e.target.value)} />
-          <p className="mt-1 text-xs text-muted">One person per line, name optional. They don&apos;t need an Interviewly account or a CV in this role.</p>
+          <p className="mt-1 text-xs text-muted">One person per line, name optional. They don&apos;t need an Proveo account or a CV in this role.</p>
         </div>
         <button className="btn-primary" disabled={busy || !enabled || (!picked.size && !typed.trim())} onClick={send}>{busy ? "Sending…" : "Send test"}</button>
         {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
