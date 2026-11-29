@@ -16,12 +16,28 @@ export function planAllowance(plan: OrgPlan) {
   return { included_interviews: p.interviews, included_screens: p.screens };
 }
 
+/** How many HR logins a workspace may have and how many it uses (members plus pending invitations). */
+export async function seatInfo(admin: Admin, orgId: string, plan: string) {
+  const [{ count: members }, { count: pending }, { data: bill }] = await Promise.all([
+    admin.from("org_members").select("id", { count: "exact", head: true }).eq("org_id", orgId),
+    admin.from("org_pending_members").select("id", { count: "exact", head: true }).eq("org_id", orgId),
+    admin.from("org_billing_admin").select("seats_override").eq("org_id", orgId).maybeSingle(),
+  ]);
+  const limit = bill?.seats_override ?? ORG_PLANS[plan as OrgPlan]?.seats ?? 1;
+  return { limit, used: (members || 0) + (pending || 0) };
+}
+
 /**
  * Adds a member by email. Existing accounts join immediately; anyone else is saved as pending, joins on first
  * sign-in, and gets an invitation email. Admin accounts are never added (they use the admin view).
  */
 export async function addMemberByEmail(admin: Admin, input: { orgId: string; orgName: string; email: string; role: "owner" | "recruiter"; origin: string }) {
   const email = input.email.trim().toLowerCase();
+  const { data: orgRow } = await admin.from("organizations").select("plan").eq("id", input.orgId).maybeSingle();
+  const seats = await seatInfo(admin, input.orgId, orgRow?.plan || "trial");
+  const { data: already } = await admin.from("profiles").select("id").eq("email", email).maybeSingle();
+  const alreadyIn = already ? Boolean((await admin.from("org_members").select("id").eq("org_id", input.orgId).eq("user_id", already.id).maybeSingle()).data) : false;
+  if (!alreadyIn && seats.used >= seats.limit) return { status: "seat_limit" as const, limit: seats.limit };
   const { data: profile } = await admin.from("profiles").select("id, is_admin").eq("email", email).maybeSingle();
   if (profile?.is_admin) return { status: "admin" as const };
   if (profile) {

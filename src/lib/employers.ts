@@ -17,6 +17,15 @@ export type Org = {
   used_interviews: number;
   used_screens: number;
   period_start: string;
+  period_end: string | null;
+  cancel_at: string | null;
+  autopay: boolean;
+  autopay_ref: string | null;
+  pending_plan: string | null;
+  pending_effective: string | null;
+  payment_status: string;
+  last_paid_at: string | null;
+  overage_due_inr: number;
 };
 
 export type OrgRole = {
@@ -104,6 +113,15 @@ export async function requireOrg(roleId?: string, opts: { allowInactive?: boolea
   if (!org) return fail("Your account isn't linked to an employer organization.", 403);
   if (org.status !== "active" && !opts.allowInactive) return fail(inactiveOrgMessage(org), 403);
   return { ok: true, user, org, supabase, admin: createAdminClient(), role };
+}
+
+/** Like requireOrg, but only the workspace owner may continue (billing, plan changes, team). */
+export async function requireOwner(): Promise<Guard> {
+  const g = await requireOrg(undefined, { allowInactive: true });
+  if (!g.ok) return g;
+  const { data } = await g.admin.from("org_members").select("role").eq("org_id", g.org.id).eq("user_id", g.user.id).maybeSingle();
+  if (data?.role !== "owner") return fail("Only the workspace owner can do that.", 403);
+  return g;
 }
 
 /** True when a trial organization has no screens (or days) left. Paid plans keep counting as overage. */

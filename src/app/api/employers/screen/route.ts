@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireOrg, screensBlocked, type Org } from "@/lib/employers";
+import { orgBillingBlock } from "@/lib/org-billing";
 import { isOn } from "@/lib/switches";
 import { extractCvText } from "@/lib/cv";
 import { screenCvAgainstJd } from "@/lib/claude";
@@ -31,6 +32,8 @@ export async function POST(request: Request) {
   if (!(await isOn("employer_screening"))) return NextResponse.json({ error: "CV screening is paused for maintenance. Please try again later." }, { status: 503 });
   const { admin } = g;
   const role = g.role!;
+  const billingBlock = await orgBillingBlock(admin, g.org.id);
+  if (billingBlock) return NextResponse.json({ error: billingBlock }, { status: 402 });
   if (!role.jd_text) return NextResponse.json({ error: "This role has no job description to match against." }, { status: 400 });
 
   const files = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);

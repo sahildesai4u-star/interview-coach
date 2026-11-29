@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
 import { ORG_PLANS, type OrgPlan } from "@/lib/config";
-import { OrgSettings, Members } from "./org-actions";
+import { OrgSettings, Members, BillingPanel } from "./org-actions";
 import { billingState, fmtDate, isRecurring } from "@/lib/billing";
 
 // Read-only view of an employer workspace for support, plus plan and member management.
@@ -66,9 +66,14 @@ export default async function OrgDetail({ params }: { params: Promise<{ id: stri
         <p className="mt-3 text-xs text-muted"><Link href="/admin/employers/plans" className="text-brand">Plan guide</Link>: what each plan includes, how billing, changes and cancellation work.</p>
       </section>
 
+      <section className="card">
+        <h3 className="mb-4 font-semibold">Plan changes and billing controls</h3>
+        <BillingPanel org={org} bill={bill ? { override_until: bill.override_until, override_reason: bill.override_reason, price_override_inr: bill.price_override_inr, seats_override: bill.seats_override } : null} isSuper={ctx.level === "super"} />
+      </section>
+
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="card">
-          <h3 className="mb-4 font-semibold">Plan, allowance and status</h3>
+          <h3 className="mb-4 font-semibold">Allowance and status</h3>
           <OrgSettings org={org} isSuper={ctx.level === "super"} />
         </section>
         <section className="card">

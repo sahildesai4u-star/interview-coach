@@ -93,7 +93,7 @@ export default function SiteHeader({ who }: { who: Who }) {
   const links = who.isAdmin
     ? [{ href: "/admin", label: "Admin" }]
     : who.isEmployer
-      ? [{ href: "/employers", label: "Workspace" }, { href: "/employers/billing", label: "Plan & usage" }]
+      ? [{ href: "/employers", label: "Workspace" }, { href: "/employers/team", label: "Team" }, { href: "/employers/billing", label: "Plan & usage" }]
       : [{ href: "/dashboard", label: "Dashboard" }, { href: "/cv", label: "CV Studio" }, { href: "/pricing", label: "Pricing" }];
 
   return (

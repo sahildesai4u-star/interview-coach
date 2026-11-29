@@ -29,7 +29,7 @@ export async function isAdminUser(userId: string) {
 
 export async function logAdminAction(
   admin: ReturnType<typeof createAdminClient>,
-  entry: { adminId: string; action: string; targetUser?: string | null; targetEmail?: string | null; details?: Record<string, unknown> },
+  entry: { adminId: string | null; action: string; targetUser?: string | null; targetEmail?: string | null; details?: Record<string, unknown> },
 ) {
   await admin.from("admin_actions").insert({
     admin_id: entry.adminId,

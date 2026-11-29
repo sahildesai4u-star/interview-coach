@@ -1,4 +1,15 @@
 {
-  "regions": ["sin1"],
-  "crons": [{ "path": "/api/cron/reminders", "schedule": "30 4 * * *" }]
+  "regions": [
+    "sin1"
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/reminders",
+      "schedule": "30 4 * * *"
+    },
+    {
+      "path": "/api/cron/billing",
+      "schedule": "0 3 * * *"
+    }
+  ]
 }

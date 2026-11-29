@@ -7,7 +7,9 @@ import { ReplyBox } from "@/components/support-forms";
 import { StatusBadge } from "@/components/status-badge";
 import { TicketThread } from "@/components/ticket-thread";
 import { TICKET_CATEGORIES } from "@/lib/admin";
-import { MODES, type InterviewMode } from "@/lib/config";
+import { MODES, ORG_PLANS, type InterviewMode, type OrgPlan } from "@/lib/config";
+import { fmtDate } from "@/lib/billing";
+import TicketOrgActions from "./ticket-org-actions";
 
 export default async function AdminTicket({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -25,8 +27,12 @@ export default async function AdminTicket({ params }: { params: Promise<{ id: st
     admin.from("payments").select("amount_inr, status, purpose, provider_payment_id, created_at").eq("user_id", ticket.user_id).order("created_at", { ascending: false }).limit(5),
   ]);
 
+  const { data: org } = ticket.org_id
+    ? await admin.from("organizations").select("id, name, plan, status, cancel_at, pending_plan, pending_effective, period_end").eq("id", ticket.org_id).maybeSingle()
+    : { data: null };
+
   if (ticket.unread_by_admin) await admin.from("support_tickets").update({ unread_by_admin: false }).eq("id", id);
-  const category = TICKET_CATEGORIES.find((c) => c.value === ticket.category)?.label || ticket.category;
+  const category = TICKET_CATEGORIES.find((c) => c.value === ticket.category)?.label || (ticket.category === "plan_change" ? "Plan change" : ticket.category === "cancellation" ? "Cancellation request" : ticket.category);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
@@ -48,6 +54,19 @@ export default async function AdminTicket({ params }: { params: Promise<{ id: st
         <p>{profile?.full_name || "—"}<br /><span className="text-muted">{ticket.email}</span></p>
         <p className="text-xs">Credits: {profile?.credits_audio ?? 0} audio · {profile?.credits_video ?? 0} video{profile?.blocked && <b className="text-red-600"> · BLOCKED</b>}</p>
         <Link href={`/admin/customers?q=${encodeURIComponent(ticket.email || "")}`} className="btn-ghost w-full !py-1.5">Open customer & actions</Link>
+        {org && ticket.kind && (
+          <div className="space-y-2 border-t border-line pt-3">
+            <p className="font-semibold">Employer workspace</p>
+            <p className="text-xs">
+              <Link href={`/admin/employers/orgs/${org.id}`} className="font-semibold text-brand">{org.name}</Link><br />
+              {ORG_PLANS[org.plan as OrgPlan]?.label} · {org.status}<br />
+              Next due {fmtDate(org.period_end)}
+              {org.pending_plan && <><br />Queued: {ORG_PLANS[org.pending_plan as OrgPlan]?.label} from {fmtDate(org.pending_effective)}</>}
+              {org.cancel_at && <><br /><b className="text-red-600">Access ends {fmtDate(org.cancel_at)}</b></>}
+            </p>
+            <TicketOrgActions orgId={org.id} kind={ticket.kind} active={org.status === "active"} hasPending={Boolean(org.pending_plan)} cancelling={Boolean(org.cancel_at)} />
+          </div>
+        )}
         {interview && (
           <div className="border-t border-line pt-3">
             <p className="font-semibold">Linked interview</p>

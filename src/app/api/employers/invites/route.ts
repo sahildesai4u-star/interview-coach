@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireOrg, interviewsLeftForInvites } from "@/lib/employers";
+import { orgBillingBlock } from "@/lib/org-billing";
 import { sendInviteEmail, siteOrigin } from "@/lib/invite-mail";
 import { isOn } from "@/lib/switches";
 import { INVITE_DAYS } from "@/lib/config";
@@ -20,6 +21,8 @@ export async function POST(request: Request) {
   const { admin, org } = g;
   const role = g.role!;
 
+  const billingBlock = await orgBillingBlock(admin, org.id);
+  if (billingBlock) return NextResponse.json({ error: billingBlock }, { status: 402 });
   if (!(await isOn("employer_invites"))) return NextResponse.json({ error: "Interview invites are paused for maintenance. Please try again later." }, { status: 503 });
   if (!role.questions_locked) return NextResponse.json({ error: "Lock the question bank first, so every candidate is measured the same way." }, { status: 409 });
 

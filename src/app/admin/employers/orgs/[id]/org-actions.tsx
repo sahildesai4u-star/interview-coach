@@ -8,8 +8,7 @@ type Org = { id: string; name: string; status: string; plan: string; included_in
 
 export function OrgSettings({ org, isSuper }: { org: Org; isSuper: boolean }) {
   const router = useRouter();
-  const [plan, setPlan] = useState(org.plan);
-  const [inc, setInc] = useState({ i: org.included_interviews, s: org.included_screens });
+    const [inc, setInc] = useState({ i: org.included_interviews, s: org.included_screens });
   const [busy, setBusy] = useState("");
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
@@ -27,20 +26,10 @@ export function OrgSettings({ org, isSuper }: { org: Org; isSuper: boolean }) {
     router.refresh();
   }
 
-  if (!isSuper) return <p className="text-sm text-muted">Only a super admin can change the plan, allowance or status.</p>;
+  if (!isSuper) return <p className="text-sm text-muted">Only a super admin can change the allowance or status. Plan changes are in the section above.</p>;
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end gap-2">
-        <div>
-          <label className="label" htmlFor="plan">Plan</label>
-          <select id="plan" className="input" value={plan} onChange={(e) => setPlan(e.target.value)}>
-            {(Object.keys(ORG_PLANS) as OrgPlan[]).map((k) => <option key={k} value={k}>{ORG_PLANS[k].label}</option>)}
-          </select>
-        </div>
-        <button className="btn-ghost" disabled={busy !== "" || plan === org.plan} onClick={() => patch({ plan }, "plan")}>Change plan</button>
-        <p className="w-full text-xs text-muted">Changing the plan also sets its standard allowance. Adjust it below if you agreed something different.</p>
-      </div>
       <div className="flex flex-wrap items-end gap-2">
         <div>
           <label className="label" htmlFor="ii">Included interviews</label>
@@ -127,6 +116,106 @@ export function Members({
         </select>
         <button className="btn-primary" disabled={busy || !email} onClick={() => call("POST", { email, role })}>Add member</button>
       </div>
+      {msg && <p className="text-sm text-emerald-700">{msg}</p>}
+      {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
+    </div>
+  );
+}
+
+type BillingOrg = { id: string; plan: string; status: string; cancel_at: string | null; pending_plan: string | null; pending_effective: string | null; payment_status: string; period_end: string | null };
+type BillingAdmin = { override_until: string | null; override_reason: string | null; price_override_inr: number | null; seats_override: number | null } | null;
+
+async function patchOrg(id: string, body: Record<string, unknown>) {
+  const res = await fetch(`/api/admin/orgs/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  return { ok: res.ok, error: ((await res.json().catch(() => ({}))).error as string) || "Failed." };
+}
+
+/** Plan changes with an effective date, retention and (de)activation for every admin; billing overrides for super admins. */
+export function BillingPanel({ org, bill, isSuper }: { org: BillingOrg; bill: BillingAdmin; isSuper: boolean }) {
+  const router = useRouter();
+  const [plan, setPlan] = useState(org.plan);
+    const [when, setWhen] = useState<"now" | "date">(org.period_end && org.plan !== "trial" ? "date" : "now");
+  const [date, setDate] = useState(org.period_end ? org.period_end.slice(0, 10) : new Date().toISOString().slice(0, 10));
+  const [until, setUntil] = useState(bill?.override_until ? bill.override_until.slice(0, 10) : "");
+  const [reason, setReason] = useState(bill?.override_reason || "");
+  const [price, setPrice] = useState(bill?.price_override_inr != null ? String(bill.price_override_inr) : "");
+  const [seats, setSeats] = useState(bill?.seats_override != null ? String(bill.seats_override) : "");
+  const [busy, setBusy] = useState("");
+  const [msg, setMsg] = useState("");
+  const [error, setError] = useState("");
+
+  async function go(what: string, body: Record<string, unknown>, ok = "Saved.") {
+    setBusy(what);
+    setError("");
+    setMsg("");
+    const r = await patchOrg(org.id, body);
+    setBusy("");
+    if (!r.ok) return setError(r.error);
+    setMsg(ok);
+    router.refresh();
+  }
+
+  return (
+    <div className="space-y-6 text-sm">
+      <div className="space-y-2">
+        <p className="font-semibold">Change plan</p>
+        <div className="flex flex-wrap items-end gap-2">
+          <select className="input !w-auto" value={plan} onChange={(e) => setPlan(e.target.value)} aria-label="New plan">
+            {(Object.keys(ORG_PLANS) as OrgPlan[]).map((k) => <option key={k} value={k}>{ORG_PLANS[k].label}</option>)}
+          </select>
+          <select className="input !w-auto" value={when} onChange={(e) => setWhen(e.target.value as "now" | "date")} aria-label="When">
+            <option value="now">Today</option>
+            <option value="date">On a date</option>
+          </select>
+          {when === "date" && <input type="date" className="input !w-auto" value={date} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setDate(e.target.value)} />}
+          <button className="btn-primary" disabled={busy !== "" || plan === org.plan} onClick={() => go("plan", { planChange: { plan, effective: when === "now" ? "now" : date } }, when === "now" ? "Plan changed." : "Plan change scheduled.")}>Apply</button>
+        </div>
+        {org.pending_plan && <p className="text-xs text-amber-700">Queued: {ORG_PLANS[org.pending_plan as OrgPlan]?.label} from {org.pending_effective ? new Date(org.pending_effective).toLocaleDateString("en-IN") : "next billing"}. Scheduling another replaces it.</p>}
+        <p className="text-xs text-muted">The next billing date is {org.period_end ? new Date(org.period_end).toLocaleDateString("en-IN") : "not set"}. A change on that date or later is what employers normally get.</p>
+      </div>
+
+      <div className="space-y-2 border-t border-line pt-4">
+        <p className="font-semibold">Account</p>
+        {org.cancel_at && <p className="text-xs text-red-600">Cancellation: access ends {new Date(org.cancel_at).toLocaleDateString("en-IN")}.</p>}
+        <div className="flex flex-wrap gap-2">
+          {org.cancel_at && org.status === "active" && <button className="btn-primary" disabled={busy !== ""} onClick={() => go("retain", { retain: true }, "Retained. The cancellation is cleared.")}>Retained: keep account</button>}
+          {org.status === "active" && <button className="btn-ghost !text-red-600" disabled={busy !== ""} onClick={() => go("deact", { deactivate: true }, "Account deactivated.")}>Deactivate now</button>}
+          {org.status !== "active" && <button className="btn-primary" disabled={busy !== ""} onClick={() => go("act", { activate: true }, "Account activated.")}>Activate</button>}
+        </div>
+      </div>
+
+      {isSuper ? (
+        <div className="space-y-4 border-t border-line pt-4">
+          <p className="font-semibold">Billing override <span className="chip ml-1">Super admin</span></p>
+          <div className="space-y-2">
+            <p className="text-xs text-muted">Keep the workspace working past an unpaid date. The employer is not told.</p>
+            <div className="flex flex-wrap items-end gap-2">
+              <input type="date" className="input !w-auto" value={until} onChange={(e) => setUntil(e.target.value)} aria-label="Override until" />
+              <input className="input flex-1" placeholder="Reason (internal)" value={reason} onChange={(e) => setReason(e.target.value)} />
+              <button className="btn-ghost" disabled={busy !== "" || !until} onClick={() => go("ov", { override: { until: new Date(`${until}T23:59:59+05:30`).toISOString(), reason } }, "Override saved.")}>Set</button>
+              {bill?.override_until && <button className="btn-ghost" disabled={busy !== ""} onClick={() => go("ovc", { override: { until: null } }, "Override cleared.")}>Clear</button>}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-end gap-2">
+            <div>
+              <label className="label" htmlFor="price">Custom monthly price (₹, excl. GST)</label>
+              <input id="price" type="number" min={0} className="input !w-40" placeholder="List price" value={price} onChange={(e) => setPrice(e.target.value)} />
+            </div>
+            <button className="btn-ghost" disabled={busy !== ""} onClick={() => go("price", { priceOverride: price === "" ? null : Number(price) }, "Price saved.")}>Save price</button>
+            <div className="ml-2">
+              <label className="label" htmlFor="seats">HR logins allowed</label>
+              <input id="seats" type="number" min={1} className="input !w-28" placeholder="Plan default" value={seats} onChange={(e) => setSeats(e.target.value)} />
+            </div>
+            <button className="btn-ghost" disabled={busy !== ""} onClick={() => go("seats", { seatsOverride: seats === "" ? null : Number(seats) }, "Seats saved.")}>Save logins</button>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button className="btn-ghost" disabled={busy !== ""} onClick={() => go("paid", { recordPayment: true }, "Payment recorded. A new month has started.")}>Record payment received (bank transfer)</button>
+            <button className="btn-ghost" disabled={busy !== ""} onClick={() => go("waive", { waive: true }, "This month is waived.")}>Waive this month</button>
+          </div>
+        </div>
+      ) : (
+        <p className="border-t border-line pt-4 text-xs text-muted">Billing overrides, custom prices and recorded payments are for super admins.</p>
+      )}
       {msg && <p className="text-sm text-emerald-700">{msg}</p>}
       {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
     </div>

@@ -30,10 +30,15 @@ export default function PayButton({
   body,
   label,
   className = "btn-primary",
+  orderUrl = "/api/payments/order",
+  verifyUrl = "/api/payments/verify",
 }: {
   body: { interviewId?: string; pack?: string; cvBuildId?: string };
   label: string;
   className?: string;
+  /** Employer plan payments use their own order and verify routes. */
+  orderUrl?: string;
+  verifyUrl?: string;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -42,7 +47,7 @@ export default function PayButton({
   async function pay() {
     setBusy(true);
     setError("");
-    const res = await fetch("/api/payments/order", {
+    const res = await fetch(orderUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -74,7 +79,7 @@ export default function PayButton({
       prefill: { email: order.email },
       theme: { color: "#4f46e5" },
       handler: async (r: RazorpayResponse) => {
-        const v = await fetch("/api/payments/verify", {
+        const v = await fetch(verifyUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(r),

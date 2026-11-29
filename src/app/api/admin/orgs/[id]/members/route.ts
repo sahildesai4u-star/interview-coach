@@ -17,6 +17,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!org) return NextResponse.json({ error: "Organization not found." }, { status: 404 });
   const res = await addMemberByEmail(ctx.admin, { orgId: id, orgName: org.name, email, role: body.role === "owner" ? "owner" : "recruiter", origin: siteOrigin(request) });
   if (res.status === "admin") return NextResponse.json({ error: "Admin accounts can't be employer members. Use a separate email." }, { status: 400 });
+  if (res.status === "seat_limit") return NextResponse.json({ error: `This plan allows ${res.limit} login${res.limit === 1 ? "" : "s"}. A super admin can raise the limit for this workspace.` }, { status: 400 });
   if (res.status === "failed") return NextResponse.json({ error: "Couldn't add the member." }, { status: 500 });
   await logAdminAction(ctx.admin, { adminId: ctx.user.id, action: "org_member_add", targetEmail: email, details: { org_id: id, ...res } });
   return NextResponse.json({ ok: true, ...res });

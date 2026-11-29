@@ -2,15 +2,29 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getMyOrg } from "@/lib/employers";
 import { ORG_PLANS, type OrgPlan } from "@/lib/config";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { billingState, fmtDate, isRecurring } from "@/lib/billing";
+import { nextCharge, type BillingOrg } from "@/lib/org-billing";
+import BillingActions, { planOptions } from "./billing-actions";
 
 // Behind sign-in by design: commercials are never shown on public pages.
 export default async function BillingPage() {
-  const { user, org } = await getMyOrg();
+  const { supabase, user, org } = await getMyOrg();
   if (!user) redirect("/login?next=/employers/billing");
   if (!org) redirect("/employers");
   const current = ORG_PLANS[org.plan as OrgPlan] || ORG_PLANS.trial;
   const trial = org.plan === "trial";
-  const periodEnd = new Date(new Date(org.period_start).getTime() + 30 * 86400000);
+  const periodEnd = org.period_end ? new Date(org.period_end) : new Date(new Date(org.period_start).getTime() + 30 * 86400000);
+  const [{ data: bill }, { data: me }] = await Promise.all([
+    createAdminClient().from("org_billing_admin").select("price_override_inr, override_until").eq("org_id", org.id).maybeSingle(),
+    supabase.from("org_members").select("role").eq("org_id", org.id).eq("user_id", user.id).maybeSingle(),
+  ]);
+  const state = billingState(org, bill?.override_until);
+  const recurring = isRecurring(org.plan) && !trial;
+  const payg = org.plan === "payg";
+  const charge = nextCharge(org as unknown as BillingOrg, bill, { includeCurrentOverage: true });
+  const canPay = payg || (recurring && org.payment_status !== "paid");
+  const pending = org.pending_plan ? ORG_PLANS[org.pending_plan as OrgPlan] : null;
   const overI = Math.max(0, org.used_interviews - org.included_interviews);
   const overS = Math.max(0, org.used_screens - org.included_screens);
   const rows = (Object.keys(ORG_PLANS) as OrgPlan[]).filter((k) => ORG_PLANS[k].selfServe || k === org.plan);
@@ -24,7 +38,7 @@ export default async function BillingPage() {
         <div>
           <p className="text-sm text-muted">Current plan</p>
           <p className="font-serif text-2xl font-semibold">{current.label}</p>
-          <p className="text-xs text-muted">{trial ? `Trial ends ${periodEnd.toLocaleDateString("en-IN", { day: "numeric", month: "long" })}` : `Period started ${new Date(org.period_start).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}`}</p>
+          <p className="text-xs text-muted">{trial ? `Trial ends ${periodEnd.toLocaleDateString("en-IN", { day: "numeric", month: "long" })}` : `Month started ${new Date(org.period_start).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}`}</p>
         </div>
         <div>
           <p className="text-sm text-muted">AI interviews</p>
@@ -69,10 +83,34 @@ export default async function BillingPage() {
           </tbody>
         </table>
       </section>
-      <div className="flex flex-wrap items-center gap-3">
-        <Link href="/support" className="btn-primary">Change plan</Link>
-        <p className="text-sm text-muted">Prices exclude GST. Plan changes are set up by our team, usually the same day.</p>
-      </div>
+      <section className="card space-y-4">
+        <h2 className="font-semibold">Billing</h2>
+        {recurring && (
+          <div className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+            <div><p className="text-xs uppercase text-muted">Next payment due</p><p className="font-medium">{fmtDate(org.period_end)}</p></div>
+            <div><p className="text-xs uppercase text-muted">Payment method</p><p className="font-medium">{org.autopay ? "Autopay" : "Manual, pay on or before the due date"}</p></div>
+            <div><p className="text-xs uppercase text-muted">Status</p><p className={`font-medium ${state === "overdue" ? "text-red-500" : state === "due" ? "text-amber-500" : ""}`}>{state === "overdue" ? "Overdue: new work paused" : state === "due" ? "Payment due" : org.payment_status === "paid" ? "Paid" : "OK"}</p></div>
+            <div><p className="text-xs uppercase text-muted">Amount for next month</p><p className="font-medium">₹{charge.total.toLocaleString("en-IN")} <span className="text-xs text-muted">incl. GST{charge.overage ? ` · includes ₹${charge.overage.toLocaleString("en-IN")} extra usage` : ""}</span></p></div>
+          </div>
+        )}
+        {state === "overdue" && <p className="rounded-xl bg-red-500/10 p-3 text-sm text-red-400">Your payment is past its due date, so new CV screens and interviews are paused. Your candidates and reports are untouched. Pay below and everything resumes straight away.</p>}
+        {org.cancel_at && <p className="rounded-xl bg-amber-500/10 p-3 text-sm text-amber-300">Cancellation requested. Your workspace works until {fmtDate(org.cancel_at)} and then closes. You can withdraw this before then.</p>}
+        {pending && !org.cancel_at && <p className="rounded-xl bg-brand-dark/10 p-3 text-sm">Plan change queued: <b>{pending.label}</b> starts on {fmtDate(org.pending_effective)}.</p>}
+        {payg && <p className="text-sm text-muted">Pay as you go: buy a pack of {ORG_PLANS.payg.interviews} interviews and {ORG_PLANS.payg.screens} CV screens at a time. No renewal.</p>}
+        <BillingActions
+          isOwner={me?.role === "owner"}
+          currentPlan={org.plan as OrgPlan}
+          canPay={canPay}
+          payLabel={payg ? `Buy a pack · ₹${charge.total.toLocaleString("en-IN")}` : `Pay now · ₹${charge.total.toLocaleString("en-IN")}`}
+          plans={planOptions((Object.keys(ORG_PLANS) as OrgPlan[]).filter((k) => ORG_PLANS[k].selfServe))}
+          hasPending={Boolean(org.pending_plan)}
+          cancelling={Boolean(org.cancel_at)}
+          canCancel={recurring}
+          autopay={org.autopay}
+          canAutopay={recurring && !org.cancel_at && !org.pending_plan}
+        />
+        <p className="text-xs text-muted">Prices exclude GST; GST is added at payment. Monthly plans are charged in advance. Enterprise and Founding partner plans are arranged with our team: <Link href="/support" className="text-brand">contact support</Link>.</p>
+      </section>
     </div>
   );
 }
