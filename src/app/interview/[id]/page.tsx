@@ -4,6 +4,7 @@ import { loadOwnInterview } from "@/lib/interviews";
 import type { Question } from "@/lib/claude";
 import TextInterview from "./text-interview";
 import VoiceInterview from "./voice-interview";
+import { serverTranscribeEnabled } from "@/lib/transcribe";
 
 export default async function InterviewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -41,6 +42,7 @@ export default async function InterviewPage({ params }: { params: Promise<{ id: 
         questions={questions}
         answeredIds={Object.keys(answers).filter((k) => answers[k]?.text)}
         sponsored={sponsored}
+        serverTranscribe={serverTranscribeEnabled()}
       />
     );
   }

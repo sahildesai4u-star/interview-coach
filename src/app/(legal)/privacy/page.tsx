@@ -1,9 +1,13 @@
 import { ContactLink } from "@/components/contact-link";
 import { APP_NAME, BUSINESS_ADDRESS } from "@/lib/config";
+import { serverTranscribeEnabled } from "@/lib/transcribe";
 
 export const metadata = { title: `Privacy Policy — ${APP_NAME}` };
 
+export const dynamic = "force-dynamic";
+
 export default function Privacy() {
+  const fallback = serverTranscribeEnabled();
   return (
     <>
       <h1>Privacy Policy</h1>
@@ -23,8 +27,13 @@ export default function Privacy() {
 
       <h2>What we do NOT collect</h2>
       <p>
-        <b>Your audio and video are never uploaded or stored by us.</b> They are analysed on your own device while you answer; only the resulting text and numbers are saved. Note that your browser's speech recognition may be provided by your browser maker (for example Google in Chrome or Apple in Safari) under their own privacy terms.
+        <b>Your audio and video are never stored by us{fallback ? "" : " and are never uploaded"}.</b> They are analysed on your own device while you answer; only the resulting text and numbers are saved. Note that your browser's speech recognition may be provided by your browser maker (for example Google in Chrome or Apple in Safari) under their own privacy terms.
       </p>
+      {fallback && (
+        <p>
+          <b>One exception, only when live captions fail:</b> if your browser cannot turn an answer into text, the audio of that one answer is sent securely to a speech-to-text provider, converted to text, and discarded. It is not kept by us, and your video is never uploaded.
+        </p>
+      )}
 
       <h2>How we use it</h2>
       <ul>

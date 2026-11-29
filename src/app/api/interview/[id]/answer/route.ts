@@ -19,6 +19,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     seconds?: number;
     metrics?: Record<string, number | string>;
     tabSwitches?: number;
+    typed?: boolean;
   };
   const valid = (interview.questions as { id: string }[]).some((q) => q.id === body.questionId);
   if (!valid) return NextResponse.json({ error: "Unknown question." }, { status: 400 });
@@ -34,6 +35,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     ...(interview.answers as Record<string, unknown>),
     [body.questionId]: {
       text: String(body.text || "").slice(0, 6000),
+      typed: body.typed ? true : undefined,
       seconds: typeof body.seconds === "number" ? Math.round(body.seconds) : undefined,
       metrics: body.metrics && !sponsored
         ? Object.fromEntries(

@@ -1,9 +1,13 @@
 import { ContactLink } from "@/components/contact-link";
 import { APP_NAME, BUSINESS_ADDRESS } from "@/lib/config";
+import { serverTranscribeEnabled } from "@/lib/transcribe";
 
 export const metadata = { title: `About us — ${APP_NAME}` };
 
+export const dynamic = "force-dynamic";
+
 export default function About() {
+  const fallback = serverTranscribeEnabled();
   return (
     <>
       <h1>About {APP_NAME}</h1>
@@ -27,7 +31,7 @@ export default function About() {
         <li>Questions are built from <b>your CV and your target role</b>, not a generic list.</li>
         <li>Feedback covers content, structure, pace, pauses, filler words, eye contact and posture.</li>
         <li>You see your score first and <b>pay only if you want the full report</b>.</li>
-        <li>Your audio and video are analysed on your own device and never uploaded.</li>
+        <li>Your audio and video are analysed on your own device and never stored{fallback ? ". Only if live captions fail is that one answer's audio sent to be turned into text, then discarded" : " or uploaded"}.</li>
       </ul>
 
       <h2>Who we are</h2>

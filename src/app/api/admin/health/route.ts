@@ -47,7 +47,7 @@ export async function POST() {
     const answers = Object.fromEntries(
       questions.map((q, i) => [q.id, { text: i % 3 === 2 ? "I am not sure, I would ask my manager." : "In my current team of 14 agents I noticed AHT was high because of long holds. I listened to calls, built a short call flow, coached the bottom five agents daily for two weeks and AHT dropped from 410 to 355 seconds while CSAT went up to 86 percent." }]),
     );
-    evaluation = await timed("Employer interview report", async () => recruiterSafeReport({ ...(await evaluateForEmployer({ roleTitle: "Team Leader – Customer Support", questions, answers })), transcript: [], integrity: { mode: "video", answered: questions.length, total: questions.length, tab_switches: 0 } }));
+    evaluation = await timed("Employer interview report", async () => recruiterSafeReport({ ...(await evaluateForEmployer({ roleTitle: "Team Leader – Customer Support", questions, answers })), transcript: [], integrity: { mode: "video", answered: questions.length, total: questions.length, tab_switches: 0, typed_answers: 0 } }));
   }
 
   return NextResponse.json({ steps: [bank, screen, follow, ...(evaluation ? [evaluation] : [])], draw });

@@ -98,6 +98,7 @@ async function finishSponsored(
     answered: transcript.filter((t) => t.answer).length,
     total: questions.length,
     tab_switches: Number((interview.integrity as { tab_switches?: number } | null)?.tab_switches) || 0,
+    typed_answers: questions.filter((q) => (answers[q.id] as { typed?: boolean } | undefined)?.typed && answers[q.id]?.text?.trim()).length,
   };
   const { error } = await admin.from("org_interview_reports").upsert({
     interview_id: interview.id,

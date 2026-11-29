@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AudioAnalyzer } from "@/lib/client/audio-analyzer";
 import { LiveTranscriber, speak, speechSupported, stopSpeaking } from "@/lib/client/speech";
+import { AnswerRecorder } from "@/lib/client/recorder";
 import { VideoAnalyzer, loadVisionModels } from "@/lib/client/video-analyzer";
 import { MAX_ANSWER_SECONDS } from "@/lib/config";
 
@@ -18,6 +19,7 @@ export default function VoiceInterview({
   questions,
   answeredIds,
   sponsored = null,
+  serverTranscribe = false,
 }: {
   interviewId: string;
   role: string;
@@ -27,6 +29,8 @@ export default function VoiceInterview({
   answeredIds: string[];
   /** Employer-invited interview: no re-dos, no coaching prompts, result goes to the employer. */
   sponsored?: { orgName: string; doneUrl: string } | null;
+  /** Server can transcribe a recording when the browser's live captions fail (off unless a provider key is set). */
+  serverTranscribe?: boolean;
 }) {
   const router = useRouter();
   const video = mode === "video";
@@ -41,12 +45,16 @@ export default function VoiceInterview({
   const [live, setLive] = useState({ eyeContact: true, upright: true, face: true });
   const [modelsReady, setModelsReady] = useState(!video);
   const [canTranscribe, setCanTranscribe] = useState(true);
+  const [transcribing, setTranscribing] = useState(false);
+  const [micHint, setMicHint] = useState("");
 
   const streamRef = useRef<MediaStream | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const audioA = useRef<AudioAnalyzer | null>(null);
   const videoA = useRef<VideoAnalyzer | null>(null);
   const trans = useRef<LiveTranscriber | null>(null);
+  const recorder = useRef<AnswerRecorder | null>(null);
+  const stopping = useRef(false);
   const metricsRef = useRef<Record<string, number>>({});
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const tabSwitches = useRef(0);
@@ -114,23 +122,33 @@ export default function VoiceInterview({
     setPhase("asking");
     setTranscript("");
     setTyped("");
+    setError("");
+    setMicHint("");
+    setTranscribing(false);
     speak(questions[i].question, () => setPhase((p) => (p === "asking" ? "ready" : p)));
   }
 
   async function startAnswer() {
     if (!streamRef.current) return;
     stopSpeaking();
+    stopping.current = false;
     setTranscript("");
+    setError("");
+    setMicHint("");
     setSeconds(0);
     setPhase("recording");
+    // Start the browser's speech recogniser first, right after the tap: it is the most easily starved of the
+    // microphone once the level meter and recorder are also listening (a cause of "didn't catch any speech" on Android).
+    trans.current = new LiveTranscriber("en-IN", setTranscript);
+    if (!trans.current.start()) setCanTranscribe(false);
+    recorder.current = serverTranscribe ? new AnswerRecorder() : null;
+    recorder.current?.start(streamRef.current);
     audioA.current = new AudioAnalyzer();
     await audioA.current.start(streamRef.current);
     if (video && videoRef.current) {
       videoA.current = new VideoAnalyzer(videoRef.current);
       videoA.current.start().catch(() => {});
     }
-    trans.current = new LiveTranscriber("en-IN", setTranscript);
-    if (!trans.current.start()) setCanTranscribe(false);
     const started = Date.now();
     timer.current = setInterval(() => {
       const s = Math.floor((Date.now() - started) / 1000);
@@ -141,22 +159,63 @@ export default function VoiceInterview({
     }, 250);
   }
 
-  function stopAnswer() {
+  async function stopAnswer() {
+    if (stopping.current) return;
+    stopping.current = true;
     if (timer.current) clearInterval(timer.current);
     timer.current = null;
-    const text = trans.current?.stop() || "";
+    // Wait for the browser to deliver the last words before reading the transcript.
+    const t = trans.current;
+    const text = (await t?.stop()) || "";
     setTranscript(text);
     const m = { ...(audioA.current?.stop(text) || {}), ...(videoA.current?.stop() || {}) };
     metricsRef.current = m;
     audioA.current = null;
     videoA.current = null;
+    const clip = await (recorder.current?.stop() ?? Promise.resolve(null));
+    recorder.current = null;
     setPhase("review");
+
+    const words = text.split(/\s+/).filter(Boolean).length;
+    const spoke = (m.duration_s || 0) >= 3;
+    if (words >= 3 || !spoke) {
+      if (!words) setMicHint(hintFor(t?.lastError));
+      return;
+    }
+    // Live captions caught (almost) nothing although the candidate spoke: try the server fallback, if it is switched on.
+    if (serverTranscribe && clip) {
+      setTranscribing(true);
+      try {
+        const fd = new FormData();
+        fd.append("audio", clip, "answer.webm");
+        const res = await fetch(`/api/interview/${interviewId}/transcribe`, { method: "POST", body: fd });
+        const data = (await res.json().catch(() => ({}))) as { text?: string };
+        if (res.ok && data.text && data.text.split(/\s+/).filter(Boolean).length > words) {
+          setTranscript(data.text);
+          setTranscribing(false);
+          return;
+        }
+      } catch {
+        /* fall through to the typing option */
+      }
+      setTranscribing(false);
+    }
+    if (!words) setMicHint(hintFor(t?.lastError));
+  }
+
+  function hintFor(err?: string) {
+    if (err === "not-allowed" || err === "service-not-allowed") return "Speech recognition is blocked in this browser. Check the microphone permission for this site, or type your answer below.";
+    if (err === "network") return "Speech recognition needs a steady internet connection. Check your connection, record again, or type your answer below.";
+    if (err === "audio-capture") return "Another app may be using the microphone. Close it, record again, or type your answer below.";
+    return "We couldn't pick up your voice that time. Record again, or type your answer below.";
   }
 
   async function submitAnswer() {
-    const text = (canTranscribe ? transcript : typed).trim();
+    const spokenText = canTranscribe ? transcript.trim() : "";
+    const useTyped = !spokenText;
+    const text = useTyped ? typed.trim() : spokenText;
     if (!text) {
-      setError(canTranscribe ? "We didn't catch any speech. Tap Re-record and speak clearly." : "Please type what you said.");
+      setError(canTranscribe ? "We didn't catch any speech. Record again, or type your answer in the box." : "Please type what you said.");
       return;
     }
     setError("");
@@ -166,6 +225,7 @@ export default function VoiceInterview({
       body: JSON.stringify({
         questionId: q.id,
         text,
+        typed: useTyped || undefined,
         seconds: metricsRef.current.duration_s,
         metrics: sponsored ? undefined : metricsRef.current,
         tabSwitches: sponsored ? tabSwitches.current : undefined,
@@ -247,10 +307,10 @@ export default function VoiceInterview({
               {sponsored ? (
                 <>
                   <li>Once you save an answer you can&apos;t change it, just like a real interview.</li>
-                  <li>Only your words are sent to {sponsored.orgName}. {video ? "Your video and voice stay" : "Your voice stays"} on this device.</li>
+                  <li>Only your words are sent to {sponsored.orgName}. {video ? "Your video and voice stay" : "Your voice stays"} on this device{serverTranscribe ? ", unless live captions fail for an answer: then that one answer's audio is sent securely to be turned into text and is not kept" : ""}.</li>
                 </>
               ) : (
-                <li>{video ? "Your video and voice are" : "Your voice is"} analysed on this device — only your words and scores are saved.</li>
+                <li>{video ? "Your video and voice are" : "Your voice is"} analysed on this device — only your words and scores are saved{serverTranscribe ? ". If live captions fail for an answer, that one answer's audio is sent securely to be turned into text and is not kept" : ""}.</li>
               )}
             </ul>
             {!canTranscribe && (
@@ -292,22 +352,28 @@ export default function VoiceInterview({
 
             {phase === "review" && (
               <div className="space-y-3">
-                {canTranscribe ? (
+                {transcribing ? (
+                  <div className="flex items-center gap-3 rounded-xl bg-paper p-3 text-sm text-muted">
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand/20 border-t-brand" />
+                    Checking your recording…
+                  </div>
+                ) : canTranscribe && transcript.trim() ? (
                   <div>
                     <p className="text-xs font-semibold uppercase text-muted">What we heard</p>
-                    <p className="mt-1 rounded-xl bg-paper p-3 text-sm">{transcript || "(nothing — try again)"}</p>
+                    <p className="mt-1 rounded-xl bg-paper p-3 text-sm">{transcript}</p>
                   </div>
                 ) : (
-                  <div>
-                    <label className="label">Type what you said</label>
-                    <textarea className="input min-h-32" value={typed} onChange={(e) => setTyped(e.target.value)} />
+                  <div className="space-y-2">
+                    {canTranscribe && <p className="rounded-xl bg-accent/10 p-3 text-sm">{micHint || hintFor()}</p>}
+                    <label className="label">Type your answer</label>
+                    <textarea className="input min-h-32" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Type what you would have said" />
                   </div>
                 )}
                 <div className="flex flex-wrap justify-between gap-3">
-                  {(!sponsored || !(canTranscribe ? transcript : typed).trim()) && (
-                    <button className="btn-ghost" onClick={() => ask(index)}>↺ {sponsored ? "Try again" : "Re-record"}</button>
+                  {(!sponsored || !(canTranscribe && transcript.trim() ? transcript : typed).trim()) && (
+                    <button className="btn-ghost" onClick={() => ask(index)} disabled={transcribing}>↺ {sponsored ? "Try again" : "Re-record"}</button>
                   )}
-                  <button className="btn-primary" onClick={submitAnswer}>
+                  <button className="btn-primary" onClick={submitAnswer} disabled={transcribing}>
                     {isLast ? (sponsored ? "Finish & submit" : "Finish & get my score") : "Save & next question"}
                   </button>
                 </div>

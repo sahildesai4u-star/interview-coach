@@ -36,7 +36,7 @@ export type EmployerReportFull = {
   concerns: string[];
   per_question: { id: string; score: number; note: string }[];
   transcript: { id: string; area: string | null; question: string; answer: string }[];
-  integrity: { mode: string; answered: number; total: number; tab_switches: number };
+  integrity: { mode: string; answered: number; total: number; tab_switches: number; typed_answers: number };
 };
 
 /** Board column for a candidate: the recruiter's decision wins, otherwise their progress. */
@@ -86,6 +86,7 @@ export function recruiterSafeReport(raw: unknown): EmployerReportFull | null {
       answered: Number(integ.answered) || 0,
       total: Number(integ.total) || 0,
       tab_switches: Number(integ.tab_switches) || 0,
+      typed_answers: Number(integ.typed_answers) || 0,
     },
   };
 }

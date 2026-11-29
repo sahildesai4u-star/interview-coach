@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getUser } from "@/lib/supabase/server";
 import { loadInvite, maskEmail } from "@/lib/sponsored";
 import { isAdminUser } from "@/lib/admin";
+import { serverTranscribeEnabled } from "@/lib/transcribe";
 import { CameraArt, ShieldArt } from "@/components/art";
 import AcceptInvite from "./accept";
 
@@ -82,7 +83,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
         <ul className="list-disc space-y-1.5 pl-5 text-sm text-muted">
           <li><b className="text-ink">{org.name}</b> uses AI to review your CV and your interview answers for this role.</li>
           <li>Your spoken answers are turned into text. {org.name} sees your answers, scores for answer quality, role knowledge and communication, and a short summary.</li>
-          <li>{videoMode ? "Your camera video and voice recording stay on your device and are never uploaded or sent to the employer." : "Your voice recording stays on your device and is never uploaded or sent to the employer."} Body language and appearance are not scored.</li>
+          <li>{videoMode ? "Your camera video stays on your device and is never uploaded or sent to the employer." : "Your voice recording is never sent to the employer."} {serverTranscribeEnabled() ? "Your voice is turned into text on your device; only if that fails for an answer is that one answer's audio sent securely to a speech-to-text provider, then discarded." : "Your voice stays on your device and is never uploaded."} Body language and appearance are not scored.</li>
           <li>The AI helps {org.name} review interviews; their recruiters make every decision.</li>
           <li>This invitation is for you only, can be used once, and is valid until {new Date(invite.expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}.</li>
         </ul>

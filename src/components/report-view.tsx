@@ -72,6 +72,7 @@ export function ReportView({ report, showTranscript = true }: { report: Employer
           <p className="text-xs text-muted">
             {report.integrity.answered} of {report.integrity.total} questions answered · {report.integrity.mode} interview
             {report.integrity.tab_switches > 0 && <> · left the interview tab {report.integrity.tab_switches} time{report.integrity.tab_switches === 1 ? "" : "s"} (for information only)</>}
+            {report.integrity.typed_answers > 0 && <> · {report.integrity.typed_answers} answer{report.integrity.typed_answers === 1 ? "" : "s"} typed instead of spoken</>}
           </p>
         </div>
       </div>
