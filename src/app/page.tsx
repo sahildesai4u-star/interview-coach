@@ -20,14 +20,15 @@ function Toggle({ employers }: { employers: boolean }) {
 
 function Hero({ eyebrow, title, accent, body, children, visual }: { eyebrow: string; title: string; accent: string; body: string; children: React.ReactNode; visual: React.ReactNode }) {
   return (
-    <section className="relative overflow-hidden rounded-[32px] border border-line bg-deep">
-      <div className="pointer-events-none absolute -right-24 -top-32 h-[28rem] w-[28rem] rounded-full bg-brand/25 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-40 left-10 h-80 w-80 rounded-full bg-[#6b5cff]/10 blur-3xl" />
+    <section className="relative overflow-hidden rounded-[36px] border border-white/80 bg-white/75 shadow-[0_30px_80px_-40px_rgba(49,46,129,0.35)] ring-1 ring-line/70 backdrop-blur">
+      <div className="pointer-events-none absolute -right-24 -top-32 h-[30rem] w-[30rem] rounded-full bg-[#6d5efc]/25 blur-3xl" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#4f46e510_1px,transparent_1px)] [background-size:22px_22px]" />
+      <div className="pointer-events-none absolute -bottom-40 left-10 h-80 w-80 rounded-full bg-emerald-300/20 blur-3xl" />
       <div className="relative grid items-center gap-10 p-8 sm:p-12 lg:grid-cols-[1.1fr_1fr]">
         <div>
-          <p className="mb-4 w-fit rounded-full border border-brand/40 px-3 py-1 text-xs font-semibold text-brand">{eyebrow}</p>
-          <h1 className="font-serif text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
-            {title} <span className="text-brand">{accent}</span>
+          <p className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-brand/20 bg-brand/8 px-3 py-1 text-xs font-semibold text-brand"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{eyebrow}</p>
+          <h1 className="font-serif text-4xl font-extrabold leading-[1.05] sm:text-[3.4rem]">
+            {title} <span className="bg-linear-to-r from-brand-dark via-[#6d5efc] to-[#7c3aed] bg-clip-text text-transparent">{accent}</span>
           </h1>
           <p className="mt-5 max-w-lg text-lg text-muted">{body}</p>
           <div className="mt-8 flex flex-wrap gap-3">{children}</div>
@@ -40,7 +41,7 @@ function Hero({ eyebrow, title, accent, body, children, visual }: { eyebrow: str
 
 function Tile({ href, title, sub, Art, tag }: { href: string; title: string; sub: string; Art: (p: { className?: string }) => React.ReactNode; tag?: React.ReactNode }) {
   return (
-    <Link href={href} className="group overflow-hidden rounded-3xl border border-line bg-surface transition hover:-translate-y-0.5 hover:border-brand/40">
+    <Link href={href} className="group overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_10px_28px_-16px_rgba(15,19,48,0.18)] transition hover:-translate-y-1 hover:border-brand/40 hover:shadow-[0_20px_40px_-18px_rgba(79,70,229,0.35)]">
       <div className="aspect-[3/2] p-3 transition duration-300 group-hover:scale-[1.03]"><Art /></div>
       <div className="flex items-end justify-between gap-2 px-5 pb-5">
         <div>
@@ -55,7 +56,7 @@ function Tile({ href, title, sub, Art, tag }: { href: string; title: string; sub
 
 function InterviewMock() {
   return (
-    <div className="mx-auto max-w-sm rotate-1 rounded-3xl border border-line bg-surface p-5 shadow-2xl shadow-black/50">
+    <div className="mx-auto max-w-sm rotate-1 rounded-3xl border border-line bg-surface p-5 shadow-2xl shadow-indigo-950/15">
       <div className="flex items-center justify-between text-xs text-muted">
         <span>Video interview · Team Leader</span>
         <span>Q 3 of 6</span>
@@ -74,12 +75,12 @@ function InterviewMock() {
 
 function BoardMock() {
   const cols: [string, string[], string][] = [
-    ["Screened", ["Priya S · 91%", "Arjun M · 84%", "Neha K · 77%"], "bg-raised"],
-    ["Interviewed", ["Rahul D · 82", "Fatima A · 79"], "bg-raised"],
-    ["Shortlisted", ["Kavya R · 88"], "bg-brand-dark/30"],
+    ["Screened", ["Priya S · 91%", "Arjun M · 84%", "Neha K · 77%"], "bg-white shadow-sm"],
+    ["Interviewed", ["Rahul D · 82", "Fatima A · 79"], "bg-white shadow-sm"],
+    ["Shortlisted", ["Kavya R · 88"], "bg-emerald-100 text-emerald-800"],
   ];
   return (
-    <div className="mx-auto grid max-w-md -rotate-1 grid-cols-3 gap-2 rounded-3xl border border-line bg-surface p-4 shadow-2xl shadow-black/50">
+    <div className="mx-auto grid max-w-md -rotate-1 grid-cols-3 gap-2 rounded-3xl border border-line bg-surface p-4 shadow-2xl shadow-indigo-950/15">
       {cols.map(([name, cards, tint]) => (
         <div key={name} className="rounded-2xl bg-deep p-2">
           <p className="px-1 pb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">{name}</p>
@@ -151,7 +152,7 @@ async function CandidatesHome() {
       <section id="how" className="grid gap-4 sm:grid-cols-3">
         {steps.map((s, i) => (
           <div key={s.t} className="card">
-            <p className="font-serif text-3xl text-brand">{i + 1}</p>
+            <p className="grid h-10 w-10 place-items-center rounded-xl bg-brand/10 font-serif text-lg font-extrabold text-brand">{i + 1}</p>
             <h3 className="mt-2 font-semibold">{s.t}</h3>
             <p className="mt-1 text-sm text-muted">{s.d}</p>
           </div>
@@ -163,7 +164,7 @@ async function CandidatesHome() {
           <h2 className="font-serif text-3xl font-semibold">A report that tells you what to fix</h2>
           <ul className="mt-5 grid gap-2 sm:grid-cols-2">
             {covers.map((f) => (
-              <li key={f} className="flex items-center gap-2 text-sm"><span className="text-brand">✓</span> {f}</li>
+              <li key={f} className="flex items-center gap-2 text-sm"><span className="text-emerald-600">✓</span> {f}</li>
             ))}
           </ul>
           <p className="mt-5 text-xs text-muted">{fallback ? "🔒 Your video stays on your phone. If live captions fail, one answer's audio may be turned into text and then discarded. Only your words and scores are saved." : "🔒 Your audio and video never leave your phone. Only your words and scores are saved."}</p>
@@ -181,7 +182,7 @@ async function CandidatesHome() {
                 <h3 className="font-semibold">{m.label}</h3>
                 <p className="mt-2 font-serif text-4xl font-semibold"><Price price={prices.modes[key].price} full={m.priceInr} /></p>
                 <p className="mt-2 text-sm text-muted">{m.blurb}</p>
-                <ul className="mt-4 space-y-1 text-sm">{m.features.map((f) => <li key={f}><span className="text-brand">✓</span> {f}</li>)}</ul>
+                <ul className="mt-4 space-y-1 text-sm">{m.features.map((f) => <li key={f}><span className="text-emerald-600">✓</span> {f}</li>)}</ul>
               </div>
             );
           })}
@@ -194,12 +195,12 @@ async function CandidatesHome() {
         </p>
       </section>
 
-      <Link href="/?for=employers" className="group flex flex-wrap items-center justify-between gap-4 rounded-[32px] border border-line bg-deep p-8 transition hover:border-brand/40">
+      <Link href="/?for=employers" className="group relative flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-[32px] bg-linear-to-br from-[#1e1b4b] via-[#312e81] to-brand-dark p-8 text-white shadow-xl shadow-indigo-900/20 transition hover:brightness-110 sm:p-10">
         <div>
-          <p className="text-sm text-brand">For employers</p>
-          <p className="mt-1 font-serif text-2xl font-semibold">Hiring in bulk? Screen and interview candidates fairly, in minutes.</p>
+          <p className="text-sm font-semibold text-emerald-300">For employers</p>
+          <p className="mt-1 font-serif text-2xl font-bold text-white">Hiring in bulk? Screen and interview candidates fairly, in minutes.</p>
         </div>
-        <span className="btn-ghost group-hover:bg-raised">See how it works →</span>
+        <span className="inline-flex items-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-brand-dark">See how it works →</span>
       </Link>
     </>
   );
@@ -248,12 +249,12 @@ async function EmployersHome() {
         ))}
       </section>
 
-      <section className="rounded-[32px] border border-line bg-deep p-8 sm:p-10">
+      <section className="rounded-[32px] bg-linear-to-br from-[#1e1b4b] via-[#312e81] to-brand-dark p-8 text-white shadow-xl shadow-indigo-900/20 sm:p-10">
         <h2 className="font-serif text-3xl font-semibold">How it works</h2>
         <ol className="mt-6 grid gap-4 sm:grid-cols-4">
           {steps.map((s, i) => (
-            <li key={s} className="rounded-2xl bg-surface p-5">
-              <p className="font-serif text-3xl text-brand">{i + 1}</p>
+            <li key={s} className="rounded-2xl bg-white/10 p-5 ring-1 ring-white/15">
+              <p className="font-serif text-3xl font-extrabold text-emerald-300">{i + 1}</p>
               <p className="mt-2 text-sm font-medium">{s}</p>
             </li>
           ))}
@@ -280,9 +281,9 @@ async function EmployersHome() {
           <h2 className="font-serif text-3xl font-semibold">Request access</h2>
           <p className="mt-3 text-muted">Tell us a little about your hiring. We&apos;ll set up your workspace, usually within one working day, and share plans that fit your volume.</p>
           <ul className="mt-5 space-y-2 text-sm">
-            <li><span className="text-brand">✓</span> Free trial with 100 CV screens and 10 interviews</li>
-            <li><span className="text-brand">✓</span> Add HR colleagues to your workspace (logins depend on your plan)</li>
-            <li><span className="text-brand">✓</span> Built for bulk hiring in India</li>
+            <li><span className="text-emerald-600">✓</span> Free trial with 100 CV screens and 10 interviews</li>
+            <li><span className="text-emerald-600">✓</span> Add HR colleagues to your workspace (logins depend on your plan)</li>
+            <li><span className="text-emerald-600">✓</span> Built for bulk hiring in India</li>
           </ul>
         </div>
         {requestsOpen ? <EmployerRequestForm /> : <p className="card text-sm text-muted">We&apos;re not taking new employer requests right now. Please check back soon.</p>}

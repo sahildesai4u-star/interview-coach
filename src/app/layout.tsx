@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/inter";
-import "@fontsource-variable/source-serif-4";
+import "@fontsource-variable/plus-jakarta-sans";
 import Link from "next/link";
 import "./globals.css";
-import { APP_NAME } from "@/lib/config";
+import { APP_NAME, BUSINESS_ADDRESS, BUSINESS_NAME } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
 import SiteHeader from "@/components/site-header";
+import { Logo } from "@/components/logo";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://proveo.in").replace(/\/$/, "");
 const DESC = "Practise real interviews with AI feedback and take a spoken English test, or screen, test and interview candidates fairly at scale.";
@@ -52,14 +53,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </a>
         <SiteHeader who={who} />
         <main id="main" className="mx-auto max-w-6xl px-4 py-8">{children}</main>
-        <footer className="mt-10 border-t border-line bg-deep print:hidden">
+        <footer className="mt-16 border-t border-line bg-white/70 backdrop-blur print:hidden">
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-4">
             <div className="sm:col-span-2">
-              <p className="flex items-center gap-2 font-serif text-lg font-semibold">
-                <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand-dark font-sans text-sm font-bold text-white">I</span>
-                {APP_NAME}
-              </p>
-              <p className="mt-2 max-w-sm text-muted">AI interview practice for candidates, and fair, fast screening for employers.</p>
+              <Logo />
+              <p className="mt-2 max-w-sm text-muted">Prove you&apos;re ready. Hire with proof. AI interview practice and spoken English tests for candidates, and fair, fast screening for employers.</p>
+              <p className="mt-3 text-xs text-muted">{APP_NAME} is operated by {BUSINESS_NAME}, {BUSINESS_ADDRESS}.</p>
             </div>
             <nav aria-label="Candidates" className="space-y-2">
               <p className="font-semibold">Candidates</p>

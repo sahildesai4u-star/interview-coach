@@ -87,7 +87,7 @@ export default function TestsPanel({ roleId, candidates, tests, englishOn, aptit
               {eligible.map((c) => (
                 <li key={c.id}>
                   <label className="flex cursor-pointer items-center gap-3 px-3 py-2">
-                    <input type="checkbox" className="accent-[#c6613f]" checked={picked.has(c.id)} onChange={() => toggle(c.id)} />
+                    <input type="checkbox" className="accent-[#4f46e5]" checked={picked.has(c.id)} onChange={() => toggle(c.id)} />
                     <span className="font-medium">{c.name}</span>
                     <span className="text-xs text-muted">{c.email}</span>
                   </label>

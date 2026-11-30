@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Logo } from "@/components/logo";
 import { BoardArt, CameraArt, ChatArt, CvArt, MicArt, ReportArt, ScreenArt, ShieldArt } from "@/components/art";
 
 type Who = { signedIn: boolean; isAdmin: boolean; isEmployer: boolean; unread: number; initial: string; canChangePassword: boolean };
@@ -102,11 +103,8 @@ export default function SiteHeader({ who }: { who: Who }) {
   return (
     <div ref={ref} className="sticky top-0 z-30 px-3 pt-3 print:hidden">
       <div className="relative mx-auto max-w-6xl">
-        <nav aria-label="Main" className="flex h-14 items-center gap-1 rounded-full border border-line bg-deep/95 px-2 pl-4 shadow-lg shadow-black/30 backdrop-blur">
-          <Link href="/" className="mr-2 flex items-center gap-2 font-serif text-lg font-semibold">
-            <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand-dark font-sans text-sm font-bold text-white">P</span>
-            Proveo
-          </Link>
+        <nav aria-label="Main" className="flex h-14 items-center gap-1 rounded-full border border-white/70 bg-white/80 px-2 pl-3 shadow-[0_8px_30px_-12px_rgba(15,19,48,0.18)] ring-1 ring-line/60 backdrop-blur-xl">
+          <Link href="/" className="mr-3 flex items-center" aria-label="Proveo home"><Logo mark="h-8 w-8" text="text-[1.3rem]" /></Link>
 
           <div className="hidden items-center gap-0.5 md:flex" onMouseLeave={() => hover(null)}>
             {!who.signedIn ? (
@@ -144,12 +142,12 @@ export default function SiteHeader({ who }: { who: Who }) {
                     onClick={() => setAccount((v) => !v)}
                     aria-expanded={account}
                     aria-label="Account menu"
-                    className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-brand to-brand-dark text-sm font-bold text-white ring-2 ring-line"
+                    className="grid h-9 w-9 place-items-center rounded-full bg-linear-to-br from-[#6d5efc] to-brand-dark text-sm font-bold text-white ring-2 ring-white shadow-md shadow-indigo-600/20"
                   >
                     {who.initial}
                   </button>
                   {account && (
-                    <div className="absolute right-0 mt-2 w-52 overflow-hidden rounded-2xl border border-line bg-surface py-1 text-sm shadow-xl shadow-black/40">
+                    <div className="absolute right-0 mt-2 w-52 overflow-hidden rounded-2xl border border-line bg-surface py-1 text-sm shadow-xl shadow-indigo-950/10">
                       <Link href={home.href} className="block px-4 py-2 hover:bg-raised">{home.label}</Link>
                       {!who.isAdmin && !who.isEmployer && <Link href="/cv" className="block px-4 py-2 hover:bg-raised">CV Studio</Link>}
                       {!who.isAdmin && !who.isEmployer && <Link href="/tests" className="block px-4 py-2 hover:bg-raised">English test</Link>}
@@ -180,7 +178,7 @@ export default function SiteHeader({ who }: { who: Who }) {
             id="mega-menu"
             onMouseEnter={() => hover(menu.id)}
             onMouseLeave={() => hover(null)}
-            className="absolute inset-x-0 top-full mt-2 hidden rounded-[28px] border border-line bg-surface p-6 shadow-2xl shadow-black/50 md:block"
+            className="absolute inset-x-0 top-full mt-2 hidden rounded-[28px] border border-line bg-surface p-6 shadow-2xl shadow-indigo-950/15 md:block"
           >
             <div className="grid grid-cols-[1fr_220px] gap-8">
               <div>
@@ -196,7 +194,7 @@ export default function SiteHeader({ who }: { who: Who }) {
                     </Link>
                   ))}
                 </div>
-                <Link href={menu.cta.href} className="mt-4 flex items-center justify-between rounded-2xl bg-brand-dark/15 px-5 py-4 font-semibold text-brand transition hover:bg-brand-dark/25">
+                <Link href={menu.cta.href} className="mt-4 flex items-center justify-between rounded-2xl bg-linear-to-r from-brand-dark to-[#6d5efc] px-5 py-4 font-semibold text-white shadow-md shadow-indigo-600/20 transition hover:brightness-110">
                   {menu.cta.label}
                   <span aria-hidden="true">→</span>
                 </Link>
@@ -220,7 +218,7 @@ export default function SiteHeader({ who }: { who: Who }) {
         )}
 
         {mobile && (
-          <div className="absolute inset-x-0 top-full mt-2 space-y-4 rounded-3xl border border-line bg-surface p-4 shadow-2xl shadow-black/50 md:hidden">
+          <div className="absolute inset-x-0 top-full mt-2 space-y-4 rounded-3xl border border-line bg-surface p-4 shadow-2xl shadow-indigo-950/15 md:hidden">
             {!who.signedIn ? (
               MENUS.map((m) => (
                 <div key={m.id}>

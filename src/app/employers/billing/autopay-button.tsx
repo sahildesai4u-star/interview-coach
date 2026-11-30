@@ -44,7 +44,7 @@ export default function AutopayButton() {
       name: "Proveo",
       description: sub.description,
       prefill: { email: sub.email },
-      theme: { color: "#c96442" },
+      theme: { color: "#4f46e5" },
       handler: async (r: Record<string, string>) => {
         const v = await fetch("/api/employers/billing/autopay/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(r) });
         if (v.ok) router.refresh();

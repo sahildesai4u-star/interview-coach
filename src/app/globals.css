@@ -1,63 +1,51 @@
 @import "tailwindcss";
 
-/* Warm dark theme (Claude-like): charcoal surfaces, soft off-white text, one clay accent. */
+/* Proveo theme: light, clean, confident. Ink navy text, white cards, one indigo accent. */
 @theme {
-  --color-ink: #f5f4ee;          /* main text */
-  --color-muted: #a8a59b;        /* secondary text */
-  --color-line: #3d3c38;         /* borders, dividers, tracks */
-  --color-paper: #262624;        /* page background */
-  --color-surface: #30302e;      /* cards, inputs */
-  --color-deep: #1f1e1d;         /* header, footer, wells */
-  --color-raised: #3a3936;       /* hover, chips */
-  --color-brand: #d97757;        /* accent text, highlights */
-  --color-brand-dark: #c6613f;   /* filled buttons (white text passes contrast) */
-  --color-accent: #e8a06e;
+  --color-ink: #0f1330;          /* main text */
+  --color-muted: #566083;        /* secondary text */
+  --color-line: #e2e6f3;         /* borders, dividers, tracks */
+  --color-paper: #f5f6fc;        /* page background */
+  --color-surface: #ffffff;      /* cards, inputs */
+  --color-deep: #eef0fa;         /* wells, footers, soft panels */
+  --color-raised: #e8ebf8;       /* hover, chips */
+  --color-brand: #5148e8;        /* accent text, highlights */
+  --color-brand-dark: #4338ca;   /* filled buttons (white text passes contrast) */
+  --color-accent: #7c3aed;
+  --color-proof: #10b981;        /* "proved" / success green */
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Source Serif 4 Variable", ui-serif, Georgia, serif;
-
-  /* Status tints re-tuned for a dark background, so existing badges stay readable. */
-  --color-emerald-50: #1f3a2e;
-  --color-emerald-100: #24453a;
-  --color-emerald-600: #6fdba6;
-  --color-emerald-700: #7fe0b0;
-  --color-emerald-800: #9fe9c4;
-  --color-amber-50: #3a2f20;
-  --color-amber-100: #4a3a22;
-  --color-amber-200: #6b5426;
-  --color-amber-700: #f2c27f;
-  --color-amber-800: #f5cf95;
-  --color-amber-900: #f8dcae;
-  --color-red-50: #3d2423;
-  --color-red-600: #e5655a;
-  --color-red-700: #f08a80;
-  --color-slate-100: #3a3936;
-  --color-slate-600: #c9c6bc;
-  --color-blue-100: #1f2d44;
-  --color-blue-800: #a9c8ff;
+  --font-serif: "Plus Jakarta Sans Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 body {
-  background: var(--color-paper);
   color: var(--color-ink);
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(900px 520px at 88% -8%, rgba(99, 102, 241, 0.16), transparent 62%),
+    radial-gradient(760px 420px at -8% 4%, rgba(124, 58, 237, 0.09), transparent 58%);
+  background-repeat: no-repeat;
+}
+h1, h2, h3, .font-serif {
+  letter-spacing: -0.022em;
 }
 ::selection {
-  background: color-mix(in srgb, var(--color-brand) 40%, transparent);
+  background: color-mix(in srgb, var(--color-brand) 28%, transparent);
 }
 
 @utility btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 bg-brand-dark text-white hover:bg-[#b5552f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-600/25 transition bg-linear-to-b from-[#5b52f0] to-brand-dark hover:brightness-110 hover:shadow-lg hover:shadow-indigo-600/30 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
 }
 @utility btn-ghost {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-surface text-ink hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition border border-line bg-white text-ink shadow-sm hover:border-brand/40 hover:bg-raised disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
 }
 @utility card {
-  @apply rounded-2xl border border-line bg-surface p-5 sm:p-6;
+  @apply rounded-2xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(15,19,48,0.04),0_10px_28px_-14px_rgba(15,19,48,0.10)] sm:p-6;
 }
 @utility input {
-  @apply w-full rounded-xl border border-line bg-deep px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 outline-none focus:border-brand focus:ring-2 focus:ring-brand/25;
+  @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15;
 }
 @utility label {
   @apply mb-1.5 block text-sm font-medium text-ink;
@@ -72,6 +60,7 @@ body {
   --color-muted: #5f5d57;
   --color-line: #e5e3dc;
   background: #ffffff;
+  border: 1px solid var(--color-line);
   color: #1f1e1d;
 }
 

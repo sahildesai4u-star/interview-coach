@@ -145,7 +145,7 @@ export default function Board({
                     return (
                       <div key={s.id} className={`rounded-xl border bg-surface p-3 transition ${sel ? "border-brand" : "border-transparent hover:border-line"}`}>
                         <div className="flex items-start gap-2">
-                          <input type="checkbox" className="mt-1 h-4 w-4 accent-[#c6613f]" checked={sel} onChange={() => toggle(s.id)} aria-label={`Select ${screenLabel(s)}`} />
+                          <input type="checkbox" className="mt-1 h-4 w-4 accent-[#4f46e5]" checked={sel} onChange={() => toggle(s.id)} aria-label={`Select ${screenLabel(s)}`} />
                           <Link href={`/employers/candidates/${s.id}`} className="min-w-0 flex-1">
                             <p className="truncate text-sm font-semibold hover:text-brand">{screenLabel(s)}</p>
                             <div className="mt-1 flex flex-wrap items-center gap-1.5">

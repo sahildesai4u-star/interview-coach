@@ -11,7 +11,7 @@ export function Price({ price, full, className = "" }: { price: number; full: nu
 
 export function PromoBanner({ pct, ends }: { pct: number; ends: string }) {
   return (
-    <div className="rounded-2xl bg-gradient-to-r from-brand to-indigo-500 px-5 py-3 text-center text-sm font-semibold text-white">
+    <div className="rounded-2xl bg-linear-to-r from-brand-dark via-[#6d5efc] to-[#7c3aed] shadow-md shadow-indigo-600/20 px-5 py-3 text-center text-sm font-semibold text-white">
       🎉 Launch offer: {pct}% off all paid interviews and packs — until {ends}
     </div>
   );

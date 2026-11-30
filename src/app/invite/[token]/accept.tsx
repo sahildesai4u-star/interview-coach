@@ -25,12 +25,12 @@ export default function AcceptInvite({ token, videoMode, orgName }: { token: str
   return (
     <div className="card space-y-4">
       <label className="flex items-start gap-3 text-sm">
-        <input type="checkbox" className="mt-1 h-4 w-4 accent-[#c6613f]" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+        <input type="checkbox" className="mt-1 h-4 w-4 accent-[#4f46e5]" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>I have read the notice above and agree that {orgName} may use AI to review my CV and my interview answers for this role.</span>
       </label>
       {videoMode && (
         <label className="flex items-start gap-3 text-sm text-muted">
-          <input type="checkbox" className="mt-1 h-4 w-4 accent-[#c6613f]" checked={noCamera} onChange={(e) => setNoCamera(e.target.checked)} />
+          <input type="checkbox" className="mt-1 h-4 w-4 accent-[#4f46e5]" checked={noCamera} onChange={(e) => setNoCamera(e.target.checked)} />
           <span>I don&apos;t have a working camera. Let me answer with my microphone only (this doesn&apos;t affect your scores).</span>
         </label>
       )}
