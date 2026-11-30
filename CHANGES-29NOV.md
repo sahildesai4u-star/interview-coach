@@ -35,3 +35,10 @@
 - Employers: instant 14-day free trial at /employers/start (25 screens, 5 interviews, 10 tests, one per account), "Tests only" plan ₹1,999/month (150 tests), test pack ₹999 (30 tests), per-interview value on plans, annual billing (10 months for 12) arranged on request.
 - Database: migration-015 (applied).
 - To reverse: revert the merge of branch "makeover"; prices live in src/lib/config.ts.
+
+## Support tickets by email (30 Nov)
+- Every new ticket and every customer reply (website or email) emails support@proveo.in. Replying to that email in the mailbox posts the reply on the ticket and emails the customer.
+- Team replies on the website are emailed to the customer; the customer can reply by email and it lands on the ticket.
+- Emails to support@proveo.in become tickets (no account needed) once the mailbox forwards a copy to inbox@reply.proveo.in. Messages from email show "by email" in the thread.
+- Inbound: /api/inbound/email (Brevo inbound parsing, protected by INBOUND_EMAIL_SECRET). Admin > AI health check has "Connect inbound email".
+- Database: migration-016 (applied). To reverse: revert the commit "Support tickets by email".

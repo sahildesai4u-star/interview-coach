@@ -9,7 +9,7 @@ export const emailConfigured = () => Boolean((process.env.BREVO_API_KEY || "").t
  * Sends one transactional email through Brevo's API. Used for reminder emails (login and invite emails go through
  * Supabase's own mailer). Returns "not_configured" without calling anything when the keys are missing.
  */
-export async function sendEmail(input: { to: string; subject: string; html: string; text: string; unsubscribeUrl?: string }): Promise<EmailResult> {
+export async function sendEmail(input: { to: string; subject: string; html: string; text: string; unsubscribeUrl?: string; replyTo?: string; headers?: Record<string, string> }): Promise<EmailResult> {
   if (!emailConfigured()) return "not_configured";
   try {
     const res = await fetch("https://api.brevo.com/v3/smtp/email", {
@@ -21,7 +21,10 @@ export async function sendEmail(input: { to: string; subject: string; html: stri
         subject: input.subject,
         htmlContent: input.html,
         textContent: input.text,
-        ...(input.unsubscribeUrl ? { headers: { "List-Unsubscribe": `<${input.unsubscribeUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } } : {}),
+        ...(input.replyTo ? { replyTo: { email: input.replyTo } } : {}),
+        ...(input.unsubscribeUrl || input.headers
+          ? { headers: { ...(input.headers || {}), ...(input.unsubscribeUrl ? { "List-Unsubscribe": `<${input.unsubscribeUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } : {}) } }
+          : {}),
       }),
     });
     if (!res.ok) {

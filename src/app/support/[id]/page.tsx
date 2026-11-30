@@ -15,7 +15,7 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
   if (!ticket) notFound();
   const { data: messages } = await supabase
     .from("ticket_messages")
-    .select("id, is_admin, body, created_at")
+    .select("id, is_admin, body, created_at, source, author_email")
     .eq("ticket_id", id)
     .order("created_at");
 

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin, logAdminAction } from "@/lib/admin";
+import { notifyCustomer } from "@/lib/ticket-mail";
 
 // Admin replies to a ticket and/or changes its status.
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -13,7 +14,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const status = ["open", "in_progress", "resolved"].includes(body.status || "") ? body.status : undefined;
   if (!text && !status) return NextResponse.json({ error: "Nothing to save." }, { status: 400 });
 
-  const { data: ticket } = await admin.from("support_tickets").select("id, user_id, email").eq("id", id).maybeSingle();
+  const { data: ticket } = await admin.from("support_tickets").select("id, user_id, email, email_token, subject, contact_name").eq("id", id).maybeSingle();
   if (!ticket) return NextResponse.json({ error: "Ticket not found." }, { status: 404 });
 
   const update: Record<string, unknown> = { updated_at: new Date().toISOString(), unread_by_admin: false };
@@ -24,6 +25,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
   if (status) update.status = status;
   await admin.from("support_tickets").update(update).eq("id", id);
+  // Email the reply so the customer sees it without signing in, and can answer by email.
+  const mail = text ? await notifyCustomer(ticket, text, { hasAccount: Boolean(ticket.user_id) }) : null;
 
   await logAdminAction(admin, {
     adminId: user.id,
@@ -32,5 +35,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     targetEmail: ticket.email,
     details: { ticket: id, status: update.status },
   });
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, email: mail });
 }

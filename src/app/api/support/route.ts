@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { TICKET_CATEGORIES } from "@/lib/admin";
+import { notifySupport } from "@/lib/ticket-mail";
 
 // Customer creates a support ticket.
 export async function POST(request: Request) {
@@ -35,10 +36,12 @@ export async function POST(request: Request) {
   const { data: ticket, error } = await admin
     .from("support_tickets")
     .insert({ user_id: user.id, email: user.email, subject, category, interview_id: interviewId })
-    .select("id")
+    .select("id, email_token, subject, email")
     .single();
   if (error) return NextResponse.json({ error: "Couldn't create your ticket." }, { status: 500 });
 
-  await admin.from("ticket_messages").insert({ ticket_id: ticket.id, author_id: user.id, is_admin: false, body: message });
+  await admin.from("ticket_messages").insert({ ticket_id: ticket.id, author_id: user.id, is_admin: false, body: message, author_email: user.email });
+  const { data: prof } = await admin.from("profiles").select("full_name").eq("id", user.id).maybeSingle();
+  await notifySupport({ ...ticket, contact_name: prof?.full_name || null }, message, "new");
   return NextResponse.json({ id: ticket.id });
 }
