@@ -5,7 +5,8 @@ import Link from "next/link";
 import "./globals.css";
 import { APP_NAME, BUSINESS_ADDRESS, BUSINESS_NAME } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
-import SiteHeader from "@/components/site-header";
+import AppShell, { type Who } from "@/components/app-shell";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { Logo } from "@/components/logo";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://proveo.in").replace(/\/$/, "");
@@ -35,7 +36,22 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       ])
     : [{ data: null }, { count: 0 }, { count: 0 }];
 
-  const who = {
+  let adminBadges: Who["adminBadges"];
+  if (me?.is_admin) {
+    const svc = createAdminClient();
+    const head = { count: "exact" as const, head: true };
+    const [t, r, o] = await Promise.all([
+      svc.from("support_tickets").select("id", head).eq("unread_by_admin", true).neq("status", "resolved"),
+      svc.from("employer_requests").select("id", head).eq("status", "new"),
+      svc.from("organizations").select("id", head).eq("status", "pending"),
+    ]);
+    adminBadges = { tickets: t.count || 0, requests: r.count || 0, orgs: o.count || 0 };
+  }
+
+  const who: Who = {
+    adminBadges,
+    name: me?.full_name || "",
+    email: user?.email || "",
     signedIn: Boolean(user),
     isAdmin: Boolean(me?.is_admin),
     isEmployer: !me?.is_admin && (orgCount || 0) > 0,
@@ -51,9 +67,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-brand-dark focus:px-4 focus:py-2 focus:text-white">
           Skip to content
         </a>
-        <SiteHeader who={who} />
-        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
-        <footer className="mt-16 border-t border-line bg-white/70 backdrop-blur print:hidden">
+        <AppShell who={who} footer={
+          <footer className="mt-16 border-t border-line bg-white/70 backdrop-blur print:hidden">
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-4">
             <div className="sm:col-span-2">
               <Logo />
@@ -83,6 +98,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </nav>
           </div>
         </footer>
+        }>
+          {children}
+        </AppShell>
       </body>
     </html>
   );

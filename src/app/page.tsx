@@ -1,105 +1,120 @@
 import Link from "next/link";
-import { MODES, PACKS, type InterviewMode, type PackId } from "@/lib/config";
+import { ATS_FREE_PER_MONTH, MODES, PACKS, type InterviewMode, type PackId } from "@/lib/config";
 import { getPrices, formatEnds } from "@/lib/pricing";
 import { Price, PromoBanner } from "@/components/price";
-import { BoardArt, CameraArt, ChatArt, CvArt, MicArt, ReportArt, ScreenArt, ShieldArt } from "@/components/art";
+import { BoardArt, CameraArt, CvArt, MicArt, ScreenArt, ShieldArt } from "@/components/art";
 import EmployerRequestForm from "@/components/employer-request-form";
 import { isOn } from "@/lib/switches";
 import { serverTranscribeEnabled } from "@/lib/transcribe";
-import { ATS_FREE_PER_MONTH } from "@/lib/config";
+import { ScoreRing } from "@/components/ui";
+
+/* ---------- shared pieces ---------- */
 
 function Toggle({ employers }: { employers: boolean }) {
-  const tab = (on: boolean) => `rounded-full px-5 py-2 text-sm font-semibold transition ${on ? "bg-ink text-deep" : "text-muted hover:text-ink"}`;
+  const tab = (on: boolean) => `rounded-full px-5 py-2 text-sm font-semibold transition ${on ? "bg-ink text-white shadow-md" : "text-muted hover:text-ink"}`;
   return (
-    <div className="mx-auto flex w-fit gap-1 rounded-full border border-line bg-deep p-1" role="tablist" aria-label="Who is this for">
-      <Link href="/" role="tab" aria-selected={!employers} className={tab(!employers)}>For Candidates</Link>
-      <Link href="/?for=employers" role="tab" aria-selected={employers} className={tab(employers)}>For Employers</Link>
+    <div className="mx-auto flex w-fit gap-1 rounded-full border border-line bg-white/80 p-1 shadow-sm backdrop-blur" role="tablist" aria-label="Who is this for">
+      <Link href="/" role="tab" aria-selected={!employers} className={tab(!employers)}>I&apos;m job hunting</Link>
+      <Link href="/?for=employers" role="tab" aria-selected={employers} className={tab(employers)}>I&apos;m hiring</Link>
     </div>
   );
 }
 
-function Hero({ eyebrow, title, accent, body, children, visual }: { eyebrow: string; title: string; accent: string; body: string; children: React.ReactNode; visual: React.ReactNode }) {
-  return (
-    <section className="relative overflow-hidden rounded-[36px] border border-white/80 bg-white/75 shadow-[0_30px_80px_-40px_rgba(49,46,129,0.35)] ring-1 ring-line/70 backdrop-blur">
-      <div className="pointer-events-none absolute -right-24 -top-32 h-[30rem] w-[30rem] rounded-full bg-[#6d5efc]/25 blur-3xl" />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#4f46e510_1px,transparent_1px)] [background-size:22px_22px]" />
-      <div className="pointer-events-none absolute -bottom-40 left-10 h-80 w-80 rounded-full bg-emerald-300/20 blur-3xl" />
-      <div className="relative grid items-center gap-10 p-8 sm:p-12 lg:grid-cols-[1.1fr_1fr]">
-        <div>
-          <p className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-brand/20 bg-brand/8 px-3 py-1 text-xs font-semibold text-brand"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{eyebrow}</p>
-          <h1 className="font-serif text-4xl font-extrabold leading-[1.05] sm:text-[3.4rem]">
-            {title} <span className="bg-linear-to-r from-brand-dark via-[#6d5efc] to-[#7c3aed] bg-clip-text text-transparent">{accent}</span>
-          </h1>
-          <p className="mt-5 max-w-lg text-lg text-muted">{body}</p>
-          <div className="mt-8 flex flex-wrap gap-3">{children}</div>
-        </div>
-        <div>{visual}</div>
-      </div>
-    </section>
-  );
+function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
+  return <p className={`text-xs font-bold uppercase tracking-[0.16em] ${light ? "text-emerald-300" : "text-brand"}`}>{children}</p>;
 }
 
-function Tile({ href, title, sub, Art, tag }: { href: string; title: string; sub: string; Art: (p: { className?: string }) => React.ReactNode; tag?: React.ReactNode }) {
-  return (
-    <Link href={href} className="group overflow-hidden rounded-3xl border border-line bg-surface shadow-[0_10px_28px_-16px_rgba(15,19,48,0.18)] transition hover:-translate-y-1 hover:border-brand/40 hover:shadow-[0_20px_40px_-18px_rgba(79,70,229,0.35)]">
-      <div className="aspect-[3/2] p-3 transition duration-300 group-hover:scale-[1.03]"><Art /></div>
-      <div className="flex items-end justify-between gap-2 px-5 pb-5">
-        <div>
-          <p className="font-semibold">{title}</p>
-          <p className="text-sm text-muted">{sub}</p>
-        </div>
-        {tag}
-      </div>
-    </Link>
-  );
+function H2({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <h2 className={`font-serif text-3xl font-extrabold leading-tight sm:text-[2.6rem] ${className}`}>{children}</h2>;
 }
 
-function InterviewMock() {
+function Gradient({ children }: { children: React.ReactNode }) {
+  return <span className="bg-linear-to-r from-brand-dark via-[#6d5efc] to-[#9333ea] bg-clip-text text-transparent">{children}</span>;
+}
+
+function BrowserFrame({ children, url }: { children: React.ReactNode; url: string }) {
   return (
-    <div className="mx-auto max-w-sm rotate-1 rounded-3xl border border-line bg-surface p-5 shadow-2xl shadow-indigo-950/15">
-      <div className="flex items-center justify-between text-xs text-muted">
-        <span>Video interview · Team Leader</span>
-        <span>Q 3 of 6</span>
+    <div className="overflow-hidden rounded-[22px] border border-line bg-white shadow-[0_40px_100px_-40px_rgba(49,46,129,0.45)] ring-1 ring-white">
+      <div className="flex items-center gap-2 border-b border-line bg-deep/70 px-4 py-2.5">
+        <span className="h-2.5 w-2.5 rounded-full bg-red-300" /><span className="h-2.5 w-2.5 rounded-full bg-amber-300" /><span className="h-2.5 w-2.5 rounded-full bg-emerald-300" />
+        <span className="ml-3 rounded-md bg-white px-3 py-0.5 text-[11px] text-muted ring-1 ring-line">{url}</span>
       </div>
-      <div className="mt-3 h-1.5 rounded-full bg-line"><div className="h-full w-1/2 rounded-full bg-brand" /></div>
-      <div className="mt-4 aspect-[4/3] overflow-hidden rounded-2xl"><CameraArt /></div>
-      <p className="mt-4 font-serif text-lg leading-snug">&ldquo;Tell me about a time your team missed its AHT target. What did you change?&rdquo;</p>
-      <div className="mt-4 flex items-center gap-2">
-        <span className="chip !bg-red-50 !text-red-700">● REC 1:12</span>
-        <span className="chip">Pace 142 wpm</span>
-        <span className="chip !bg-emerald-50 !text-emerald-700">Good eye contact</span>
-      </div>
+      {children}
     </div>
   );
 }
 
-function BoardMock() {
-  const cols: [string, string[], string][] = [
-    ["Screened", ["Priya S · 91%", "Arjun M · 84%", "Neha K · 77%"], "bg-white shadow-sm"],
-    ["Interviewed", ["Rahul D · 82", "Fatima A · 79"], "bg-white shadow-sm"],
-    ["Shortlisted", ["Kavya R · 88"], "bg-emerald-100 text-emerald-800"],
-  ];
+function Faq({ items }: { items: [string, string][] }) {
   return (
-    <div className="mx-auto grid max-w-md -rotate-1 grid-cols-3 gap-2 rounded-3xl border border-line bg-surface p-4 shadow-2xl shadow-indigo-950/15">
-      {cols.map(([name, cards, tint]) => (
-        <div key={name} className="rounded-2xl bg-deep p-2">
-          <p className="px-1 pb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">{name}</p>
-          <div className="space-y-2">
-            {cards.map((c) => (
-              <div key={c} className={`rounded-xl ${tint} px-2 py-2 text-[11px] font-medium`}>{c}</div>
-            ))}
-          </div>
-        </div>
+    <div className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-white shadow-sm">
+      {items.map(([q, a]) => (
+        <details key={q} className="group px-6 py-5">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
+            {q}
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-raised text-brand transition group-open:rotate-45">+</span>
+          </summary>
+          <p className="mt-3 text-sm leading-relaxed text-muted">{a}</p>
+        </details>
       ))}
     </div>
   );
 }
 
+function FinalCta({ title, body, cta, href }: { title: string; body: string; cta: string; href: string }) {
+  return (
+    <section className="relative overflow-hidden rounded-[36px] bg-linear-to-br from-[#1e1b4b] via-[#312e81] to-brand-dark px-8 py-14 text-center text-white shadow-2xl shadow-indigo-900/30 sm:px-16">
+      <div className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-[#6d5efc]/40 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -right-10 h-72 w-72 rounded-full bg-emerald-400/20 blur-3xl" />
+      <div className="relative mx-auto max-w-2xl">
+        <h2 className="font-serif text-3xl font-extrabold leading-tight sm:text-5xl">{title}</h2>
+        <p className="mt-4 text-white/75">{body}</p>
+        <Link href={href} className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 font-semibold text-brand-dark shadow-lg transition hover:scale-[1.02]">{cta} →</Link>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- candidate product showcase ---------- */
+
+function ReportShowcase() {
+  const skills: [string, number][] = [["Answer structure (STAR)", 82], ["Role knowledge", 74], ["Clarity & pace", 68], ["Confidence & tone", 79]];
+  return (
+    <BrowserFrame url="proveo.in/results">
+      <div className="grid gap-6 p-6 sm:grid-cols-[auto_1fr] sm:p-8">
+        <div className="flex flex-col items-center gap-3">
+          <ScoreRing value={78} size={140} label="Overall" />
+          <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">▲ 12 since last round</span>
+        </div>
+        <div className="space-y-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-muted">Team Leader · Video interview</p>
+            <p className="mt-1 font-serif text-xl font-bold">Strong on examples. Tighten your results.</p>
+          </div>
+          <div className="space-y-3">
+            {skills.map(([l, v]) => (
+              <div key={l}>
+                <div className="flex justify-between text-xs"><span className="font-medium">{l}</span><span className="font-bold">{v}</span></div>
+                <div className="mt-1 h-2 overflow-hidden rounded-full bg-raised"><div className="h-full rounded-full bg-linear-to-r from-brand to-[#7c3aed]" style={{ width: `${v}%` }} /></div>
+              </div>
+            ))}
+          </div>
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm">
+            <p className="text-xs font-bold text-amber-900">Fix this first</p>
+            <p className="mt-1 text-amber-950">&ldquo;You described what the team did. Say what <b>you</b> changed, and end with the number it moved.&rdquo;</p>
+          </div>
+        </div>
+      </div>
+    </BrowserFrame>
+  );
+}
+
+/* ---------- page ---------- */
+
 export default async function Home({ searchParams }: { searchParams: Promise<{ for?: string }> }) {
   const employers = (await searchParams).for === "employers";
   return (
-    <div className="space-y-16">
-      <Toggle employers={employers} />
+    <div className="space-y-24 pb-6">
+      <div className="pt-2"><Toggle employers={employers} /></div>
       {employers ? <EmployersHome /> : <CandidatesHome />}
     </div>
   );
@@ -108,185 +123,293 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
 async function CandidatesHome() {
   const prices = await getPrices();
   const fallback = serverTranscribeEnabled();
-  const steps = [
-    { t: "Upload your CV", d: "Add your latest CV and the role you're aiming for." },
-    { t: "Take the interview", d: "An AI interviewer asks the questions real hiring managers ask for your role." },
-    { t: "Get your report", d: "Scores, what to fix, and better sample answers for every question." },
+  const faq: [string, string][] = [
+    ["Is it really free to start?", "Yes. The chat interview is free, and every audio or video interview shows your overall score for free. You only pay if you want the full report with answer-by-answer feedback."],
+    ["What roles does it work for?", "Any role. The interviewer reads your CV and the role you're aiming for, then asks the questions a real hiring manager for that role would ask, including about your own experience."],
+    ["How does the spoken English test work?", `You read sentences aloud, repeat what you hear and answer two short questions. You get a score out of 100, a band and what to work on. Your first test is free, and a retake is ₹${prices.englishTest.price}.`],
+    ["Is my video recorded or stored?", fallback ? "Your video stays on your phone. If live captions fail, one answer's audio may be turned into text on our server and then discarded. We keep your words and scores, not recordings." : "No. Your audio and video never leave your device. We keep only the words of your answers and your scores."],
+    ["Can I get a refund?", "If something goes wrong with a paid report, contact support and we'll make it right. See our refund policy for the details."],
   ];
-  const covers = ["Answer quality and structure (STAR)", "Role knowledge", "Pace, pauses and filler words", "Tone and confidence", "Eye contact and posture", "A 7-day prep plan"];
 
   return (
     <>
       {prices.promo.active && <PromoBanner pct={prices.promo.pct} ends={formatEnds(prices.promo.endsAt)} />}
-      <Hero
-        eyebrow="AI mock interviews for your exact role"
-        title="Walk into your next interview"
-        accent="already prepared."
-        body="Practise with an AI interviewer that reads your CV, asks what real hiring managers ask, and tells you exactly what to improve."
-        visual={<InterviewMock />}
-      >
-        <Link href="/login" className="btn-primary !px-6 !py-3">Start free practice</Link>
-        <a href="#pricing" className="btn-ghost !px-6 !py-3">See pricing</a>
-      </Hero>
 
-      <section>
-        <h2 className="mb-5 font-serif text-2xl font-semibold">Choose how you practise</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Tile href="/login" title="Chat interview" sub="Type your answers" Art={ChatArt} tag={<span className="chip">Free</span>} />
-          <Tile href="/login" title="Audio interview" sub="Like a phone round" Art={MicArt} tag={<span className="chip"><Price price={prices.modes.audio.price} full={MODES.audio.priceInr} /></span>} />
-          <Tile href="/login" title="Video interview" sub="Full mock panel" Art={CameraArt} tag={<span className="chip !bg-brand-dark !text-white"><Price price={prices.modes.video.price} full={MODES.video.priceInr} /></span>} />
-          <Tile href="/login?next=/cv" title="CV Studio" sub="Beat the ATS filter" Art={CvArt} tag={<span className="chip">ATS score free</span>} />
-        </div>
-      </section>
-
-      <Link href="/login?next=/tests" className="group grid items-center gap-6 rounded-[32px] border border-line bg-surface p-6 transition hover:border-brand/40 sm:grid-cols-[160px_1fr_auto] sm:p-8">
-        <div className="mx-auto aspect-[3/2] w-40"><MicArt /></div>
-        <div>
-          <p className="text-sm text-brand">New · Spoken English test</p>
-          <h2 className="mt-1 font-serif text-2xl font-semibold">How good is your spoken English? Find out in 8 minutes.</h2>
-          <p className="mt-1 text-sm text-muted">Read aloud, repeat what you hear and answer two short questions. Get a score out of 100 and feedback. Your first test is free, and a retake is ₹{prices.englishTest.price}.</p>
-        </div>
-        <span className="btn-primary group-hover:opacity-90">Take the free test</span>
-      </Link>
-
-      <section id="how" className="grid gap-4 sm:grid-cols-3">
-        {steps.map((s, i) => (
-          <div key={s.t} className="card">
-            <p className="grid h-10 w-10 place-items-center rounded-xl bg-brand/10 font-serif text-lg font-extrabold text-brand">{i + 1}</p>
-            <h3 className="mt-2 font-semibold">{s.t}</h3>
-            <p className="mt-1 text-sm text-muted">{s.d}</p>
-          </div>
-        ))}
-      </section>
-
-      <section className="grid items-center gap-8 rounded-[32px] border border-line bg-surface p-8 sm:p-10 lg:grid-cols-2">
-        <div>
-          <h2 className="font-serif text-3xl font-semibold">A report that tells you what to fix</h2>
-          <ul className="mt-5 grid gap-2 sm:grid-cols-2">
-            {covers.map((f) => (
-              <li key={f} className="flex items-center gap-2 text-sm"><span className="text-emerald-600">✓</span> {f}</li>
-            ))}
-          </ul>
-          <p className="mt-5 text-xs text-muted">{fallback ? "🔒 Your video stays on your phone. If live captions fail, one answer's audio may be turned into text and then discarded. Only your words and scores are saved." : "🔒 Your audio and video never leave your phone. Only your words and scores are saved."}</p>
-        </div>
-        <div className="mx-auto w-full max-w-md"><ReportArt /></div>
-      </section>
-
-      <section id="pricing" className="space-y-5">
-        <h2 className="text-center font-serif text-3xl font-semibold">Simple pricing. Pay only after your interview.</h2>
-        <div className="grid gap-4 sm:grid-cols-3">
-          {(Object.keys(MODES) as InterviewMode[]).map((key) => {
-            const m = MODES[key];
-            return (
-              <div key={key} className={`card ${key === "video" ? "border-brand/60 ring-1 ring-brand/40" : ""}`}>
-                <h3 className="font-semibold">{m.label}</h3>
-                <p className="mt-2 font-serif text-4xl font-semibold"><Price price={prices.modes[key].price} full={m.priceInr} /></p>
-                <p className="mt-2 text-sm text-muted">{m.blurb}</p>
-                <ul className="mt-4 space-y-1 text-sm">{m.features.map((f) => <li key={f}><span className="text-emerald-600">✓</span> {f}</li>)}</ul>
-              </div>
-            );
-          })}
-        </div>
-        <p className="text-center text-sm text-muted">
-          See your overall score free. CV Studio gives you {ATS_FREE_PER_MONTH} free ATS check a month (₹{prices.atsCheck.price} for each extra). Practising a lot?{" "}
-          {(Object.keys(PACKS) as PackId[]).map((id, i) => (
-            <span key={id}>{i > 0 && " · "}<b className="text-ink">{PACKS[id].label} for ₹{prices.packs[id].price}</b></span>
-          ))}
+      {/* Hero */}
+      <section className="relative text-center">
+        <div className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-[#6d5efc]/20 blur-3xl" />
+        <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-brand/20 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-brand shadow-sm backdrop-blur">
+          <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" /></span>
+          AI mock interviews built for jobs in India
         </p>
+        <h1 className="mx-auto mt-6 max-w-4xl font-serif text-5xl font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-7xl">
+          Prove you&apos;re ready <Gradient>before the real interview.</Gradient>
+        </h1>
+        <p className="mx-auto mt-6 max-w-2xl text-lg text-muted">
+          An AI interviewer reads your CV, asks what real hiring managers ask for your role, and shows you exactly what to fix. Practise by chat, voice or video.
+        </p>
+        <div className="mt-9 flex flex-wrap justify-center gap-3">
+          <Link href="/login" className="btn-primary !px-7 !py-3.5 !text-base">Start free practice</Link>
+          <Link href="/login?next=/tests" className="btn-ghost !px-7 !py-3.5 !text-base">Test my spoken English</Link>
+        </div>
+        <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted">
+          {["Free chat interview", "Overall score always free", "No card needed"].map((t) => <li key={t} className="flex items-center gap-1.5"><span className="text-emerald-600">✓</span>{t}</li>)}
+        </ul>
+        <div className="relative mx-auto mt-14 max-w-4xl text-left">
+          <div className="absolute -left-14 -top-6 z-10 hidden -rotate-6 rounded-2xl border border-line bg-white px-4 py-3 shadow-xl md:block">
+            <p className="text-[11px] font-semibold text-muted">Pace</p><p className="font-serif text-lg font-bold">142 wpm <span className="text-xs text-emerald-600">ideal</span></p>
+          </div>
+          <div className="absolute -right-14 -bottom-6 z-10 hidden rotate-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-xl md:block">
+            <p className="text-[11px] font-semibold text-muted">Filler words</p><p className="font-serif text-lg font-bold">3 <span className="text-xs text-emerald-600">down from 11</span></p>
+          </div>
+          <ReportShowcase />
+        </div>
       </section>
 
-      <Link href="/?for=employers" className="group relative flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-[32px] bg-linear-to-br from-[#1e1b4b] via-[#312e81] to-brand-dark p-8 text-white shadow-xl shadow-indigo-900/20 transition hover:brightness-110 sm:p-10">
-        <div>
-          <p className="text-sm font-semibold text-emerald-300">For employers</p>
-          <p className="mt-1 font-serif text-2xl font-bold text-white">Hiring in bulk? Screen and interview candidates fairly, in minutes.</p>
-        </div>
-        <span className="inline-flex items-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-brand-dark">See how it works →</span>
-      </Link>
-    </>
-  );
-}
-
-async function EmployersHome() {
-  const requestsOpen = await isOn("employer_requests");
-  const features = [
-    { id: "screening", Art: ScreenArt, t: "Screen every CV in minutes", d: "Upload 20, 50 or 500 CVs. Each is matched to your job description with a one-line reason and the must-haves it's missing." },
-    { id: "interviews", Art: CameraArt, t: "AI interviews that are hard to game", d: "Each role gets a bank of 18 questions across 6 skill areas. Every candidate gets a different mix that still covers every area, plus questions about their own CV." },
-    { id: "tests", Art: ShieldArt, t: "Aptitude and spoken English tests", d: "Send a short aptitude test or a spoken English test to any candidate by email. Each gets a personal link, and you see scores per section." },
-    { id: "invite", Art: CvArt, t: "Invite anyone by email", d: "Already have a candidate? Type their name and email, add their CV and choose audio or video. No screening step, and the candidate pays nothing." },
-    { id: "board", Art: BoardArt, t: "A hiring board your team decides on", d: "Move candidates from screened to interviewed to shortlisted. Add notes and ratings, and compare finalists side by side." },
-    { id: "reports", Art: ReportArt, t: "Reports you can share", d: "Scores per skill area with the candidate's own answers, and a read-only link for hiring managers that expires." },
-  ];
-  const fair = [
-    ["AI assists, you decide", "Nobody is rejected automatically. Every CV can be opened, including those below your threshold."],
-    ["No body-language scoring", "Eye contact, posture and nerves are never part of what you see, so bad webcams and disabilities don't count against anyone."],
-    ["Consent first", "Candidates see who is hiring and that AI reviews their interview, and agree before they start."],
-    ["Same yardstick", "Every interview covers the same skill areas, so scores stay comparable even when the questions differ."],
-  ];
-  const steps = ["Paste the job description", "Upload CVs and get a ranked list", "Invite your shortlist, or anyone by email, to an interview or test", "Compare, shortlist and decide"];
-
-  return (
-    <>
-      <Hero
-        eyebrow="For recruiters and hiring teams"
-        title="Screen hundreds of CVs. Interview the best,"
-        accent="automatically."
-        body="Proveo ranks every CV against your job description, runs consistent AI video interviews with your shortlist, and gives your team a clear board to decide on."
-        visual={<BoardMock />}
-      >
-        <a href="#request" className="btn-primary !px-6 !py-3">Request access</a>
-        <Link href="/login?next=/employers" className="btn-ghost !px-6 !py-3">Employer sign in</Link>
-      </Hero>
-
-      <section className="grid gap-4 sm:grid-cols-2">
-        {features.map((f) => (
-          <div key={f.id} id={f.id} className="grid scroll-mt-28 grid-cols-[120px_1fr] items-center gap-5 rounded-3xl border border-line bg-surface p-5">
-            <div className="aspect-[3/2]"><f.Art /></div>
-            <div>
-              <h3 className="font-semibold">{f.t}</h3>
-              <p className="mt-1 text-sm text-muted">{f.d}</p>
-            </div>
+      {/* Proof strip */}
+      <section className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-line bg-line shadow-sm md:grid-cols-4">
+        {[
+          ["3 ways", "to practise: chat, voice, video"],
+          ["Every answer", "reviewed, with a better version"],
+          ["8 min", "spoken English test"],
+          ["₹0", "to see your overall score"],
+        ].map(([n, l]) => (
+          <div key={n} className="bg-white px-6 py-7 text-center">
+            <p className="font-serif text-3xl font-extrabold text-brand">{n}</p>
+            <p className="mt-1 text-sm text-muted">{l}</p>
           </div>
         ))}
       </section>
 
-      <section className="rounded-[32px] bg-linear-to-br from-[#1e1b4b] via-[#312e81] to-brand-dark p-8 text-white shadow-xl shadow-indigo-900/20 sm:p-10">
-        <h2 className="font-serif text-3xl font-semibold">How it works</h2>
-        <ol className="mt-6 grid gap-4 sm:grid-cols-4">
-          {steps.map((s, i) => (
-            <li key={s} className="rounded-2xl bg-white/10 p-5 ring-1 ring-white/15">
-              <p className="font-serif text-3xl font-extrabold text-emerald-300">{i + 1}</p>
-              <p className="mt-2 text-sm font-medium">{s}</p>
+      {/* Bento */}
+      <section className="space-y-10">
+        <div className="mx-auto max-w-2xl text-center">
+          <Eyebrow>Everything you need to get hired</Eyebrow>
+          <H2 className="mt-3">One place to practise, polish and <Gradient>prove it.</Gradient></H2>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3 md:grid-rows-2">
+          <Link href="/login" className="group relative overflow-hidden rounded-[28px] bg-linear-to-br from-[#1e1b4b] via-[#312e81] to-brand-dark p-8 text-white shadow-xl shadow-indigo-900/20 md:col-span-2 md:row-span-2">
+            <Eyebrow light>Mock interviews</Eyebrow>
+            <h3 className="mt-3 max-w-md font-serif text-3xl font-extrabold leading-tight">An interviewer that has read your CV.</h3>
+            <p className="mt-3 max-w-md text-white/75">Questions about your own experience, follow-ups when your answer is vague, and a report on structure, role knowledge, pace, filler words and, on video, eye contact and posture.</p>
+            <div className="mt-8 grid max-w-lg grid-cols-3 gap-3">
+              {(["text", "audio", "video"] as InterviewMode[]).map((m) => (
+                <div key={m} className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/15">
+                  <p className="text-sm font-semibold">{MODES[m].label.replace(" interview", "")}</p>
+                  <p className="mt-1 font-serif text-xl font-extrabold"><Price price={prices.modes[m].price} full={MODES[m].priceInr} /></p>
+                </div>
+              ))}
+            </div>
+            <div className="absolute -bottom-8 -right-8 hidden h-56 w-80 rotate-[-6deg] overflow-hidden rounded-3xl opacity-90 lg:block"><CameraArt /></div>
+          </Link>
+          <Link href="/login?next=/tests" className="group rounded-[28px] border border-line bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+            <div className="h-24 overflow-hidden rounded-2xl"><MicArt /></div>
+            <h3 className="mt-5 font-serif text-xl font-bold">Spoken English test</h3>
+            <p className="mt-1 text-sm text-muted">Read, repeat and speak. Get your band and what to fix. First test free.</p>
+          </Link>
+          <Link href="/login?next=/cv" className="group rounded-[28px] border border-line bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+            <div className="h-24 overflow-hidden rounded-2xl"><CvArt /></div>
+            <h3 className="mt-5 font-serif text-xl font-bold">CV Studio</h3>
+            <p className="mt-1 text-sm text-muted">{ATS_FREE_PER_MONTH} free ATS check every month, and an ATS-friendly rewrite for ₹{prices.cvBuild.price}.</p>
+          </Link>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section id="how" className="scroll-mt-28 space-y-10">
+        <div className="mx-auto max-w-2xl text-center">
+          <Eyebrow>How it works</Eyebrow>
+          <H2 className="mt-3">From CV to confident in three steps.</H2>
+        </div>
+        <ol className="relative grid gap-6 md:grid-cols-3">
+          <div className="pointer-events-none absolute left-[16%] right-[16%] top-8 hidden h-px bg-linear-to-r from-transparent via-brand/40 to-transparent md:block" />
+          {[
+            ["Upload your CV", "Add your CV and the role you want. Takes a minute."],
+            ["Take the interview", "Answer by typing, speaking or on camera, like a real round."],
+            ["Fix and repeat", "Your report shows what to change. Practise again and watch the score climb."],
+          ].map(([t, d], i) => (
+            <li key={t} className="relative text-center">
+              <span className="relative mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-white font-serif text-2xl font-extrabold text-brand shadow-lg shadow-indigo-900/10 ring-1 ring-line">{i + 1}</span>
+              <h3 className="mt-5 font-serif text-lg font-bold">{t}</h3>
+              <p className="mx-auto mt-1 max-w-xs text-sm text-muted">{d}</p>
             </li>
           ))}
         </ol>
       </section>
 
-      <section id="fair" className="scroll-mt-28">
-        <div className="mb-5 flex items-center gap-3">
-          <span className="h-10 w-14"><ShieldArt /></span>
-          <h2 className="font-serif text-3xl font-semibold">Built to be fair</h2>
+      {/* Pricing */}
+      <section id="pricing" className="scroll-mt-28 space-y-10">
+        <div className="mx-auto max-w-2xl text-center">
+          <Eyebrow>Pricing</Eyebrow>
+          <H2 className="mt-3">Pay only after you&apos;ve seen your score.</H2>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {fair.map(([t, d]) => (
-            <div key={t} className="card">
-              <h3 className="font-semibold">{t}</h3>
-              <p className="mt-1 text-sm text-muted">{d}</p>
+        <div className="grid gap-5 md:grid-cols-3">
+          {(Object.keys(MODES) as InterviewMode[]).map((key) => {
+            const m = MODES[key];
+            const hot = key === "video";
+            return (
+              <div key={key} className={`relative flex flex-col rounded-[28px] p-7 ${hot ? "bg-ink text-white shadow-2xl shadow-indigo-900/30" : "border border-line bg-white shadow-sm"}`}>
+                {hot && <span className="absolute -top-3 right-6 rounded-full bg-emerald-400 px-3 py-1 text-[11px] font-bold text-emerald-950">Most realistic</span>}
+                <h3 className="font-semibold">{m.label}</h3>
+                <p className="mt-3 font-serif text-5xl font-extrabold"><Price price={prices.modes[key].price} full={m.priceInr} /></p>
+                <p className={`mt-3 text-sm ${hot ? "text-white/70" : "text-muted"}`}>{m.blurb}</p>
+                <ul className="mt-6 flex-1 space-y-2 text-sm">{m.features.map((f) => <li key={f} className="flex gap-2"><span className={hot ? "text-emerald-300" : "text-emerald-600"}>✓</span>{f}</li>)}</ul>
+                <Link href="/login" className={`mt-7 inline-flex justify-center rounded-full px-5 py-3 text-sm font-semibold transition ${hot ? "bg-white text-ink hover:bg-white/90" : "bg-raised text-ink hover:bg-brand hover:text-white"}`}>{key === "text" ? "Start free" : "Try it"}</Link>
+              </div>
+            );
+          })}
+        </div>
+        <p className="text-center text-sm text-muted">
+          Practising a lot?{" "}
+          {(Object.keys(PACKS) as PackId[]).map((id, i) => <span key={id}>{i > 0 && " · "}<b className="text-ink">{PACKS[id].label} for ₹{prices.packs[id].price}</b></span>)}
+          {" "}· <Link href="/pricing" className="font-semibold text-brand hover:underline">All prices</Link>
+        </p>
+      </section>
+
+      {/* FAQ */}
+      <section className="mx-auto max-w-3xl space-y-8">
+        <div className="text-center"><Eyebrow>Questions</Eyebrow><H2 className="mt-3">Good to know</H2></div>
+        <Faq items={faq} />
+      </section>
+
+      <FinalCta title="Your next interview is coming. Be the one who practised." body="Start with a free chat interview. It takes about ten minutes." cta="Start free practice" href="/login" />
+
+      <Link href="/?for=employers" className="group flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-line bg-white p-6 shadow-sm transition hover:border-brand/40">
+        <p className="text-sm"><b>Hiring?</b> <span className="text-muted">Screen CVs, send tests and run fair AI interviews at scale.</span></p>
+        <span className="text-sm font-semibold text-brand group-hover:translate-x-0.5">Proveo for employers →</span>
+      </Link>
+    </>
+  );
+}
+
+function BoardShowcase() {
+  const rows: [string, number, string, string][] = [
+    ["Priya S", 91, "Interviewed · 84", "bg-emerald-100 text-emerald-800"],
+    ["Arjun M", 86, "English: Strong", "bg-indigo-100 text-indigo-800"],
+    ["Neha K", 79, "Aptitude: 16/20", "bg-violet-100 text-violet-800"],
+    ["Rahul D", 64, "Missing: night shifts", "bg-amber-100 text-amber-900"],
+  ];
+  return (
+    <BrowserFrame url="proveo.in/employers/roles/team-leader">
+      <div className="p-6 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-muted">Team Leader · Customer Support</p>
+            <p className="font-serif text-xl font-bold">248 CVs ranked against your job description</p>
+          </div>
+          <div className="flex gap-1.5 text-xs font-semibold">
+            {["Screening", "Board", "Tests"].map((t, i) => <span key={t} className={`rounded-full px-3 py-1.5 ${i === 0 ? "bg-ink text-white" : "bg-raised text-muted"}`}>{t}</span>)}
+          </div>
+        </div>
+        <ul className="mt-6 divide-y divide-line rounded-2xl border border-line">
+          {rows.map(([n, m, tag, tone]) => (
+            <li key={n} className="flex items-center gap-4 px-4 py-3">
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-raised text-sm font-bold">{n[0]}</span>
+              <span className="flex-1 text-sm font-semibold">{n}</span>
+              <span className={`hidden rounded-full px-2.5 py-1 text-xs font-semibold sm:inline ${tone}`}>{tag}</span>
+              <span className="w-24"><span className="block h-2 overflow-hidden rounded-full bg-raised"><span className="block h-full rounded-full bg-linear-to-r from-brand to-[#7c3aed]" style={{ width: `${m}%` }} /></span></span>
+              <span className="w-10 text-right font-serif font-extrabold">{m}%</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </BrowserFrame>
+  );
+}
+
+async function EmployersHome() {
+  const requestsOpen = await isOn("employer_requests");
+  const fair: [string, string][] = [
+    ["AI assists, you decide", "Nobody is rejected automatically. Every CV can be opened, including those below your threshold."],
+    ["No body-language scoring", "Eye contact, posture and nerves are never part of what you see, so bad webcams and disabilities don't count against anyone."],
+    ["Consent first", "Candidates see who is hiring and that AI reviews their interview, and agree before they start."],
+    ["Same yardstick", "Every interview covers the same skill areas, so scores stay comparable even when the questions differ."],
+  ];
+  const faq: [string, string][] = [
+    ["How long does setup take?", "Request access and we set up your workspace, usually within one working day. Then you paste a job description and start uploading CVs."],
+    ["Do candidates need an account?", "For tests, no: they get a personal link by email. For interviews they sign in with the same email, which is free for them."],
+    ["Can I try it before paying?", "Yes. New workspaces get a free trial with 100 CV screens and 10 AI interviews."],
+    ["Is the AI making hiring decisions?", "No. It ranks, scores and summarises. Your recruiters review every candidate and make every decision."],
+  ];
+
+  return (
+    <>
+      <section className="relative text-center">
+        <div className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[420px] w-[820px] -translate-x-1/2 rounded-full bg-[#6d5efc]/20 blur-3xl" />
+        <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-brand/20 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-brand shadow-sm">For recruiters and hiring teams</p>
+        <h1 className="mx-auto mt-6 max-w-4xl font-serif text-5xl font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-7xl">
+          Hire on <Gradient>proof,</Gradient> not on paper.
+        </h1>
+        <p className="mx-auto mt-6 max-w-2xl text-lg text-muted">
+          Proveo ranks every CV against your job description, tests aptitude and spoken English, and runs consistent AI interviews, so your team only meets people worth meeting.
+        </p>
+        <div className="mt-9 flex flex-wrap justify-center gap-3">
+          <a href="#request" className="btn-primary !px-7 !py-3.5 !text-base">Start free trial</a>
+          <Link href="/login?next=/employers" className="btn-ghost !px-7 !py-3.5 !text-base">Employer sign in</Link>
+        </div>
+        <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted">
+          {["100 free CV screens", "10 free AI interviews", "Set up in a day"].map((t) => <li key={t} className="flex items-center gap-1.5"><span className="text-emerald-600">✓</span>{t}</li>)}
+        </ul>
+        <div className="mx-auto mt-14 max-w-4xl text-left"><BoardShowcase /></div>
+      </section>
+
+      <section className="space-y-10">
+        <div className="mx-auto max-w-2xl text-center">
+          <Eyebrow>The whole funnel</Eyebrow>
+          <H2 className="mt-3">From 500 CVs to a <Gradient>confident shortlist.</Gradient></H2>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          {[
+            { id: "screening", Art: ScreenArt, t: "Screen every CV", d: "Upload 20 or 500. Each gets a match score, a one-line reason and the must-haves it's missing." },
+            { id: "tests", Art: ShieldArt, t: "Aptitude & English tests", d: "Send a test to anyone by email. No account needed. See scores by section." },
+            { id: "interviews", Art: CameraArt, t: "AI interviews", d: "18-question bank per role, randomised per candidate, always covering the same skills." },
+            { id: "invite", Art: CvArt, t: "Invite anyone directly", d: "Already know the candidate? Add their name, email and CV and send an interview link." },
+            { id: "board", Art: BoardArt, t: "A board your team decides on", d: "Move people from screened to shortlisted, add notes and compare finalists side by side." },
+            { id: "reports", Art: ScreenArt, t: "Shareable reports", d: "Scores per skill with the candidate's own answers, and an expiring link for managers." },
+          ].map((f) => (
+            <div key={f.id} id={f.id} className="scroll-mt-28 rounded-[28px] border border-line bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+              <div className="h-28 overflow-hidden rounded-2xl"><f.Art /></div>
+              <h3 className="mt-5 font-serif text-lg font-bold">{f.t}</h3>
+              <p className="mt-1 text-sm text-muted">{f.d}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section id="request" className="grid scroll-mt-28 gap-8 rounded-[32px] border border-line bg-surface p-8 sm:p-10 lg:grid-cols-[1fr_1.2fr]">
+      <section id="fair" className="scroll-mt-28 overflow-hidden rounded-[36px] bg-linear-to-br from-[#1e1b4b] via-[#312e81] to-brand-dark p-8 text-white shadow-2xl shadow-indigo-900/30 sm:p-12">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr]">
+          <div>
+            <Eyebrow light>Built to be fair</Eyebrow>
+            <h2 className="mt-3 font-serif text-3xl font-extrabold leading-tight sm:text-4xl">AI that helps your team decide, never decides for it.</h2>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {fair.map(([t, d]) => (
+              <div key={t} className="rounded-2xl bg-white/10 p-5 ring-1 ring-white/15">
+                <p className="font-semibold"><span className="text-emerald-300">✓</span> {t}</p>
+                <p className="mt-1 text-sm text-white/70">{d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="request" className="scroll-mt-28 grid gap-10 rounded-[36px] border border-line bg-white p-8 shadow-[0_30px_80px_-40px_rgba(49,46,129,0.3)] sm:p-12 lg:grid-cols-[1fr_1.2fr]">
         <div>
-          <h2 className="font-serif text-3xl font-semibold">Request access</h2>
-          <p className="mt-3 text-muted">Tell us a little about your hiring. We&apos;ll set up your workspace, usually within one working day, and share plans that fit your volume.</p>
-          <ul className="mt-5 space-y-2 text-sm">
-            <li><span className="text-emerald-600">✓</span> Free trial with 100 CV screens and 10 interviews</li>
-            <li><span className="text-emerald-600">✓</span> Add HR colleagues to your workspace (logins depend on your plan)</li>
-            <li><span className="text-emerald-600">✓</span> Built for bulk hiring in India</li>
+          <Eyebrow>Free trial</Eyebrow>
+          <h2 className="mt-3 font-serif text-3xl font-extrabold sm:text-4xl">Request access</h2>
+          <p className="mt-3 text-muted">Tell us about your hiring. We&apos;ll set up your workspace, usually within one working day, and share plans that fit your volume.</p>
+          <ul className="mt-6 space-y-3 text-sm">
+            {["100 CV screens and 10 interviews free", "Add HR colleagues (logins depend on your plan)", "Built for bulk hiring in India"].map((t) => (
+              <li key={t} className="flex items-center gap-3"><span className="grid h-6 w-6 place-items-center rounded-full bg-emerald-100 text-xs text-emerald-700">✓</span>{t}</li>
+            ))}
           </ul>
         </div>
         {requestsOpen ? <EmployerRequestForm /> : <p className="card text-sm text-muted">We&apos;re not taking new employer requests right now. Please check back soon.</p>}
+      </section>
+
+      <section className="mx-auto max-w-3xl space-y-8">
+        <div className="text-center"><Eyebrow>Questions</Eyebrow><H2 className="mt-3">Good to know</H2></div>
+        <Faq items={faq} />
       </section>
     </>
   );

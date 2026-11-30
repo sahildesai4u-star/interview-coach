@@ -3,22 +3,7 @@ import { redirect } from "next/navigation";
 import { getMyOrg, inactiveOrgMessage } from "@/lib/employers";
 import { ORG_PLANS, type OrgPlan } from "@/lib/config";
 import { BoardArt } from "@/components/art";
-
-function Meter({ label, used, included, trial }: { label: string; used: number; included: number; trial: boolean }) {
-  const pct = included ? Math.min(100, Math.round((used / included) * 100)) : 0;
-  return (
-    <div className="rounded-2xl border border-line bg-surface p-4">
-      <div className="flex justify-between text-sm">
-        <span className="text-muted">{label}</span>
-        <span className="font-semibold">{used} <span className="font-normal text-muted">/ {included}</span></span>
-      </div>
-      <div className="mt-2 h-2 overflow-hidden rounded-full bg-line">
-        <div className={`h-full rounded-full ${pct >= 90 ? "bg-red-600" : "bg-brand"}`} style={{ width: `${pct}%` }} />
-      </div>
-      {!trial && used > included && <p className="mt-1 text-xs text-amber-700">{used - included} over your plan (billed as overage)</p>}
-    </div>
-  );
-}
+import { Meter, PageHeader, StatTile, SectionTitle } from "@/components/ui";
 
 export default async function EmployersHome() {
   const { supabase, user, org } = await getMyOrg();
@@ -59,65 +44,88 @@ export default async function EmployersHome() {
   const plan = ORG_PLANS[org.plan as OrgPlan] || ORG_PLANS.trial;
   const trial = org.plan === "trial";
 
+  const totals = [...funnel.values()].reduce((t, f) => ({ screened: t.screened + f.screened, invited: t.invited + f.invited, interviewed: t.interviewed + f.interviewed, shortlisted: t.shortlisted + f.shortlisted }), { screened: 0, invited: 0, interviewed: 0, shortlisted: 0 });
+  const trialEnds = new Date(new Date(org.period_start).getTime() + 30 * 86400000).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+
   return (
     <div className="space-y-8">
-      <section className="relative overflow-hidden rounded-[28px] border border-line bg-deep p-7">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand/20 blur-3xl" />
-        <div className="relative flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-sm text-brand">{plan.label} plan{trial ? ` · ends ${new Date(new Date(org.period_start).getTime() + 30 * 86400000).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : ""}</p>
-            <h1 className="mt-1 font-serif text-3xl font-semibold">{org.name}</h1>
-          </div>
-          <div className="flex gap-2">
+      <PageHeader
+        eyebrow={`${plan.label} plan${trial ? ` · trial ends ${trialEnds}` : ""}`}
+        title={org.name}
+        sub="Your hiring at a glance"
+        actions={
+          <>
             <Link href="/employers/billing" className="btn-ghost">Plan &amp; usage</Link>
-            {org.status === "active" && <Link href="/employers/roles/new" className="btn-primary">New job opening</Link>}
-          </div>
+            {org.status === "active" && <Link href="/employers/roles/new" className="btn-primary">+ New job opening</Link>}
+          </>
+        }
+      />
+
+      {org.status !== "active" && <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">{inactiveOrgMessage(org)}</div>}
+
+      <section className="grid gap-4 lg:grid-cols-[1fr_340px]">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          <StatTile label="Open roles" value={String((roles || []).length)} tone="indigo" />
+          <StatTile label="CVs screened" value={String(totals.screened)} tone="sky" />
+          <StatTile label="Interviewed" value={String(totals.interviewed)} tone="violet" />
+          <StatTile label="Shortlisted" value={String(totals.shortlisted)} tone="emerald" />
         </div>
-        <div className="relative mt-6 grid gap-3 sm:grid-cols-2">
-          <Meter label="CV screens" used={org.used_screens} included={org.included_screens} trial={trial} />
-          <Meter label="AI interviews" used={org.used_interviews} included={org.included_interviews} trial={trial} />
+        <div className="card space-y-4">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">This period&apos;s usage</p>
+          <Meter label="CV screens" used={org.used_screens} included={org.included_screens} note={!trial && org.used_screens > org.included_screens ? `${org.used_screens - org.included_screens} over plan (billed as overage)` : undefined} />
+          <Meter label="AI interviews" used={org.used_interviews} included={org.included_interviews} note={!trial && org.used_interviews > org.included_interviews ? `${org.used_interviews - org.included_interviews} over plan (billed as overage)` : undefined} />
         </div>
       </section>
 
-      {org.status !== "active" && <div className="card text-sm">{inactiveOrgMessage(org)}</div>}
-
       {org.status === "active" && (roles || []).length === 0 && (
-        <div className="grid items-center gap-6 rounded-[28px] border border-line bg-surface p-8 sm:grid-cols-[1fr_220px]">
+        <div className="grid items-center gap-6 overflow-hidden rounded-[28px] bg-linear-to-br from-[#1e1b4b] via-[#312e81] to-brand-dark p-8 text-white shadow-xl shadow-indigo-900/20 sm:grid-cols-[1fr_240px]">
           <div>
-            <h2 className="font-serif text-2xl font-semibold">Create your first job opening</h2>
-            <p className="mt-2 text-sm text-muted">Paste a job description. We&apos;ll draft an 18-question interview bank, then you upload CVs and invite your shortlist.</p>
-            <Link href="/employers/roles/new" className="btn-primary mt-4">New job opening</Link>
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-300">Get started</p>
+            <h2 className="mt-2 font-serif text-2xl font-bold">Create your first job opening</h2>
+            <p className="mt-2 text-sm text-white/75">Paste a job description. We draft an 18-question interview bank, then you upload CVs and invite your shortlist.</p>
+            <Link href="/employers/roles/new" className="mt-5 inline-flex rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-brand-dark">New job opening →</Link>
           </div>
-          <div className="aspect-[3/2]"><BoardArt /></div>
+          <div className="aspect-[3/2] rounded-2xl bg-white/10 p-2"><BoardArt /></div>
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {(roles || []).map((r) => {
-          const f = funnel.get(r.id)!;
-          const steps: [string, number][] = [["Screened", f.screened], ["Invited", f.invited], ["Interviewed", f.interviewed], ["Shortlisted", f.shortlisted]];
-          return (
-            <Link key={r.id} href={`/employers/roles/${r.id}`} className="group rounded-3xl border border-line bg-surface p-5 transition hover:border-brand/50">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="font-serif text-xl font-semibold group-hover:text-brand">{r.title}</p>
-                  <p className="text-xs text-muted">{r.interview_mode === "video" ? "Video" : "Audio"} interviews · {r.questions_locked ? "bank locked" : "bank not locked"}</p>
-                </div>
-                {f.best !== null && <span className="chip !bg-brand-dark/25 !text-brand">Top score {f.best}</span>}
-              </div>
-              <div className="mt-5 space-y-2">
-                {steps.map(([l, v]) => (
-                  <div key={l} className="grid grid-cols-[90px_1fr_32px] items-center gap-2 text-xs">
-                    <span className="text-muted">{l}</span>
-                    <div className="h-2 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-brand" style={{ width: `${f.screened ? Math.max(v ? 4 : 0, Math.round((v / f.screened) * 100)) : 0}%` }} /></div>
-                    <span className="text-right font-semibold">{v}</span>
-                  </div>
-                ))}
-              </div>
-            </Link>
-          );
-        })}
-      </div>
+      {(roles || []).length > 0 && (
+        <section className="space-y-4">
+          <SectionTitle title="Job openings" sub="Click a role to screen CVs, send tests and review interviews." />
+          <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-sm">
+            <div className="hidden grid-cols-[1.6fr_repeat(4,1fr)_90px] gap-4 border-b border-line bg-deep/60 px-6 py-3 text-xs font-bold uppercase tracking-wider text-muted md:grid">
+              <span>Role</span><span>Screened</span><span>Invited</span><span>Interviewed</span><span>Shortlisted</span><span className="text-right">Top</span>
+            </div>
+            <ul className="divide-y divide-line">
+              {(roles || []).map((r) => {
+                const f = funnel.get(r.id)!;
+                const cells: [string, number][] = [["Screened", f.screened], ["Invited", f.invited], ["Interviewed", f.interviewed], ["Shortlisted", f.shortlisted]];
+                return (
+                  <li key={r.id}>
+                    <Link href={`/employers/roles/${r.id}`} className="group grid gap-3 px-6 py-5 transition hover:bg-raised/50 md:grid-cols-[1.6fr_repeat(4,1fr)_90px] md:items-center md:gap-4">
+                      <span>
+                        <span className="block font-serif text-lg font-bold group-hover:text-brand">{r.title}</span>
+                        <span className="mt-1 flex flex-wrap gap-1.5">
+                          <span className="chip">{r.interview_mode === "video" ? "🎥 Video" : "🎙️ Audio"}</span>
+                          <span className={`chip ${r.questions_locked ? "!bg-emerald-50 !text-emerald-800" : "!bg-amber-50 !text-amber-900"}`}>{r.questions_locked ? "Ready" : "Questions not locked"}</span>
+                        </span>
+                      </span>
+                      {cells.map(([l, v]) => (
+                        <span key={l} className="flex items-center gap-2 md:block">
+                          <span className="text-xs text-muted md:hidden">{l}</span>
+                          <span className="font-serif text-xl font-bold">{v}</span>
+                          <span className="mt-1 hidden h-1.5 overflow-hidden rounded-full bg-raised md:block"><span className="block h-full rounded-full bg-linear-to-r from-brand to-[#7c3aed]" style={{ width: `${f.screened ? Math.max(v ? 6 : 0, Math.round((v / f.screened) * 100)) : 0}%` }} /></span>
+                        </span>
+                      ))}
+                      <span className="md:text-right">{f.best !== null ? <span className="rounded-full bg-emerald-100 px-3 py-1 text-sm font-bold text-emerald-800">{f.best}</span> : <span className="text-sm text-muted">–</span>}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

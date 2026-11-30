@@ -9,6 +9,8 @@ import type { PackId } from "@/lib/config";
 import type { CvSummary } from "@/lib/claude";
 import StartButton from "./start-button";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { englishBand } from "@/lib/assessments/english-content";
+import { ScoreRing, Sparkline, StatTile, PageHeader, SectionTitle } from "@/components/ui";
 
 export default async function Dashboard() {
   const { supabase, user } = await getUser();
@@ -59,134 +61,183 @@ export default async function Dashboard() {
   }
 
   const cv = profile.cv_summary as CvSummary | null;
+  const { data: myEnglish } = await svc.from("assessments").select("score").eq("user_id", user.id).eq("kind", "english").eq("status", "completed").order("completed_at", { ascending: false }).limit(1);
+  const english = myEnglish?.[0]?.score ?? null;
+
+  const done = (interviews || []).filter((i) => i.status === "completed" && i.overall_score !== null);
+  const trend = [...done].reverse().map((i) => i.overall_score as number);
+  const recent = trend.slice(-3);
+  const readiness = recent.length ? Math.round(recent.reduce((a, b) => a + b, 0) / recent.length) : null;
+  const best = trend.length ? Math.max(...trend) : null;
+  const delta = trend.length >= 2 ? trend[trend.length - 1] - trend[0] : null;
+  const credits = (profile.credits_audio ?? 0) + (profile.credits_video ?? 0);
+  const first = profile.full_name ? profile.full_name.split(" ")[0] : "";
+  const verdict = readiness === null ? "Take your first interview to get a readiness score." : readiness >= 80 ? "You're interview-ready. Keep sharp with a video round." : readiness >= 60 ? "Close. A couple more rounds should get you there." : "Good start. Work through your report's fixes, then try again.";
+  const modeIcon: Record<InterviewMode, string> = { text: "💬", audio: "🎙️", video: "🎥" };
 
   return (
     <div className="space-y-8">
       {prices.promo.active && <PromoBanner pct={prices.promo.pct} ends={formatEnds(prices.promo.endsAt)} />}
-      {(openTests || []).map((t) => (
-        <a key={t.token} href={`/test/${t.token}`} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand/40 bg-brand-dark/15 p-4 transition hover:bg-brand-dark/25">
-          <div>
-            <p className="font-semibold">{orgName(t.org_id)} sent you a {t.kind === "english" ? "spoken English" : "aptitude"} test</p>
-            <p className="text-sm text-muted">Free for you. Valid until {new Date(t.expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}.</p>
-          </div>
-          <span className="btn-primary">Start the test</span>
-        </a>
-      ))}
-      {openInvites.map((i) => (
-        <a key={i.token} href={`/invite/${i.token}`} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand/40 bg-brand-dark/15 p-4 transition hover:bg-brand-dark/25">
-          <div>
-            <p className="text-sm text-brand">Interview invitation</p>
-            <p className="font-semibold">{i.org_roles?.organizations?.name} · {i.org_roles?.title}</p>
-            <p className="text-xs text-muted">Valid until {new Date(i.expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}</p>
-          </div>
-          <span className="btn-primary">{i.interview_id ? "Continue" : "Open invitation"}</span>
-        </a>
-      ))}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">Hi{profile.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""} 👋</h1>
-          <p className="text-sm text-muted">
-            Practising for <b className="text-ink">{profile.target_role}</b>
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Link href="/auth/update-password" className="btn-ghost !py-1.5">Change password</Link>
-          <Link href="/onboarding" className="btn-ghost !py-1.5">Edit profile / CV</Link>
-        </div>
-      </div>
 
-      {cv && (
-        <div className="card">
-          <h2 className="font-semibold">How the interviewer sees your CV</h2>
-          <p className="mt-1 text-sm text-muted">{cv.headline}</p>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <div>
-              <p className="text-xs font-semibold uppercase text-muted">Likely to be asked about</p>
-              <ul className="mt-1 list-disc pl-5 text-sm">{cv.highlights.slice(0, 4).map((h) => <li key={h}>{h}</li>)}</ul>
-            </div>
-            {cv.gaps_or_risks.length > 0 && (
-              <div>
-                <p className="text-xs font-semibold uppercase text-muted">Be ready to explain</p>
-                <ul className="mt-1 list-disc pl-5 text-sm">{cv.gaps_or_risks.slice(0, 4).map((h) => <li key={h}>{h}</li>)}</ul>
-              </div>
-            )}
+      <PageHeader
+        eyebrow={new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}
+        title={`Welcome back${first ? `, ${first}` : ""}`}
+        sub={<>Preparing for <b className="text-ink">{profile.target_role}</b> · <Link href="/onboarding" className="font-medium text-brand hover:underline">change</Link></>}
+        actions={<a href="#practice" className="btn-primary">Start practice</a>}
+      />
+
+      {((openTests || []).length > 0 || openInvites.length > 0) && (
+        <section className="space-y-3">
+          <SectionTitle title="Waiting for you" sub="Sent by employers. These are free for you." />
+          <div className="grid gap-3 md:grid-cols-2">
+            {(openTests || []).map((t) => (
+              <a key={t.token} href={`/test/${t.token}`} className="group flex items-center gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 transition hover:shadow-md">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-400 text-lg">📝</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">{orgName(t.org_id)}: {t.kind === "english" ? "spoken English" : "aptitude"} test</span>
+                  <span className="block text-xs text-muted">Due {new Date(t.expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}</span>
+                </span>
+                <span className="text-sm font-semibold text-brand group-hover:translate-x-0.5">Start →</span>
+              </a>
+            ))}
+            {openInvites.map((i) => (
+              <a key={i.token} href={`/invite/${i.token}`} className="group flex items-center gap-4 rounded-2xl border border-brand/25 bg-brand/5 p-4 transition hover:shadow-md">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand text-lg text-white">🎯</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">{i.org_roles?.organizations?.name}: {i.org_roles?.title}</span>
+                  <span className="block text-xs text-muted">Interview invitation · due {new Date(i.expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}</span>
+                </span>
+                <span className="text-sm font-semibold text-brand group-hover:translate-x-0.5">{i.interview_id ? "Continue →" : "Open →"}</span>
+              </a>
+            ))}
           </div>
-        </div>
+        </section>
       )}
 
-      <section>
-        <h2 className="mb-3 text-lg font-semibold">Start an interview</h2>
-        <div className="grid gap-4 sm:grid-cols-3">
+      <section className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
+        <div className="relative overflow-hidden rounded-[28px] bg-linear-to-br from-[#1e1b4b] via-[#2e2a7a] to-brand-dark p-7 text-white shadow-xl shadow-indigo-900/20">
+          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#6d5efc]/40 blur-3xl" />
+          <div className="relative flex flex-wrap items-center gap-7">
+            <ScoreRing value={readiness} size={132} dark label="Readiness" />
+            <div className="min-w-[200px] flex-1">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-300">Interview readiness</p>
+              <p className="mt-2 font-serif text-2xl font-bold leading-snug">{verdict}</p>
+              <p className="mt-2 text-sm text-white/70">Average of your last {recent.length || 3} scored interviews.</p>
+              {trend.length >= 2 && (
+                <div className="mt-4 flex items-end gap-3">
+                  <Sparkline values={trend} className="h-10 w-40" />
+                  <span className={`text-sm font-bold ${delta! >= 0 ? "text-emerald-300" : "text-red-300"}`}>{delta! >= 0 ? "▲" : "▼"} {Math.abs(delta!)} pts</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <StatTile label="Interviews done" value={String(done.length)} hint={done.length ? "Keep the streak going" : "None yet"} tone="indigo" />
+          <StatTile label="Best score" value={best === null ? "–" : `${best}`} hint="out of 100" tone="emerald" />
+          <StatTile label="Prepaid reports" value={String(credits)} hint={credits ? "Unlock automatically" : "Save with packs"} tone="violet" />
+          <StatTile label="Spoken English" value={english === null ? "–" : englishBand(english)} hint={english === null ? "Take the free test" : `${english}/100`} tone="amber" href="/tests" />
+        </div>
+      </section>
+
+      <section id="practice" className="scroll-mt-24 space-y-4">
+        <SectionTitle title="Practise an interview" sub="See your overall score free. Pay only if you want the full report." />
+        <div className="grid gap-4 md:grid-cols-3">
           {(Object.keys(MODES) as InterviewMode[]).map((mode) => {
             const m = MODES[mode];
+            const featured = mode === "video";
+            const left = mode !== "text" ? profile[`credits_${mode}`] ?? 0 : 0;
             return (
-              <div key={mode} className="card flex flex-col">
-                <div className="flex items-baseline justify-between">
-                  <h3 className="font-semibold">{m.label}</h3>
-                  <Price className="text-sm font-bold" price={prices.modes[mode].price} full={m.priceInr} />
+              <div key={mode} className={`relative flex flex-col rounded-3xl border bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-lg ${featured ? "border-brand/50 shadow-[0_20px_50px_-28px_rgba(79,70,229,0.6)]" : "border-line shadow-sm"}`}>
+                {featured && <span className="absolute -top-3 left-6 rounded-full bg-brand px-3 py-1 text-[11px] font-bold text-white">Most realistic</span>}
+                <div className="flex items-center justify-between">
+                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-raised text-2xl">{modeIcon[mode]}</span>
+                  <Price className="font-serif text-2xl font-extrabold" price={prices.modes[mode].price} full={m.priceInr} />
                 </div>
-                <p className="mt-2 text-sm text-muted">{m.blurb}</p>
-                <ul className="mt-3 flex-1 space-y-1 text-xs">
-                  {m.features.map((f) => <li key={f}>✓ {f}</li>)}
+                <h3 className="mt-4 font-serif text-lg font-bold">{m.label}</h3>
+                <p className="mt-1 text-sm text-muted">{m.blurb}</p>
+                <ul className="mt-4 flex-1 space-y-1.5 text-sm">
+                  {m.features.map((f) => <li key={f} className="flex gap-2"><span className="text-emerald-600">✓</span>{f}</li>)}
                 </ul>
-                {mode !== "text" && (profile[`credits_${mode}`] ?? 0) > 0 && (
-                  <p className="mt-3 text-xs font-semibold text-emerald-600">{profile[`credits_${mode}`]} prepaid left — report unlocks automatically</p>
-                )}
-                {mode !== "text" && !(profile[`credits_${mode}`] > 0) && (
-                  <p className="mt-3 text-xs text-muted">Pay only after the interview, to see your full report.</p>
-                )}
-                <div className="mt-4">
-                  {m.available ? <StartButton mode={mode} /> : <span className="text-xs font-semibold text-accent">Coming soon</span>}
-                </div>
+                <p className="mt-4 text-xs text-muted">{left > 0 ? <b className="text-emerald-700">{left} prepaid left, report unlocks automatically</b> : mode === "text" ? "Always free" : "Pay after the interview, only if you want the report"}</p>
+                <div className="mt-4">{m.available ? <StartButton mode={mode} /> : <span className="text-xs font-semibold text-accent">Coming soon</span>}</div>
               </div>
             );
           })}
         </div>
       </section>
 
-      <section className="card flex flex-col gap-4 border-brand/30 bg-brand/5 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="font-semibold">Is your CV getting past the filters?</h2>
-          <p className="text-sm text-muted">Free ATS score for {profile.target_role} — then an ATS-friendly rewrite for ₹{prices.cvBuild.price}.</p>
-        </div>
-        <Link href="/cv" className="btn-primary">Check my CV free</Link>
-      </section>
-
-      <section className="card flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="font-semibold">Save with interview packs</h2>
-          <p className="text-sm text-muted">Practise more for less. Credits never expire.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {(Object.keys(PACKS) as PackId[]).map((pid) => (
-            <PayButton key={pid} body={{ pack: pid }} label={`${PACKS[pid].label} · ₹${prices.packs[pid].price}`} className="btn-ghost" />
-          ))}
-        </div>
-      </section>
-
-      <section>
-        <h2 className="mb-3 text-lg font-semibold">Your interviews</h2>
-        {!interviews?.length ? (
-          <p className="text-sm text-muted">No interviews yet — start your first one above.</p>
-        ) : (
-          <div className="card divide-y divide-line !p-0">
-            {interviews.map((i) => (
-              <Link
-                key={i.id}
-                href={i.status === "completed" ? `/results/${i.id}` : `/interview/${i.id}`}
-                className="flex items-center justify-between px-5 py-3 hover:bg-raised"
-              >
-                <div>
-                  <p className="text-sm font-medium">{MODES[i.mode as InterviewMode].label} · {i.target_role}</p>
-                  <p className="text-xs text-muted">{new Date(i.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p>
-                </div>
-                <span className="text-sm font-semibold">
-                  {i.status === "completed" ? `${i.overall_score ?? "–"}/100` : "Resume →"}
-                </span>
-              </Link>
-            ))}
+      <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <div className="card">
+          <div className="flex items-center justify-between">
+            <SectionTitle title="Your interviews" />
+            {done.length > 0 && <span className="chip">{done.length} scored</span>}
           </div>
-        )}
+          {!interviews?.length ? (
+            <div className="mt-6 rounded-2xl border border-dashed border-line p-8 text-center">
+              <p className="text-3xl">🎤</p>
+              <p className="mt-2 font-semibold">No interviews yet</p>
+              <p className="text-sm text-muted">Start with a free chat interview. It takes about 10 minutes.</p>
+            </div>
+          ) : (
+            <ul className="mt-4 divide-y divide-line">
+              {interviews.map((i) => {
+                const sc = i.overall_score as number | null;
+                const tone = sc === null ? "bg-raised text-muted" : sc >= 75 ? "bg-emerald-100 text-emerald-800" : sc >= 55 ? "bg-amber-100 text-amber-900" : "bg-red-50 text-red-700";
+                return (
+                  <li key={i.id}>
+                    <Link href={i.status === "completed" ? `/results/${i.id}` : `/interview/${i.id}`} className="-mx-2 flex items-center gap-4 rounded-xl px-2 py-3 transition hover:bg-raised/60">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-raised text-lg">{modeIcon[i.mode as InterviewMode]}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold">{i.target_role}</span>
+                        <span className="block text-xs text-muted">{MODES[i.mode as InterviewMode].label} · {new Date(i.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
+                      </span>
+                      {i.status === "completed" ? (
+                        <span className={`rounded-full px-3 py-1 text-sm font-bold ${tone}`}>{sc ?? "–"}</span>
+                      ) : (
+                        <span className="rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">Resume</span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+
+        <div className="space-y-4">
+          {cv && (
+            <div className="card">
+              <p className="text-xs font-bold uppercase tracking-[0.12em] text-brand">How interviewers see your CV</p>
+              <p className="mt-2 text-sm font-medium">{cv.headline}</p>
+              <p className="mt-4 text-xs font-semibold text-muted">Likely to be asked about</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">{cv.highlights.slice(0, 4).map((h) => <span key={h} className="rounded-lg bg-emerald-50 px-2 py-1 text-xs text-emerald-800">{h}</span>)}</div>
+              {cv.gaps_or_risks.length > 0 && (
+                <>
+                  <p className="mt-4 text-xs font-semibold text-muted">Be ready to explain</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">{cv.gaps_or_risks.slice(0, 3).map((h) => <span key={h} className="rounded-lg bg-amber-50 px-2 py-1 text-xs text-amber-900">{h}</span>)}</div>
+                </>
+              )}
+            </div>
+          )}
+          <Link href="/cv" className="group flex items-center gap-4 rounded-3xl border border-line bg-white p-5 shadow-sm transition hover:border-brand/40 hover:shadow-md">
+            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand/10 text-2xl">📄</span>
+            <span className="flex-1">
+              <span className="block font-semibold">Is your CV passing the ATS?</span>
+              <span className="block text-sm text-muted">Free check every month, rewrite for ₹{prices.cvBuild.price}</span>
+            </span>
+            <span className="text-brand transition group-hover:translate-x-0.5">→</span>
+          </Link>
+          <div className="rounded-3xl border border-line bg-white p-5 shadow-sm">
+            <p className="font-semibold">Practising a lot? Save with packs</p>
+            <p className="text-sm text-muted">Credits never expire.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {(Object.keys(PACKS) as PackId[]).map((pid) => (
+                <PayButton key={pid} body={{ pack: pid }} label={`${PACKS[pid].label} · ₹${prices.packs[pid].price}`} className="btn-ghost !py-2 text-xs" />
+              ))}
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   );
