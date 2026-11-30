@@ -19,14 +19,14 @@ export const MODES: Record<
   },
   audio: {
     label: "Audio interview",
-    priceInr: 49,
+    priceInr: 79,
     blurb: "Speak your answers out loud, like a phone round.",
     available: true,
     features: ["Everything in Chat", "Pace (words per minute)", "Pauses & hesitation", "Filler words (um, basically…)", "Tone & energy", "7-day prep plan"],
   },
   video: {
     label: "Video interview",
-    priceInr: 99,
+    priceInr: 149,
     blurb: "Full mock interview on camera, like a video panel.",
     available: true,
     features: ["Everything in Audio", "Eye contact", "Posture", "Hand gestures & fidgeting", "Facial expression & composure", "7-day prep plan"],
@@ -35,8 +35,8 @@ export const MODES: Record<
 
 /** Packs: prepaid interviews. Credits are used automatically when starting that interview type. */
 export const PACKS = {
-  pack_audio5: { label: "5 Audio interviews", mode: "audio" as const, count: 5, priceInr: 199, saveInr: 46 },
-  pack_video5: { label: "5 Video interviews", mode: "video" as const, count: 5, priceInr: 399, saveInr: 96 },
+  pack_audio5: { label: "5 Audio interviews", mode: "audio" as const, count: 5, priceInr: 299, saveInr: 96 },
+  pack_video5: { label: "5 Video interviews", mode: "video" as const, count: 5, priceInr: 549, saveInr: 196 },
 };
 export type PackId = keyof typeof PACKS;
 
@@ -48,9 +48,15 @@ export const EXPERIENCE_LEVELS = [
   { value: "10+", label: "10+ years" },
 ];
 
-export const CV_BUILD_PRICE = 25;
+export const CV_BUILD_PRICE = 99;
 /** One extra ATS score check in CV Studio, after the free one for the week. */
-export const ATS_CHECK_PRICE = 10;
+export const ATS_CHECK_PRICE = 19;
+/** A candidate's first ever paid report costs this much (once per account), to make the first payment easy. */
+export const FIRST_REPORT_PRICE = 19;
+/** Interview Week Pass: for someone with a real interview coming up. */
+export const WEEK_PASS = { priceInr: 299, days: 7, reports: 10, cvRewrites: 1, englishTests: 1 };
+/** Proveo Verified: a shareable certificate of a candidate's English band and best interview score. */
+export const VERIFIED_PRICE = 149;
 /** Free ATS checks per account per rolling 30 days. */
 export const ATS_FREE_PER_MONTH = 1;
 /** Length of the free-check window, in days. */
@@ -83,14 +89,19 @@ export const SHARE_LINK_DAYS = 7;
 
 /** Employer plans. Commercials are shown only to signed-in employers and admins, never on public pages. */
 export const ORG_PLANS = {
-  trial: { label: "Trial", priceInr: 0, period: "30 days", interviews: 10, screens: 100, overInterview: 0, overScreen: 0, selfServe: true, seats: 1, bestFor: "Trying the product on one real opening. Stops when the 30 days or the screens run out." },
-  starter: { label: "Starter", priceInr: 4999, period: "month", interviews: 100, screens: 1000, overInterview: 40, overScreen: 2, selfServe: true, seats: 1, bestFor: "A single recruiter or founder hiring regularly." },
-  growth: { label: "Growth", priceInr: 11999, period: "month", interviews: 300, screens: 3000, overInterview: 40, overScreen: 2, selfServe: true, seats: 5, bestFor: "A small HR team hiring across several openings at once." },
-  payg: { label: "Pay as you go", priceInr: 2499, period: "one-off", interviews: 50, screens: 500, overInterview: 40, overScreen: 2, selfServe: true, seats: 1, bestFor: "A one-off hiring drive. No monthly commitment, no autopay." },
-  founding: { label: "Founding partner", priceInr: 5999, period: "month", interviews: 100, screens: 1000, overInterview: 30, overScreen: 2, selfServe: false, seats: 5, bestFor: "Early customers we work with closely. Set by an admin only; discounted rate in return for feedback." },
-  enterprise: { label: "Enterprise", priceInr: 0, period: "custom", interviews: 0, screens: 0, overInterview: 0, overScreen: 0, selfServe: false, seats: 25, bestFor: "Large teams that need custom volumes, SSO or invoicing. Price and allowance agreed per customer." },
+  trial: { label: "Free trial", priceInr: 0, period: "14 days", interviews: 5, screens: 25, tests: 10, overInterview: 0, overScreen: 0, selfServe: true, seats: 1, bestFor: "Trying Proveo on one real opening. Starts instantly, no card needed." },
+  tests: { label: "Tests only", priceInr: 1999, period: "month", interviews: 0, screens: 0, tests: 150, overInterview: 0, overScreen: 0, selfServe: true, seats: 2, bestFor: "Screening spoken English and aptitude before you interview. 150 tests a month." },
+  starter: { label: "Starter", priceInr: 4999, period: "month", interviews: 100, screens: 1000, overInterview: 40, overScreen: 2, tests: 0, selfServe: true, seats: 1, bestFor: "A single recruiter or founder hiring regularly." },
+  growth: { label: "Growth", priceInr: 11999, period: "month", interviews: 300, screens: 3000, overInterview: 40, overScreen: 2, tests: 0, selfServe: true, seats: 5, bestFor: "A small HR team hiring across several openings at once." },
+  payg: { label: "Pay as you go", priceInr: 2499, period: "one-off", interviews: 50, screens: 500, overInterview: 40, overScreen: 2, tests: 0, selfServe: true, seats: 1, bestFor: "A one-off hiring drive. No monthly commitment, no autopay." },
+  founding: { label: "Founding partner", priceInr: 5999, period: "month", interviews: 100, screens: 1000, overInterview: 30, overScreen: 2, tests: 0, selfServe: false, seats: 5, bestFor: "Early customers we work with closely. Set by an admin only; discounted rate in return for feedback." },
+  enterprise: { label: "Enterprise", priceInr: 0, period: "custom", interviews: 0, screens: 0, overInterview: 0, overScreen: 0, tests: 0, selfServe: false, seats: 25, bestFor: "Large teams that need custom volumes, SSO or invoicing. Price and allowance agreed per customer." },
 } as const;
 export type OrgPlan = keyof typeof ORG_PLANS;
+/** One-off employer test pack (no subscription). */
+export const TEST_PACK = { priceInr: 999, tests: 30 };
+/** Annual billing: pay for this many months, get 12. */
+export const ANNUAL_MONTHS_CHARGED = 10;
 
 /** Employer logins (owner + recruiters) allowed per plan. An admin can raise it for one workspace. */
 export const SEATS_NOTE = "Trial, Starter and Pay as you go are single-user; Growth, Founding partner and Enterprise allow several HR logins.";
@@ -123,7 +134,7 @@ export const FEATURE_SWITCHES = {
 export type SwitchId = keyof typeof FEATURE_SWITCHES;
 
 /** Spoken English test: one free per candidate account (in total), every extra attempt is bought one at a time. */
-export const ENGLISH_TEST_PRICE = 49;
+export const ENGLISH_TEST_PRICE = 99;
 /** How long an employer's test link stays valid. */
 export const ASSESSMENT_DAYS = 14;
 /** Abuse guard: tests one organization can send in a rolling 24 hours. */

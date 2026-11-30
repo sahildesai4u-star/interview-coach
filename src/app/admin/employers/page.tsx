@@ -7,7 +7,7 @@ function Stat({ label, value, sub }: { label: string; value: string | number; su
   return (
     <div className="card !p-4">
       <p className="text-xs text-muted">{label}</p>
-      <p className="mt-1 font-serif text-3xl font-semibold">{value}</p>
+      <p className="mt-1 font-serif text-3xl font-bold">{value}</p>
       {sub && <p className="text-xs text-muted">{sub}</p>}
     </div>
   );

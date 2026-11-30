@@ -26,7 +26,7 @@ export default function EmployerRequestForm() {
     return (
       <div className="grid place-items-center rounded-3xl bg-deep p-8 text-center">
         <div>
-          <p className="font-serif text-2xl font-semibold">Thank you!</p>
+          <p className="font-serif text-2xl font-bold">Thank you!</p>
           <p className="mt-2 text-muted">We&apos;ve got your request and will be in touch within one working day.</p>
         </div>
       </div>
@@ -72,7 +72,7 @@ export default function EmployerRequestForm() {
       {/* Spam trap: real people never see or fill this. */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-        <button className="btn-primary" disabled={busy}>{busy ? "Sending…" : "Request access"}</button>
+        <button className="btn-primary" disabled={busy}>{busy ? "Sending…" : "Send"}</button>
         {error && <p className="text-sm text-red-600">{error}</p>}
       </div>
     </form>

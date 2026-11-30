@@ -17,7 +17,7 @@ function Message({ title, body, action }: { title: string; body: string; action?
   return (
     <div className="mx-auto max-w-2xl">
       <div className="card space-y-3 text-center">
-        <h1 className="font-serif text-2xl font-semibold">{title}</h1>
+        <h1 className="font-serif text-2xl font-extrabold">{title}</h1>
         <p className="text-muted">{body}</p>
         {action && <div className="pt-2">{action}</div>}
       </div>
@@ -71,7 +71,7 @@ export default async function TestPage({ params }: { params: Promise<{ token: st
       return (
         <div className="mx-auto max-w-2xl space-y-4">
           <div className="card space-y-4">
-            <h1 className="font-serif text-2xl font-semibold">Your English test result</h1>
+            <h1 className="font-serif text-2xl font-extrabold">Your English test result</h1>
             <AssessmentResult result={a.result as AssessmentResultData} />
           </div>
           <Link href="/tests" className="btn-ghost">Back to tests</Link>
@@ -87,7 +87,7 @@ export default async function TestPage({ params }: { params: Promise<{ token: st
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <div>
-        <h1 className="font-serif text-3xl font-semibold">{kindLabel}</h1>
+        <h1 className="font-serif text-3xl font-extrabold sm:text-[2.1rem]">{kindLabel}</h1>
         {isEmployer && <p className="mt-1 text-muted">Requested by {org?.name || "an employer"}.</p>}
       </div>
       {a.status === "in_progress" ? (

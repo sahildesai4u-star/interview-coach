@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin, requireSuperAdmin, logAdminAction } from "@/lib/admin";
-import { addMemberByEmail, planAllowance, slugify } from "@/lib/orgs";
+import { addMemberByEmail, planAllowance, slugify, TRIAL_DAYS } from "@/lib/orgs";
 import { siteOrigin } from "@/lib/invite-mail";
 import { ORG_PLANS, type OrgPlan } from "@/lib/config";
 
@@ -39,7 +39,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const { data: org, error } = await admin
     .from("organizations")
-    .insert({ name: req.company, slug: slugify(req.company), status: "active", plan, ...planAllowance(plan) })
+    .insert({ name: req.company, slug: slugify(req.company), status: "active", plan, ...planAllowance(plan), period_end: plan === "trial" ? new Date(Date.now() + TRIAL_DAYS * 86400000).toISOString() : null })
     .select("id, name")
     .single();
   if (error || !org) return NextResponse.json({ error: "Couldn't create the workspace." }, { status: 500 });

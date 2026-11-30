@@ -27,7 +27,7 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
     <div className="mx-auto max-w-3xl space-y-5">
       <Link href="/support" className="text-sm text-muted hover:text-ink">← All tickets</Link>
       <div className="flex items-start justify-between gap-3">
-        <h1 className="text-xl font-bold">{ticket.subject}</h1>
+        <h1 className="font-serif text-2xl font-extrabold">{ticket.subject}</h1>
         <StatusBadge status={ticket.status} />
       </div>
       <TicketThread messages={messages || []} viewer="user" />

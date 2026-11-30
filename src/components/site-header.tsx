@@ -46,7 +46,7 @@ const MENUS: Menu[] = [
       { href: "/?for=employers#fair", label: "How we keep it fair" },
       { href: "/login?next=/employers", label: "Employer sign in" },
     ],
-    cta: { href: "/?for=employers#request", label: "Request access" },
+    cta: { href: "/employers/start", label: "Start a free trial" },
   },
 ];
 
@@ -104,7 +104,7 @@ export default function SiteHeader({ who }: { who: Who }) {
     <div ref={ref} className="sticky top-0 z-30 px-3 pt-3 print:hidden">
       <div className="relative mx-auto max-w-6xl">
         <nav aria-label="Main" className="flex h-14 items-center gap-1 rounded-full border border-white/70 bg-white/80 px-2 pl-3 shadow-[0_8px_30px_-12px_rgba(15,19,48,0.18)] ring-1 ring-line/60 backdrop-blur-xl">
-          <Link href="/" className="mr-3 flex items-center" aria-label="Proveo home"><Logo mark="h-8 w-8" text="text-[1.3rem]" /></Link>
+          <Link href="/" className="mr-3 flex items-center" aria-label="Proveo home"><Logo text="text-[1.55rem]" /></Link>
 
           <div className="hidden items-center gap-0.5 md:flex" onMouseLeave={() => hover(null)}>
             {!who.signedIn ? (

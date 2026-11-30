@@ -106,7 +106,7 @@ export default function EnglishRunner({ token, items }: { token: string; items: 
   if (done) {
     return (
       <div className="card space-y-4">
-        <h2 className="font-serif text-2xl font-semibold">{done.result ? "Your English test result" : "Thank you, your test is submitted"}</h2>
+        <h2 className="font-serif text-2xl font-bold">{done.result ? "Your English test result" : "Thank you, your test is submitted"}</h2>
         {done.result ? <AssessmentResult result={done.result} /> : <p className="text-muted">The employer will review your result and be in touch about next steps.</p>}
       </div>
     );

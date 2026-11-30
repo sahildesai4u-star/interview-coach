@@ -17,7 +17,7 @@ export default function AssessmentResult({ result, showNote = true }: { result: 
     return (
       <div className="space-y-4">
         <div className="flex items-end gap-3">
-          <p className="font-serif text-5xl font-semibold">{result.overall}<span className="text-lg text-muted"> / 100</span></p>
+          <p className="font-serif text-5xl font-bold">{result.overall}<span className="text-lg text-muted"> / 100</span></p>
           <span className="chip mb-2">{result.band}</span>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -36,7 +36,7 @@ export default function AssessmentResult({ result, showNote = true }: { result: 
   return (
     <div className="space-y-4">
       <div className="flex items-end gap-3">
-        <p className="font-serif text-5xl font-semibold">{result.overall}<span className="text-lg text-muted"> / 100</span></p>
+        <p className="font-serif text-5xl font-bold">{result.overall}<span className="text-lg text-muted"> / 100</span></p>
         <span className="chip mb-2">{result.band}</span>
       </div>
       <p className="text-sm text-muted">{result.correct} of {result.total} correct{result.unanswered ? ` · ${result.unanswered} not answered` : ""}</p>

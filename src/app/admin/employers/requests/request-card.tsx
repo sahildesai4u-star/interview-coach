@@ -43,7 +43,7 @@ export default function RequestCard({ r, isSuper }: { r: Req; isSuper: boolean }
     <article className="card space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="font-serif text-xl font-semibold">{r.company}</h3>
+          <h3 className="font-serif text-xl font-bold">{r.company}</h3>
           <p className="text-sm text-muted">{r.contact_name} · <a className="text-brand" href={`mailto:${r.email}`}>{r.email}</a>{r.phone && <> · {r.phone}</>}</p>
           <p className="mt-1 text-xs text-muted">{[r.team_size && `${r.team_size} staff`, r.hiring_volume && `hires ${r.hiring_volume.toLowerCase()}`].filter(Boolean).join(" · ")} · {new Date(r.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</p>
         </div>

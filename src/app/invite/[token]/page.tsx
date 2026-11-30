@@ -18,7 +18,7 @@ function Message({ title, body, action }: { title: string; body: string; action?
   return (
     <Shell>
       <div className="card space-y-3 text-center">
-        <h1 className="font-serif text-2xl font-semibold">{title}</h1>
+        <h1 className="font-serif text-2xl font-extrabold">{title}</h1>
         <p className="text-muted">{body}</p>
         {action && <div className="pt-2">{action}</div>}
       </div>
@@ -65,7 +65,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
         <div className="relative grid gap-6 sm:grid-cols-[1fr_160px] sm:items-center">
           <div>
             <p className="text-sm text-brand">Interview invitation</p>
-            <h1 className="mt-1 font-serif text-3xl font-semibold leading-tight">{role.title}</h1>
+            <h1 className="mt-1 font-serif text-3xl font-extrabold leading-tight">{role.title}</h1>
             <p className="mt-2 text-muted">at <b className="text-ink">{org.name}</b></p>
             <p className="mt-4 text-sm text-muted">
               {videoMode ? "Online video interview" : "Online audio interview"} · about 11 questions · up to 3 minutes per answer · about 25–35 minutes

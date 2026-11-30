@@ -59,6 +59,12 @@ export async function POST(request: Request) {
     if (busy.has(email)) { results.push({ screenId: s.id, name, status: "skipped", message: "Already sent." }); continue; }
     if (!EMAIL_RE.test(email)) { results.push({ screenId: s.id, name: name === "Candidate" ? email : name, status: "skipped", message: "That email address doesn't look right." }); continue; }
     if (capLeft <= 0) { results.push({ screenId: s.id, name, status: "skipped", message: "Daily limit reached." }); continue; }
+    // Trial and Tests plan workspaces have a test allowance; other plans only have the daily limit.
+    const { data: allowed } = await admin.rpc("consume_org_quota", { p_org: org.id, p_kind: "test" });
+    if (allowed !== true) {
+      results.push({ screenId: s.id, name, status: "skipped", message: org.plan === "trial" ? "Your trial's tests are used up or the trial has ended. Upgrade in Plan & usage." : "Your plan's tests for this month are used up. Buy a test pack or upgrade in Plan & usage." });
+      continue;
+    }
 
     const { data: row, error } = await admin
       .from("assessments")
@@ -78,6 +84,7 @@ export async function POST(request: Request) {
       .single();
     if (error || !row) {
       console.error("Create assessment failed", error?.message);
+      await admin.rpc("release_org_test", { p_org: org.id });
       results.push({ screenId: s.id, name, status: "failed", message: "Couldn't create the test." });
       continue;
     }

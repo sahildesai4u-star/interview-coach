@@ -12,7 +12,7 @@ export default async function PlanGuide() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-serif text-2xl font-semibold">Employer plan guide</h2>
+        <h2 className="font-serif text-2xl font-bold">Employer plan guide</h2>
         <p className="text-sm text-muted">For admins. Prices exclude GST. Employers see their own plan only, and only after signing in.</p>
       </div>
 
@@ -22,7 +22,7 @@ export default async function PlanGuide() {
           return (
             <section key={k} className="card space-y-3">
               <div className="flex items-baseline justify-between gap-3">
-                <h3 className="font-serif text-xl font-semibold">{p.label}</h3>
+                <h3 className="font-serif text-xl font-bold">{p.label}</h3>
                 <p className="text-sm font-semibold">{p.priceInr ? `₹${p.priceInr.toLocaleString("en-IN")} / ${p.period}` : k === "enterprise" ? "Custom price" : "Free"}</p>
               </div>
               <p className="text-sm text-muted">{p.bestFor}</p>
@@ -32,7 +32,7 @@ export default async function PlanGuide() {
                 <div><dt className="text-xs uppercase text-muted">Extra usage</dt><dd className="font-medium">{p.overInterview ? `₹${p.overInterview}/interview · ₹${p.overScreen}/CV` : "None: stops at the limit"}</dd></div>
                 <div><dt className="text-xs uppercase text-muted">HR logins</dt><dd className="font-medium">{p.seats === 1 ? "1 (single user)" : `Up to ${p.seats}`}</dd></div>
                 <div><dt className="text-xs uppercase text-muted">Who can set it</dt><dd className="font-medium">{p.selfServe ? "Employer or admin" : "Admin only"}</dd></div>
-                <div><dt className="text-xs uppercase text-muted">Renews</dt><dd className="font-medium">{p.period === "month" ? "Monthly, charged in advance" : p.period === "one-off" ? "No renewal" : p.period === "30 days" ? "Ends after 30 days" : "As agreed"}</dd></div>
+                <div><dt className="text-xs uppercase text-muted">Renews</dt><dd className="font-medium">{p.period === "month" ? "Monthly, charged in advance" : p.period === "one-off" ? "No renewal" : p.period === "14 days" ? "Ends after 14 days" : "As agreed"}</dd></div>
               </dl>
             </section>
           );

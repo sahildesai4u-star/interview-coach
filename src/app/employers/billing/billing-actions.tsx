@@ -66,7 +66,7 @@ export default function BillingActions({
       <div className="flex flex-wrap items-center gap-3">
         {canPay && <PayButton body={{}} label={payLabel} orderUrl="/api/employers/billing/pay" verifyUrl="/api/employers/billing/verify" />}
         {canAutopay && !autopay && <AutopayButton />}
-        {autopay && <span className="chip !bg-emerald-500/15 !text-emerald-400">Autopay on</span>}
+        {autopay && <span className="chip !bg-emerald-50 !text-emerald-700">Autopay on</span>}
         <button className="btn-ghost" onClick={() => setPanel(panel === "change" ? "" : "change")}>Change plan</button>
         {canCancel && !cancelling && <button className="btn-ghost !text-red-500" onClick={() => setPanel(panel === "cancel" ? "" : "cancel")}>Cancel plan</button>}
         {cancelling && <button className="btn-ghost" disabled={busy} onClick={() => run("/api/employers/billing/cancel", "DELETE")}>Withdraw cancellation</button>}
@@ -112,7 +112,7 @@ export default function BillingActions({
         </div>
       )}
 
-      {msg && <p className="rounded-xl bg-emerald-500/10 p-3 text-sm text-emerald-400" role="status">{msg}</p>}
+      {msg && <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700" role="status">{msg}</p>}
       {error && <p className="text-sm text-red-500" role="alert">{error}</p>}
     </div>
   );

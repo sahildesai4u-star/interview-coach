@@ -65,7 +65,7 @@ export default function NewRoleForm() {
       {questions && (
         <div className="card space-y-5">
           <div>
-            <h2 className="font-serif text-xl font-semibold">Question bank</h2>
+            <h2 className="font-serif text-xl font-bold">Question bank</h2>
             <p className="text-sm text-muted">
               {questions.length} questions in {areaCount} skill areas. Each candidate is asked an intro, 8 questions from this bank covering every area, and 2 about their own CV. Edit anything; once locked, every candidate is measured on the same areas.
             </p>

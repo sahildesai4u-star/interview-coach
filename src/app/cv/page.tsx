@@ -1,3 +1,4 @@
+import { ScoreRing } from "@/components/ui";
 import { isAdminUser } from "@/lib/admin";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -34,10 +35,11 @@ export default async function CvStudio() {
   const credits = profile.ats_credits || 0;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">CV Studio</h1>
-        <p className="text-sm text-muted">
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">CV Studio</p>
+        <h1 className="mt-1 font-serif text-3xl font-extrabold sm:text-[2.1rem]">Get your CV past the filters</h1>
+        <p className="mt-1 text-sm text-muted">
           Check how your CV scores with ATS (the software recruiters use to filter CVs) for <b className="text-ink">{profile.target_role}</b>, then get an ATS-friendly version.{" "}
           <Link href="/onboarding" className="text-brand">Change role or CV</Link>
         </p>
@@ -46,10 +48,10 @@ export default async function CvStudio() {
       <div className="card space-y-4">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="font-semibold">Your ATS score</h2>
+            <h2 className="font-serif text-xl font-bold">Your ATS score</h2>
             <p className="text-xs text-muted">{freeLeft ? "Your free check for this month is ready" : `Free check used. Next free check on ${nextFree?.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`}{credits > 0 ? ` · ${credits} paid check${credits === 1 ? "" : "s"} left` : ""}</p>
           </div>
-          {report && <p className={`text-4xl font-extrabold ${colour(report.score)}`}>{report.score}<span className="text-base text-muted">/100</span></p>}
+          {report && <ScoreRing value={report.score} size={96} label="ATS" />}
         </div>
 
         {report ? (

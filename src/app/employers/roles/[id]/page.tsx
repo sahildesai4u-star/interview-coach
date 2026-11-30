@@ -76,7 +76,7 @@ export default async function RolePage({ params, searchParams }: { params: Promi
       <div>
         <Link href="/employers" className="text-sm text-muted hover:text-ink">← All roles</Link>
         <div className="mt-1 flex flex-wrap items-center gap-3">
-          <h1 className="font-serif text-3xl font-semibold">{role.title}</h1>
+          <h1 className="font-serif text-3xl font-extrabold sm:text-[2.1rem]">{role.title}</h1>
           <span className={`chip ${role.questions_locked ? "!bg-emerald-50 !text-emerald-700" : "!bg-amber-50 !text-amber-700"}`}>
             {role.questions_locked ? "Question bank locked" : "Question bank not locked"}
           </span>
@@ -93,23 +93,23 @@ export default async function RolePage({ params, searchParams }: { params: Promi
           ).map(([l, v], i) => (
             <div key={l} className="rounded-2xl border border-line bg-surface p-4">
               <p className="text-xs text-muted">{l}</p>
-              <p className="mt-1 font-serif text-3xl font-semibold">{v}</p>
+              <p className="mt-1 font-serif text-3xl font-bold">{v}</p>
               <div className="mt-2 h-1 rounded-full bg-line">
-                <div className="h-full rounded-full bg-brand" style={{ width: `${counts.screened ? Math.round((v / counts.screened) * 100) : 0}%`, opacity: 1 - i * 0.15 }} />
+                <div className="h-full rounded-full bg-linear-to-r from-brand to-[#7c3aed]" style={{ width: `${counts.screened ? Math.round((v / counts.screened) * 100) : 0}%`, opacity: 1 - i * 0.15 }} />
               </div>
             </div>
           ))}
         </div>
       </div>
 
-      <nav aria-label="Role sections" className="-mx-4 overflow-x-auto px-4">
-        <div className="flex w-fit gap-1 rounded-full border border-line bg-deep p-1">
+      <nav aria-label="Role sections" className="sticky top-14 z-20 -mx-4 overflow-x-auto border-b border-line bg-paper/85 px-4 backdrop-blur-xl lg:top-0">
+        <div className="flex w-fit gap-6">
           {TABS.map((t) => (
             <Link
               key={t.id}
               href={`/employers/roles/${id}?tab=${t.id}`}
               aria-current={tab === t.id ? "page" : undefined}
-              className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition ${tab === t.id ? "bg-ink text-deep" : "text-muted hover:text-ink"}`}
+              className={`-mb-px whitespace-nowrap border-b-2 py-3.5 text-sm font-semibold transition ${tab === t.id ? "border-brand text-ink" : "border-transparent text-muted hover:text-ink"}`}
             >
               {t.label}
             </Link>

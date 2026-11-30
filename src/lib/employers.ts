@@ -1,4 +1,5 @@
 import "server-only";
+import { trialEndsAt } from "@/lib/orgs";
 import { NextResponse } from "next/server";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { getUser } from "@/lib/supabase/server";
@@ -16,6 +17,10 @@ export type Org = {
   included_screens: number;
   used_interviews: number;
   used_screens: number;
+  included_tests: number;
+  used_tests: number;
+  billing_cycle: string;
+  self_serve: boolean;
   period_start: string;
   period_end: string | null;
   cancel_at: string | null;
@@ -125,10 +130,10 @@ export async function requireOwner(): Promise<Guard> {
 }
 
 /** True when a trial organization has no screens (or days) left. Paid plans keep counting as overage. */
-export function screensBlocked(org: Pick<Org, "plan" | "status" | "used_screens" | "included_screens" | "period_start">) {
+export function screensBlocked(org: Pick<Org, "plan" | "status" | "used_screens" | "included_screens" | "period_start"> & { period_end?: string | null }) {
   if (org.status !== "active") return true;
   if (org.plan !== "trial") return false;
-  const expired = Date.now() > new Date(org.period_start).getTime() + 30 * 86400000;
+  const expired = Date.now() > trialEndsAt(org).getTime();
   return expired || org.used_screens >= org.included_screens;
 }
 
@@ -164,7 +169,7 @@ export function cleanQuestions(input: unknown): { error: string } | { questions:
 /** Remaining interviews a trial can still start, counting invites that haven't been used yet. Paid plans: unlimited (overage). */
 export async function interviewsLeftForInvites(admin: ReturnType<typeof createAdminClient>, org: Org) {
   if (org.plan !== "trial") return Infinity;
-  if (Date.now() > new Date(org.period_start).getTime() + 30 * 86400000) return 0;
+  if (Date.now() > trialEndsAt(org).getTime()) return 0;
   const { data: roles } = await admin.from("org_roles").select("id").eq("org_id", org.id);
   const { count } = await admin
     .from("candidate_invites")

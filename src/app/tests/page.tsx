@@ -1,3 +1,4 @@
+import { ScoreRing, PageHeader } from "@/components/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -31,12 +32,23 @@ export default async function TestsPage() {
   const done = rows.filter((r) => r.status === "completed");
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div>
-        <h1 className="font-serif text-3xl font-semibold">Spoken English test</h1>
-        <p className="mt-1 text-muted">An 8-minute check of how clearly and correctly you speak English: read aloud, listen and repeat, and answer two short questions. You get a score out of 100 with feedback.</p>
+    <div className="space-y-8">
+      <PageHeader eyebrow="Spoken English test" title="How good is your spoken English?" sub="About 8 minutes: read aloud, listen and repeat, and answer two short questions. Get a score out of 100, your band and what to work on." actions={<Link href="/verified" className="btn-ghost">Get Proveo Verified</Link>} />
+      <div className="grid gap-4 lg:grid-cols-[1fr_1.3fr]">
+        <div className="flex items-center gap-6 rounded-[28px] bg-linear-to-br from-[#1e1b4b] via-[#2e2a7a] to-brand-dark p-7 text-white shadow-xl shadow-indigo-900/20">
+          <ScoreRing value={done[0]?.score ?? null} size={120} dark label="Latest" />
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-300">Your band</p>
+            <p className="mt-1 font-serif text-3xl font-extrabold">{(done[0]?.result as { band?: string } | null)?.band || "Not tested yet"}</p>
+            <p className="mt-1 text-sm text-white/70">{done.length ? `${done.length} test${done.length === 1 ? "" : "s"} taken` : "Your first test is free"}</p>
+          </div>
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          {[["📖", "Read aloud", "3 sentences"], ["🎧", "Listen & repeat", "3 sentences"], ["🗣️", "Speak", "2 short questions"]].map(([i, t, d]) => (
+            <div key={t} className="rounded-3xl border border-line bg-white p-4 text-center shadow-sm"><p className="text-2xl">{i}</p><p className="mt-2 text-sm font-semibold">{t}</p><p className="text-xs text-muted">{d}</p></div>
+          ))}
+        </div>
       </div>
-
       <section className="card space-y-3">
         {!on ? (
           <p className="text-sm text-muted">The English test is paused for maintenance. Please try again later.</p>
@@ -66,7 +78,7 @@ export default async function TestsPage() {
 
       {done.length > 0 && (
         <section className="card">
-          <h2 className="mb-2 font-semibold">Your results</h2>
+          <h2 className="mb-2 font-serif text-xl font-bold">Your results</h2>
           <ul className="divide-y divide-line text-sm">
             {done.map((r) => (
               <li key={r.token} className="flex items-center justify-between gap-3 py-2">

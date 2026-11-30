@@ -47,7 +47,7 @@ export default function AptitudeRunner({ token, questions, minutes, startedAt }:
   if (done) {
     return (
       <div className="card space-y-2 text-center">
-        <h2 className="font-serif text-2xl font-semibold">Thank you, your test is submitted</h2>
+        <h2 className="font-serif text-2xl font-bold">Thank you, your test is submitted</h2>
         <p className="text-muted">The employer will review your result and be in touch about next steps.</p>
       </div>
     );

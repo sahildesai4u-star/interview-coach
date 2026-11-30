@@ -43,6 +43,8 @@ export async function POST(request: Request) {
   }
 
   const price = (await getPrices()).cvBuild.price;
+  // A prepaid CV rewrite (from the Interview Week Pass) unlocks it straight away.
+  const credit = price > 0 ? ((await admin.rpc("use_cv_credit", { p_user: user.id })).data === true) : false;
   const preview = {
     name: resume.name,
     headline: resume.headline,
@@ -59,14 +61,17 @@ export async function POST(request: Request) {
       target_role: targetRole,
       job_description: jd,
       price_inr: price,
-      paid: price === 0,
+      paid: price === 0 || credit,
       score_before: before.score,
       score_after: after.score,
       preview,
     })
     .select("id")
     .single();
-  if (error) return NextResponse.json({ error: "Couldn't save your CV." }, { status: 500 });
+  if (error) {
+    if (credit) await admin.rpc("add_cv_credit", { p_user: user.id, p_n: 1 });
+    return NextResponse.json({ error: "Couldn't save your CV." }, { status: 500 });
+  }
 
   await admin.from("cv_build_results").insert({ build_id: build.id, user_id: user.id, resume });
   await admin.from("ats_checks").insert({ user_id: user.id, target_role: targetRole, score: before.score, report: before, source: "build" });

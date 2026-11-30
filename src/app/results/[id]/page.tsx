@@ -5,6 +5,10 @@ import type { FeedbackReport, Question } from "@/lib/claude";
 import { MODES, PACKS, type InterviewMode } from "@/lib/config";
 import PayButton from "@/components/pay-button";
 import { getPrices } from "@/lib/pricing";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { unlockPrice } from "@/lib/first-report";
+import { ScoreRing } from "@/components/ui";
+import { WEEK_PASS } from "@/lib/config";
 import type { PackId } from "@/lib/config";
 
 function scoreColour(s: number) {
@@ -48,6 +52,27 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
   const mode = interview.mode as InterviewMode;
   const metrics = Object.entries(report?.delivery_metrics || {}).filter(([k]) => METRICS[k]);
 
+  // Locked report: show a real taste (verdict, the top fix, skill names and one answer's feedback). Only these
+  // pieces are sent to the page; the rest of the report stays on the server until it's unlocked.
+  let teaser: { verdict: string; fix: string | null; skills: { name: string; score: number }[]; firstQ: { question: string; score: number; feedback: string } | null } | null = null;
+  let price = interview.price_inr as number;
+  if (!unlocked) {
+    const { data: full } = await createAdminClient().from("interview_feedback").select("report").eq("interview_id", id).maybeSingle();
+    const r = full?.report as FeedbackReport | undefined;
+    if (r) {
+      const q0 = questions[0];
+      const pq = r.per_question.find((p) => p.id === q0?.id);
+      teaser = {
+        verdict: r.verdict,
+        fix: r.improvements[0] || null,
+        skills: r.dimensions.map((d) => ({ name: d.name, score: d.score })),
+        firstQ: q0 && pq ? { question: q0.question, score: pq.score, feedback: pq.feedback } : null,
+      };
+    }
+    price = await unlockPrice(user.id, interview.price_inr);
+  }
+  const firstOffer = !unlocked && price < interview.price_inr;
+
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="flex justify-between text-sm">
@@ -55,24 +80,70 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
         <Link href={`/support?interview=${id}`} className="text-muted hover:text-ink">Report a problem</Link>
       </div>
 
-      <div className="card flex flex-col items-center gap-2 text-center">
-        <p className="text-sm text-muted">{MODES[mode].label} · {interview.target_role}</p>
-        <p className={`text-6xl font-extrabold ${scoreColour(score)}`}>{score}<span className="text-2xl text-muted">/100</span></p>
-        {report && <p className="max-w-xl text-sm">{report.verdict}</p>}
+      <div className="relative overflow-hidden rounded-[28px] bg-linear-to-br from-[#1e1b4b] via-[#2e2a7a] to-brand-dark p-7 text-white shadow-xl shadow-indigo-900/20 sm:p-9">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#6d5efc]/40 blur-3xl" />
+        <div className="relative flex flex-wrap items-center gap-8">
+          <ScoreRing value={score} size={150} dark label="Overall" />
+          <div className="min-w-[220px] flex-1">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-300">{MODES[mode].label} · {interview.target_role}</p>
+            <p className="mt-2 font-serif text-2xl font-bold leading-snug">{report?.verdict || teaser?.verdict || "Your interview is scored."}</p>
+            <p className="mt-2 text-sm text-white/70">{new Date(interview.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</p>
+          </div>
+        </div>
       </div>
 
       {!unlocked && (
-        <div className="card space-y-3 text-center">
-          <h2 className="text-lg font-semibold">Unlock your full report</h2>
-          <ul className="mx-auto max-w-sm space-y-1 text-left text-sm text-muted">
-            <li>✓ Scores for every skill the interviewer judged</li>
-            <li>✓ {mode === "video" ? "Eye contact, posture, gestures, " : ""}pace, pauses and filler words</li>
-            <li>✓ Question-by-question feedback with better sample answers</li>
-            <li>✓ Your personal 7-day prep plan</li>
-          </ul>
-          <PayButton body={{ interviewId: id }} label={`Unlock for ₹${interview.price_inr}`} />
-          <p className="text-xs text-muted">UPI, cards and net banking · secure payment by Razorpay</p>
-        </div>
+        <>
+          {teaser?.fix && (
+            <div className="rounded-3xl border border-amber-200 bg-amber-50 p-6">
+              <p className="text-xs font-bold uppercase tracking-wider text-amber-900">Fix this first · free preview</p>
+              <p className="mt-2 text-amber-950">{teaser.fix}</p>
+            </div>
+          )}
+
+          {teaser?.firstQ && (
+            <div className="card">
+              <div className="flex items-start justify-between gap-3">
+                <p className="font-semibold">1. {teaser.firstQ.question}</p>
+                <span className={`shrink-0 font-bold ${scoreColour(teaser.firstQ.score)}`}>{teaser.firstQ.score}</span>
+              </div>
+              <p className="mt-3 text-xs font-bold uppercase text-muted">Feedback · free preview</p>
+              <p className="mt-1 text-sm">{teaser.firstQ.feedback}</p>
+            </div>
+          )}
+
+          <div className="relative overflow-hidden rounded-[28px] border border-line bg-white shadow-[0_30px_70px_-35px_rgba(49,46,129,0.35)]">
+            <div className="pointer-events-none select-none space-y-4 p-7 blur-[6px]" aria-hidden="true">
+              {(teaser?.skills.length ? teaser.skills : [{ name: "Answer quality", score: 0 }, { name: "Role knowledge", score: 0 }, { name: "Clarity", score: 0 }]).map((d, i) => (
+                <div key={d.name}>
+                  <div className="flex justify-between text-sm"><span className="font-medium">{d.name}</span><span className="font-bold">••</span></div>
+                  <div className="mt-1 h-2 rounded-full bg-raised"><div className="h-full rounded-full bg-brand" style={{ width: `${45 + ((i * 17) % 40)}%` }} /></div>
+                </div>
+              ))}
+              <p className="text-sm">Question 2 feedback and a stronger sample answer, question 3 feedback and a stronger sample answer, your pace and filler words, and your 7-day prep plan.</p>
+            </div>
+            <div className="absolute inset-0 grid place-items-center bg-white/55 p-6 backdrop-blur-[1px]">
+              <div className="w-full max-w-md text-center">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">Your full report</p>
+                <h2 className="mt-2 font-serif text-2xl font-extrabold">See every score, every answer reviewed, and your prep plan</h2>
+                <ul className="mx-auto mt-4 max-w-xs space-y-1 text-left text-sm">
+                  <li>✓ All {teaser?.skills.length || "skill"} skill scores with comments</li>
+                  <li>✓ Feedback and a stronger answer for all {questions.length} questions</li>
+                  {mode !== "text" && <li>✓ {mode === "video" ? "Eye contact, posture, " : ""}pace, pauses and filler words</li>}
+                  <li>✓ Your personal 7-day prep plan</li>
+                </ul>
+                <div className="mt-5">
+                  <PayButton body={{ interviewId: id }} label={firstOffer ? `Unlock for ₹${price} (first report offer)` : `Unlock for ₹${price}`} className="btn-primary w-full !py-3" />
+                  {firstOffer && <p className="mt-2 text-xs text-muted"><s>₹{interview.price_inr}</s> · ₹{price} on your first report only</p>}
+                </div>
+                <div className="mt-4 rounded-2xl border border-line bg-white p-3 text-left text-xs">
+                  <b>Interview coming up?</b> The <b>Interview Week Pass</b> gives you {WEEK_PASS.reports} reports, a CV rewrite and an English retest for ₹{WEEK_PASS.priceInr} over {WEEK_PASS.days} days. <Link href="/pricing#pass" className="font-semibold text-brand">See the pass →</Link>
+                </div>
+                <p className="mt-3 text-[11px] text-muted">UPI, cards and net banking · secure payment by Razorpay</p>
+              </div>
+            </div>
+          </div>
+        </>
       )}
 
       {report && (
@@ -138,7 +209,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
           )}
 
           <div className="space-y-4">
-            <h2 className="text-lg font-semibold">Question by question</h2>
+            <h2 className="font-serif text-xl font-bold">Question by question</h2>
             {questions.map((q, i) => {
               const pq = report.per_question.find((p) => p.id === q.id);
               return (
@@ -192,9 +263,9 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
           {/* Upsell: the moment of highest motivation is right after seeing what to fix. */}
           <div className="card space-y-4 border-brand/30 bg-brand/5">
             <div>
-              <h2 className="font-semibold">Practise until it's second nature</h2>
+              <h2 className="font-semibold">Practise until it&apos;s second nature</h2>
               <p className="text-sm text-muted">
-                Candidates who practise 3–5 times walk in calmer and sharper. Retake the interview and watch your score climb.
+                Work on the fixes above, then take the interview again and see if your score moves.
               </p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">

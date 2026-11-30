@@ -17,7 +17,7 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
   if (!link || link.revoked || new Date(link.expires_at) < new Date()) {
     return (
       <div className="card mx-auto max-w-xl text-center">
-        <h1 className="font-serif text-2xl font-semibold">This link has expired</h1>
+        <h1 className="font-serif text-2xl font-extrabold">This link has expired</h1>
         <p className="mt-2 text-muted">Shared candidate links last 7 days. Ask the recruiter for a new one.</p>
       </div>
     );
@@ -35,7 +35,7 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
     <div className="space-y-6">
       <div>
         <p className="text-sm text-brand">Shared by {orgName}</p>
-        <h1 className="font-serif text-3xl font-semibold">{role?.title}</h1>
+        <h1 className="font-serif text-3xl font-extrabold sm:text-[2.1rem]">{role?.title}</h1>
         <p className="text-sm text-muted">Read-only · available until {new Date(link.expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}</p>
       </div>
       {(screens || []).map((s) => {
@@ -45,7 +45,7 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
             <div className="flex flex-wrap items-center gap-4">
               {s.match_pct != null ? <ScoreRing value={s.match_pct} label="CV match" size={64} /> : <span className="chip">Direct invite</span>}
               <div>
-                <h2 className="font-serif text-2xl font-semibold">{screenLabel(s)}</h2>
+                <h2 className="font-serif text-2xl font-bold">{screenLabel(s)}</h2>
                 <p className="text-sm text-muted">{s.summary}</p>
               </div>
             </div>

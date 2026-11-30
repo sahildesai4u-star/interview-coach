@@ -11,7 +11,7 @@ export default async function OnboardingPage() {
 
   return (
     <div className="mx-auto max-w-xl">
-      <h1 className="text-2xl font-bold">{profile?.onboarded ? "Update your profile" : "Let's set up your interview"}</h1>
+      <h1 className="font-serif text-3xl font-extrabold">{profile?.onboarded ? "Update your profile" : "Let's set up your interview"}</h1>
       <p className="mt-1 text-sm text-muted">
         The AI interviewer uses your CV and target role to ask the questions you're most likely to face.
       </p>
@@ -22,6 +22,7 @@ export default async function OnboardingPage() {
           experience_level: profile?.experience_level || "",
           industry: profile?.industry || "",
           interview_language: profile?.interview_language || "English",
+          interview_date: profile?.interview_date || "",
           hasCv: Boolean(profile?.cv_text),
         }}
       />

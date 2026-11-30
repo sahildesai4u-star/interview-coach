@@ -108,7 +108,7 @@ export async function POST(request: Request) {
     .select("id")
     .single();
   if (error) {
-    if (paid) await admin.rpc("add_credits", { p_user: user.id, p_mode: mode, p_n: 1 });
+    if (paid) await admin.rpc("refund_credit", { p_user: user.id, p_mode: mode });
     return NextResponse.json({ error: "Couldn't start the interview." }, { status: 500 });
   }
 
