@@ -3,6 +3,7 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { LogoMark } from "@/components/logo";
 
 type Tab = "signin" | "signup" | "forgot" | "link";
 
@@ -105,10 +106,11 @@ function LoginInner() {
   };
 
   return (
-    <div className="mx-auto max-w-sm">
-      <div className="card space-y-5">
+    <div className="mx-auto max-w-sm pt-6">
+      <div className="card space-y-5 !p-7 shadow-[0_30px_70px_-35px_rgba(49,46,129,0.35)]">
         <div>
-          <h1 className="text-2xl font-bold">{titles[tab]}</h1>
+          <LogoMark className="mb-4 h-11 w-11" />
+          <h1 className="font-serif text-2xl font-extrabold">{titles[tab]}</h1>
           {tab === "signin" && (
             <p className="mt-1 text-sm text-muted">
               New here?{" "}
