@@ -3,23 +3,14 @@ import { redirect } from "next/navigation";
 import { getMyOrg, inactiveOrgMessage } from "@/lib/employers";
 import { ORG_PLANS, type OrgPlan } from "@/lib/config";
 import { BoardArt } from "@/components/art";
+import { trialEndsAt } from "@/lib/orgs";
 import { Meter, PageHeader, StatTile, SectionTitle } from "@/components/ui";
 
 export default async function EmployersHome() {
   const { supabase, user, org } = await getMyOrg();
   if (!user) redirect("/login?next=/employers");
 
-  if (!org) {
-    return (
-      <div className="mx-auto max-w-xl">
-        <div className="card space-y-3 text-center">
-          <h1 className="font-serif text-2xl font-semibold">Employer workspace</h1>
-          <p className="text-sm text-muted">Your account isn&apos;t linked to an employer workspace yet. Request access and we&apos;ll set one up, usually within one working day.</p>
-          <Link href="/?for=employers#request" className="btn-primary mx-auto w-fit">Request access</Link>
-        </div>
-      </div>
-    );
-  }
+  if (!org) redirect("/employers/start");
 
   const [{ data: roles }, { data: screens }, { data: reports }] = await Promise.all([
     supabase.from("org_roles").select("id, title, questions_locked, interview_mode, created_at").eq("org_id", org.id).order("created_at", { ascending: false }),
@@ -45,7 +36,7 @@ export default async function EmployersHome() {
   const trial = org.plan === "trial";
 
   const totals = [...funnel.values()].reduce((t, f) => ({ screened: t.screened + f.screened, invited: t.invited + f.invited, interviewed: t.interviewed + f.interviewed, shortlisted: t.shortlisted + f.shortlisted }), { screened: 0, invited: 0, interviewed: 0, shortlisted: 0 });
-  const trialEnds = new Date(new Date(org.period_start).getTime() + 30 * 86400000).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  const trialEnds = trialEndsAt(org).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 
   return (
     <div className="space-y-8">

@@ -51,9 +51,9 @@ function Icon({ name, className = "h-[18px] w-[18px]" }: { name: keyof typeof IC
 
 // Pages that keep the public website look (top navigation and footer), even when signed in.
 const PUBLIC = ["/", "/pricing", "/about", "/contact", "/terms", "/privacy", "/refund", "/login", "/unsubscribe"];
-const PUBLIC_PREFIX = ["/auth", "/share/", "/test/", "/invite/"];
+const PUBLIC_PREFIX = ["/auth", "/share/", "/test/", "/invite/", "/v/"];
 // Full-screen experiences: a slim bar only, so nothing distracts from the interview.
-const FOCUS_PREFIX = ["/interview/", "/onboarding"];
+const FOCUS_PREFIX = ["/interview/", "/onboarding", "/employers/start"];
 
 function sections(who: Who): Section[] {
   if (who.isAdmin) {
@@ -109,6 +109,7 @@ function sections(who: Who): Section[] {
         { href: "/dashboard#practice", label: "Practise an interview", icon: "mic" },
         { href: "/cv", label: "CV Studio", icon: "doc" },
         { href: "/tests", label: "English test", icon: "chat" },
+        { href: "/verified", label: "Proveo Verified", icon: "shield" },
       ],
     },
     {

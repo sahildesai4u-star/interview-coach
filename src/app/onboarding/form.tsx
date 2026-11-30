@@ -10,6 +10,7 @@ type Initial = {
   experience_level: string;
   industry: string;
   interview_language: string;
+  interview_date: string;
   hasCv: boolean;
 };
 
@@ -72,9 +73,16 @@ export default function OnboardingForm({ initial }: { initial: Initial }) {
         </div>
       </div>
 
-      <div>
-        <label className="label" htmlFor="industry">Industry (optional)</label>
-        <input id="industry" name="industry" className="input" placeholder="e.g. BPO, Banking, IT services" defaultValue={initial.industry} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className="label" htmlFor="industry">Industry (optional)</label>
+          <input id="industry" name="industry" className="input" placeholder="e.g. BPO, Banking, IT services" defaultValue={initial.industry} />
+        </div>
+        <div>
+          <label className="label" htmlFor="interview_date">Real interview date (optional)</label>
+          <input id="interview_date" name="interview_date" type="date" className="input" defaultValue={initial.interview_date} />
+          <p className="mt-1 text-xs text-muted">We&apos;ll count down and plan your practice around it.</p>
+        </div>
       </div>
 
       <div>

@@ -28,6 +28,8 @@ export async function POST(request: Request) {
   const experienceLevel = String(form.get("experience_level") || "").trim();
   const industry = String(form.get("industry") || "").trim().slice(0, 100) || null;
   const language = String(form.get("interview_language") || "English");
+  const dateRaw = String(form.get("interview_date") || "").trim();
+  const interviewDate = /^\d{4}-\d{2}-\d{2}$/.test(dateRaw) ? dateRaw : null;
   const cv = form.get("cv");
 
   if (!targetRole || !experienceLevel) {
@@ -39,6 +41,7 @@ export async function POST(request: Request) {
     experience_level: experienceLevel,
     industry,
     interview_language: language,
+    interview_date: interviewDate,
     updated_at: new Date().toISOString(),
   };
 

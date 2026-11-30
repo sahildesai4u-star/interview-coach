@@ -28,7 +28,7 @@ export default async function TeamPage() {
     <div className="mx-auto max-w-2xl space-y-5">
       <Link href="/employers" className="text-sm text-muted hover:text-ink">← Workspace</Link>
       <div>
-        <h1 className="font-serif text-3xl font-semibold">Your team</h1>
+        <h1 className="font-serif text-3xl font-extrabold sm:text-[2.1rem]">Your team</h1>
         <p className="text-sm text-muted">{seats.used} of {seats.limit} HR login{seats.limit === 1 ? "" : "s"} used on the {plan.label} plan. Everyone you add works in the same workspace at the same time and sees the same roles and candidates.</p>
       </div>
       <section className="card">

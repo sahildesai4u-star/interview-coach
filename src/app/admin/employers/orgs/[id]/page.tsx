@@ -41,7 +41,7 @@ export default async function OrgDetail({ params }: { params: Promise<{ id: stri
       <Link href="/admin/employers/orgs" className="text-sm text-muted hover:text-ink">← Organizations</Link>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-serif text-3xl font-semibold">{org.name}</h2>
+          <h2 className="font-serif text-3xl font-bold">{org.name}</h2>
           <p className="text-sm text-muted">
             {plan?.label} · {org.status} · since {new Date(org.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
             {req && <> · requested by {req.contact_name} ({req.email})</>}

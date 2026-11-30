@@ -1,8 +1,9 @@
+import { unlockPrice } from "@/lib/first-report";
 import { NextResponse } from "next/server";
 import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { loadOwnInterview } from "@/lib/interviews";
-import { PACKS, type PackId } from "@/lib/config";
+import { PACKS, VERIFIED_PRICE, WEEK_PASS, type PackId } from "@/lib/config";
 import { fulfil } from "@/lib/payments";
 import { getPrices } from "@/lib/pricing";
 
@@ -12,7 +13,7 @@ export async function POST(request: Request) {
   const { user } = await getUser();
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
 
-  const body = (await request.json()) as { interviewId?: string; pack?: PackId; cvBuildId?: string; atsCheck?: boolean; englishTest?: boolean };
+  const body = (await request.json()) as { interviewId?: string; pack?: PackId; cvBuildId?: string; atsCheck?: boolean; englishTest?: boolean; weekPass?: boolean; certificateId?: string };
   const admin = createAdminClient();
 
   let amountInr: number;
@@ -21,7 +22,20 @@ export async function POST(request: Request) {
   let cvBuildId: string | null = null;
   let description: string;
 
-  if (body.englishTest) {
+  let certificateId: string | null = null;
+  if (body.weekPass) {
+    amountInr = WEEK_PASS.priceInr;
+    purpose = "week_pass";
+    description = "Interview Week Pass";
+  } else if (body.certificateId) {
+    const { data: cert } = await admin.from("certificates").select("id, user_id, paid").eq("id", body.certificateId).maybeSingle();
+    if (!cert || cert.user_id !== user.id) return NextResponse.json({ error: "Certificate not found." }, { status: 404 });
+    if (cert.paid) return NextResponse.json({ alreadyPaid: true });
+    amountInr = VERIFIED_PRICE;
+    purpose = "verified";
+    certificateId = cert.id;
+    description = "Proveo Verified certificate";
+  } else if (body.englishTest) {
     amountInr = (await getPrices()).englishTest.price;
     purpose = "english_test";
     description = "One spoken English test";
@@ -48,7 +62,7 @@ export async function POST(request: Request) {
     if (!interview) return NextResponse.json({ error: "Interview not found." }, { status: 404 });
     if (interview.paid || interview.price_inr === 0) return NextResponse.json({ alreadyPaid: true });
     if (interview.status !== "completed") return NextResponse.json({ error: "Finish the interview first." }, { status: 400 });
-    amountInr = interview.price_inr;
+    amountInr = await unlockPrice(user.id, interview.price_inr);
     purpose = "unlock";
     interviewId = interview.id;
     description = "Full interview report";
@@ -61,7 +75,7 @@ export async function POST(request: Request) {
 
   if (!keyId || !keySecret) {
     if (process.env.DEV_FREE_UNLOCK === "true") {
-      await fulfil(admin, { userId: user.id, purpose, interviewId, cvBuildId });
+      await fulfil(admin, { userId: user.id, purpose, interviewId, cvBuildId, certificateId });
       return NextResponse.json({ alreadyPaid: true, devUnlock: true });
     }
     return NextResponse.json({ error: "Payments are being set up — please try again soon." }, { status: 503 });
@@ -93,6 +107,7 @@ export async function POST(request: Request) {
     amount_inr: amountInr,
     purpose,
     cv_build_id: cvBuildId,
+    certificate_id: certificateId,
   });
 
   return NextResponse.json({ keyId, orderId: order.id, amount: order.amount, currency: "INR", email: user.email, description });

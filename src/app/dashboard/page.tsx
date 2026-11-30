@@ -10,6 +10,7 @@ import type { CvSummary } from "@/lib/claude";
 import StartButton from "./start-button";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { englishBand } from "@/lib/assessments/english-content";
+import { WEEK_PASS } from "@/lib/config";
 import { ScoreRing, Sparkline, StatTile, PageHeader, SectionTitle } from "@/components/ui";
 
 export default async function Dashboard() {
@@ -70,7 +71,9 @@ export default async function Dashboard() {
   const readiness = recent.length ? Math.round(recent.reduce((a, b) => a + b, 0) / recent.length) : null;
   const best = trend.length ? Math.max(...trend) : null;
   const delta = trend.length >= 2 ? trend[trend.length - 1] - trend[0] : null;
-  const credits = (profile.credits_audio ?? 0) + (profile.credits_video ?? 0);
+  const passActive = profile.pass_until && new Date(profile.pass_until).getTime() > Date.now() && (profile.pass_reports ?? 0) > 0;
+  const credits = (profile.credits_audio ?? 0) + (profile.credits_video ?? 0) + (passActive ? profile.pass_reports : 0);
+  const daysToGo = profile.interview_date ? Math.ceil((new Date(`${profile.interview_date}T09:00:00+05:30`).getTime() - Date.now()) / 86400000) : null;
   const first = profile.full_name ? profile.full_name.split(" ")[0] : "";
   const verdict = readiness === null ? "Take your first interview to get a readiness score." : readiness >= 80 ? "You're interview-ready. Keep sharp with a video round." : readiness >= 60 ? "Close. A couple more rounds should get you there." : "Good start. Work through your report's fixes, then try again.";
   const modeIcon: Record<InterviewMode, string> = { text: "💬", audio: "🎙️", video: "🎥" };
@@ -85,6 +88,25 @@ export default async function Dashboard() {
         sub={<>Preparing for <b className="text-ink">{profile.target_role}</b> · <Link href="/onboarding" className="font-medium text-brand hover:underline">change</Link></>}
         actions={<a href="#practice" className="btn-primary">Start practice</a>}
       />
+
+      {daysToGo !== null && daysToGo >= 0 && (
+        <section className="flex flex-wrap items-center gap-5 rounded-3xl border border-emerald-200 bg-linear-to-r from-emerald-50 to-white p-5">
+          <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-emerald-500 text-white shadow-md shadow-emerald-600/20">
+            <div className="text-center leading-none"><p className="font-serif text-2xl font-extrabold">{daysToGo}</p><p className="text-[10px] font-bold uppercase">{daysToGo === 1 ? "day" : "days"}</p></div>
+          </div>
+          <div className="min-w-[200px] flex-1">
+            <p className="font-serif text-lg font-bold">{daysToGo === 0 ? "Your interview is today. You've got this." : `Your interview is in ${daysToGo} ${daysToGo === 1 ? "day" : "days"}`}</p>
+            <p className="text-sm text-muted">{passActive ? `Your Interview Week Pass is active: ${profile.pass_reports} reports left until ${new Date(profile.pass_until).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}.` : `One interview a day until then is a good rhythm. The Interview Week Pass covers ${WEEK_PASS.reports} reports for ₹${WEEK_PASS.priceInr}.`}</p>
+          </div>
+          {!passActive && <PayButton body={{ weekPass: true }} label={`Get the Week Pass · ₹${WEEK_PASS.priceInr}`} className="btn-primary" />}
+        </section>
+      )}
+      {(daysToGo === null || daysToGo < 0) && (
+        <Link href="/onboarding" className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-line bg-white/60 px-5 py-3 text-sm transition hover:border-brand/40">
+          <span><b>Got a real interview coming up?</b> <span className="text-muted">Add the date and we&apos;ll count down with you.</span></span>
+          <span className="font-semibold text-brand">Add date →</span>
+        </Link>
+      )}
 
       {((openTests || []).length > 0 || openInvites.length > 0) && (
         <section className="space-y-3">
@@ -135,7 +157,7 @@ export default async function Dashboard() {
         <div className="grid grid-cols-2 gap-4">
           <StatTile label="Interviews done" value={String(done.length)} hint={done.length ? "Keep the streak going" : "None yet"} tone="indigo" />
           <StatTile label="Best score" value={best === null ? "–" : `${best}`} hint="out of 100" tone="emerald" />
-          <StatTile label="Prepaid reports" value={String(credits)} hint={credits ? "Unlock automatically" : "Save with packs"} tone="violet" />
+          <StatTile label="Prepaid reports" value={String(credits)} hint={passActive ? "Week Pass active" : credits ? "Unlock automatically" : "Save with a pass or pack"} tone="violet" href="/pricing#pass" />
           <StatTile label="Spoken English" value={english === null ? "–" : englishBand(english)} hint={english === null ? "Take the free test" : `${english}/100`} tone="amber" href="/tests" />
         </div>
       </section>
@@ -229,9 +251,11 @@ export default async function Dashboard() {
             <span className="text-brand transition group-hover:translate-x-0.5">→</span>
           </Link>
           <div className="rounded-3xl border border-line bg-white p-5 shadow-sm">
-            <p className="font-semibold">Practising a lot? Save with packs</p>
-            <p className="text-sm text-muted">Credits never expire.</p>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <p className="font-semibold">Interview Week Pass · ₹{WEEK_PASS.priceInr}</p>
+            <p className="text-sm text-muted">{WEEK_PASS.reports} audio or video reports, a CV rewrite and an English retest, for {WEEK_PASS.days} days.</p>
+            {!passActive && <PayButton body={{ weekPass: true }} label="Get the pass" className="btn-primary mt-3 w-full" />}
+            <p className="mt-4 text-xs font-semibold text-muted">Or packs that never expire</p>
+            <div className="mt-2 flex flex-wrap gap-2">
               {(Object.keys(PACKS) as PackId[]).map((pid) => (
                 <PayButton key={pid} body={{ pack: pid }} label={`${PACKS[pid].label} · ₹${prices.packs[pid].price}`} className="btn-ghost !py-2 text-xs" />
               ))}

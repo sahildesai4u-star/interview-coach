@@ -10,10 +10,16 @@ export function slugify(name: string) {
   return `${base}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
+/** When a trial ends: its period_end (14-day self-serve trials), or 30 days after it started (older trials). */
+export function trialEndsAt(org: { period_start: string; period_end?: string | null }) {
+  return org.period_end ? new Date(org.period_end) : new Date(new Date(org.period_start).getTime() + 30 * 86400000);
+}
+export const TRIAL_DAYS = 14;
+
 /** Plan defaults for included amounts (admins can override them afterwards). */
 export function planAllowance(plan: OrgPlan) {
   const p = ORG_PLANS[plan];
-  return { included_interviews: p.interviews, included_screens: p.screens };
+  return { included_interviews: p.interviews, included_screens: p.screens, included_tests: p.tests };
 }
 
 /** How many HR logins a workspace may have and how many it uses (members plus pending invitations). */

@@ -326,9 +326,9 @@ async function EmployersHome() {
     ["Same yardstick", "Every interview covers the same skill areas, so scores stay comparable even when the questions differ."],
   ];
   const faq: [string, string][] = [
-    ["How long does setup take?", "Request access and we set up your workspace, usually within one working day. Then you paste a job description and start uploading CVs."],
+    ["How long does setup take?", "About a minute. Start the free trial, paste a job description and upload CVs. Larger teams can ask us to set things up for them."],
     ["Do candidates need an account?", "For tests, no: they get a personal link by email. For interviews they sign in with the same email, which is free for them."],
-    ["Can I try it before paying?", "Yes. New workspaces get a free trial with 100 CV screens and 10 AI interviews."],
+    ["Can I try it before paying?", "Yes. Start a 14-day free trial yourself: 25 CV screens, 5 AI interviews and 10 tests, no card needed."],
     ["Is the AI making hiring decisions?", "No. It ranks, scores and summarises. Your recruiters review every candidate and make every decision."],
   ];
 
@@ -344,11 +344,11 @@ async function EmployersHome() {
           Proveo ranks every CV against your job description, tests aptitude and spoken English, and runs consistent AI interviews, so your team only meets people worth meeting.
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <a href="#request" className="btn-primary !px-7 !py-3.5 !text-base">Start free trial</a>
+          <Link href="/employers/start" className="btn-primary !px-7 !py-3.5 !text-base">Start free trial</Link>
           <Link href="/login?next=/employers" className="btn-ghost !px-7 !py-3.5 !text-base">Employer sign in</Link>
         </div>
         <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted">
-          {["100 free CV screens", "10 free AI interviews", "Set up in a day"].map((t) => <li key={t} className="flex items-center gap-1.5"><span className="text-emerald-600">✓</span>{t}</li>)}
+          {["25 free CV screens", "5 free AI interviews", "Live in a minute, no card"].map((t) => <li key={t} className="flex items-center gap-1.5"><span className="text-emerald-600">✓</span>{t}</li>)}
         </ul>
         <div className="mx-auto mt-14 max-w-4xl text-left"><BoardShowcase /></div>
       </section>
@@ -395,11 +395,11 @@ async function EmployersHome() {
 
       <section id="request" className="scroll-mt-28 grid gap-10 rounded-[36px] border border-line bg-white p-8 shadow-[0_30px_80px_-40px_rgba(49,46,129,0.3)] sm:p-12 lg:grid-cols-[1fr_1.2fr]">
         <div>
-          <Eyebrow>Free trial</Eyebrow>
-          <h2 className="mt-3 font-serif text-3xl font-extrabold sm:text-4xl">Request access</h2>
-          <p className="mt-3 text-muted">Tell us about your hiring. We&apos;ll set up your workspace, usually within one working day, and share plans that fit your volume.</p>
+          <Eyebrow>Larger teams</Eyebrow>
+          <h2 className="mt-3 font-serif text-3xl font-extrabold sm:text-4xl">Hiring at volume? Talk to us</h2>
+          <p className="mt-3 text-muted">For 200+ hires a month, custom volumes or invoicing, tell us about your hiring and we&apos;ll set up your workspace with you. Smaller teams can <Link href="/employers/start" className="font-semibold text-brand">start a free trial</Link> right away.</p>
           <ul className="mt-6 space-y-3 text-sm">
-            {["100 CV screens and 10 interviews free", "Add HR colleagues (logins depend on your plan)", "Built for bulk hiring in India"].map((t) => (
+            {["Custom volumes and pricing", "Several HR logins", "Built for bulk hiring in India"].map((t) => (
               <li key={t} className="flex items-center gap-3"><span className="grid h-6 w-6 place-items-center rounded-full bg-emerald-100 text-xs text-emerald-700">✓</span>{t}</li>
             ))}
           </ul>

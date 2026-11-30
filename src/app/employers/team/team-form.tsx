@@ -47,7 +47,7 @@ export default function TeamForm({ isOwner, full, members, pending, meId }: { is
           <button className="btn-primary" disabled={busy || full || !email}>Add HR colleague</button>
         </form>
       )}
-      {msg && <p className="text-sm text-emerald-400">{msg}</p>}
+      {msg && <p className="text-sm text-emerald-700">{msg}</p>}
       {error && <p className="text-sm text-red-500" role="alert">{error}</p>}
     </div>
   );

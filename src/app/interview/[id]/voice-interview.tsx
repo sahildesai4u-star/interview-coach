@@ -258,7 +258,7 @@ export default function VoiceInterview({
     return (
       <div className="card mx-auto max-w-xl text-center">
         <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-brand/20 border-t-brand" />
-        <h2 className="text-lg font-semibold">{sponsored ? "Submitting your interview…" : "Scoring your interview…"}</h2>
+        <h2 className="font-serif text-xl font-bold">{sponsored ? "Submitting your interview…" : "Scoring your interview…"}</h2>
         <p className="mt-1 text-sm text-muted">
           {sponsored ? `Sending your answers to ${sponsored.orgName}. Please keep this page open, about 30–60 seconds.` : `Reviewing your answers${video ? ", voice and body language" : " and voice"}. About 30–60 seconds.`}
         </p>
@@ -298,7 +298,7 @@ export default function VoiceInterview({
       <div className="card space-y-4">
         {phase === "setup" ? (
           <>
-            <h2 className="text-lg font-semibold">Before you start</h2>
+            <h2 className="font-serif text-xl font-bold">Before you start</h2>
             <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
               <li>Find a quiet place{video ? " with light on your face" : ""}.</li>
               <li>The interviewer reads each question aloud — turn your volume up.</li>

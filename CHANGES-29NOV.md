@@ -26,3 +26,12 @@
 - Product name changed from Interviewly to Proveo everywhere: APP_NAME and BUSINESS_NAME default (src/lib/config.ts), header logo (letter P), Razorpay checkout and autopay names, email text (invites, nudges), page titles, legal pages (they read APP_NAME), .env.example.
 - New: icon.svg (favicon, replaces favicon.ico), social share image (opengraph-image.tsx), robots.ts and sitemap.ts, canonical domain https://proveo.in via NEXT_PUBLIC_SITE_URL, richer page metadata.
 - To reverse: revert the commit titled "Rename to Proveo".
+
+## Makeover, logo B and new pricing (30 Nov)
+- New look: light theme, Plus Jakarta Sans headings, score-ring logo (wordmark "prove" + ring), sidebar app layout for candidates, employers and admins, focus mode for interviews and onboarding.
+- Rebuilt: homepage (both sides), candidate dashboard (readiness score, trend, countdown), employer overview (stats, funnel table), admin overview (KPIs, 14-day revenue chart, unlock rate), pricing page (new, both sides), Plan & usage, English test hub, CV Studio header, role page tabs, legal pages, login.
+- Prices: audio ₹79, video ₹149, first paid report ₹19 once per account, 5-audio pack ₹299, 5-video pack ₹549, CV rewrite ₹99, extra ATS check ₹19, English retest ₹99. Blanket 50% launch offer switched off (Admin > Offers can still run one).
+- New: Interview Week Pass ₹299 (7 days, 10 reports, 1 CV rewrite, 1 English retest); Proveo Verified certificate ₹149 (/verified, public link /v/...); interview date with countdown; locked reports now show a free preview (top fix, first answer's feedback, blurred skill scores).
+- Employers: instant 14-day free trial at /employers/start (25 screens, 5 interviews, 10 tests, one per account), "Tests only" plan ₹1,999/month (150 tests), test pack ₹999 (30 tests), per-interview value on plans, annual billing (10 months for 12) arranged on request.
+- Database: migration-015 (applied).
+- To reverse: revert the merge of branch "makeover"; prices live in src/lib/config.ts.

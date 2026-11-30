@@ -66,7 +66,7 @@ export default function TextInterview({
     return (
       <div className="card mx-auto max-w-xl text-center">
         <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-brand/20 border-t-brand" />
-        <h2 className="text-lg font-semibold">Scoring your interview…</h2>
+        <h2 className="font-serif text-xl font-bold">Scoring your interview…</h2>
         <p className="mt-1 text-sm text-muted">Your coach is reviewing every answer. This takes about 30 seconds.</p>
       </div>
     );

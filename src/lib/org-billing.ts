@@ -2,7 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ORG_GST_PERCENT, ORG_PLANS, type OrgPlan } from "@/lib/config";
 import { addMonth, billingState, isRecurring, type BillingFields } from "@/lib/billing";
-import { planAllowance } from "@/lib/orgs";
+import { planAllowance, TRIAL_DAYS } from "@/lib/orgs";
 
 type Admin = ReturnType<typeof createAdminClient>;
 
@@ -78,6 +78,7 @@ export async function renewOrg(admin: Admin, orgId: string, opts: { coversOverag
     last_paid_at: now.toISOString(),
     used_interviews: 0,
     used_screens: 0,
+    used_tests: 0,
     overage_due_inr: carried,
     ...(applyPending ? { ...planAllowance(plan), pending_plan: null, pending_effective: null } : {}),
   };
@@ -96,9 +97,10 @@ export async function startPlanNow(admin: Admin, orgId: string, plan: OrgPlan) {
       ...planAllowance(plan),
       used_interviews: 0,
       used_screens: 0,
+      used_tests: 0,
       period_start: now,
       // A new paid month is due straight away; the employer pays and the month then runs from payment.
-      period_end: plan === "trial" ? new Date(Date.now() + 30 * 86400000).toISOString() : now,
+      period_end: plan === "trial" ? new Date(Date.now() + TRIAL_DAYS * 86400000).toISOString() : now,
       payment_status: recurring ? "due" : "paid",
       pending_plan: null,
       pending_effective: null,
