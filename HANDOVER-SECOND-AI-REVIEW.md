@@ -53,11 +53,11 @@ Key libraries: `@supabase/ssr`, `@supabase/supabase-js`, `@mediapipe/tasks-visio
 
 ## 4. Data model (public schema)
 
-SQL lives in `supabase/schema.sql` and `supabase/migration-002.sql` … `migration-017.sql`, applied by hand in the Supabase SQL editor. **Known gap:** some tables used by the code are not defined in the repo's SQL files (they were created in migrations that are missing from the repo): `ats_checks`, `cv_builds`, `cv_build_results`, `app_settings`, and possibly others. Their live RLS state must be checked with `supabase/audit-018.sql`.
+SQL lives in `supabase/schema.sql` and `supabase/migration-002.sql` … `migration-017.sql`, applied by hand in the Supabase SQL editor. **Known gap:** some tables used by the code are not defined in the repo's SQL files (they were created in migrations that are missing from the repo): `ats_checks`, `cv_builds`, `cv_build_results`, `app_settings`, and possibly others. Their live RLS state was checked on 3 Dec 2026 (section 6).
 
 | Table | Purpose | RLS (from repo SQL) |
 | --- | --- | --- |
-| `profiles` | One row per auth user: name, CV text, target role, credits, pass, admin flags (`is_admin`, `admin_level`), `blocked`, attribution | Select own. Migration 002 dropped the self-update policy (profile writes go through the server). **Verify no update policy exists live**, otherwise users could set `is_admin`. |
+| `profiles` | One row per auth user: name, CV text, target role, credits, pass, admin flags (`is_admin`, `admin_level`), `blocked`, attribution | Select own only. Live check 3 Dec: no update policy, so `is_admin` cannot be set by users. |
 | `interviews` | Questions, answers, status, mode, price, `paid`, `org_id` for employer-sponsored | Select own and `org_id is null` |
 | `interview_feedback` | Full report | Select own only when paid |
 | `payments` | Candidate Razorpay orders (`created` / `paid`) | Select own |
@@ -66,7 +66,7 @@ SQL lives in `supabase/schema.sql` and `supabase/migration-002.sql` … `migrati
 | `organizations`, `org_members`, `org_roles`, `cv_screens`, `candidate_invites`, `org_interview_reports`, `org_share_links`, `org_payments` | Employer side | Select for members via `is_org_member` / `is_org_role_member` (security definer helpers) |
 | `employer_requests`, `org_pending_members`, `org_billing_admin`, `assessments`, `page_views` | Server only | RLS on, no policies |
 | `certificates` | Proveo Verified | RLS on |
-| `ats_checks`, `cv_builds`, `cv_build_results`, `app_settings` | CV Studio, settings | **Not in repo SQL; verify live** |
+| `ats_checks`, `cv_builds`, `cv_build_results`, `app_settings` | CV Studio, settings | Not in repo SQL. Live: owner-only select (results only when paid); `app_settings` RLS on, no policies |
 
 Privileged RPCs (security definer, execute revoked from `public, anon, authenticated`, granted to `service_role`): `use_credit`, `add_credits`, `refund_credit`, `add_ats_credit`, `consume_ats_credit`, `add_english_credit`, `consume_english_credit`, `add_pass`, `add_cv_credit`, `use_cv_credit`, `consume_org_quota`, `refund_org_quota`, `release_org_test`.
 
@@ -95,8 +95,8 @@ Done:
 - Aptitude answer key is `server-only`; share cards are owner-only; unsubscribe links are signed; inbound email requires a secret key and per-ticket tokens.
 
 Known open items (please verify and add to):
-1. **Live RLS audit not yet run.** Run `supabase/audit-018.sql` in the SQL editor; every query should return no rows except intended ones. Especially confirm `profiles` has no update policy and that `ats_checks`, `cv_builds`, `cv_build_results`, `app_settings` have RLS on with owner-only select.
-2. **Cron routes fail open** if `CRON_SECRET` is unset (`if (secret && …)`). Confirm `CRON_SECRET` is set in Vercel, then change the check to fail closed.
+1. **Live RLS audit, run 3 Dec 2026:** every public table has RLS on; every policy is SELECT-only (no insert/update/delete policies, so users cannot change `profiles.is_admin`, credits or payments through the REST API even though Supabase's default column grants exist); `ats_checks`, `cv_builds` and `cv_build_results` have owner-only select (results only when paid); no public storage buckets. Migration 018 then removed the client upload/update policies on the `cvs` bucket (the server uploads with the service key) and set a 5 MB, PDF/DOCX-only limit on `cvs` and `org-cvs`. Security-definer functions executable by `anon` are only `handle_new_user` (trigger) and `rls_auto_enable` (event trigger), neither callable directly. Please re-check with `supabase/audit-018.sql`.
+2. **Cron routes fail open**: `CRON_SECRET` is not set in Vercel (checked 3 Dec), and the check is `if (secret && …)`, so anyone can call `/api/cron/billing` and `/api/cron/reminders`. Fix: set `CRON_SECRET`, then make the check fail closed.
 3. **Rate limits are per instance.** A durable limiter (Upstash Redis or a Postgres table) would make them global.
 4. **Finish-interview race:** two concurrent `/finish` calls can both run the Claude evaluation before status flips (cost, not correctness). Consider claiming the row first like assessments do.
 5. **Employer test pack** adds tests with a read-then-write (`included_tests + 30`); concurrent deliveries could lose an increment. Use an RPC with `included_tests = included_tests + n`.
