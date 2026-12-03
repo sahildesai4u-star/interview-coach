@@ -87,13 +87,7 @@ export default function CustomerActions({
           >
             {blocked ? "Unblock" : "Block customer"}
           </button>
-          <button
-            disabled={busy}
-            className="btn-ghost"
-            onClick={() => act(isAdmin ? "remove_admin" : "make_admin", {}, isAdmin ? "Remove admin access?" : "Give this person full admin access?")}
-          >
-            {isAdmin ? "Remove admin" : "Make admin"}
-          </button>
+          <a href="/admin/team" className="btn-ghost">Admin access: Team page</a>
         </div>
       )}
 

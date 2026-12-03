@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireOwner } from "@/lib/employers";
 import { isOn } from "@/lib/switches";
-import { loadBilling, nextCharge, razorpay } from "@/lib/org-billing";
-import { ORG_PLANS, TEST_PACK, type OrgPlan } from "@/lib/config";
+import { chargeTarget, loadBilling, nextCharge, razorpay } from "@/lib/org-billing";
+import { ORG_PLANS, TEST_PACK } from "@/lib/config";
 import { isRecurring } from "@/lib/billing";
 
 // Owner pays for the coming month (or buys a Pay-as-you-go pack). Amount is worked out here, never taken from the browser.
@@ -13,9 +13,10 @@ export async function POST(request: Request) {
   const { org, bill } = await loadBilling(g.admin, g.org.id);
   if (!org) return NextResponse.json({ error: "Workspace not found." }, { status: 404 });
 
-  const plan = org.plan as OrgPlan;
   const wantsPack = Boolean(((await request.json().catch(() => ({}))) as { testPack?: boolean }).testPack);
   if (wantsPack) {
+    // Starter and Growth already include tests; packs top up the trial and the Tests plan.
+    if (org.plan !== "trial" && org.plan !== "tests") return NextResponse.json({ error: "Tests are already included in your plan." }, { status: 400 });
     // A one-off pack of tests, added to the workspace's test allowance (counts on the trial and Tests plans).
     const base = TEST_PACK.priceInr;
     const gst = Math.round((base * Number(process.env.ORG_GST_PERCENT ?? 0)) / 100);
@@ -27,13 +28,13 @@ export async function POST(request: Request) {
     await g.admin.from("org_payments").insert({ org_id: org.id, user_id: g.user.id, plan: "test_pack", amount_inr: base, gst_inr: gst, provider_order_id: res.data.id });
     return NextResponse.json({ keyId: process.env.RAZORPAY_KEY_ID, orderId: res.data.id, amount: (base + gst) * 100, currency: "INR", email: g.user.email, description: `Test pack: ${TEST_PACK.tests} tests` });
   }
+  // Pay for exactly the plan the workspace is on or moving to (a plan chosen from trial or pay-as-you-go starts once paid).
+  const { plan, switching } = chargeTarget(org);
   const payg = plan === "payg";
-  if (!payg && (!isRecurring(plan) || plan === "trial")) return NextResponse.json({ error: "Your plan has nothing to pay right now." }, { status: 400 });
-  if (!payg && org.payment_status === "paid") return NextResponse.json({ error: "You're paid up for this month." }, { status: 400 });
+  if (plan === "trial" || (!payg && !isRecurring(plan))) return NextResponse.json({ error: "Your plan has nothing to pay right now." }, { status: 400 });
+  if (!payg && !switching && org.payment_status === "paid") return NextResponse.json({ error: "You're paid up for this month." }, { status: 400 });
 
-  const charge = payg
-    ? (() => { const base = ORG_PLANS.payg.priceInr; const gst = Math.round((base * Number(process.env.ORG_GST_PERCENT ?? 0)) / 100); return { plan, base, overage: 0, subtotal: base, gst, total: base + gst }; })()
-    : nextCharge(org, bill, { includeCurrentOverage: true });
+  const charge = nextCharge(org, bill, { includeCurrentOverage: isRecurring(org.plan) && org.plan !== "trial" });
   if (charge.total <= 0) return NextResponse.json({ error: "Nothing to pay." }, { status: 400 });
 
   const res = await razorpay<{ id?: string; amount?: number; error?: { description?: string } }>("/orders", {
@@ -57,7 +58,7 @@ export async function POST(request: Request) {
     amount_inr: charge.subtotal,
     gst_inr: charge.gst,
     provider_order_id: res.data.id,
-    period_for: org.period_end,
+    period_for: org.period_end ?? null,
   });
   const label = payg ? "Pay as you go pack" : `${ORG_PLANS[charge.plan].label} plan, 1 month${charge.overage ? " + extra usage" : ""}`;
   return NextResponse.json({ keyId: process.env.RAZORPAY_KEY_ID, orderId: res.data.id, amount: charge.total * 100, currency: "INR", email: g.user.email, description: Number(process.env.ORG_GST_PERCENT ?? 0) > 0 ? `${label} (incl. GST)` : label });

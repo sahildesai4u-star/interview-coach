@@ -8,7 +8,7 @@ import { getMyOrg } from "@/lib/employers";
 import { ORG_GST_PERCENT, ORG_PLANS, type OrgPlan } from "@/lib/config";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { billingState, fmtDate, isRecurring } from "@/lib/billing";
-import { nextCharge, type BillingOrg } from "@/lib/org-billing";
+import { chargeTarget, nextCharge, startsOnPayment, type BillingOrg } from "@/lib/org-billing";
 import BillingActions from "./billing-actions";
 
 // Behind sign-in by design: commercials are never shown on public pages.
@@ -25,9 +25,11 @@ export default async function BillingPage() {
   ]);
   const state = billingState(org, bill?.override_until);
   const recurring = isRecurring(org.plan) && !trial;
-  const payg = org.plan === "payg";
-  const charge = nextCharge(org as unknown as BillingOrg, bill, { includeCurrentOverage: true });
-  const canPay = payg || (recurring && org.payment_status !== "paid");
+  const target = chargeTarget(org as unknown as BillingOrg);
+  const payg = target.plan === "payg";
+  const waitsForPayment = Boolean(org.pending_plan) && startsOnPayment(org.plan);
+  const charge = nextCharge(org as unknown as BillingOrg, bill, { includeCurrentOverage: recurring });
+  const canPay = payg || waitsForPayment || (recurring && org.payment_status !== "paid");
   const pending = org.pending_plan ? ORG_PLANS[org.pending_plan as OrgPlan] : null;
   const overI = Math.max(0, org.used_interviews - org.included_interviews);
   const overS = Math.max(0, org.used_screens - org.included_screens);
@@ -93,13 +95,15 @@ export default async function BillingPage() {
         )}
         {state === "overdue" && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">Your payment is past its due date, so new CV screens and interviews are paused. Your candidates and reports are untouched. Pay below and everything resumes straight away.</p>}
         {org.cancel_at && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Cancellation requested. Your workspace works until {fmtDate(org.cancel_at)} and then closes. You can withdraw this before then.</p>}
-        {pending && !org.cancel_at && <p className="rounded-xl bg-brand/5 p-3 text-sm">Plan change queued: <b>{pending.label}</b> starts on {fmtDate(org.pending_effective)}.</p>}
+        {pending && !org.cancel_at && (waitsForPayment
+          ? <p className="rounded-xl bg-brand/5 p-3 text-sm"><b>{pending.label}</b> is ready: it starts the moment you pay ₹{charge.total.toLocaleString("en-IN")} below. Until then you stay on {current.label}.</p>
+          : <p className="rounded-xl bg-brand/5 p-3 text-sm">Plan change queued: <b>{pending.label}</b> starts on {fmtDate(org.pending_effective)}.</p>)}
         {payg && <p className="text-sm text-muted">Pay as you go: buy a pack of {ORG_PLANS.payg.interviews} interviews and {ORG_PLANS.payg.screens} CV screens at a time. No renewal.</p>}
         <BillingActions
           isOwner={me?.role === "owner"}
           currentPlan={org.plan as OrgPlan}
           canPay={canPay}
-          payLabel={payg ? `Buy a pack · ₹${charge.total.toLocaleString("en-IN")}` : `Pay now · ₹${charge.total.toLocaleString("en-IN")}`}
+          payLabel={payg ? `Buy a pack · ₹${charge.total.toLocaleString("en-IN")}` : waitsForPayment && pending ? `Start ${pending.label} · ₹${charge.total.toLocaleString("en-IN")}` : `Pay now · ₹${charge.total.toLocaleString("en-IN")}`}
           plans={(Object.keys(ORG_PLANS) as OrgPlan[]).filter((k) => ORG_PLANS[k].selfServe).map((k) => ({ key: k, label: ORG_PLANS[k].label, priceInr: ORG_PLANS[k].priceInr, period: ORG_PLANS[k].period }))}
           hasPending={Boolean(org.pending_plan)}
           cancelling={Boolean(org.cancel_at)}

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import crypto from "node:crypto";
 import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { fulfil } from "@/lib/payments";
+import { fulfilOrFlag } from "@/lib/payments";
 
 // Confirms a Razorpay payment using its signature, then delivers what was bought (once).
 export async function POST(request: Request) {
@@ -39,7 +39,8 @@ export async function POST(request: Request) {
     .maybeSingle();
 
   if (payment) {
-    await fulfil(admin, { userId: user.id, purpose: payment.purpose, interviewId: payment.interview_id, cvBuildId: payment.cv_build_id, certificateId: payment.certificate_id });
+    const ok = await fulfilOrFlag(admin, payment);
+    if (!ok) return NextResponse.json({ ok: true, pending: true, message: "Payment received. We're finishing your purchase; it will appear shortly, and our team has been alerted." });
   }
   return NextResponse.json({ ok: true });
 }

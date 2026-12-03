@@ -15,7 +15,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!EMAIL_RE.test(email)) return NextResponse.json({ error: "Enter a valid email." }, { status: 400 });
   const { data: org } = await ctx.admin.from("organizations").select("id, name").eq("id", id).single();
   if (!org) return NextResponse.json({ error: "Organization not found." }, { status: 404 });
-  const res = await addMemberByEmail(ctx.admin, { orgId: id, orgName: org.name, email, role: body.role === "owner" ? "owner" : "recruiter", origin: siteOrigin(request) });
+  const res = await addMemberByEmail(ctx.admin, { orgId: id, orgName: org.name, email, role: body.role === "owner" ? "owner" : "recruiter", origin: siteOrigin(request), direct: true });
   if (res.status === "admin") return NextResponse.json({ error: "Admin accounts can't be employer members. Use a separate email." }, { status: 400 });
   if (res.status === "seat_limit") return NextResponse.json({ error: `This plan allows ${res.limit} login${res.limit === 1 ? "" : "s"}. A super admin can raise the limit for this workspace.` }, { status: 400 });
   if (res.status === "failed") return NextResponse.json({ error: "Couldn't add the member." }, { status: 500 });

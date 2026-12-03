@@ -37,7 +37,13 @@ export async function seatInfo(admin: Admin, orgId: string, plan: string) {
  * Adds a member by email. Existing accounts join immediately; anyone else is saved as pending, joins on first
  * sign-in, and gets an invitation email. Admin accounts are never added (they use the admin view).
  */
-export async function addMemberByEmail(admin: Admin, input: { orgId: string; orgName: string; email: string; role: "owner" | "recruiter"; origin: string }) {
+/**
+ * Adds someone to a workspace by email. When an employer does it (direct = false), the person is always invited
+ * (pending) and only joins when they open the invitation, even if they already have a Proveo account, so nobody
+ * is moved into a workspace without agreeing, and the reply never reveals whether an account exists.
+ * Our admins (direct = true) can add existing accounts straight away.
+ */
+export async function addMemberByEmail(admin: Admin, input: { orgId: string; orgName: string; email: string; role: "owner" | "recruiter"; origin: string; direct?: boolean }) {
   const email = input.email.trim().toLowerCase();
   const { data: orgRow } = await admin.from("organizations").select("plan").eq("id", input.orgId).maybeSingle();
   const seats = await seatInfo(admin, input.orgId, orgRow?.plan || "trial");
@@ -45,8 +51,9 @@ export async function addMemberByEmail(admin: Admin, input: { orgId: string; org
   const alreadyIn = already ? Boolean((await admin.from("org_members").select("id").eq("org_id", input.orgId).eq("user_id", already.id).maybeSingle()).data) : false;
   if (!alreadyIn && seats.used >= seats.limit) return { status: "seat_limit" as const, limit: seats.limit };
   const { data: profile } = await admin.from("profiles").select("id, is_admin").eq("email", email).maybeSingle();
-  if (profile?.is_admin) return { status: "admin" as const };
-  if (profile) {
+  if (profile?.is_admin) return input.direct ? { status: "admin" as const } : { status: "pending" as const, mail: null };
+  if (alreadyIn) return { status: "pending" as const, mail: null };
+  if (profile && input.direct) {
     const { error } = await admin.from("org_members").upsert({ org_id: input.orgId, user_id: profile.id, role: input.role }, { onConflict: "org_id,user_id" });
     return { status: error ? ("failed" as const) : ("added" as const) };
   }

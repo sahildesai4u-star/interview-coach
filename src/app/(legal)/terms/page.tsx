@@ -1,5 +1,5 @@
 import { ContactLink } from "@/components/contact-link";
-import { APP_NAME, BUSINESS_ADDRESS, BUSINESS_NAME, MODES, PACKS } from "@/lib/config";
+import { APP_NAME, BUSINESS_ADDRESS, BUSINESS_NAME, CV_BUILD_PRICE, MODES, PACKS } from "@/lib/config";
 
 export const metadata = { title: `Terms of Service — ${APP_NAME}` };
 
@@ -28,7 +28,7 @@ export default function Terms() {
       <ul>
         <li>Chat interviews are free, subject to a daily limit.</li>
         <li>Audio interviews cost ₹{MODES.audio.priceInr} and video interviews cost ₹{MODES.video.priceInr} per session. You take the interview first and pay only if you want to unlock the full report. Your overall score is shown free.</li>
-        <li>CV Studio: the ATS score is free; an ATS-friendly CV rewrite costs ₹25 per CV, paid after you see its new score and a preview. The rewrite only uses facts from your CV and notes — please review it for accuracy before you use it.</li>
+        <li>CV Studio: the ATS score is free; an ATS-friendly CV rewrite costs ₹{CV_BUILD_PRICE} per CV, paid after you see its new score and a preview. The rewrite only uses facts from your CV and notes — please review it for accuracy before you use it.</li>
         <li>Packs: {Object.values(PACKS).map((p) => `${p.label} for ₹${p.priceInr}`).join("; ")}. Pack credits do not expire and are used automatically when you start that type of interview.</li>
         <li>Payments are processed securely by Razorpay. We do not see or store your card, UPI or bank details.</li>
         <li>We may run time-limited offers (for example, a launch discount). The price of an interview is fixed when you start it, and the price shown before you pay is the price you pay. Prices include applicable taxes unless stated otherwise and may change.</li>

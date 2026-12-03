@@ -13,7 +13,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!/^[0-9a-f]{64}$/.test(token)) return NextResponse.json({ error: "This link isn't valid." }, { status: 404 });
 
   const admin = createAdminClient();
-  const { data: a } = await admin.from("assessments").select("id, source, user_id, email, status, expires_at, consent_at").eq("token", token).maybeSingle();
+  const { data: a } = await admin.from("assessments").select("id, source, user_id, email, status, expires_at, consent_at, started_at").eq("token", token).maybeSingle();
   if (!a) return NextResponse.json({ error: "This link isn't valid." }, { status: 404 });
   const mine = a.user_id ? a.user_id === user.id : (a.email || "").toLowerCase() === (user.email || "").toLowerCase();
   if (!mine) return NextResponse.json({ error: "This test was sent to someone else." }, { status: 403 });
@@ -29,7 +29,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       user_id: user.id,
       status: "in_progress",
       consent_at: a.consent_at || new Date().toISOString(),
-      started_at: new Date().toISOString(),
+      // The timer starts once: opening the test again never resets it.
+      ...(a.started_at ? {} : { started_at: new Date().toISOString() }),
     })
     .eq("id", a.id)
     .neq("status", "completed");

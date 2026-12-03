@@ -52,11 +52,14 @@ export default function Privacy() {
         <li><b>Supabase</b> — secure database, sign-in and file storage.</li>
         <li><b>Vercel</b> — website hosting.</li>
         <li><b>Razorpay</b> — payments.</li>
+        <li><b>Brevo</b> — sends our emails (sign-in links, receipts, reminders, test and interview invitations, support replies).</li>
+        <li><b>A speech-to-text provider</b> — only if your browser could not turn a spoken answer into text, that one answer&apos;s audio is sent to be transcribed and is not stored by us.</li>
       </ul>
       <p>Some of these providers may process data outside India, with appropriate safeguards.</p>
 
       <h2>How long we keep it</h2>
-      <p>We keep your data while your account is active. If you ask us to delete your account, we delete your CV, answers and reports within 30 days, except payment records we must keep by law.</p>
+      <p>We keep your data while your account is active. You can delete your account yourself at any time from your profile page (&quot;Delete my account&quot;): your CV files, interviews, reports, test results and CV Studio work are removed straight away. If you ask us instead, we do it within 30 days. Payment records held by Razorpay are kept as the law requires.</p>
+      <p>If an employer uploaded your CV to screen it for a job, that employer decides why and how long it is kept; you can ask us to remove it through <ContactLink /> and we will tell the employer.</p>
 
       <h2>Your rights</h2>
       <p>You can ask to access, correct or delete your data, or withdraw consent, through <ContactLink />. You can update your CV and details at any time from your dashboard.</p>

@@ -65,7 +65,7 @@ export default function TestsPanel({ roleId, candidates, tests, englishOn, aptit
       <section className="card space-y-4">
         <div>
           <h2 className="font-semibold">Send a test</h2>
-          <p className="text-sm text-muted">Each candidate gets a personal link by email. Results come to you only, and the test costs nothing from your plan. Choose a test, then the candidates.</p>
+          <p className="text-sm text-muted">Each candidate gets a personal link by email. Results come to you only. On Starter and Growth tests are included; on the trial and the Tests plan each test uses one from your allowance. Choose a test, then the candidates.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {([["english", "Spoken English test", englishOn], ["aptitude", "Aptitude test", aptitudeOn]] as const).map(([k, label, on]) => (

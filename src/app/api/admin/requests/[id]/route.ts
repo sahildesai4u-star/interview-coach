@@ -44,7 +44,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     .single();
   if (error || !org) return NextResponse.json({ error: "Couldn't create the workspace." }, { status: 500 });
 
-  const member = await addMemberByEmail(admin, { orgId: org.id, orgName: org.name, email: req.email, role: "owner", origin: siteOrigin(request) });
+  const member = await addMemberByEmail(admin, { orgId: org.id, orgName: org.name, email: req.email, role: "owner", origin: siteOrigin(request), direct: true });
   await admin.from("employer_requests").update({ status: "approved", org_id: org.id, updated_at: new Date().toISOString() }).eq("id", id);
   await logAdminAction(admin, { adminId: user.id, action: "employer_approved", targetEmail: req.email, details: { org_id: org.id, plan, member: member.status } });
   return NextResponse.json({ ok: true, orgId: org.id, member });

@@ -34,10 +34,25 @@ export async function loadBilling(admin: Admin, orgId: string) {
   return { org: org as (BillingOrg & { status: string }) | null, bill };
 }
 
+/** Trial and pay-as-you-go have no monthly billing date: a plan chosen from them waits for its payment. */
+export const startsOnPayment = (plan: string) => plan === "trial" || !isRecurring(plan);
+
+/**
+ * The plan the next payment is for: a plan chosen from trial or pay-as-you-go (it starts when paid), or a queued
+ * monthly change due at the next billing date; otherwise the current plan.
+ */
+export function chargeTarget(org: Pick<BillingOrg, "plan" | "pending_plan" | "pending_effective" | "period_end">): { plan: OrgPlan; switching: boolean } {
+  if (org.pending_plan) {
+    if (startsOnPayment(org.plan)) return { plan: org.pending_plan as OrgPlan, switching: true };
+    const due = org.pending_effective && new Date(org.pending_effective).getTime() <= (org.period_end ? new Date(org.period_end).getTime() + 1000 : Date.now());
+    if (due) return { plan: org.pending_plan as OrgPlan, switching: true };
+  }
+  return { plan: org.plan as OrgPlan, switching: false };
+}
+
 /** Price for the plan this org pays next (a queued plan change counts), honouring any custom price set by a super admin. */
 export function nextCharge(org: BillingOrg, bill: { price_override_inr: number | null } | null, opts: { includeCurrentOverage: boolean }) {
-  const dueNext = org.pending_plan && org.pending_effective && new Date(org.pending_effective).getTime() <= (org.period_end ? new Date(org.period_end).getTime() + 1000 : Date.now());
-  const plan = (dueNext ? org.pending_plan : org.plan) as OrgPlan;
+  const { plan, switching: dueNext } = chargeTarget(org);
   const list = ORG_PLANS[plan]?.priceInr ?? 0;
   // A custom price applies to the plan it was agreed for (the current plan); a different next plan uses list price.
   const base = !dueNext && bill?.price_override_inr != null ? bill.price_override_inr : list;
@@ -62,14 +77,14 @@ export async function orgBillingBlock(admin: Admin, orgId: string): Promise<stri
  * plan change that is due, reset usage, and carry unpaid extra usage forward.
  * `coversOverage` is true when the payment already included the extra usage (a manual payment does; autopay can't).
  */
-export async function renewOrg(admin: Admin, orgId: string, opts: { coversOverage: boolean }) {
+export async function renewOrg(admin: Admin, orgId: string, opts: { coversOverage: boolean; carryInr?: number }) {
   const { org } = await loadBilling(admin, orgId);
   if (!org) return null;
   const now = new Date();
   const boundary = org.period_end && new Date(org.period_end) > now ? new Date(org.period_end) : now;
   const applyPending = Boolean(org.pending_plan && org.pending_effective && new Date(org.pending_effective).getTime() <= boundary.getTime() + 1000);
   const plan = (applyPending ? org.pending_plan : org.plan) as OrgPlan;
-  const carried = opts.coversOverage ? 0 : org.overage_due_inr + computeOverage(org);
+  const carried = opts.carryInr != null ? Math.max(0, Math.round(opts.carryInr)) : opts.coversOverage ? 0 : org.overage_due_inr + computeOverage(org);
   const update: Record<string, unknown> = {
     plan,
     period_start: now.toISOString(),
@@ -109,14 +124,45 @@ export async function startPlanNow(admin: Admin, orgId: string, plan: OrgPlan) {
   return !error;
 }
 
-/** Applies a queued plan change whose date has arrived (daily job). The employer still has to pay for it by the billing date. */
+/**
+ * Applies a queued change between monthly plans whose billing date has arrived (daily job). The employer still pays for
+ * the new month by the billing date. Changes from trial or pay-as-you-go, and changes to pay-as-you-go, only ever
+ * start when their payment lands (see deliverOrgPayment), so they are skipped here.
+ */
 export async function applyDuePlanChange(admin: Admin, org: BillingOrg) {
   if (!org.pending_plan || !org.pending_effective || new Date(org.pending_effective).getTime() > Date.now()) return false;
+  if (startsOnPayment(org.plan) || startsOnPayment(org.pending_plan)) return false;
   const plan = org.pending_plan as OrgPlan;
+  // Extra usage on the old plan is billed once (carried into overage_due), and usage restarts against the new allowance.
   const { error } = await admin
     .from("organizations")
-    .update({ plan, ...planAllowance(plan), pending_plan: null, pending_effective: null, overage_due_inr: org.overage_due_inr + computeOverage(org) })
+    .update({ plan, ...planAllowance(plan), used_interviews: 0, used_screens: 0, used_tests: 0, pending_plan: null, pending_effective: null, overage_due_inr: org.overage_due_inr + computeOverage(org) })
     .eq("id", org.id);
+  return error ? false : plan;
+}
+
+/** Starts a paid plan the moment its payment lands (moving from trial or pay-as-you-go, or buying a pay-as-you-go pack). */
+export async function startPaidPlan(admin: Admin, org: BillingOrg, plan: OrgPlan, carryInr = 0) {
+  const now = new Date();
+  const p = ORG_PLANS[plan];
+  const topUp = plan === "payg" && org.plan === "payg";
+  const update: Record<string, unknown> = topUp
+    ? {
+        // Another pay-as-you-go pack adds to what is left, it never resets what was used.
+        included_interviews: org.included_interviews + p.interviews,
+        included_screens: org.included_screens + p.screens,
+      }
+    : {
+        plan,
+        ...planAllowance(plan),
+        used_interviews: 0,
+        used_screens: 0,
+        used_tests: 0,
+        period_start: now.toISOString(),
+        period_end: isRecurring(plan) ? addMonth(now).toISOString() : null,
+      };
+  Object.assign(update, { payment_status: "paid", last_paid_at: now.toISOString(), pending_plan: null, pending_effective: null, overage_due_inr: Math.max(0, Math.round(carryInr)) });
+  const { error } = await admin.from("organizations").update(update).eq("id", org.id);
   return !error;
 }
 

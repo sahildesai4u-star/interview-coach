@@ -36,5 +36,7 @@ export async function sendInviteEmail(input: { email: string; org: string; note:
 
 /** The site's public origin for links in emails (falls back to the request's own origin). */
 export function siteOrigin(request: Request) {
-  return (process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin).replace(/\/$/, "");
+  // Never build email links from the request's Host header (it can be forged): use the configured site address.
+  void request;
+  return (process.env.NEXT_PUBLIC_SITE_URL || "https://proveo.in").replace(/\/$/, "");
 }

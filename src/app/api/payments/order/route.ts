@@ -62,7 +62,7 @@ export async function POST(request: Request) {
     if (!interview) return NextResponse.json({ error: "Interview not found." }, { status: 404 });
     if (interview.paid || interview.price_inr === 0) return NextResponse.json({ alreadyPaid: true });
     if (interview.status !== "completed") return NextResponse.json({ error: "Finish the interview first." }, { status: 400 });
-    amountInr = await unlockPrice(user.id, interview.price_inr);
+    amountInr = await unlockPrice(user.id, interview.price_inr, interview.id);
     purpose = "unlock";
     interviewId = interview.id;
     description = "Full interview report";
@@ -74,7 +74,7 @@ export async function POST(request: Request) {
   const keySecret = process.env.RAZORPAY_KEY_SECRET;
 
   if (!keyId || !keySecret) {
-    if (process.env.DEV_FREE_UNLOCK === "true" && process.env.VERCEL_ENV !== "production") {
+    if (process.env.DEV_FREE_UNLOCK === "true" && process.env.NODE_ENV === "development" && !process.env.VERCEL) {
       await fulfil(admin, { userId: user.id, purpose, interviewId, cvBuildId, certificateId });
       return NextResponse.json({ alreadyPaid: true, devUnlock: true });
     }

@@ -33,7 +33,9 @@ export async function middleware(request: NextRequest) {
   if (!user && PROTECTED.some((p) => path === p || path.startsWith(`${p}/`))) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.searchParams.set("next", path);
+    // Keep the page's own query (for example ?ids= on the compare page) so the visitor lands back on the same view.
+    url.search = "";
+    url.searchParams.set("next", path + (request.nextUrl.search || ""));
     return NextResponse.redirect(url);
   }
 

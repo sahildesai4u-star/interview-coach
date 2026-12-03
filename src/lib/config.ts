@@ -62,7 +62,7 @@ export const ATS_FREE_PER_MONTH = 1;
 /** Length of the free-check window, in days. */
 export const ATS_FREE_WINDOW_DAYS = 30;
 export const QUESTIONS_PER_INTERVIEW = 6;
-export const MAX_CV_BYTES = 5 * 1024 * 1024;
+export const MAX_CV_BYTES = 4 * 1024 * 1024; // Vercel request bodies are capped near 4.5 MB
 export const MAX_CV_UPLOADS_30D = 5;
 export const MAX_ANSWER_SECONDS = 180;
 

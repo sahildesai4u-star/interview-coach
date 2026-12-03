@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { scoreEnglish } from "@/lib/assessments/english-score";
-import { scoreAptitude } from "@/lib/assessments/aptitude-bank";
+import { APT_MINUTES, scoreAptitude } from "@/lib/assessments/aptitude-bank";
 import type { EnglishItem } from "@/lib/assessments/english-content";
 
 export const maxDuration = 60;
@@ -19,6 +19,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!a || a.user_id !== user.id) return NextResponse.json({ error: "This test isn't yours." }, { status: 403 });
   if (a.status === "completed") return NextResponse.json({ error: "This test was already submitted." }, { status: 409 });
   if (a.status !== "in_progress") return NextResponse.json({ error: "Start the test first." }, { status: 409 });
+
+  // Time limits: the link's expiry (with an hour's grace for someone mid-test), and the test's own timer.
+  // The page submits by itself when its timer ends, so honest candidates are never caught by this.
+  const now = Date.now();
+  if (a.expires_at && now > new Date(a.expires_at).getTime() + 3600_000) return NextResponse.json({ error: "This test link has expired." }, { status: 410 });
+  const allowedMin = a.kind === "aptitude" ? APT_MINUTES + 5 : 60;
+  if (a.started_at && now > new Date(a.started_at).getTime() + allowedMin * 60_000) {
+    return NextResponse.json({ error: "The time for this test has run out, so it can't be submitted. Contact whoever sent it if you need another attempt." }, { status: 410 });
+  }
 
   const body = (await request.json().catch(() => ({}))) as { answers?: Record<string, unknown> };
   const raw = body.answers && typeof body.answers === "object" ? body.answers : {};
@@ -41,7 +50,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       result = scoreAptitude(a.items as string[], answers);
       stored = answers;
     }
-    await admin.from("assessments").update({ answers: stored, result, score: result.overall }).eq("id", a.id);
+    const { error: saveErr } = await admin.from("assessments").update({ answers: stored, result, score: result.overall }).eq("id", a.id);
+    if (saveErr) throw new Error(`Saving the result failed: ${saveErr.message}`);
     return NextResponse.json({ ok: true, source: a.source, result: a.source === "self" ? result : null });
   } catch (e) {
     console.error("Scoring failed", (e as Error).message);

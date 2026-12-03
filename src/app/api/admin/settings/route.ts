@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
-import { requireAdmin, logAdminAction } from "@/lib/admin";
+import { requireSuperAdmin, logAdminAction } from "@/lib/admin";
 
 // Turn the launch offer on (pct % off for N days) or off.
 export async function POST(request: Request) {
-  const ctx = await requireAdmin();
-  if (!ctx) return NextResponse.json({ error: "Admins only." }, { status: 403 });
+  const ctx = await requireSuperAdmin();
+  if (!ctx) return NextResponse.json({ error: "Only a super admin can change offers." }, { status: 403 });
   const { admin, user } = ctx;
   const body = (await request.json()) as { action: "start" | "stop"; pct?: number; days?: number };
 

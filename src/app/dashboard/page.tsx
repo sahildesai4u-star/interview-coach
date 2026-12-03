@@ -62,7 +62,7 @@ export default async function Dashboard() {
   }
 
   const cv = profile.cv_summary as CvSummary | null;
-  const { data: myEnglish } = await svc.from("assessments").select("score").eq("user_id", user.id).eq("kind", "english").eq("status", "completed").order("completed_at", { ascending: false }).limit(1);
+  const { data: myEnglish } = await svc.from("assessments").select("score").eq("user_id", user.id).eq("source", "self").eq("kind", "english").eq("status", "completed").order("completed_at", { ascending: false }).limit(1);
   const english = myEnglish?.[0]?.score ?? null;
 
   const done = (interviews || []).filter((i) => i.status === "completed" && i.overall_score !== null);

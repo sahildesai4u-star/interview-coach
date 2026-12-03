@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import OnboardingForm from "./form";
+import DeleteAccount from "./delete-account";
 import { isAdminUser } from "@/lib/admin";
 
 export default async function OnboardingPage() {
@@ -26,6 +27,7 @@ export default async function OnboardingPage() {
           hasCv: Boolean(profile?.cv_text),
         }}
       />
+      {profile?.onboarded && <DeleteAccount />}
     </div>
   );
 }

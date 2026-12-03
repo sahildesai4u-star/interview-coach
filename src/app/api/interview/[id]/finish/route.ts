@@ -22,7 +22,24 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     return NextResponse.json({ error: "Answer at least one question before finishing." }, { status: 400 });
   }
 
-  if (interview.org_id) return finishSponsored(admin, interview, answers);
+  // Claim the interview for scoring (one evaluation at a time; a claim older than 3 minutes is treated as abandoned).
+  const stale = new Date(Date.now() - 3 * 60 * 1000).toISOString();
+  const { data: claim } = await admin
+    .from("interviews")
+    .update({ scoring_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("status", "in_progress")
+    .or(`scoring_at.is.null,scoring_at.lt.${stale}`)
+    .select("id")
+    .maybeSingle();
+  if (!claim) return NextResponse.json({ error: "Your interview is already being scored. Please wait a moment." }, { status: 409 });
+  const release = () => admin.from("interviews").update({ scoring_at: null }).eq("id", id);
+
+  if (interview.org_id) {
+    const res = await finishSponsored(admin, interview, answers);
+    if (res.status >= 400) await release();
+    return res;
+  }
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -56,13 +73,17 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     });
   } catch (e) {
     console.error("Evaluation failed", e);
+    await release();
     return NextResponse.json({ error: "Couldn't score your interview. Please try again." }, { status: 502 });
   }
 
   const { error: fbErr } = await admin
     .from("interview_feedback")
     .upsert({ interview_id: id, user_id: user.id, report: { ...report, delivery_metrics: deliveryMetrics || null } });
-  if (fbErr) return NextResponse.json({ error: "Couldn't save your report." }, { status: 500 });
+  if (fbErr) {
+    await release();
+    return NextResponse.json({ error: "Couldn't save your report." }, { status: 500 });
+  }
 
   await admin
     .from("interviews")

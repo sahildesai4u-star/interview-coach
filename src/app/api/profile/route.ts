@@ -5,6 +5,9 @@ import { extractCvText } from "@/lib/cv";
 import { summarizeCv } from "@/lib/claude";
 import { namesMatch } from "@/lib/identity";
 import { MAX_CV_BYTES, MAX_CV_UPLOADS_30D } from "@/lib/config";
+import { allow, tooMany } from "@/lib/rate-limit";
+
+const LANGUAGES = ["English", "Hinglish (Hindi + English)"];
 
 export const maxDuration = 60;
 
@@ -13,6 +16,7 @@ export const maxDuration = 60;
 export async function POST(request: Request) {
   const { user } = await getUser();
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
+  if (!allow(`profile:${user.id}`, 6, 600)) return tooMany();
   const admin = createAdminClient();
 
   const { data: profile } = await admin.from("profiles").select("*").eq("id", user.id).single();
@@ -23,11 +27,12 @@ export async function POST(request: Request) {
   }
 
   const form = await request.formData();
-  const fullName = String(form.get("full_name") || "").trim();
+  const fullName = String(form.get("full_name") || "").trim().slice(0, 120);
   const targetRole = String(form.get("target_role") || "").trim().slice(0, 150);
   const experienceLevel = String(form.get("experience_level") || "").trim();
   const industry = String(form.get("industry") || "").trim().slice(0, 100) || null;
-  const language = String(form.get("interview_language") || "English");
+  const languageRaw = String(form.get("interview_language") || "English");
+  const language = LANGUAGES.includes(languageRaw) ? languageRaw : "English";
   const dateRaw = String(form.get("interview_date") || "").trim();
   const interviewDate = /^\d{4}-\d{2}-\d{2}$/.test(dateRaw) ? dateRaw : null;
   const cv = form.get("cv");
@@ -56,8 +61,9 @@ export async function POST(request: Request) {
     update.full_name = fullName;
   }
 
+  let oldCvPath: string | null = null;
   if (cv instanceof File && cv.size > 0) {
-    if (cv.size > MAX_CV_BYTES) return NextResponse.json({ error: "CV must be under 5 MB." }, { status: 400 });
+    if (cv.size > MAX_CV_BYTES) return NextResponse.json({ error: "CV must be under 4 MB." }, { status: 400 });
 
     // Upload limit: MAX_CV_UPLOADS_30D per rolling 30 days.
     const windowStart = profile.cv_window_start ? new Date(profile.cv_window_start) : null;
@@ -79,6 +85,10 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
+
+    // Count this upload BEFORE the AI reads it, so failed or rejected attempts still use up the monthly limit.
+    const windowStartIso = windowActive ? profile.cv_window_start : new Date().toISOString();
+    await admin.from("profiles").update({ cv_uploads_30d: uploads + 1, cv_window_start: windowStartIso }).eq("id", user.id);
 
     let summary;
     try {
@@ -110,9 +120,9 @@ export async function POST(request: Request) {
       cv_text: text,
       cv_file_path: path,
       identity_name: profile.identity_name || cvName,
-      cv_uploads_30d: uploads + 1,
-      cv_window_start: windowActive ? profile.cv_window_start : new Date().toISOString(),
     });
+    // The old CV file is no longer needed once the new one is saved.
+    if (profile.cv_file_path && profile.cv_file_path !== path) oldCvPath = profile.cv_file_path;
     if (!fullName && !profile.full_name) update.full_name = cvName;
   } else if (!profile.cv_text) {
     return NextResponse.json({ error: "Please upload your latest CV." }, { status: 400 });
@@ -121,5 +131,6 @@ export async function POST(request: Request) {
   update.onboarded = true;
   const { error } = await admin.from("profiles").update(update).eq("id", user.id);
   if (error) return NextResponse.json({ error: "Couldn't save your profile." }, { status: 500 });
+  if (oldCvPath) await admin.storage.from("cvs").remove([oldCvPath]).catch(() => null);
   return NextResponse.json({ ok: true });
 }

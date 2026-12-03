@@ -19,7 +19,7 @@ export async function POST(request: Request) {
 
   const email = String(body.email || "").trim().toLowerCase();
   if (!email) return NextResponse.json({ error: "Enter the customer's email." }, { status: 400 });
-  const { data: target } = await admin.from("profiles").select("*").ilike("email", email).maybeSingle();
+  const { data: target } = await admin.from("profiles").select("*").eq("email", email).maybeSingle();
   if (!target) {
     return NextResponse.json({ error: "No account with that email yet. Ask them to sign in once first, then try again." }, { status: 404 });
   }
@@ -40,6 +40,8 @@ export async function POST(request: Request) {
     case "block":
     case "unblock":
       if (target.id === user.id) return NextResponse.json({ error: "You can't block yourself." }, { status: 400 });
+      // Admin accounts are managed on the Team page by a super admin, never blocked from here.
+      if (target.is_admin) return NextResponse.json({ error: "That is an admin account. Manage admins from the Team page." }, { status: 403 });
       await admin.from("profiles").update({ blocked: body.action === "block" }).eq("id", target.id);
       message = `${target.email} ${body.action === "block" ? "blocked" : "unblocked"}.`;
       break;
@@ -63,12 +65,8 @@ export async function POST(request: Request) {
     }
     case "make_admin":
     case "remove_admin":
-      if (target.id === user.id && body.action === "remove_admin") {
-        return NextResponse.json({ error: "You can't remove your own admin access." }, { status: 400 });
-      }
-      await admin.from("profiles").update({ is_admin: body.action === "make_admin" }).eq("id", target.id);
-      message = `${target.email} is ${body.action === "make_admin" ? "now an admin" : "no longer an admin"}.`;
-      break;
+      // Admin access is granted and removed only by a super admin on the Team page (/api/admin/team).
+      return NextResponse.json({ error: "Manage admin access from the Team page (super admins only)." }, { status: 403 });
     default:
       return NextResponse.json({ error: "Unknown action." }, { status: 400 });
   }

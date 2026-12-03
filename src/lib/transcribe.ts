@@ -11,7 +11,7 @@ export function serverTranscribeEnabled() {
 }
 
 export const TRANSCRIBE_MAX_BYTES = 4_000_000; // stays under the serverless request limit
-export const TRANSCRIBE_MAX_PER_INTERVIEW = 40;
+export const TRANSCRIBE_MAX_PER_INTERVIEW = 15; // 6 questions, with room for retakes
 
 export async function transcribeAudio(file: Blob, filename: string): Promise<string> {
   const key = (process.env.TRANSCRIBE_API_KEY || "").trim();

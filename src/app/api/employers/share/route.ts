@@ -28,6 +28,10 @@ export async function POST(request: Request) {
 
 // Revokes a share link early.
 export async function DELETE(request: Request) {
+  // Signed-in check first, so the link lookup below can't be used by strangers to test tokens.
+  const { getUser } = await import("@/lib/supabase/server");
+  const { user } = await getUser();
+  if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
   const body = (await request.json().catch(() => ({}))) as { token?: string };
   const { data: link } = await (await import("@/lib/supabase/admin")).createAdminClient().from("org_share_links").select("org_role_id").eq("token", String(body.token || "")).maybeSingle();
   if (!link) return NextResponse.json({ error: "Link not found." }, { status: 404 });

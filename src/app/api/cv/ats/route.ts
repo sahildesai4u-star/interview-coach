@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { atsReview } from "@/lib/claude";
 import { ATS_FREE_PER_MONTH, ATS_FREE_WINDOW_DAYS } from "@/lib/config";
 import { isOn } from "@/lib/switches";
+import { allow, tooMany } from "@/lib/rate-limit";
 
 export const maxDuration = 60;
 
@@ -12,6 +13,7 @@ export const maxDuration = 60;
 export async function POST(request: Request) {
   const { user } = await getUser();
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
+  if (!allow(`ats:${user.id}`, 4, 60)) return tooMany();
   if (!(await isOn("ats_checks"))) return NextResponse.json({ error: "ATS checks are paused for maintenance. Please try again later." }, { status: 503 });
   const { jobDescription } = (await request.json().catch(() => ({}))) as { jobDescription?: string };
 

@@ -20,7 +20,8 @@ const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
 
 // Screens one small batch of CVs (the browser sends batches of up to ORG_SCREEN_BATCH, one after another,
 // and shows "12 of 40 screened"). Each CV: read text -> score against the JD -> store file -> charge one screen.
-// A screen is charged only after a CV was scored and saved, so failed files never use up quota.
+// A screen is reserved (atomically) before the AI reads the CV, and given back if anything after that fails,
+// so the AI is never called without quota and failed files never use up quota.
 export async function POST(request: Request) {
   const form = await request.formData().catch(() => null);
   if (!form) return NextResponse.json({ error: "Couldn't read the upload." }, { status: 400 });
@@ -36,6 +37,8 @@ export async function POST(request: Request) {
   if (billingBlock) return NextResponse.json({ error: billingBlock }, { status: 402 });
   if (!role.jd_text) return NextResponse.json({ error: "This role has no job description to match against." }, { status: 400 });
 
+  // The employer confirms the candidates were told (DPDP Act): screening is done on their behalf, under their notice.
+  if (form.get("notice") !== "1") return NextResponse.json({ error: "Please confirm the candidates were told their CV may be screened." }, { status: 400 });
   const files = form.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
   if (files.length === 0) return NextResponse.json({ error: "No files received." }, { status: 400 });
 
@@ -78,11 +81,21 @@ export async function POST(request: Request) {
       }
       if (text.length < 150) return fail("No readable text found (it may be a scanned image). Ask for a text-based PDF or Word file.");
 
+      // Reserve one screen BEFORE the AI call. The database function is atomic and refuses when the plan has none left.
+      const { data: charged, error: rpcErr } = await admin.rpc("consume_org_quota", { p_org: g.org.id, p_kind: "screen" });
+      if (rpcErr) {
+        console.error("Quota charge failed", rpcErr.message);
+        return fail("Couldn't record usage. Please try again.");
+      }
+      if (charged !== true) return { name, status: "quota", message: "No screens left on your plan." };
+      const refund = () => admin.rpc("refund_org_quota", { p_org: g.org.id, p_kind: "screen" }).then(() => null, () => null);
+
       let scored;
       try {
         scored = await screenCvAgainstJd({ cvText: text, roleTitle: role.title, jdText: role.jd_text! });
       } catch (e) {
         console.error("CV screening failed", (e as Error).message);
+        await refund();
         return fail("The AI scorer failed for this file. Please try it again.");
       }
 
@@ -96,7 +109,10 @@ export async function POST(request: Request) {
           .eq("org_role_id", role.id)
           .eq("candidate_email", email)
           .limit(1);
-        if (existing && existing.length > 0) return { name, status: "duplicate", message: "Already screened for this role.", id: existing[0].id };
+        if (existing && existing.length > 0) {
+          await refund();
+          return { name, status: "duplicate", message: "Already screened for this role.", id: existing[0].id };
+        }
       }
 
       const id = crypto.randomUUID();
@@ -107,18 +123,8 @@ export async function POST(request: Request) {
         .upload(path, Buffer.from(await file.arrayBuffer()), { contentType: lower.endsWith(".pdf") ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
       if (upErr) {
         console.error("CV upload failed", upErr.message);
+        await refund();
         return fail("Couldn't store this file. Please try again.");
-      }
-
-      // Charge one screen. The database function is atomic and refuses when the plan has none left.
-      const { data: charged, error: rpcErr } = await admin.rpc("consume_org_quota", { p_org: g.org.id, p_kind: "screen" });
-      if (rpcErr || charged !== true) {
-        await admin.storage.from("org-cvs").remove([path]);
-        if (rpcErr) {
-          console.error("Quota charge failed", rpcErr.message);
-          return fail("Couldn't record usage. Please try again.");
-        }
-        return { name, status: "quota", message: "No screens left on your plan." };
       }
 
       const summary = (scored.ai_instruction_in_cv ? "⚠ This CV contains text aimed at an AI screener; it was scored on merit only. " : "") + scored.summary.trim();
@@ -137,6 +143,7 @@ export async function POST(request: Request) {
       if (insErr) {
         console.error("Saving screen failed", insErr.message);
         await admin.storage.from("org-cvs").remove([path]);
+        await refund();
         return fail("Couldn't save the result. Please try again.");
       }
       return { name, status: "ok", id, match_pct: Math.round(scored.match_pct) };

@@ -132,6 +132,8 @@ export async function requireOwner(): Promise<Guard> {
 /** True when a trial organization has no screens (or days) left. Paid plans keep counting as overage. */
 export function screensBlocked(org: Pick<Org, "plan" | "status" | "used_screens" | "included_screens" | "period_start"> & { period_end?: string | null }) {
   if (org.status !== "active") return true;
+  if (org.plan === "tests") return true; // the Tests plan has no CV screening
+  if (org.plan === "payg") return org.used_screens >= org.included_screens;
   if (org.plan !== "trial") return false;
   const expired = Date.now() > trialEndsAt(org).getTime();
   return expired || org.used_screens >= org.included_screens;
@@ -168,8 +170,9 @@ export function cleanQuestions(input: unknown): { error: string } | { questions:
 
 /** Remaining interviews a trial can still start, counting invites that haven't been used yet. Paid plans: unlimited (overage). */
 export async function interviewsLeftForInvites(admin: ReturnType<typeof createAdminClient>, org: Org) {
-  if (org.plan !== "trial") return Infinity;
-  if (Date.now() > trialEndsAt(org).getTime()) return 0;
+  if (org.plan === "tests") return 0; // the Tests plan has no AI interviews
+  if (org.plan !== "trial" && org.plan !== "payg") return Infinity;
+  if (org.plan === "trial" && Date.now() > trialEndsAt(org).getTime()) return 0;
   const { data: roles } = await admin.from("org_roles").select("id").eq("org_id", org.id);
   const { count } = await admin
     .from("candidate_invites")

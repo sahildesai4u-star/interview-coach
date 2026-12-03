@@ -2,12 +2,14 @@ import { NextResponse } from "next/server";
 import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { notifySupport } from "@/lib/ticket-mail";
+import { allow, tooMany } from "@/lib/rate-limit";
 
 // Customer replies on their own ticket (re-opens it if it was resolved).
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { user } = await getUser();
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
+  if (!allow(`supreply:${user.id}`, 10, 600)) return tooMany();
   const { message } = (await request.json()) as { message?: string };
   const text = String(message || "").trim().slice(0, 4000);
   if (!text) return NextResponse.json({ error: "Please write a message." }, { status: 400 });

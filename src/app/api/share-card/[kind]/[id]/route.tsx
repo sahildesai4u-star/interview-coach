@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { englishBand } from "@/lib/assessments/english-content";
+import { allow, tooMany } from "@/lib/rate-limit";
 
 // A square image of the signed-in candidate's own score, made to post on WhatsApp, Instagram or LinkedIn.
 // Only the owner can make one, and it never shows their name.
@@ -55,16 +56,17 @@ export async function GET(_req: Request, { params }: { params: Promise<{ kind: s
   const { kind, id } = await params;
   const { user } = await getUser();
   if (!user) return new Response("Please sign in.", { status: 401 });
+  if (!allow(`card:${user.id}`, 10, 60)) return tooMany();
   const admin = createAdminClient();
   let card: { eyebrow: string; title: string; sub: string; value: number } | null = null;
 
   if (kind === "interview" && /^[0-9a-f-]{36}$/.test(id)) {
-    const { data: iv } = await admin.from("interviews").select("user_id, status, overall_score, target_role, mode").eq("id", id).maybeSingle();
+    const { data: iv } = await admin.from("interviews").select("user_id, status, overall_score, target_role, mode").eq("id", id).is("org_id", null).maybeSingle();
     if (iv && iv.user_id === user.id && iv.status === "completed" && iv.overall_score !== null) {
       card = { eyebrow: "My interview score", title: String(iv.target_role || "Mock interview").slice(0, 40), sub: `${MODE[iv.mode] || "AI interview"} · scored by AI`, value: iv.overall_score };
     }
   } else if (kind === "english" && /^[0-9a-f]{64}$/.test(id)) {
-    const { data: a } = await admin.from("assessments").select("user_id, status, score, kind").eq("token", id).maybeSingle();
+    const { data: a } = await admin.from("assessments").select("user_id, status, score, kind").eq("token", id).eq("source", "self").maybeSingle();
     if (a && a.user_id === user.id && a.kind === "english" && a.status === "completed" && a.score !== null) {
       card = { eyebrow: "My spoken English", title: `${englishBand(a.score)} English`, sub: "Read aloud · repeat · speak", value: a.score };
     }

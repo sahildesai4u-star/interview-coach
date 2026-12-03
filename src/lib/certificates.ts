@@ -16,8 +16,8 @@ export async function buildSnapshot(userId: string): Promise<CertSnapshot | null
   const admin = createAdminClient();
   const [{ data: p }, { data: eng }, { data: ivs }] = await Promise.all([
     admin.from("profiles").select("full_name, identity_name, target_role").eq("id", userId).single(),
-    admin.from("assessments").select("score, completed_at").eq("user_id", userId).eq("kind", "english").eq("status", "completed").not("score", "is", null).order("score", { ascending: false }).limit(1),
-    admin.from("interviews").select("overall_score, mode, target_role, created_at").eq("user_id", userId).eq("status", "completed").not("overall_score", "is", null).order("overall_score", { ascending: false }),
+    admin.from("assessments").select("score, completed_at").eq("user_id", userId).eq("source", "self").eq("kind", "english").eq("status", "completed").not("score", "is", null).order("score", { ascending: false }).limit(1),
+    admin.from("interviews").select("overall_score, mode, target_role, created_at").eq("user_id", userId).is("org_id", null).eq("status", "completed").not("overall_score", "is", null).order("overall_score", { ascending: false }),
   ]);
   const e = eng?.[0];
   const best = ivs?.[0];

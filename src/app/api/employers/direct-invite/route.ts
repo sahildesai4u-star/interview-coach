@@ -58,7 +58,7 @@ export async function POST(request: Request) {
   const path = `${org.id}/${role.id}/${id}-${safeName}`;
   const { error: upErr } = await admin.storage
     .from("org-cvs")
-    .upload(path, Buffer.from(await file.arrayBuffer()), { contentType: file.type || (lower.endsWith(".pdf") ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document") });
+    .upload(path, Buffer.from(await file.arrayBuffer()), { contentType: lower.endsWith(".pdf") ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
   if (upErr) {
     console.error("Direct invite CV upload failed", upErr.message);
     return NextResponse.json({ error: "Couldn't store the CV. Please try again." }, { status: 500 });

@@ -84,9 +84,12 @@ async function handle(admin: ReturnType<typeof createAdminClient>, item: Item): 
   const message = `${text || "(no message text)"}${files.length ? `\n\n[Attachments received by email: ${files.join(", ")}. Open the support mailbox to see them.]` : ""}`.slice(0, 4000);
   const subject = (item.Subject || "").replace(/^\s*((re|fw|fwd)\s*:\s*)+/i, "").trim().slice(0, 140) || "Email to support";
 
-  // Who is writing: our team (the support mailbox or an admin's own address) or a customer.
-  const { data: adminProfile } = await admin.from("profiles").select("id").eq("is_admin", true).ilike("email", fromLike).maybeSingle();
-  const fromTeam = from === SUPPORT_INBOX || Boolean(adminProfile);
+  // Who is writing. A "From:" address can be forged, so an email is NEVER treated as coming from our team:
+  // team replies are written in the admin console. (Team replies by email can return later, behind DKIM/DMARC
+  // checks and a team-only reply address.) Every inbound email is filed as the customer's own message.
+  const adminProfile = null as { id: string } | null;
+  const fromTeam = false as boolean;
+  void SUPPORT_INBOX;
 
   // Which ticket: the private reply address, else a known ticket number in the subject.
   const all = [...(item.Recipients || []), ...(item.To || []), ...(item.Cc || [])].map(addr);

@@ -19,7 +19,11 @@ export async function GET(request: Request) {
 
   for (const o of (orgs || []) as (BillingOrg & { status: string })[]) {
     if (o.pending_plan && o.pending_effective && new Date(o.pending_effective).getTime() <= now) {
-      if (await applyDuePlanChange(admin, o)) out.planChanges += 1;
+      const applied = await applyDuePlanChange(admin, o);
+      if (applied) {
+        out.planChanges += 1;
+        o.plan = applied; // later checks in this loop use the new plan
+      }
     }
     if (o.cancel_at && o.status === "active" && new Date(o.cancel_at).getTime() <= now) {
       await admin.from("organizations").update({ status: "suspended" }).eq("id", o.id);

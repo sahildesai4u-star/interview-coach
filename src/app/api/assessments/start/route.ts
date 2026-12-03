@@ -4,12 +4,14 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { isAdminUser } from "@/lib/admin";
 import { isOn } from "@/lib/switches";
 import { buildEnglishItems } from "@/lib/assessments/english-content";
+import { allow, tooMany } from "@/lib/rate-limit";
 
 // A candidate starts their own spoken English test. The first one on an account is free (in total, not per period);
 // every further attempt uses one paid credit. An attempt that was started but not finished is resumed, never charged twice.
 export async function POST() {
   const { user } = await getUser();
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
+  if (!allow(`astart:${user.id}`, 4, 60)) return tooMany();
   if (await isAdminUser(user.id)) return NextResponse.json({ error: "Admin accounts can't take tests." }, { status: 403 });
   if (!(await isOn("english_test"))) return NextResponse.json({ error: "The English test is paused for maintenance. Please try again later." }, { status: 503 });
 

@@ -47,6 +47,7 @@ export default function Screening({
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
+  const [noticeOk, setNoticeOk] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
@@ -98,6 +99,7 @@ export default function Screening({
     for (const batch of batches) {
       const fd = new FormData();
       fd.append("roleId", roleId);
+      fd.append("notice", noticeOk ? "1" : "");
       batch.forEach((f) => fd.append("files", f));
       let stop = "";
       try {
@@ -179,7 +181,11 @@ export default function Screening({
                 <p className="text-sm">
                   <b>{files.length}</b> file{files.length === 1 ? "" : "s"} ready ({(files.reduce((a, f) => a + f.size, 0) / 1048576).toFixed(1)} MB). Uses {files.length} screen{files.length === 1 ? "" : "s"}.
                 </p>
-                <button className="btn-primary" onClick={run}>Screen {files.length} CV{files.length === 1 ? "" : "s"}</button>
+                <label className="flex w-full items-start gap-2 text-xs text-muted">
+                  <input type="checkbox" className="mt-0.5" checked={noticeOk} onChange={(e) => setNoticeOk(e.target.checked)} />
+                  <span>These candidates applied to us or agreed to be considered, and our privacy notice tells them their CV may be screened with AI tools. Proveo processes these CVs on our behalf.</span>
+                </label>
+                <button className="btn-primary" onClick={run} disabled={!noticeOk}>Screen {files.length} CV{files.length === 1 ? "" : "s"}</button>
                 <button className="text-sm text-muted hover:text-ink" onClick={() => setFiles([])}>Clear</button>
               </div>
             )}

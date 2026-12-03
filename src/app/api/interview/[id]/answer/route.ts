@@ -33,29 +33,28 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "This answer is already saved." }, { status: 409 });
   }
 
-  const answers = {
-    ...(interview.answers as Record<string, unknown>),
-    [body.questionId]: {
-      text: String(body.text || "").slice(0, 6000),
-      typed: body.typed ? true : undefined,
-      seconds: typeof body.seconds === "number" ? Math.round(body.seconds) : undefined,
-      metrics: body.metrics && !sponsored
-        ? Object.fromEntries(
-            Object.entries(body.metrics)
-              .filter(([k, v]) => typeof v === "number" && Number.isFinite(v) && /^[a-z_]{2,40}$/.test(k))
-              .slice(0, 30),
-          )
-        : undefined,
-    },
+  const answer = {
+    text: String(body.text || "").slice(0, 6000),
+    typed: body.typed ? true : undefined,
+    seconds: typeof body.seconds === "number" && Number.isFinite(body.seconds) ? Math.max(0, Math.min(3600, Math.round(body.seconds))) : undefined,
+    metrics: body.metrics && !sponsored
+      ? Object.fromEntries(
+          Object.entries(body.metrics)
+            .filter(([k, v]) => typeof v === "number" && Number.isFinite(v) && /^[a-z_]{2,40}$/.test(k))
+            .slice(0, 30),
+        )
+      : undefined,
   };
-
-  const update: Record<string, unknown> = { answers };
-  if (sponsored) {
-    const prev = Number((interview.integrity as { tab_switches?: number } | null)?.tab_switches) || 0;
-    const now = Math.max(prev, Math.min(1000, Math.round(Number(body.tabSwitches) || 0)));
-    update.integrity = { ...(interview.integrity || {}), tab_switches: now };
-  }
-  const { error } = await admin.from("interviews").update(update).eq("id", id);
+  const tabSwitches = sponsored ? Math.max(0, Math.min(1000, Math.round(Number(body.tabSwitches) || 0))) : null;
+  // One atomic merge in the database, so two answers saved at once never overwrite each other.
+  const { data: saved, error } = await admin.rpc("save_interview_answer", {
+    p_id: id,
+    p_qid: body.questionId,
+    p_answer: JSON.parse(JSON.stringify(answer)),
+    p_once: sponsored,
+    p_tab_switches: tabSwitches,
+  });
   if (error) return NextResponse.json({ error: "Couldn't save your answer." }, { status: 500 });
+  if (saved !== true) return NextResponse.json({ error: sponsored ? "This answer is already saved." : "This interview is no longer open." }, { status: 409 });
   return NextResponse.json({ ok: true });
 }

@@ -8,8 +8,16 @@ export async function isFirstPurchase(userId: string) {
   return (count || 0) === 0;
 }
 
-/** What unlocking this report costs right now for this user. */
-export async function unlockPrice(userId: string, listPrice: number) {
+/**
+ * What unlocking this report costs right now for this user. The ₹19 first-report price applies to one report only:
+ * if an unpaid ₹19 order already exists for a different report, this one is at full price.
+ */
+export async function unlockPrice(userId: string, listPrice: number, interviewId?: string) {
   if (!listPrice) return 0;
-  return (await isFirstPurchase(userId)) ? Math.min(FIRST_REPORT_PRICE, listPrice) : listPrice;
+  if (!(await isFirstPurchase(userId))) return listPrice;
+  const first = Math.min(FIRST_REPORT_PRICE, listPrice);
+  let q = createAdminClient().from("payments").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("purpose", "unlock").eq("amount_inr", first).eq("status", "created");
+  if (interviewId) q = q.neq("interview_id", interviewId);
+  const { count } = await q;
+  return (count || 0) > 0 ? listPrice : first;
 }

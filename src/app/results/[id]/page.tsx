@@ -70,7 +70,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
         firstQ: q0 && pq ? { question: q0.question, score: pq.score, feedback: pq.feedback } : null,
       };
     }
-    price = await unlockPrice(user.id, interview.price_inr);
+    price = await unlockPrice(user.id, interview.price_inr, interview.id);
   }
   const firstOffer = !unlocked && price < interview.price_inr;
 

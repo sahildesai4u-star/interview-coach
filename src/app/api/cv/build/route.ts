@@ -4,6 +4,7 @@ import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { atsReview, buildResume, resumeToText } from "@/lib/claude";
 import { getPrices } from "@/lib/pricing";
+import { allow, tooMany } from "@/lib/rate-limit";
 
 export const maxDuration = 120;
 
@@ -11,6 +12,7 @@ export const maxDuration = 120;
 export async function POST(request: Request) {
   const { user } = await getUser();
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
+  if (!allow(`cvbuild:${user.id}`, 2, 120)) return tooMany();
   if (!(await isOn("cv_rewrite"))) return NextResponse.json({ error: "The CV rewrite is paused for maintenance. Please try again later." }, { status: 503 });
   const body = (await request.json().catch(() => ({}))) as { jobDescription?: string; notes?: string };
 

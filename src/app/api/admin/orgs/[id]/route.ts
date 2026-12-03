@@ -3,7 +3,7 @@ import { requireAdmin, logAdminAction } from "@/lib/admin";
 import { planAllowance } from "@/lib/orgs";
 import { ORG_PLANS, type OrgPlan } from "@/lib/config";
 import { isRecurring } from "@/lib/billing";
-import { renewOrg, startPlanNow, loadBilling, dropAutopay } from "@/lib/org-billing";
+import { renewOrg, startPlanNow, startsOnPayment, loadBilling, dropAutopay } from "@/lib/org-billing";
 import { resolveOrgTickets } from "@/lib/org-tickets";
 
 type Body = {
@@ -44,6 +44,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (eff !== "now" && !/^\d{4}-\d{2}-\d{2}$/.test(eff)) return NextResponse.json({ error: "Pick an effective date." }, { status: 400 });
     if (eff !== "now" && eff < today) return NextResponse.json({ error: "The effective date can't be in the past." }, { status: 400 });
     if (plan === org.plan) return NextResponse.json({ error: "That is already the current plan." }, { status: 400 });
+    // Support admins move customers between self-serve paid plans only; custom, founding and trial plans are super-admin decisions.
+    if (ctx.level !== "super" && (!ORG_PLANS[plan].selfServe || plan === "trial")) return NextResponse.json({ error: "Only a super admin can set that plan." }, { status: 403 });
 
     if (org.autopay || org.autopay_ref) await dropAutopay(ctx.admin, org);
     if (eff === "now" || eff === today) {
@@ -51,6 +53,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       if (wasRecurring && isRecurring(plan) && plan !== "trial") {
         // Mid-month switch between monthly plans: allowance changes now, the new price starts at the next payment.
         await ctx.admin.from("organizations").update({ plan, ...planAllowance(plan), pending_plan: null, pending_effective: null }).eq("id", id);
+      } else if (ctx.level !== "super" && startsOnPayment(org.plan)) {
+        // From trial or pay-as-you-go a support admin can only queue the plan; it starts when the customer pays.
+        await ctx.admin.from("organizations").update({ pending_plan: plan, pending_effective: new Date().toISOString() }).eq("id", id);
       } else if (!(await startPlanNow(ctx.admin, id, plan))) {
         return NextResponse.json({ error: "Couldn't change the plan." }, { status: 500 });
       }
@@ -83,6 +88,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     return NextResponse.json({ ok: true });
   }
   if (body.activate) {
+    // Approving a new (pending) employer is a super-admin decision, as on the requests page.
+    if (org.status === "pending" && ctx.level !== "super") return NextResponse.json({ error: "Only a super admin can approve a new workspace." }, { status: 403 });
     await ctx.admin.from("organizations").update({ status: "active", cancel_at: null }).eq("id", id);
     await log("org_activated", {});
     return NextResponse.json({ ok: true });

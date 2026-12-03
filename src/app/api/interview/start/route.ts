@@ -5,6 +5,7 @@ import { generateQuestions } from "@/lib/claude";
 import { MODES, QUESTIONS_PER_INTERVIEW, type InterviewMode } from "@/lib/config";
 import { getPrices } from "@/lib/pricing";
 import { isOn } from "@/lib/switches";
+import { allow, tooMany } from "@/lib/rate-limit";
 
 export const maxDuration = 60;
 
@@ -13,6 +14,7 @@ const FREE_TEXT_PER_DAY = 3;
 export async function POST(request: Request) {
   const { user } = await getUser();
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
+  if (!allow(`istart:${user.id}`, 4, 60)) return tooMany();
 
   const { mode } = (await request.json()) as { mode: InterviewMode };
   const config = MODES[mode];
@@ -48,6 +50,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: `You've used today's ${FREE_TEXT_PER_DAY} free chat interviews. Try an audio interview, or come back tomorrow.` }, { status: 429 });
     }
   } else {
+    // A prepaid report (pack credit or an active Week Pass) can always start a new interview.
+    const p = profile as { credits_audio?: number; credits_video?: number; pass_reports?: number; pass_until?: string | null };
+    const hasPrepaid =
+      (mode === "audio" ? (p.credits_audio || 0) > 0 : (p.credits_video || 0) > 0) ||
+      ((p.pass_reports || 0) > 0 && !!p.pass_until && new Date(p.pass_until).getTime() > Date.now());
     const { count } = await admin
       .from("interviews")
       .select("id", { count: "exact", head: true })
@@ -55,7 +62,7 @@ export async function POST(request: Request) {
       .gt("price_inr", 0)
       .eq("paid", false)
       .eq("status", "completed");
-    if ((count || 0) > 0) {
+    if (!hasPrepaid && (count || 0) > 0) {
       return NextResponse.json({ error: "Please unlock your previous report before starting a new paid interview." }, { status: 402 });
     }
     // Abandoned unpaid sessions also cost AI: allow at most 3 open paid sessions a day.
@@ -72,6 +79,29 @@ export async function POST(request: Request) {
     }
   }
 
+  // Prepaid pack credit or pass? Use it now so the report is unlocked automatically.
+  let paid = false;
+  if (price > 0) {
+    const { data: used } = await admin.rpc("use_credit", { p_user: user.id, p_mode: mode });
+    paid = used === true;
+  }
+
+  // Claim the interview row BEFORE the slow AI call, so parallel requests see it in the daily limits above.
+  const { data, error } = await admin
+    .from("interviews")
+    .insert({ user_id: user.id, mode, target_role: profile.target_role, questions: [], price_inr: price, paid })
+    .select("id")
+    .single();
+  if (error || !data) {
+    if (paid) await admin.rpc("refund_credit", { p_user: user.id, p_mode: mode });
+    return NextResponse.json({ error: "Couldn't start the interview." }, { status: 500 });
+  }
+
+  const giveBack = async () => {
+    await admin.from("interviews").delete().eq("id", data.id);
+    if (paid) await admin.rpc("refund_credit", { p_user: user.id, p_mode: mode });
+  };
+
   let questions;
   try {
     questions = await generateQuestions({
@@ -85,30 +115,13 @@ export async function POST(request: Request) {
     });
   } catch (e) {
     console.error("Question generation failed", e);
+    await giveBack();
     return NextResponse.json({ error: "Couldn't prepare your interview. Please try again." }, { status: 502 });
   }
 
-  // Prepaid pack credit? Use it now so the report is unlocked automatically.
-  let paid = false;
-  if (price > 0) {
-    const { data: used } = await admin.rpc("use_credit", { p_user: user.id, p_mode: mode });
-    paid = used === true;
-  }
-
-  const { data, error } = await admin
-    .from("interviews")
-    .insert({
-      user_id: user.id,
-      mode,
-      target_role: profile.target_role,
-      questions,
-      price_inr: price,
-      paid,
-    })
-    .select("id")
-    .single();
-  if (error) {
-    if (paid) await admin.rpc("refund_credit", { p_user: user.id, p_mode: mode });
+  const { error: qErr } = await admin.from("interviews").update({ questions }).eq("id", data.id);
+  if (qErr) {
+    await giveBack();
     return NextResponse.json({ error: "Couldn't start the interview." }, { status: 500 });
   }
 
