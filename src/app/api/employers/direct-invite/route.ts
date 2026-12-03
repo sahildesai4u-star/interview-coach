@@ -5,6 +5,7 @@ import { sendInviteEmail, siteOrigin } from "@/lib/invite-mail";
 import { isOn } from "@/lib/switches";
 import { extractCvText } from "@/lib/cv";
 import { INVITE_DAYS, ORG_MAX_CV_BYTES } from "@/lib/config";
+import { roleOpen } from "@/lib/role-retention";
 
 export const maxDuration = 60;
 
@@ -28,6 +29,7 @@ export async function POST(request: Request) {
 
   const g = await requireOrg(roleId);
   if (!g.ok) return g.response;
+  if (g.role && !roleOpen(g.role)) return NextResponse.json({ error: "This job posting has ended, so its candidates' CVs have been deleted. Create a new posting to continue." }, { status: 410 });
   const { admin, org } = g;
   const role = g.role!;
   if (!(await isOn("employer_direct_invites")) || !(await isOn("employer_invites"))) {

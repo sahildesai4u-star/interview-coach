@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { applyDuePlanChange, computeOverage, type BillingOrg } from "@/lib/org-billing";
 import { isRecurring } from "@/lib/billing";
+import { closeEndedRoles } from "@/lib/role-retention";
 
 export const maxDuration = 60;
 
@@ -9,6 +10,7 @@ export const maxDuration = 60;
 //  1. Apply queued plan changes whose date has arrived.
 //  2. Mark monthly plans "due" five days before the billing date (one day after for autopay, giving the charge time to land).
 //  3. Close workspaces whose cancellation date has passed.
+//  4. Close job postings whose end date has passed and delete their CVs.
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
   if (secret && request.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ error: "Not allowed." }, { status: 401 });
@@ -39,5 +41,7 @@ export async function GET(request: Request) {
     }
     void computeOverage;
   }
-  return NextResponse.json({ ok: true, ...out });
+  // 4. Close job postings whose end date has passed and delete their candidates' CVs.
+  const postingsClosed = await closeEndedRoles(admin);
+  return NextResponse.json({ ok: true, ...out, postingsClosed });
 }

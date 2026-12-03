@@ -58,8 +58,9 @@ export default function Privacy() {
       <p>Some of these providers may process data outside India, with appropriate safeguards.</p>
 
       <h2>How long we keep it</h2>
-      <p>We keep your data while your account is active. You can delete your account yourself at any time from your profile page (&quot;Delete my account&quot;): your CV files, interviews, reports, test results and CV Studio work are removed straight away. If you ask us instead, we do it within 30 days. Payment records held by Razorpay are kept as the law requires.</p>
-      <p>If an employer uploaded your CV to screen it for a job, that employer decides why and how long it is kept; you can ask us to remove it through <ContactLink /> and we will tell the employer.</p>
+      <p>We keep your data while your account is active. You can delete your account yourself at any time from your profile page (&quot;Delete my account&quot;): your CV files, interviews, reports, test results, CV Studio work and our copy of your payment history are removed straight away. If you ask us instead, we do it within 30 days.</p>
+      <p><b>Payment records:</b> our payment partner, Razorpay, keeps its own record of each payment (amount, date, order and payment IDs, and the payment method details it collected) for as long as Indian tax and payment rules require, even after you delete your Proveo account. Those records are held by Razorpay under its own privacy policy; we can&apos;t delete them, but you can contact Razorpay about them.</p>
+      <p>If an employer uploaded your CV to screen it for a job, it is kept only while that job posting is open (at most 45 days) and is deleted automatically when the posting ends; the employer keeps your score and any interview report. You can ask us to remove your CV sooner through <ContactLink /> and we will tell the employer.</p>
 
       <h2>Your rights</h2>
       <p>You can ask to access, correct or delete your data, or withdraw consent, through <ContactLink />. You can update your CV and details at any time from your dashboard.</p>

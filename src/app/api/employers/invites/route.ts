@@ -4,6 +4,7 @@ import { orgBillingBlock } from "@/lib/org-billing";
 import { sendInviteEmail, siteOrigin } from "@/lib/invite-mail";
 import { isOn } from "@/lib/switches";
 import { INVITE_DAYS } from "@/lib/config";
+import { roleOpen } from "@/lib/role-retention";
 
 export const maxDuration = 60;
 
@@ -18,6 +19,7 @@ export async function POST(request: Request) {
   if (!body.roleId) return NextResponse.json({ error: "Missing role." }, { status: 400 });
   const g = await requireOrg(body.roleId);
   if (!g.ok) return g.response;
+  if (g.role && !roleOpen(g.role)) return NextResponse.json({ error: "This job posting has ended, so its candidates' CVs have been deleted. Create a new posting to continue." }, { status: 410 });
   const { admin, org } = g;
   const role = g.role!;
 

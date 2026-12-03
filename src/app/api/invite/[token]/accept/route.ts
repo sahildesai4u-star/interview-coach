@@ -6,6 +6,7 @@ import { isAdminUser } from "@/lib/admin";
 import { cvFollowUps } from "@/lib/claude";
 import { buildCandidateQuestions } from "@/lib/question-draw";
 import { BANK_DRAW, CV_FOLLOW_UPS, INTRO_QUESTION } from "@/lib/config";
+import { roleOpen } from "@/lib/role-retention";
 
 export const maxDuration = 60;
 
@@ -29,6 +30,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
     return NextResponse.json({ id: b.interview.id });
   }
   if (new Date(invite.expires_at) < new Date()) return NextResponse.json({ error: "This invitation has expired." }, { status: 410 });
+  if (!roleOpen(role as unknown as { created_at: string; ends_at: string | null; closed_at?: string | null; cvs_deleted_at?: string | null })) return NextResponse.json({ error: "This job posting has closed." }, { status: 410 });
   if (org.status !== "active") return NextResponse.json({ error: `${org.name} isn't accepting interviews right now. Please contact them.` }, { status: 403 });
   if (!role.questions_locked) return NextResponse.json({ error: "This interview isn't ready yet. Please try again later." }, { status: 409 });
 

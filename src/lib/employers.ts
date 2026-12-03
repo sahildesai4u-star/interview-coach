@@ -46,6 +46,9 @@ export type OrgRole = {
   areas: string[];
   created_by: string | null;
   created_at: string;
+  ends_at: string;
+  closed_at: string | null;
+  cvs_deleted_at: string | null;
 };
 
 export type { CvScreenRow } from "@/lib/employers-shared";

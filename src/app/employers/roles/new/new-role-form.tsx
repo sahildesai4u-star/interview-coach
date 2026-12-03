@@ -12,6 +12,9 @@ export default function NewRoleForm() {
   const [questions, setQuestions] = useState<Question[] | null>(null);
   const [questionMode, setQuestionMode] = useState<"random" | "fixed">("random");
   const [interviewMode, setInterviewMode] = useState<"video" | "audio">("video");
+  // Job posting end date: default 30 days, at most 45 days from today (dates in India time).
+  const ymd = (days: number) => new Date(Date.now() + 5.5 * 3600000 + days * 86400000).toISOString().slice(0, 10);
+  const [endsOn, setEndsOn] = useState(ymd(30));
   const [busy, setBusy] = useState<"" | "draft" | "save" | "lock">("");
   const [confirmLock, setConfirmLock] = useState(false);
   const [error, setError] = useState("");
@@ -33,7 +36,7 @@ export default function NewRoleForm() {
     const res = await fetch("/api/employers/roles", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, jd, questions, lock, questionMode, interviewMode }),
+      body: JSON.stringify({ title, jd, questions, lock, questionMode, interviewMode, endsOn }),
     });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -56,6 +59,11 @@ export default function NewRoleForm() {
           <label className="label" htmlFor="jd">Job description</label>
           <textarea id="jd" className="input min-h-48" placeholder="Paste the full job description. Mark must-have requirements clearly: CVs are scored against them." value={jd} onChange={(e) => setJd(e.target.value)} />
           <p className="mt-1 text-xs text-muted">{jd.length.toLocaleString()} / 12,000 characters</p>
+        </div>
+        <div>
+          <label className="label" htmlFor="ends-on">Posting end date</label>
+          <input id="ends-on" type="date" className="input sm:max-w-xs" min={ymd(1)} max={ymd(45)} value={endsOn} onChange={(e) => setEndsOn(e.target.value)} />
+          <p className="mt-1 text-xs text-muted">Up to 45 days. When the posting ends, it closes and every candidate&apos;s CV is deleted; scores and interview reports stay. You can move the date or close it early.</p>
         </div>
         <button className={questions ? "btn-ghost" : "btn-primary"} disabled={busy !== "" || !title.trim() || jd.trim().length < 50} onClick={draft}>
           {busy === "draft" ? "Writing 18 questions… (about 30 seconds)" : questions ? "Draft the bank again" : "Draft the question bank"}

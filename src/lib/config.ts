@@ -67,6 +67,9 @@ export const MAX_CV_UPLOADS_30D = 5;
 export const MAX_ANSWER_SECONDS = 180;
 
 // ---------- For Employers (recruiter side) ----------
+/** A job posting runs for at most this many days (default 30). When it ends, its candidates' CVs are deleted. */
+export const ROLE_MAX_DAYS = 45;
+export const ROLE_DEFAULT_DAYS = 30;
 export const ORG_MAX_CV_BYTES = 4 * 1024 * 1024; // Vercel request bodies are capped near 4.5 MB
 export const ORG_SCREEN_BATCH = 5; // CVs screened per request (the browser sends batches in order)
 export const ORG_SCREEN_BATCH_BYTES = 4 * 1024 * 1024;

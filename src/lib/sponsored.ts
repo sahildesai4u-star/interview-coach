@@ -21,7 +21,7 @@ export async function loadInvite(token: string): Promise<InviteBundle | null> {
     .maybeSingle();
   if (!invite) return null;
   const [{ data: role }, { data: screen }] = await Promise.all([
-    admin.from("org_roles").select("id, title, org_id, interview_mode, question_mode, questions, jd_text, questions_locked").eq("id", invite.org_role_id).single(),
+    admin.from("org_roles").select("id, title, org_id, interview_mode, question_mode, questions, jd_text, questions_locked, created_at, ends_at, closed_at, cvs_deleted_at").eq("id", invite.org_role_id).single(),
     admin.from("cv_screens").select("id, cv_text, status, candidate_name").eq("id", invite.cv_screen_id).single(),
   ]);
   if (!role || !screen) return null;

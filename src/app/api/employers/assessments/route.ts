@@ -6,6 +6,7 @@ import { isOn } from "@/lib/switches";
 import { buildEnglishItems } from "@/lib/assessments/english-content";
 import { drawAptitudeIds } from "@/lib/assessments/aptitude-bank";
 import { ASSESSMENT_DAYS, ORG_DAILY_TEST_CAP } from "@/lib/config";
+import { roleOpen } from "@/lib/role-retention";
 
 export const maxDuration = 60;
 
@@ -28,6 +29,7 @@ export async function POST(request: Request) {
 
   const g = await requireOrg(body.roleId);
   if (!g.ok) return g.response;
+  if (g.role && !roleOpen(g.role)) return NextResponse.json({ error: "This job posting has ended, so its candidates' CVs have been deleted. Create a new posting to continue." }, { status: 410 });
   const { admin, org } = g;
   const role = g.role!;
   if (!(await isOn(kind === "aptitude" ? "employer_aptitude" : "employer_english"))) {

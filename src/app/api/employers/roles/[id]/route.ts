@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireOrg, cleanQuestions } from "@/lib/employers";
+import { closeRoleAndDeleteCvs, parseEndDate, roleOpen } from "@/lib/role-retention";
 
 // Updates a role. Questions can be edited until locked. Interview settings and the view threshold can change any
 // time; they only affect invites sent afterwards.
@@ -10,9 +11,23 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const role = g.role!;
 
   const body = (await request.json().catch(() => ({}))) as {
-    questions?: unknown; lock?: boolean; threshold?: number; questionMode?: string; interviewMode?: string;
+    questions?: unknown; lock?: boolean; threshold?: number; questionMode?: string; interviewMode?: string; endsOn?: string; closeNow?: boolean;
   };
   const update: Record<string, unknown> = {};
+
+  // Close the posting now: its candidates' CVs are deleted straight away.
+  if (body.closeNow === true) {
+    const res = await closeRoleAndDeleteCvs(g.admin, id);
+    if (!res.ok) return NextResponse.json({ error: "Couldn't close the posting. Please try again." }, { status: 500 });
+    return NextResponse.json({ ok: true, closed: true });
+  }
+  // Move the end date (earlier or later), up to 45 days after the posting was created.
+  if (body.endsOn !== undefined) {
+    if (!roleOpen(role)) return NextResponse.json({ error: "This posting has ended and its CVs were deleted. Create a new posting instead." }, { status: 410 });
+    const end = parseEndDate(body.endsOn, role.created_at);
+    if ("error" in end) return NextResponse.json({ error: end.error }, { status: 400 });
+    update.ends_at = end.endsAt;
+  }
 
   if (body.threshold !== undefined) {
     const t = Math.round(Number(body.threshold));

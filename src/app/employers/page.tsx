@@ -13,7 +13,7 @@ export default async function EmployersHome() {
   if (!org) redirect("/employers/start");
 
   const [{ data: roles }, { data: screens }, { data: reports }] = await Promise.all([
-    supabase.from("org_roles").select("id, title, questions_locked, interview_mode, created_at").eq("org_id", org.id).order("created_at", { ascending: false }),
+    supabase.from("org_roles").select("id, title, questions_locked, interview_mode, created_at, ends_at, closed_at, cvs_deleted_at").eq("org_id", org.id).order("created_at", { ascending: false }),
     supabase.from("cv_screens").select("org_role_id, status, decision"),
     supabase.from("org_interview_reports").select("org_role_id, overall_score"),
   ]);
@@ -99,6 +99,7 @@ export default async function EmployersHome() {
                         <span className="mt-1 flex flex-wrap gap-1.5">
                           <span className="chip">{r.interview_mode === "video" ? "🎥 Video" : "🎙️ Audio"}</span>
                           <span className={`chip ${r.questions_locked ? "!bg-emerald-50 !text-emerald-800" : "!bg-amber-50 !text-amber-900"}`}>{r.questions_locked ? "Ready" : "Questions not locked"}</span>
+                          <span className="chip">{r.cvs_deleted_at || r.closed_at || new Date(r.ends_at).getTime() <= Date.now() ? "Ended" : `Ends ${new Date(r.ends_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`}</span>
                         </span>
                       </span>
                       {cells.map(([l, v]) => (

@@ -11,6 +11,8 @@ import Board from "./board";
 import InvitesList from "./invites-list";
 import DirectInvite from "./direct-invite";
 import TestsPanel from "./tests-panel";
+import PostingDates from "./posting-dates";
+import { roleOpen } from "@/lib/role-retention";
 
 const TABS = [
   { id: "board", label: "Hiring board" },
@@ -56,8 +58,11 @@ export default async function RolePage({ params, searchParams }: { params: Promi
   const scores = Object.fromEntries((reportRows || []).filter((r) => r.overall_score !== null).map((r) => [r.cv_screen_id, r.overall_score as number]));
   const tab = TABS.some((t) => t.id === tabParam) ? tabParam : screens.length ? "board" : "screen";
 
-  const blocked = screensBlocked(org) || !screeningOn;
-  const blockedMessage = !screeningOn
+  const postingOpen = roleOpen(role);
+  const blocked = screensBlocked(org) || !screeningOn || !postingOpen;
+  const blockedMessage = !postingOpen
+    ? "This posting has ended, so no more CVs can be added. Create a new posting to continue."
+    : !screeningOn
     ? "CV screening is paused for maintenance. Please try again later."
     : org.status !== "active"
       ? inactiveOrgMessage(org)
@@ -81,6 +86,9 @@ export default async function RolePage({ params, searchParams }: { params: Promi
             {role.questions_locked ? "Question bank locked" : "Question bank not locked"}
           </span>
           <span className="chip">{role.interview_mode === "video" ? "Video" : "Audio"} · {role.question_mode === "random" ? "randomised" : "same questions"}</span>
+        </div>
+        <div className="mt-3">
+          <PostingDates roleId={role.id} endsAt={role.ends_at} createdAt={role.created_at} open={roleOpen(role)} deletedAt={role.cvs_deleted_at} />
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {(
@@ -118,22 +126,22 @@ export default async function RolePage({ params, searchParams }: { params: Promi
       </nav>
 
       {tab === "board" && (
-        <Board roleId={id} threshold={role.threshold} locked={role.questions_locked} canInvite={invitesOn && org.status === "active"} screens={screens} scores={scores} />
+        <Board roleId={id} threshold={role.threshold} locked={role.questions_locked} canInvite={invitesOn && org.status === "active" && postingOpen} screens={screens} scores={scores} />
       )}
       {tab === "screen" && <Screening roleId={id} initialThreshold={role.threshold} screens={screens} canScreen={!blocked} blockedMessage={blockedMessage} />}
       {tab === "direct" && (
         <DirectInvite
           roleId={id}
           defaultMode={role.interview_mode}
-          canInvite={directOn && invitesOn && org.status === "active" && role.questions_locked}
-          blockedMessage={!directOn || !invitesOn ? "Invites are paused for maintenance. Please try again later." : org.status !== "active" ? inactiveOrgMessage(org) : "Lock the question bank first (Questions tab), so every candidate is measured the same way."}
+          canInvite={directOn && invitesOn && org.status === "active" && role.questions_locked && postingOpen}
+          blockedMessage={!postingOpen ? "This posting has ended. Create a new posting to invite more candidates." : !directOn || !invitesOn ? "Invites are paused for maintenance. Please try again later." : org.status !== "active" ? inactiveOrgMessage(org) : "Lock the question bank first (Questions tab), so every candidate is measured the same way."}
         />
       )}
       {tab === "tests" && (
         <TestsPanel
           roleId={id}
-          englishOn={englishOn && org.status === "active"}
-          aptitudeOn={aptitudeOn && org.status === "active"}
+          englishOn={englishOn && org.status === "active" && postingOpen}
+          aptitudeOn={aptitudeOn && org.status === "active" && postingOpen}
           candidates={screens.map((s) => ({ id: s.id, name: s.candidate_name || s.candidate_email || "Candidate", email: s.candidate_email }))}
           tests={testRows || []}
         />
