@@ -9,6 +9,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { unlockPrice } from "@/lib/first-report";
 import { ScoreRing } from "@/components/ui";
 import { WEEK_PASS } from "@/lib/config";
+import ShareScore from "@/components/share-score";
 import type { PackId } from "@/lib/config";
 
 function scoreColour(s: number) {
@@ -88,6 +89,9 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-300">{MODES[mode].label} · {interview.target_role}</p>
             <p className="mt-2 font-serif text-2xl font-bold leading-snug">{report?.verdict || teaser?.verdict || "Your interview is scored."}</p>
             <p className="mt-2 text-sm text-white/70">{new Date(interview.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</p>
+            {interview.overall_score !== null && interview.status === "completed" && (
+              <ShareScore kind="interview" id={id} text={`I scored ${score}/100 in an AI mock interview for ${interview.target_role}.`} className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/25 transition hover:bg-white/25" />
+            )}
           </div>
         </div>
       </div>

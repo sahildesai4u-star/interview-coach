@@ -24,6 +24,7 @@ const MENUS: Menu[] = [
     ],
     more: [
       { href: "/login?next=/tests", label: "Spoken English test" },
+      { href: "/interview-questions", label: "Interview questions by role" },
       { href: "/pricing", label: "Pricing" },
       { href: "/#how", label: "How it works" },
       { href: "/support", label: "Help & support" },

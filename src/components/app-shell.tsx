@@ -50,8 +50,8 @@ function Icon({ name, className = "h-[18px] w-[18px]" }: { name: keyof typeof IC
 }
 
 // Pages that keep the public website look (top navigation and footer), even when signed in.
-const PUBLIC = ["/", "/pricing", "/about", "/contact", "/terms", "/privacy", "/refund", "/login", "/unsubscribe"];
-const PUBLIC_PREFIX = ["/auth", "/share/", "/test/", "/invite/", "/v/"];
+const PUBLIC = ["/", "/pricing", "/interview-questions", "/about", "/contact", "/terms", "/privacy", "/refund", "/login", "/unsubscribe"];
+const PUBLIC_PREFIX = ["/interview-questions/", "/auth", "/share/", "/test/", "/invite/", "/v/"];
 // Full-screen experiences: a slim bar only, so nothing distracts from the interview.
 const FOCUS_PREFIX = ["/interview/", "/onboarding", "/employers/start"];
 
@@ -59,7 +59,7 @@ function sections(who: Who): Section[] {
   if (who.isAdmin) {
     const b = who.adminBadges || { tickets: 0, requests: 0, orgs: 0 };
     return [
-      { items: [{ href: "/admin", label: "Overview", icon: "chart", exact: true }] },
+      { items: [{ href: "/admin", label: "Overview", icon: "chart", exact: true }, { href: "/admin/traffic", label: "Traffic", icon: "pulse" }] },
       {
         label: "Candidates",
         items: [

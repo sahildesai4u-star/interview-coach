@@ -42,3 +42,10 @@
 - Emails to support@proveo.in become tickets (no account needed) once the mailbox forwards a copy to inbox@reply.proveo.in. Messages from email show "by email" in the thread.
 - Inbound: /api/inbound/email (Brevo inbound parsing, protected by INBOUND_EMAIL_SECRET). Admin > AI health check has "Connect inbound email".
 - Database: migration-016 (applied). To reverse: revert the commit "Support tickets by email".
+
+## Growth: guides, share cards, tracking (3 Dec)
+- /interview-questions and 10 role guides (customer support, BPO voice, team leader, operations manager, sales, HR/recruiter, freshers, back office, software developer fresher, accountant) with tips, a sample answer, mistakes, FAQ markup for Google, and "practise free" buttons. Linked from the menu, footer and sitemap. Content is in src/lib/interview-guides.ts.
+- Share cards: "Share my score" on interview results and the English test page makes a square image (score, role or band, proveo.in). Owner only, no name on the card. Links carry utm_source=share.
+- Visitor tracking without cookies: /api/track records page, source, device and country (no IP, no IDs); sign-up source saved on new accounts. Admin > Traffic shows visits, sign-ups, paying customers and revenue by source. Privacy policy updated. Database: migration-017 (applied).
+- The "operated by" line with the owner's name was removed from the site-wide footer; the legal name stays only in the Terms, as payment and consumer rules require.
+- Fix: the login guard no longer treats /interview-questions as a private page.

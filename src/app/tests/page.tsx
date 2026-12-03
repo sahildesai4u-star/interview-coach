@@ -1,4 +1,5 @@
 import { ScoreRing, PageHeader } from "@/components/ui";
+import ShareScore from "@/components/share-score";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -41,6 +42,9 @@ export default async function TestsPage() {
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-300">Your band</p>
             <p className="mt-1 font-serif text-3xl font-extrabold">{(done[0]?.result as { band?: string } | null)?.band || "Not tested yet"}</p>
             <p className="mt-1 text-sm text-white/70">{done.length ? `${done.length} test${done.length === 1 ? "" : "s"} taken` : "Your first test is free"}</p>
+            {done[0]?.score != null && (
+              <ShareScore kind="english" id={done[0].token} text={`My spoken English score is ${done[0].score}/100.`} className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/25 transition hover:bg-white/25" />
+            )}
           </div>
         </div>
         <div className="grid grid-cols-3 gap-3">

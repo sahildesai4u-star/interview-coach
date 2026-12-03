@@ -23,6 +23,7 @@ export default function Privacy() {
         <li><b>Interview answers:</b> your typed answers, or the text of your spoken answers produced by your browser's speech recognition.</li>
         <li><b>Delivery measurements:</b> for audio and video interviews, numbers such as speaking pace, pauses, filler words, eye-contact percentage and posture percentage.</li>
         <li><b>Test answers:</b> for the spoken English and aptitude tests, the text of your spoken answers (made by your browser's speech recognition), your multiple-choice answers and your scores. If an employer sent you the test, they receive your answers and scores.</li>
+        <li><b>Visit statistics:</b> which page was viewed, the site or campaign that sent you there, whether you are on a phone or a computer, and your country. We don&apos;t use cookies for this or store your IP address. Your browser keeps a small note of where you first came from, so that if you sign up we can see which channel brought you.</li>
         <li><b>Payment records:</b> order and payment IDs and amounts from Razorpay. We never receive your card, UPI PIN or bank details.</li>
       </ul>
 

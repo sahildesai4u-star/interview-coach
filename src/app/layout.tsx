@@ -3,9 +3,10 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/plus-jakarta-sans";
 import Link from "next/link";
 import "./globals.css";
-import { APP_NAME, BUSINESS_ADDRESS, BUSINESS_NAME } from "@/lib/config";
+import { APP_NAME } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
 import AppShell, { type Who } from "@/components/app-shell";
+import VisitTracker from "@/components/visit-tracker";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Logo } from "@/components/logo";
 
@@ -67,19 +68,20 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-brand-dark focus:px-4 focus:py-2 focus:text-white">
           Skip to content
         </a>
+        <VisitTracker signedIn={who.signedIn} />
         <AppShell who={who} footer={
           <footer className="mt-16 border-t border-line bg-white/70 backdrop-blur print:hidden">
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-4">
             <div className="sm:col-span-2">
               <Logo />
               <p className="mt-2 max-w-sm text-muted">Prove you&apos;re ready. Hire with proof. AI interview practice and spoken English tests for candidates, and fair, fast screening for employers.</p>
-              <p className="mt-3 text-xs text-muted">{APP_NAME} is operated by {BUSINESS_NAME}, {BUSINESS_ADDRESS}.</p>
             </div>
             <nav aria-label="Candidates" className="space-y-2">
               <p className="font-semibold">Candidates</p>
               <Link href="/login" className="block text-muted hover:text-ink">Practise an interview</Link>
               <Link href="/login?next=/cv" className="block text-muted hover:text-ink">CV Studio</Link>
               <Link href="/pricing" className="block text-muted hover:text-ink">Pricing</Link>
+              <Link href="/interview-questions" className="block text-muted hover:text-ink">Interview questions</Link>
             </nav>
             <nav aria-label="Company" className="space-y-2">
               <p className="font-semibold">Company</p>
