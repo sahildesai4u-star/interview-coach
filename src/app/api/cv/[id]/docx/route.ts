@@ -8,8 +8,10 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { supabase, user } = await getUser();
   if (!user) return new Response("Please sign in.", { status: 401 });
 
-  // Row Level Security only returns the result once the build is paid.
-  const { data } = await supabase.from("cv_build_results").select("resume").eq("build_id", id).maybeSingle();
+  // Only the owner's own, paid build (checked here as well as by Row Level Security).
+  const { data: build } = await supabase.from("cv_builds").select("paid").eq("id", id).eq("user_id", user.id).maybeSingle();
+  if (!build?.paid) return new Response("Not available.", { status: 404 });
+  const { data } = await supabase.from("cv_build_results").select("resume").eq("build_id", id).eq("user_id", user.id).maybeSingle();
   if (!data) return new Response("Not available.", { status: 404 });
   const r = data.resume as Resume;
 

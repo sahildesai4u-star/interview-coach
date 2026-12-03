@@ -102,7 +102,7 @@ export async function POST(request: Request) {
 
     const ext = cv.name.toLowerCase().endsWith(".pdf") ? "pdf" : "docx";
     const path = `${user.id}/cv-${Date.now()}.${ext}`;
-    const { error: upErr } = await admin.storage.from("cvs").upload(path, cv, { upsert: true });
+    const { error: upErr } = await admin.storage.from("cvs").upload(path, cv, { upsert: true, contentType: ext === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
     if (upErr) return NextResponse.json({ error: "Upload failed. Please try again." }, { status: 500 });
 
     Object.assign(update, {

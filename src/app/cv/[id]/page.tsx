@@ -16,10 +16,10 @@ export default async function CvBuildPage({ params }: { params: Promise<{ id: st
   const { supabase, user } = await getUser();
   if (!user) redirect("/login");
 
-  const { data: build } = await supabase.from("cv_builds").select("*").eq("id", id).maybeSingle();
+  const { data: build } = await supabase.from("cv_builds").select("*").eq("id", id).eq("user_id", user.id).maybeSingle();
   if (!build) notFound();
   const { data: result } = build.paid
-    ? await supabase.from("cv_build_results").select("resume").eq("build_id", id).maybeSingle()
+    ? await supabase.from("cv_build_results").select("resume").eq("build_id", id).eq("user_id", user.id).maybeSingle()
     : { data: null };
   const r = result?.resume as Resume | undefined;
   const p = build.preview as Preview;

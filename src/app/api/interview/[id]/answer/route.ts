@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { getUser } from "@/lib/supabase/server";
 import { loadOwnInterview } from "@/lib/interviews";
+import { allow, tooMany } from "@/lib/rate-limit";
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { user } = await getUser();
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
+  if (!allow(`answer:${user.id}`, 40, 60)) return tooMany();
 
   const { admin, interview } = await loadOwnInterview(id, user.id);
   if (!interview) return NextResponse.json({ error: "Interview not found." }, { status: 404 });

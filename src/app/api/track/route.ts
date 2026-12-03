@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { channelFor } from "@/lib/traffic";
+import { allow, clientIp, tooMany } from "@/lib/rate-limit";
 
 // Cookieless page-view counter. Stores only the page, where the visit came from, device type and country.
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|headless|lighthouse|pingdom|monitor|curl|wget|python|axios|node-fetch/i;
 
 export async function POST(request: Request) {
+  if (!allow(`track:${clientIp(request)}`, 120, 60)) return new Response(null, { status: 204 });
   const ua = request.headers.get("user-agent") || "";
   if (!ua || BOT.test(ua)) return new NextResponse(null, { status: 204 });
   const b = (await request.json().catch(() => null)) as { path?: string; ref?: string; utm_source?: string; utm_medium?: string; utm_campaign?: string; landing?: boolean } | null;

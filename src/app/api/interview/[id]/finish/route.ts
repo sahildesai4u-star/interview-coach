@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getUser } from "@/lib/supabase/server";
 import { loadOwnInterview } from "@/lib/interviews";
 import { evaluateInterview, evaluateForEmployer, type AnswerRecord, type Question } from "@/lib/claude";
+import { allow, tooMany } from "@/lib/rate-limit";
 
 export const maxDuration = 120;
 
@@ -9,6 +10,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   const { id } = await params;
   const { supabase, user } = await getUser();
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
+  if (!allow(`finish:${user.id}`, 6, 60)) return tooMany();
 
   const { admin, interview } = await loadOwnInterview(id, user.id);
   if (!interview) return NextResponse.json({ error: "Interview not found." }, { status: 404 });

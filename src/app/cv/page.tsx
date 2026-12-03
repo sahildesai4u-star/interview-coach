@@ -19,8 +19,8 @@ export default async function CvStudio() {
 
   const [{ data: profile }, { data: checks }, { data: builds }, prices] = await Promise.all([
     supabase.from("profiles").select("cv_text, target_role, onboarded, ats_credits").eq("id", user.id).single(),
-    supabase.from("ats_checks").select("id, score, report, target_role, created_at, source, via_credit").order("created_at", { ascending: false }).limit(20),
-    supabase.from("cv_builds").select("id, score_before, score_after, paid, created_at, target_role").order("created_at", { ascending: false }).limit(10),
+    supabase.from("ats_checks").select("id, score, report, target_role, created_at, source, via_credit").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20),
+    supabase.from("cv_builds").select("id, score_before, score_after, paid, created_at, target_role").eq("user_id", user.id).order("created_at", { ascending: false }).limit(10),
     getPrices(),
   ]);
   if (!profile?.onboarded || !profile.cv_text) redirect("/onboarding");

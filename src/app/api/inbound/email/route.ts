@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import crypto from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { INBOUND_DOMAIN, NOTIFY_HEADER, SUPPORT_INBOX, notifyCustomer, notifySupport, ticketRef } from "@/lib/ticket-mail";
+import { allow, clientIp, tooMany } from "@/lib/rate-limit";
 
 // Brevo inbound parsing posts every email received at *@reply.proveo.in here.
 //  - t-<token>@reply.proveo.in : a reply on an existing ticket (from the customer, or from our team's mailbox)
@@ -40,6 +41,7 @@ function safeEqual(a: string, b: string) {
 }
 
 export async function POST(request: Request) {
+  if (!allow(`inbound:${clientIp(request)}`, 60, 60)) return tooMany();
   const secret = (process.env.INBOUND_EMAIL_SECRET || "").trim();
   const key = new URL(request.url).searchParams.get("key") || "";
   if (!secret || !safeEqual(key, secret)) return NextResponse.json({ error: "Forbidden" }, { status: 403 });

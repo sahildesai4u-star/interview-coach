@@ -74,7 +74,7 @@ export async function POST(request: Request) {
   const keySecret = process.env.RAZORPAY_KEY_SECRET;
 
   if (!keyId || !keySecret) {
-    if (process.env.DEV_FREE_UNLOCK === "true") {
+    if (process.env.DEV_FREE_UNLOCK === "true" && process.env.VERCEL_ENV !== "production") {
       await fulfil(admin, { userId: user.id, purpose, interviewId, cvBuildId, certificateId });
       return NextResponse.json({ alreadyPaid: true, devUnlock: true });
     }

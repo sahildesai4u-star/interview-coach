@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isOn } from "@/lib/switches";
+import { allow, clientIp, tooMany } from "@/lib/rate-limit";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const clip = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
 
 // Public "Request access" form for employers. Creates a request for an admin to review (no organization yet).
 export async function POST(request: Request) {
+  if (!allow(`req:${clientIp(request)}`, 5, 600)) return tooMany();
   if (!(await isOn("employer_requests"))) return NextResponse.json({ error: "We're not taking new requests right now." }, { status: 503 });
   const b = (await request.json().catch(() => ({}))) as Record<string, unknown>;
   if (clip(b.website, 200)) return NextResponse.json({ ok: true }); // spam trap filled: pretend success

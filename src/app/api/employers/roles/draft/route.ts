@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireOrg } from "@/lib/employers";
 import { draftQuestionBank } from "@/lib/claude";
 import { BANK_AREAS, BANK_PER_AREA } from "@/lib/config";
+import { allow, clientIp, tooMany } from "@/lib/rate-limit";
 
 export const maxDuration = 90;
 
@@ -9,6 +10,7 @@ export const maxDuration = 90;
 export async function POST(request: Request) {
   const g = await requireOrg();
   if (!g.ok) return g.response;
+  if (!allow(`draft:${g.user.id}`, 15, 3600)) return tooMany();
 
   const body = (await request.json().catch(() => ({}))) as { title?: string; jd?: string };
   const title = String(body.title || "").trim();

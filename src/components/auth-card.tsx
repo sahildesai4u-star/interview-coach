@@ -6,14 +6,9 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { LogoMark } from "@/components/logo";
+import { safeNext } from "@/lib/safe-next";
 
 type Tab = "signin" | "signup" | "forgot" | "link";
-
-/** Only allow redirects to pages on this site (blocks "//evil.com" and "https://..."). */
-export function safeNext(raw: string | null | undefined, fallback = "/dashboard") {
-  const v = (raw || "").trim();
-  return v.startsWith("/") && !v.startsWith("//") && !v.startsWith("/\\") ? v : fallback;
-}
 
 export function AuthCard({ next: nextProp, initialTab, embedded = false }: { next?: string; initialTab?: "signin" | "signup"; embedded?: boolean }) {
   const router = useRouter();

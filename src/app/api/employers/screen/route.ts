@@ -104,7 +104,7 @@ export async function POST(request: Request) {
       const path = `${g.org.id}/${role.id}/${id}-${safeName}`;
       const { error: upErr } = await admin.storage
         .from("org-cvs")
-        .upload(path, Buffer.from(await file.arrayBuffer()), { contentType: file.type || (lower.endsWith(".pdf") ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document") });
+        .upload(path, Buffer.from(await file.arrayBuffer()), { contentType: lower.endsWith(".pdf") ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
       if (upErr) {
         console.error("CV upload failed", upErr.message);
         return fail("Couldn't store this file. Please try again.");

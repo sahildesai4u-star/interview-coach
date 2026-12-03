@@ -3,9 +3,13 @@ import crypto from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { renewOrg } from "@/lib/org-billing";
 import { logAdminAction } from "@/lib/admin";
+import { fulfil } from "@/lib/payments";
+import { deliverOrgPayment } from "@/lib/org-payment-delivery";
 
 // Razorpay -> us. Set up in the Razorpay dashboard (Webhooks) with RAZORPAY_WEBHOOK_SECRET, events:
-// subscription.charged, subscription.halted, subscription.cancelled, subscription.completed.
+// order.paid, subscription.charged, subscription.halted, subscription.cancelled, subscription.completed.
+// order.paid is the backup for one-off purchases: if the buyer's browser closes after paying but before
+// our checkout verification runs, the purchase is still delivered (once) from here.
 // Each charge is applied once: the Razorpay payment id is stored as a unique key.
 export async function POST(request: Request) {
   const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
@@ -16,7 +20,28 @@ export async function POST(request: Request) {
   if (expected.length !== sig.length || !crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(sig))) {
     return NextResponse.json({ error: "Bad signature." }, { status: 400 });
   }
-  const event = JSON.parse(raw) as { event?: string; payload?: { subscription?: { entity?: { id?: string } }; payment?: { entity?: { id?: string; amount?: number } } } };
+  const event = JSON.parse(raw) as { event?: string; payload?: { subscription?: { entity?: { id?: string } }; payment?: { entity?: { id?: string; amount?: number; order_id?: string } }; order?: { entity?: { id?: string; amount_paid?: number } } } };
+
+  if (event.event === "order.paid") {
+    const orderId = event.payload?.order?.entity?.id || event.payload?.payment?.entity?.order_id;
+    const paymentId = event.payload?.payment?.entity?.id;
+    if (!orderId || !paymentId) return NextResponse.json({ ok: true });
+    const admin = createAdminClient();
+    const { data: payment } = await admin
+      .from("payments")
+      .update({ status: "paid", provider_payment_id: paymentId })
+      .eq("provider_order_id", orderId)
+      .eq("status", "created")
+      .select("*")
+      .maybeSingle();
+    if (payment) {
+      await fulfil(admin, { userId: payment.user_id, purpose: payment.purpose, interviewId: payment.interview_id, cvBuildId: payment.cv_build_id, certificateId: payment.certificate_id });
+    } else {
+      await deliverOrgPayment(admin, { orderId, paymentId, source: "webhook" });
+    }
+    return NextResponse.json({ ok: true });
+  }
+
   const subId = event.payload?.subscription?.entity?.id;
   if (!subId) return NextResponse.json({ ok: true });
   const admin = createAdminClient();

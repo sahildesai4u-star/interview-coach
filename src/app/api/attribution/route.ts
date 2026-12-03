@@ -2,9 +2,11 @@ import { NextResponse } from "next/server";
 import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { channelFor } from "@/lib/traffic";
+import { allow, clientIp, tooMany } from "@/lib/rate-limit";
 
 // Saves where a new account first came from (once, within two days of signing up).
 export async function POST(request: Request) {
+  if (!allow(`attr:${clientIp(request)}`, 20, 60)) return tooMany();
   const { user } = await getUser();
   if (!user) return NextResponse.json({ ok: false }, { status: 401 });
   const b = (await request.json().catch(() => ({}))) as { utm_source?: string; utm_medium?: string; utm_campaign?: string; ref?: string; landing?: string };

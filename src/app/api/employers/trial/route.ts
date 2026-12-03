@@ -4,9 +4,11 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { planAllowance, slugify, TRIAL_DAYS } from "@/lib/orgs";
 import { isOn } from "@/lib/switches";
 import { logAdminAction } from "@/lib/admin";
+import { allow, clientIp, tooMany } from "@/lib/rate-limit";
 
 // Instant self-serve employer trial: creates a workspace straight away, one per account.
 export async function POST(request: Request) {
+  if (!allow(`trial:${clientIp(request)}`, 5, 600)) return tooMany();
   const { user } = await getUser();
   if (!user) return NextResponse.json({ error: "Please sign in first." }, { status: 401 });
   if (!(await isOn("employer_requests"))) return NextResponse.json({ error: "New employer trials are paused right now. Please try again soon." }, { status: 503 });
