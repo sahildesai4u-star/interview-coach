@@ -25,6 +25,7 @@ function LoginInner() {
   );
   const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_LOGIN === "true";
   const microsoftEnabled = process.env.NEXT_PUBLIC_MICROSOFT_LOGIN === "true";
+  const linkedinEnabled = process.env.NEXT_PUBLIC_LINKEDIN_LOGIN === "true";
 
   const callback = (to: string) => `${window.location.origin}/auth/callback?next=${encodeURIComponent(to)}`;
 
@@ -46,6 +47,15 @@ function LoginInner() {
   async function microsoft() {
     setBusy(true);
     const { error } = await createClient().auth.signInWithOAuth({ provider: "azure", options: { redirectTo: callback(next), scopes: "email" } });
+    if (error) {
+      setError(error.message);
+      setBusy(false);
+    }
+  }
+
+  async function linkedin() {
+    setBusy(true);
+    const { error } = await createClient().auth.signInWithOAuth({ provider: "linkedin_oidc", options: { redirectTo: callback(next) } });
     if (error) {
       setError(error.message);
       setBusy(false);
@@ -125,7 +135,7 @@ function LoginInner() {
           )}
         </div>
 
-        {(googleEnabled || microsoftEnabled) && (tab === "signin" || tab === "signup") && (
+        {(googleEnabled || microsoftEnabled || linkedinEnabled) && (tab === "signin" || tab === "signup") && (
           <>
             {googleEnabled && <button onClick={google} disabled={busy} className="btn-ghost w-full">
               <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden>
@@ -136,6 +146,15 @@ function LoginInner() {
               </svg>
               Continue with Google
             </button>}
+            {linkedinEnabled && (
+              <button onClick={linkedin} disabled={busy} className="btn-ghost w-full">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
+                  <rect width="24" height="24" rx="4" fill="#0A66C2" />
+                  <path fill="#fff" d="M7.1 9.4H4.7V19h2.4zM5.9 5a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM19.3 13.6c0-2.6-1.4-4.4-3.8-4.4-1.2 0-2.1.6-2.5 1.3V9.4h-2.3V19h2.4v-4.9c0-1.3.6-2.2 1.8-2.2s1.7.9 1.7 2.2V19h2.4z" />
+                </svg>
+                Continue with LinkedIn
+              </button>
+            )}
             {microsoftEnabled && (
               <button onClick={microsoft} disabled={busy} className="btn-ghost w-full">
                 <svg width="18" height="18" viewBox="0 0 23 23" aria-hidden>

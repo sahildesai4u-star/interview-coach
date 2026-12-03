@@ -18,7 +18,7 @@ export default function Privacy() {
 
       <h2>What we collect</h2>
       <ul>
-        <li><b>Account details:</b> your email address and, if you sign in with Google, your name.</li>
+        <li><b>Account details:</b> your email address and, if you sign in with Google or LinkedIn, your name.</li>
         <li><b>Profile and CV:</b> the CV you upload, the text we read from it, and the role, experience and industry you enter.</li>
         <li><b>Interview answers:</b> your typed answers, or the text of your spoken answers produced by your browser's speech recognition.</li>
         <li><b>Delivery measurements:</b> for audio and video interviews, numbers such as speaking pace, pauses, filler words, eye-contact percentage and posture percentage.</li>
