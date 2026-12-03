@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 function Cta({ role, dark = false }: { role: string; dark?: boolean }) {
-  const href = `/login?next=${encodeURIComponent("/dashboard#practice")}&signup=1`;
+  const href = "/start/practice";
   return dark ? (
     <div className="rounded-[28px] bg-linear-to-br from-[#1e1b4b] via-[#312e81] to-brand-dark p-7 text-white shadow-xl shadow-indigo-900/20 sm:p-9">
       <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-300">Practise, don&apos;t just read</p>
@@ -25,7 +25,7 @@ function Cta({ role, dark = false }: { role: string; dark?: boolean }) {
       <p className="mt-2 text-white/75">It asks {role.toLowerCase()} questions based on your own CV, follows up when an answer is vague, and scores you. The chat interview is free, and you always see your score free.</p>
       <div className="mt-6 flex flex-wrap gap-3">
         <Link href={href} className="inline-flex rounded-full bg-white px-6 py-3 text-sm font-semibold text-brand-dark">Practise free →</Link>
-        <Link href="/login?next=/tests&signup=1" className="inline-flex rounded-full border border-white/30 px-6 py-3 text-sm font-semibold text-white">Test my spoken English</Link>
+        <Link href="/start/english-test" className="inline-flex rounded-full border border-white/30 px-6 py-3 text-sm font-semibold text-white">Test my spoken English</Link>
       </div>
     </div>
   ) : (

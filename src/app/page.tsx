@@ -149,8 +149,8 @@ async function CandidatesHome() {
           An AI interviewer reads your CV, asks what real hiring managers ask for your role, and shows you exactly what to fix. Practise by chat, voice or video.
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <Link href="/login" className="btn-primary !px-7 !py-3.5 !text-base">Start free practice</Link>
-          <Link href="/login?next=/tests" className="btn-ghost !px-7 !py-3.5 !text-base">Test my spoken English</Link>
+          <Link href="/start/practice" className="btn-primary !px-7 !py-3.5 !text-base">Start free practice</Link>
+          <Link href="/start/english-test" className="btn-ghost !px-7 !py-3.5 !text-base">Test my spoken English</Link>
         </div>
         <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted">
           {["Free chat interview", "Overall score always free", "No card needed"].map((t) => <li key={t} className="flex items-center gap-1.5"><span className="text-emerald-600">✓</span>{t}</li>)}
@@ -188,7 +188,7 @@ async function CandidatesHome() {
           <H2 className="mt-3">One place to practise, polish and <Gradient>prove it.</Gradient></H2>
         </div>
         <div className="grid gap-4 md:grid-cols-3 md:grid-rows-2">
-          <Link href="/login" className="group relative overflow-hidden rounded-[28px] bg-linear-to-br from-[#1e1b4b] via-[#312e81] to-brand-dark p-8 text-white shadow-xl shadow-indigo-900/20 md:col-span-2 md:row-span-2">
+          <Link href="/start/practice" className="group relative overflow-hidden rounded-[28px] bg-linear-to-br from-[#1e1b4b] via-[#312e81] to-brand-dark p-8 text-white shadow-xl shadow-indigo-900/20 md:col-span-2 md:row-span-2">
             <Eyebrow light>Mock interviews</Eyebrow>
             <h3 className="mt-3 max-w-md font-serif text-3xl font-extrabold leading-tight">An interviewer that has read your CV.</h3>
             <p className="mt-3 max-w-md text-white/75">Questions about your own experience, follow-ups when your answer is vague, and a report on structure, role knowledge, pace, filler words and, on video, eye contact and posture.</p>
@@ -202,12 +202,12 @@ async function CandidatesHome() {
             </div>
             <div className="absolute -bottom-8 -right-8 hidden h-56 w-80 rotate-[-6deg] overflow-hidden rounded-3xl opacity-90 lg:block"><CameraArt /></div>
           </Link>
-          <Link href="/login?next=/tests" className="group rounded-[28px] border border-line bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+          <Link href="/start/english-test" className="group rounded-[28px] border border-line bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
             <div className="h-24 overflow-hidden rounded-2xl"><MicArt /></div>
             <h3 className="mt-5 font-serif text-xl font-bold">Spoken English test</h3>
             <p className="mt-1 text-sm text-muted">Read, repeat and speak. Get your band and what to fix. First test free.</p>
           </Link>
-          <Link href="/login?next=/cv" className="group rounded-[28px] border border-line bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+          <Link href="/start/cv-studio" className="group rounded-[28px] border border-line bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
             <div className="h-24 overflow-hidden rounded-2xl"><CvArt /></div>
             <h3 className="mt-5 font-serif text-xl font-bold">CV Studio</h3>
             <p className="mt-1 text-sm text-muted">{ATS_FREE_PER_MONTH} free ATS check every month, and an ATS-friendly rewrite for ₹{prices.cvBuild.price}.</p>
@@ -254,7 +254,7 @@ async function CandidatesHome() {
                 <p className="mt-3 font-serif text-5xl font-extrabold"><Price price={prices.modes[key].price} full={m.priceInr} /></p>
                 <p className={`mt-3 text-sm ${hot ? "text-white/70" : "text-muted"}`}>{m.blurb}</p>
                 <ul className="mt-6 flex-1 space-y-2 text-sm">{m.features.map((f) => <li key={f} className="flex gap-2"><span className={hot ? "text-emerald-300" : "text-emerald-600"}>✓</span>{f}</li>)}</ul>
-                <Link href="/login" className={`mt-7 inline-flex justify-center rounded-full px-5 py-3 text-sm font-semibold transition ${hot ? "bg-white text-ink hover:bg-white/90" : "bg-raised text-ink hover:bg-brand hover:text-white"}`}>{key === "text" ? "Start free" : "Try it"}</Link>
+                <Link href="/start/practice" className={`mt-7 inline-flex justify-center rounded-full px-5 py-3 text-sm font-semibold transition ${hot ? "bg-white text-ink hover:bg-white/90" : "bg-raised text-ink hover:bg-brand hover:text-white"}`}>{key === "text" ? "Start free" : "Try it"}</Link>
               </div>
             );
           })}
@@ -272,7 +272,7 @@ async function CandidatesHome() {
         <Faq items={faq} />
       </section>
 
-      <FinalCta title="Your next interview is coming. Be the one who practised." body="Start with a free chat interview. It takes about ten minutes." cta="Start free practice" href="/login" />
+      <FinalCta title="Your next interview is coming. Be the one who practised." body="Start with a free chat interview. It takes about ten minutes." cta="Start free practice" href="/start/practice" />
 
       <Link href="/?for=employers" className="group flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-line bg-white p-6 shadow-sm transition hover:border-brand/40">
         <p className="text-sm"><b>Hiring?</b> <span className="text-muted">Screen CVs, send tests and run fair AI interviews at scale.</span></p>
@@ -344,7 +344,7 @@ async function EmployersHome() {
           Proveo ranks every CV against your job description, tests aptitude and spoken English, and runs consistent AI interviews, so your team only meets people worth meeting.
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <Link href="/employers/start" className="btn-primary !px-7 !py-3.5 !text-base">Start free trial</Link>
+          <Link href="/start/hiring" className="btn-primary !px-7 !py-3.5 !text-base">Start free trial</Link>
           <Link href="/login?next=/employers" className="btn-ghost !px-7 !py-3.5 !text-base">Employer sign in</Link>
         </div>
         <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted">
@@ -397,7 +397,7 @@ async function EmployersHome() {
         <div>
           <Eyebrow>Larger teams</Eyebrow>
           <h2 className="mt-3 font-serif text-3xl font-extrabold sm:text-4xl">Hiring at volume? Talk to us</h2>
-          <p className="mt-3 text-muted">For 200+ hires a month, custom volumes or invoicing, tell us about your hiring and we&apos;ll set up your workspace with you. Smaller teams can <Link href="/employers/start" className="font-semibold text-brand">start a free trial</Link> right away.</p>
+          <p className="mt-3 text-muted">For 200+ hires a month, custom volumes or invoicing, tell us about your hiring and we&apos;ll set up your workspace with you. Smaller teams can <Link href="/start/hiring" className="font-semibold text-brand">start a free trial</Link> right away.</p>
           <ul className="mt-6 space-y-3 text-sm">
             {["Custom volumes and pricing", "Several HR logins", "Built for bulk hiring in India"].map((t) => (
               <li key={t} className="flex items-center gap-3"><span className="grid h-6 w-6 place-items-center rounded-full bg-emerald-100 text-xs text-emerald-700">✓</span>{t}</li>

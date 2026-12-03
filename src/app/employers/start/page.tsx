@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Start your free trial · Proveo" };
 
 export default async function StartTrial() {
   const { supabase, user } = await getUser();
-  if (!user) redirect("/login?next=/employers/start&signup=1");
+  if (!user) redirect("/start/hiring");
   const { count } = await supabase.from("org_members").select("id", { count: "exact", head: true });
   if ((count || 0) > 0) redirect("/employers");
   const t = ORG_PLANS.trial;

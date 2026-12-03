@@ -87,7 +87,7 @@ export const INVITE_DAYS = 14;
 export const REMIND_AFTER_DAYS = 3;
 export const SHARE_LINK_DAYS = 7;
 
-/** Employer plans. Commercials are shown only to signed-in employers and admins, never on public pages. */
+/** Employer plans (shown on the public pricing page, the employer billing page and admin). */
 export const ORG_PLANS = {
   trial: { label: "Free trial", priceInr: 0, period: "14 days", interviews: 5, screens: 25, tests: 10, overInterview: 0, overScreen: 0, selfServe: true, seats: 1, bestFor: "Trying Proveo on one real opening. Starts instantly, no card needed." },
   tests: { label: "Tests only", priceInr: 1999, period: "month", interviews: 0, screens: 0, tests: 150, overInterview: 0, overScreen: 0, selfServe: true, seats: 2, bestFor: "Screening spoken English and aptitude before you interview. 150 tests a month." },

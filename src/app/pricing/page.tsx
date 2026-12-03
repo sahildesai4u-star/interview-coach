@@ -53,7 +53,7 @@ async function CandidatePricing() {
               <p className={`mt-1 text-xs ${hot ? "text-white/60" : "text-muted"}`}>{key === "text" ? "always free" : "per full report · overall score always free"}</p>
               <p className={`mt-3 text-sm ${hot ? "text-white/75" : "text-muted"}`}>{m.blurb}</p>
               <ul className="mt-5 flex-1 space-y-2 text-sm">{m.features.map((f) => <li key={f} className="flex gap-2"><span className={hot ? "text-emerald-300" : "text-emerald-600"}>✓</span>{f}</li>)}</ul>
-              <Link href="/login" className={`mt-7 inline-flex justify-center rounded-full px-5 py-3 text-sm font-semibold transition ${hot ? "bg-white text-ink" : "bg-raised hover:bg-brand hover:text-white"}`}>{key === "text" ? "Start free" : "Try it"}</Link>
+              <Link href="/start/practice" className={`mt-7 inline-flex justify-center rounded-full px-5 py-3 text-sm font-semibold transition ${hot ? "bg-white text-ink" : "bg-raised hover:bg-brand hover:text-white"}`}>{key === "text" ? "Start free" : "Try it"}</Link>
             </div>
           );
         })}
@@ -78,7 +78,7 @@ async function CandidatePricing() {
           <p className="text-sm text-muted">One payment</p>
           <p className="font-serif text-5xl font-extrabold">{inr(WEEK_PASS.priceInr)}</p>
           <p className="mt-1 text-sm text-muted">Worth {inr(MODES.audio.priceInr * WEEK_PASS.reports + prices.cvBuild.full + prices.englishTest.full)}+ if bought separately</p>
-          <Link href="/login?next=/dashboard" className="btn-primary mt-6 w-full !py-3">Get the Week Pass</Link>
+          <Link href="/start/practice" className="btn-primary mt-6 w-full !py-3">Get the Week Pass</Link>
           <p className="mt-3 text-center text-xs text-muted">Buy it from your dashboard after signing in</p>
         </div>
       </section>
@@ -130,7 +130,7 @@ function EmployerPricing({ annual }: { annual: boolean }) {
           <p className="font-serif text-xl font-bold">Free trial: {t.period}, no card</p>
           <p className="text-sm text-muted">{t.screens} CV screens · {t.interviews} AI interviews · {t.tests} tests. Your workspace is live in a minute.</p>
         </div>
-        <Link href="/employers/start" className="btn-primary">Start free trial</Link>
+        <Link href="/start/hiring" className="btn-primary">Start free trial</Link>
       </section>
 
       <div className="flex justify-center">
@@ -162,7 +162,7 @@ function EmployerPricing({ annual }: { annual: boolean }) {
                 <li>✓ {p.seats === 1 ? "1 HR login" : `Up to ${p.seats} HR logins`}</li>
                 {p.overInterview > 0 && <li className={hot ? "text-white/60" : "text-muted"}>Extra: {inr(p.overInterview)}/interview · {inr(p.overScreen)}/CV</li>}
               </ul>
-              <Link href="/employers/start" className={`mt-6 inline-flex justify-center rounded-full px-5 py-3 text-sm font-semibold ${hot ? "bg-white text-ink" : "bg-raised hover:bg-brand hover:text-white"}`}>Start free, upgrade anytime</Link>
+              <Link href="/start/hiring" className={`mt-6 inline-flex justify-center rounded-full px-5 py-3 text-sm font-semibold ${hot ? "bg-white text-ink" : "bg-raised hover:bg-brand hover:text-white"}`}>Start free, upgrade anytime</Link>
             </div>
           );
         })}

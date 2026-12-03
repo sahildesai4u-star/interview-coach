@@ -17,19 +17,19 @@ const MENUS: Menu[] = [
     label: "For Candidates",
     heading: "Practise interviews",
     tiles: [
-      { href: "/login?next=/dashboard", label: "Chat interview", sub: "Free", Art: ChatArt },
-      { href: "/login?next=/dashboard", label: "Audio interview", sub: "Speak your answers", Art: MicArt },
-      { href: "/login?next=/dashboard", label: "Video interview", sub: "Full mock panel", Art: CameraArt },
-      { href: "/login?next=/cv", label: "CV Studio", sub: "Free ATS score", Art: CvArt },
+      { href: "/start/practice", label: "Chat interview", sub: "Free", Art: ChatArt },
+      { href: "/start/practice", label: "Audio interview", sub: "Speak your answers", Art: MicArt },
+      { href: "/start/practice", label: "Video interview", sub: "Full mock panel", Art: CameraArt },
+      { href: "/start/cv-studio", label: "CV Studio", sub: "Free ATS score", Art: CvArt },
     ],
     more: [
-      { href: "/login?next=/tests", label: "Spoken English test" },
+      { href: "/start/english-test", label: "Spoken English test" },
       { href: "/interview-questions", label: "Interview questions by role" },
       { href: "/pricing", label: "Pricing" },
       { href: "/#how", label: "How it works" },
       { href: "/support", label: "Help & support" },
     ],
-    cta: { href: "/login", label: "Start free practice" },
+    cta: { href: "/start/practice", label: "Start free practice" },
   },
   {
     id: "employers",
@@ -47,7 +47,7 @@ const MENUS: Menu[] = [
       { href: "/?for=employers#fair", label: "How we keep it fair" },
       { href: "/login?next=/employers", label: "Employer sign in" },
     ],
-    cta: { href: "/employers/start", label: "Start a free trial" },
+    cta: { href: "/start/hiring", label: "Start a free trial" },
   },
 ];
 
@@ -165,7 +165,7 @@ export default function SiteHeader({ who }: { who: Who }) {
             ) : (
               <>
                 <Link href="/login" className="hidden px-3 text-sm text-ink/85 hover:text-ink sm:block">Sign in</Link>
-                <Link href="/login" className="btn-primary !py-1.5">Get started</Link>
+                <Link href="/start" className="btn-primary !py-1.5">Get started</Link>
               </>
             )}
             <button className="grid h-9 w-9 place-items-center rounded-full hover:bg-raised md:hidden" aria-label="Menu" aria-expanded={mobile} onClick={() => setMobile((v) => !v)}>
@@ -239,6 +239,7 @@ export default function SiteHeader({ who }: { who: Who }) {
               </div>
             )}
             <div className="flex gap-2 border-t border-line pt-3 text-sm">
+              {!who.signedIn && <Link href="/login" className="btn-ghost flex-1 !py-2">Sign in</Link>}
               {!who.signedIn && <Link href="/pricing" className="btn-ghost flex-1 !py-2">Pricing</Link>}
               <Link href="/support" className="btn-ghost flex-1 !py-2">Support</Link>
             </div>
