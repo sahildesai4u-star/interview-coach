@@ -69,7 +69,7 @@ export function startActions(prices: { audio: number; video: number; english: nu
         { title: "See your result", body: "Words per minute (correct words only), accuracy, and how you compare with what employers usually ask for." },
       ],
       free: ["Typing tests, up to 10 a day", "Any typing test an employer sends you"],
-      paid: ["Nothing to pay for this test"],
+      paid: ["Nothing to pay for this test", "For BPO and support roles, pair it with the spoken English test"],
       youGet: ["Net words per minute and accuracy", "Your best score kept on your Tests page", "Practice for employer typing tests"],
       cta: "Create free account",
     },
