@@ -8,6 +8,7 @@ export const metadata: Metadata = { title: "Get started · Proveo" };
 const CANDIDATE = [
   { href: "/start/practice", icon: "🎤", t: "Practise an interview", d: "AI mock interview for your role, score free" },
   { href: "/start/english-test", icon: "🗣️", t: "Test my spoken English", d: "8 minutes, first test free" },
+  { href: "/start/typing-test", icon: "⌨️", t: "Test my typing speed", d: "Free, words per minute and accuracy" },
   { href: "/start/cv-studio", icon: "📄", t: "Check my CV", d: "Free ATS check every month" },
 ];
 

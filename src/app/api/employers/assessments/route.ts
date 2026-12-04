@@ -5,6 +5,7 @@ import { sendInviteEmail, siteOrigin } from "@/lib/invite-mail";
 import { isOn } from "@/lib/switches";
 import { buildEnglishItems } from "@/lib/assessments/english-content";
 import { drawAptitudeIds } from "@/lib/assessments/aptitude-bank";
+import { buildTypingItems } from "@/lib/assessments/typing";
 import { ASSESSMENT_DAYS, ORG_DAILY_TEST_CAP } from "@/lib/config";
 import { roleOpen } from "@/lib/role-retention";
 
@@ -16,8 +17,9 @@ type Out = { screenId: string | null; name: string; status: "sent" | "link_only"
 // Sends the aptitude test or the spoken English test to chosen candidates of a role. Each candidate gets a
 // personal one-time link; results go to the employer only. Tests are free to send within a daily limit.
 export async function POST(request: Request) {
-  const body = (await request.json().catch(() => ({}))) as { roleId?: string; kind?: string; screenIds?: string[]; people?: { name?: string; email?: string }[] };
-  const kind = body.kind === "aptitude" ? "aptitude" : body.kind === "english" ? "english" : null;
+  const body = (await request.json().catch(() => ({}))) as { roleId?: string; kind?: string; minutes?: number; screenIds?: string[]; people?: { name?: string; email?: string }[] };
+  const kind = body.kind === "aptitude" ? "aptitude" : body.kind === "english" ? "english" : body.kind === "typing" ? "typing" : null;
+  const typingMinutes = [1, 3, 5].includes(Number(body.minutes)) ? Number(body.minutes) : 3;
   if (!body.roleId || !kind) return NextResponse.json({ error: "Choose a role and a test." }, { status: 400 });
   const ids = Array.isArray(body.screenIds) ? [...new Set(body.screenIds)].slice(0, 100) : [];
   // Anyone can be sent a test by typing their email, whether or not they have a CV in the role or an account with us.
@@ -32,8 +34,8 @@ export async function POST(request: Request) {
   if (g.role && !roleOpen(g.role)) return NextResponse.json({ error: "This job posting has ended, so its candidates' CVs have been deleted. Create a new posting to continue." }, { status: 410 });
   const { admin, org } = g;
   const role = g.role!;
-  if (!(await isOn(kind === "aptitude" ? "employer_aptitude" : "employer_english"))) {
-    return NextResponse.json({ error: `The ${kind === "aptitude" ? "aptitude" : "English"} test is paused for maintenance. Please try again later.` }, { status: 503 });
+  if (!(await isOn(kind === "aptitude" ? "employer_aptitude" : kind === "typing" ? "employer_typing" : "employer_english"))) {
+    return NextResponse.json({ error: `The ${kind === "aptitude" ? "aptitude" : kind === "typing" ? "typing" : "English"} test is paused for maintenance. Please try again later.` }, { status: 503 });
   }
   const billingBlock = await orgBillingBlock(admin, org.id);
   if (billingBlock) return NextResponse.json({ error: billingBlock }, { status: 402 });
@@ -78,7 +80,7 @@ export async function POST(request: Request) {
         org_id: org.id,
         org_role_id: role.id,
         cv_screen_id: s.id,
-        items: kind === "english" ? buildEnglishItems() : drawAptitudeIds(),
+        items: kind === "english" ? buildEnglishItems() : kind === "typing" ? buildTypingItems(typingMinutes) : drawAptitudeIds(),
         created_by: g.user.id,
         expires_at: new Date(Date.now() + ASSESSMENT_DAYS * 86400000).toISOString(),
       })
@@ -92,7 +94,7 @@ export async function POST(request: Request) {
     }
     capLeft -= 1;
     const path = `/test/${row.token}`;
-    const mail = await sendInviteEmail({ email, org: org.name, note: `to take a short ${kind === "english" ? "spoken English" : "aptitude"} test for the role of ${role.title}`, path, origin });
+    const mail = await sendInviteEmail({ email, org: org.name, note: `to take a short ${kind === "english" ? "spoken English" : kind === "typing" ? `${typingMinutes}-minute typing` : "aptitude"} test for the role of ${role.title}`, path, origin });
     await admin.from("assessments").update({ email_status: mail }).eq("id", row.id);
     results.push({ screenId: s.id, name, status: mail, link: `${origin}${path}`, message: mail === "link_only" ? "They already have an account: the test waits on their dashboard when they sign in. You can also send them the link." : mail === "failed" ? "Email didn't send. Copy the link and send it yourself." : undefined });
   }

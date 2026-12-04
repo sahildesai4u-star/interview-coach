@@ -108,7 +108,7 @@ function sections(who: Who): Section[] {
         { href: "/dashboard", label: "Home", icon: "home", exact: true },
         { href: "/dashboard#practice", label: "Practise an interview", icon: "mic" },
         { href: "/cv", label: "CV Studio", icon: "doc" },
-        { href: "/tests", label: "English test", icon: "chat" },
+        { href: "/tests", label: "Tests", icon: "chat" },
         { href: "/verified", label: "Proveo Verified", icon: "shield" },
       ],
     },

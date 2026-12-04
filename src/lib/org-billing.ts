@@ -14,6 +14,8 @@ export type BillingOrg = BillingFields & {
   included_interviews: number;
   included_screens: number;
   overage_due_inr: number;
+  /** Extra usage of the current period already billed separately (autopay add-on or paid online). */
+  overage_billed_inr?: number | null;
   autopay_ref: string | null;
 };
 
@@ -56,7 +58,7 @@ export function nextCharge(org: BillingOrg, bill: { price_override_inr: number |
   const list = ORG_PLANS[plan]?.priceInr ?? 0;
   // A custom price applies to the plan it was agreed for (the current plan); a different next plan uses list price.
   const base = !dueNext && bill?.price_override_inr != null ? bill.price_override_inr : list;
-  const overage = org.overage_due_inr + (opts.includeCurrentOverage ? computeOverage(org) : 0);
+  const overage = Math.max(0, org.overage_due_inr + (opts.includeCurrentOverage ? computeOverage(org) : 0) - (org.overage_billed_inr || 0));
   const subtotal = base + overage;
   const gst = Math.round((subtotal * ORG_GST_PERCENT) / 100);
   return { plan, base, overage, subtotal, gst, total: subtotal + gst };
@@ -84,7 +86,8 @@ export async function renewOrg(admin: Admin, orgId: string, opts: { coversOverag
   const boundary = org.period_end && new Date(org.period_end) > now ? new Date(org.period_end) : now;
   const applyPending = Boolean(org.pending_plan && org.pending_effective && new Date(org.pending_effective).getTime() <= boundary.getTime() + 1000);
   const plan = (applyPending ? org.pending_plan : org.plan) as OrgPlan;
-  const carried = opts.carryInr != null ? Math.max(0, Math.round(opts.carryInr)) : opts.coversOverage ? 0 : org.overage_due_inr + computeOverage(org);
+  // Extra usage already billed separately (autopay add-on, or paid online) is not carried again.
+  const carried = opts.carryInr != null ? Math.max(0, Math.round(opts.carryInr)) : opts.coversOverage ? 0 : Math.max(0, org.overage_due_inr + computeOverage(org) - (org.overage_billed_inr || 0));
   const update: Record<string, unknown> = {
     plan,
     period_start: now.toISOString(),
@@ -95,6 +98,7 @@ export async function renewOrg(admin: Admin, orgId: string, opts: { coversOverag
     used_screens: 0,
     used_tests: 0,
     overage_due_inr: carried,
+    overage_billed_inr: 0,
     ...(applyPending ? { ...planAllowance(plan), pending_plan: null, pending_effective: null } : {}),
   };
   const { error } = await admin.from("organizations").update(update).eq("id", orgId);
@@ -136,7 +140,7 @@ export async function applyDuePlanChange(admin: Admin, org: BillingOrg) {
   // Extra usage on the old plan is billed once (carried into overage_due), and usage restarts against the new allowance.
   const { error } = await admin
     .from("organizations")
-    .update({ plan, ...planAllowance(plan), used_interviews: 0, used_screens: 0, used_tests: 0, pending_plan: null, pending_effective: null, overage_due_inr: org.overage_due_inr + computeOverage(org) })
+    .update({ plan, ...planAllowance(plan), used_interviews: 0, used_screens: 0, used_tests: 0, pending_plan: null, pending_effective: null, overage_due_inr: Math.max(0, org.overage_due_inr + computeOverage(org) - (org.overage_billed_inr || 0)), overage_billed_inr: 0 })
     .eq("id", org.id);
   return error ? false : plan;
 }
@@ -161,7 +165,7 @@ export async function startPaidPlan(admin: Admin, org: BillingOrg, plan: OrgPlan
         period_start: now.toISOString(),
         period_end: isRecurring(plan) ? addMonth(now).toISOString() : null,
       };
-  Object.assign(update, { payment_status: "paid", last_paid_at: now.toISOString(), pending_plan: null, pending_effective: null, overage_due_inr: Math.max(0, Math.round(carryInr)) });
+  Object.assign(update, { payment_status: "paid", last_paid_at: now.toISOString(), pending_plan: null, pending_effective: null, overage_due_inr: Math.max(0, Math.round(carryInr)), overage_billed_inr: 0 });
   const { error } = await admin.from("organizations").update(update).eq("id", org.id);
   return !error;
 }
@@ -183,5 +187,7 @@ export async function razorpay<T>(path: string, init: { method?: string; body?: 
 /** Stops a Razorpay autopay subscription (best effort) and turns autopay off. Used when the plan or price changes, since the amount is fixed. */
 export async function dropAutopay(admin: Admin, org: { id: string; autopay_ref: string | null }) {
   if (org.autopay_ref) await razorpay(`/subscriptions/${org.autopay_ref}/cancel`, { method: "POST", body: { cancel_at_cycle_end: 0 } }).catch(() => null);
-  await admin.from("organizations").update({ autopay: false, autopay_ref: null }).eq("id", org.id);
+  // Any extra-usage add-on on the cancelled subscription won't be charged, so that extra is owed again.
+  await admin.from("organizations").update({ autopay: false, autopay_ref: null, overage_billed_inr: 0 }).eq("id", org.id);
+  await admin.from("org_bills").update({ status: "failed" }).eq("org_id", org.id).eq("status", "scheduled");
 }

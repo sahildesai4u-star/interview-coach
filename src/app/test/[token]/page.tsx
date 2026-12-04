@@ -9,6 +9,8 @@ import AssessmentResult, { type AssessmentResultData } from "@/components/assess
 import BeginTest from "./begin";
 import EnglishRunner from "./english-runner";
 import AptitudeRunner from "./aptitude-runner";
+import TypingRunner from "./typing-runner";
+import type { TypingItems } from "@/lib/assessments/typing";
 
 export const metadata: Metadata = { title: "Online test · Proveo", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -42,7 +44,8 @@ export default async function TestPage({ params }: { params: Promise<{ token: st
   const { user } = await getUser();
   const isEmployer = a.source === "employer";
   const { data: org } = a.org_id ? await admin.from("organizations").select("name").eq("id", a.org_id).maybeSingle() : { data: null };
-  const kindLabel = a.kind === "english" ? "Spoken English test" : "Aptitude test";
+  const kindLabel = a.kind === "english" ? "Spoken English test" : a.kind === "typing" ? "Typing test" : "Aptitude test";
+  const typingItems = a.kind === "typing" ? (a.items as TypingItems) : null;
 
   if (!user) {
     return (
@@ -71,7 +74,7 @@ export default async function TestPage({ params }: { params: Promise<{ token: st
       return (
         <div className="mx-auto max-w-2xl space-y-4">
           <div className="card space-y-4">
-            <h1 className="font-serif text-2xl font-extrabold">Your English test result</h1>
+            <h1 className="font-serif text-2xl font-extrabold">{a.kind === "typing" ? "Your typing test result" : "Your English test result"}</h1>
             <AssessmentResult result={a.result as AssessmentResultData} />
           </div>
           <Link href="/tests" className="btn-ghost">Back to tests</Link>
@@ -93,11 +96,13 @@ export default async function TestPage({ params }: { params: Promise<{ token: st
       {a.status === "in_progress" ? (
         a.kind === "english" ? (
           <EnglishRunner token={token} items={a.items as EnglishItem[]} />
+        ) : typingItems ? (
+          <TypingRunner token={token} text={typingItems.text} minutes={typingItems.minutes} startedAt={a.started_at} self={!isEmployer} />
         ) : (
           <AptitudeRunner token={token} questions={publicAptitude(a.items as string[])} minutes={APT_MINUTES} startedAt={a.started_at} />
         )
       ) : (
-        <BeginTest token={token} needsConsent={isEmployer} orgName={org?.name || null} kind={a.kind} minutes={APT_MINUTES} />
+        <BeginTest token={token} needsConsent={isEmployer} orgName={org?.name || null} kind={a.kind} minutes={typingItems ? typingItems.minutes : APT_MINUTES} />
       )}
     </div>
   );

@@ -24,6 +24,7 @@ const MENUS: Menu[] = [
     ],
     more: [
       { href: "/start/english-test", label: "Spoken English test" },
+      { href: "/start/typing-test", label: "Typing speed test (free)" },
       { href: "/interview-questions", label: "Interview questions by role" },
       { href: "/pricing", label: "Pricing" },
       { href: "/#how", label: "How it works" },
@@ -42,7 +43,7 @@ const MENUS: Menu[] = [
       { href: "/?for=employers#reports", label: "Reports", sub: "Share with managers", Art: ReportArt },
     ],
     more: [
-      { href: "/?for=employers#tests", label: "Aptitude and English tests" },
+      { href: "/?for=employers#tests", label: "Aptitude, English and typing tests" },
       { href: "/?for=employers#invite", label: "Invite anyone by email" },
       { href: "/?for=employers#fair", label: "How we keep it fair" },
       { href: "/login?next=/employers", label: "Employer sign in" },
@@ -99,7 +100,7 @@ export default function SiteHeader({ who }: { who: Who }) {
     ? [{ href: "/admin", label: "Admin" }]
     : who.isEmployer
       ? [{ href: "/employers", label: "Workspace" }, { href: "/employers/team", label: "Team" }, { href: "/employers/billing", label: "Plan & usage" }]
-      : [{ href: "/dashboard", label: "Dashboard" }, { href: "/cv", label: "CV Studio" }, { href: "/tests", label: "English test" }, { href: "/pricing", label: "Pricing" }];
+      : [{ href: "/dashboard", label: "Dashboard" }, { href: "/cv", label: "CV Studio" }, { href: "/tests", label: "Tests" }, { href: "/pricing", label: "Pricing" }];
 
   return (
     <div ref={ref} className="sticky top-0 z-30 px-3 pt-3 print:hidden">
@@ -151,7 +152,7 @@ export default function SiteHeader({ who }: { who: Who }) {
                     <div className="absolute right-0 mt-2 w-52 overflow-hidden rounded-2xl border border-line bg-surface py-1 text-sm shadow-xl shadow-indigo-950/10">
                       <Link href={home.href} className="block px-4 py-2 hover:bg-raised">{home.label}</Link>
                       {!who.isAdmin && !who.isEmployer && <Link href="/cv" className="block px-4 py-2 hover:bg-raised">CV Studio</Link>}
-                      {!who.isAdmin && !who.isEmployer && <Link href="/tests" className="block px-4 py-2 hover:bg-raised">English test</Link>}
+                      {!who.isAdmin && !who.isEmployer && <Link href="/tests" className="block px-4 py-2 hover:bg-raised">Tests</Link>}
                       {who.isEmployer && <Link href="/employers/billing" className="block px-4 py-2 hover:bg-raised">Plan &amp; usage</Link>}
                       <Link href="/support" className="block px-4 py-2 hover:bg-raised">Help &amp; support</Link>
                       {who.canChangePassword && <Link href="/auth/update-password" className="block px-4 py-2 hover:bg-raised">Change password</Link>}

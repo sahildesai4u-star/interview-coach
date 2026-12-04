@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { applyDuePlanChange, computeOverage, type BillingOrg } from "@/lib/org-billing";
 import { isRecurring } from "@/lib/billing";
 import { closeEndedRoles } from "@/lib/role-retention";
+import { issueUpcomingBills } from "@/lib/org-bills";
 
 export const maxDuration = 60;
 
@@ -11,6 +12,7 @@ export const maxDuration = 60;
 //  2. Mark monthly plans "due" five days before the billing date (one day after for autopay, giving the charge time to land).
 //  3. Close workspaces whose cancellation date has passed.
 //  4. Close job postings whose end date has passed and delete their CVs.
+//  5. Issue autopay bills 10 days before renewal (extra usage added to the autopay charge).
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
   if (secret && request.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ error: "Not allowed." }, { status: 401 });
@@ -43,5 +45,7 @@ export async function GET(request: Request) {
   }
   // 4. Close job postings whose end date has passed and delete their candidates' CVs.
   const postingsClosed = await closeEndedRoles(admin);
-  return NextResponse.json({ ok: true, ...out, postingsClosed });
+  // 5. Autopay: issue the bill (plan + extra usage so far) 10 days before each renewal.
+  const billsIssued = await issueUpcomingBills(admin);
+  return NextResponse.json({ ok: true, ...out, postingsClosed, billsIssued });
 }

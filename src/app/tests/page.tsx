@@ -10,8 +10,9 @@ import { isOn } from "@/lib/switches";
 import { getPrices } from "@/lib/pricing";
 import PayButton from "@/components/pay-button";
 import StartEnglish from "./start-button";
+import StartTyping from "./start-typing";
 
-export const metadata: Metadata = { title: "English test · Proveo" };
+export const metadata: Metadata = { title: "Tests · Proveo" };
 export const dynamic = "force-dynamic";
 
 export default async function TestsPage() {
@@ -20,12 +21,18 @@ export default async function TestsPage() {
   if (await isAdminUser(user.id)) redirect("/admin");
 
   const admin = createAdminClient();
-  const [on, prices, { data: profile }, { data: mine }] = await Promise.all([
+  const [on, prices, { data: profile }, { data: mine }, typingOn, { data: typingRows }] = await Promise.all([
     isOn("english_test"),
     getPrices(),
     admin.from("profiles").select("english_credits").eq("id", user.id).single(),
     admin.from("assessments").select("token, status, score, result, via_credit, created_at, completed_at").eq("user_id", user.id).eq("kind", "english").eq("source", "self").order("created_at", { ascending: false }).limit(20),
+    isOn("typing_test"),
+    admin.from("assessments").select("token, status, result, created_at, completed_at, expires_at").eq("user_id", user.id).eq("kind", "typing").eq("source", "self").order("created_at", { ascending: false }).limit(20),
   ]);
+  type TypingRes = { net_wpm: number; accuracy: number; band: string; minutes: number };
+  const typingDone = (typingRows || []).filter((r) => r.status === "completed" && r.result);
+  const typingOpen = (typingRows || []).find((r) => r.status !== "completed" && new Date(r.expires_at) > new Date());
+  const bestTyping = typingDone.map((r) => r.result as TypingRes).sort((a, b) => b.net_wpm - a.net_wpm)[0];
   const rows = mine || [];
   const open = rows.find((r) => r.status !== "completed");
   const freeUsed = rows.some((r) => !r.via_credit);
@@ -78,6 +85,45 @@ export default async function TestsPage() {
           </>
         )}
         <p className="text-xs text-muted">Use Chrome, Edge or Safari in a quiet place and allow the microphone. Tests an employer sends you are separate and free for you.</p>
+      </section>
+
+      <section className="card space-y-4" id="typing">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">Typing test · free</p>
+            <h2 className="mt-1 font-serif text-2xl font-bold">How fast and accurately do you type?</h2>
+            <p className="mt-1 text-sm text-muted">Type a short workplace passage on your keyboard. You get words per minute and accuracy, the two numbers data entry, back-office and BPO roles ask for.</p>
+          </div>
+          {bestTyping && (
+            <div className="rounded-2xl bg-deep px-5 py-3 text-center">
+              <p className="text-xs text-muted">Your best</p>
+              <p className="font-serif text-3xl font-bold">{bestTyping.net_wpm}<span className="text-sm text-muted"> wpm</span></p>
+              <p className="text-xs text-muted">{bestTyping.accuracy}% accuracy · {bestTyping.band}</p>
+            </div>
+          )}
+        </div>
+        {!typingOn ? (
+          <p className="text-sm text-muted">The typing test is paused for maintenance. Please try again later.</p>
+        ) : typingOpen ? (
+          <Link href={`/test/${typingOpen.token}`} className="btn-primary">Continue your typing test</Link>
+        ) : (
+          <StartTyping />
+        )}
+        <p className="text-xs text-muted">Use a laptop or desktop keyboard. Copy and paste is switched off. Free, up to 10 tests a day.</p>
+        {typingDone.length > 0 && (
+          <ul className="divide-y divide-line border-t border-line text-sm">
+            {typingDone.slice(0, 5).map((r) => {
+              const t = r.result as TypingRes;
+              return (
+                <li key={r.token} className="flex items-center justify-between gap-3 py-2">
+                  <span>{new Date(r.completed_at || r.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} · {t.minutes} min</span>
+                  <span className="font-semibold">{t.net_wpm} wpm <span className="font-normal text-muted">{t.accuracy}% accuracy</span></span>
+                  <Link href={`/test/${r.token}`} className="text-brand">View</Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </section>
 
       {done.length > 0 && (

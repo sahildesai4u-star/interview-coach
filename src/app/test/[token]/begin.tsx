@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function BeginTest({ token, needsConsent, orgName, kind, minutes }: { token: string; needsConsent: boolean; orgName: string | null; kind: "english" | "aptitude"; minutes: number }) {
+export default function BeginTest({ token, needsConsent, orgName, kind, minutes }: { token: string; needsConsent: boolean; orgName: string | null; kind: "english" | "aptitude" | "typing"; minutes: number }) {
   const router = useRouter();
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -35,6 +35,12 @@ export default function BeginTest({ token, needsConsent, orgName, kind, minutes 
             <li>• About 8 minutes. You will read 3 sentences aloud, repeat 3 sentences you hear, and answer 2 short questions by speaking.</li>
             <li>• Use Chrome (or Edge or Safari) on a phone or laptop, in a quiet place, and allow the microphone when asked.</li>
             <li>• Once you submit, the test can&apos;t be redone.</li>
+          </>
+        ) : kind === "typing" ? (
+          <>
+            <li>• {minutes} minute{minutes === 1 ? "" : "s"}. Type the passage shown, exactly as written, as fast and accurately as you can.</li>
+            <li>• Use a laptop or desktop keyboard. Copy and paste is switched off. The timer starts when you press Start and the test submits itself when time ends.</li>
+            <li>• Your score is words per minute (correct words only) and accuracy. Once you submit, the test can&apos;t be redone.</li>
           </>
         ) : (
           <>

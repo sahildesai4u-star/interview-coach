@@ -46,7 +46,7 @@ export async function POST(request: Request) {
   const subId = event.payload?.subscription?.entity?.id;
   if (!subId) return NextResponse.json({ ok: true });
   const admin = createAdminClient();
-  const { data: org } = await admin.from("organizations").select("id, plan, status, autopay_ref").eq("autopay_ref", subId).maybeSingle();
+  const { data: org } = await admin.from("organizations").select("id, plan, status, autopay_ref, period_end").eq("autopay_ref", subId).maybeSingle();
   if (!org) return NextResponse.json({ ok: true }); // not ours (or autopay since removed)
 
   if (event.event === "subscription.charged") {
@@ -63,10 +63,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true });
     }
     await renewOrg(admin, org.id, { coversOverage: false });
+    // The bill issued for this renewal (plan + any extra usage add-on) is now paid.
+    if (org.period_end) await admin.from("org_bills").update({ status: "paid" }).eq("org_id", org.id).eq("period_end", org.period_end).eq("status", "scheduled");
     await logAdminAction(admin, { adminId: null, action: "org_autopay_charged", details: { org_id: org.id, payment_id: pay.id, amount_inr: total } });
   } else if (event.event === "subscription.halted" || event.event === "subscription.cancelled" || event.event === "subscription.completed") {
     // Autopay stopped (card or mandate failed, or cancelled): the employer pays manually from here.
-    await admin.from("organizations").update({ autopay: false, ...(event.event === "subscription.halted" ? { payment_status: "due" } : {}) }).eq("id", org.id);
+    // A charge that never happened collected no add-on either: the billed extra goes back to "owed".
+    await admin.from("organizations").update({ autopay: false, overage_billed_inr: 0, ...(event.event === "subscription.halted" ? { payment_status: "due" } : {}) }).eq("id", org.id);
+    if (org.period_end) await admin.from("org_bills").update({ status: "failed" }).eq("org_id", org.id).eq("period_end", org.period_end).eq("status", "scheduled");
     await logAdminAction(admin, { adminId: null, action: "org_autopay_stopped", details: { org_id: org.id, event: event.event } });
   }
   return NextResponse.json({ ok: true });

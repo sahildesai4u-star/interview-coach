@@ -6,7 +6,7 @@ import { getPrices } from "@/lib/pricing";
 import { startActions } from "@/lib/start-actions";
 import { AuthCardBox } from "@/components/auth-card";
 
-const SLUGS = ["practice", "english-test", "cv-studio", "hiring"];
+const SLUGS = ["practice", "english-test", "typing-test", "cv-studio", "hiring"];
 
 async function load(slug: string) {
   const p = await getPrices();

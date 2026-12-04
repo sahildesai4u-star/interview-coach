@@ -116,7 +116,7 @@ export default async function Dashboard() {
               <a key={t.token} href={`/test/${t.token}`} className="group flex items-center gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 transition hover:shadow-md">
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-400 text-lg">📝</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">{orgName(t.org_id)}: {t.kind === "english" ? "spoken English" : "aptitude"} test</span>
+                  <span className="block font-semibold">{orgName(t.org_id)}: {t.kind === "english" ? "spoken English" : t.kind === "typing" ? "typing" : "aptitude"} test</span>
                   <span className="block text-xs text-muted">Due {new Date(t.expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}</span>
                 </span>
                 <span className="text-sm font-semibold text-brand group-hover:translate-x-0.5">Start →</span>

@@ -50,6 +50,15 @@ export async function deliverOrgPayment(admin: Admin, opts: { orderId: string; p
     return true;
   }
 
+  if (payment.plan === "overage") {
+    // Extra usage paid on its own: counts as billed for this period, so renewal doesn't charge it again.
+    const { error } = await admin.from("organizations").update({ overage_billed_inr: (org.overage_billed_inr || 0) + Number(payment.amount_inr || 0) }).eq("id", org.id);
+    if (error) return hold("couldn't record the extra-usage payment");
+    if (org.period_end) await admin.from("org_bills").update({ status: "scheduled" }).eq("org_id", org.id).eq("period_end", org.period_end).eq("status", "pay_extra");
+    await log("org_payment");
+    return true;
+  }
+
   const target = chargeTarget(org);
   if (payment.plan !== target.plan) return hold(`the order was for ${payment.plan} but the workspace now pays for ${target.plan}`);
 

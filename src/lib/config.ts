@@ -122,6 +122,7 @@ export const FEATURE_SWITCHES = {
   cv_rewrite: { side: "candidate", label: "CV rewrite (₹)", hint: "The paid ATS-friendly CV rewrite in CV Studio." },
   candidate_nudges: { side: "candidate", label: "Reminder emails", hint: "Soft reminder emails to candidates who finished an interview but haven't unlocked the report." },
   english_test: { side: "candidate", label: "Spoken English test", hint: "Candidates can take the spoken English test (one free per account, more are paid)." },
+  typing_test: { side: "candidate", label: "Typing test", hint: "Candidates can take the free typing speed test." },
   // ---- Employer side
   employer_requests: { side: "employer", label: "Employer access requests", hint: "The public Request access form for employers." },
   employer_screening: { side: "employer", label: "Employer CV screening", hint: "Employers can upload and screen CVs." },
@@ -129,6 +130,7 @@ export const FEATURE_SWITCHES = {
   employer_direct_invites: { side: "employer", label: "Invite anyone by email", hint: "Employers can invite a person who has no CV screen straight to an AI interview." },
   employer_aptitude: { side: "employer", label: "Aptitude tests", hint: "Employers can send candidates an aptitude test." },
   employer_english: { side: "employer", label: "Spoken English tests", hint: "Employers can send candidates the spoken English test." },
+  employer_typing: { side: "employer", label: "Typing tests", hint: "Employers can send candidates the typing speed test." },
   employer_team: { side: "employer", label: "Add HR colleagues", hint: "Workspace owners can add and remove HR logins." },
   employer_sharing: { side: "employer", label: "Share links", hint: "Employers can share a candidate report with a colleague by link." },
   employer_online_payments: { side: "employer", label: "Online plan payments and autopay", hint: "Employers can pay their plan and set up autopay from Plan & usage." },

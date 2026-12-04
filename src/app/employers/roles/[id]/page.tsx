@@ -35,7 +35,7 @@ export default async function RolePage({ params, searchParams }: { params: Promi
   if (!roleRow) notFound();
   const role = roleRow as OrgRole;
 
-  const [{ data: orgRow }, { data: screenRows }, { data: reportRows }, { data: inviteRows }, screeningOn, invitesOn, directOn, englishOn, aptitudeOn, { data: testRows }] = await Promise.all([
+  const [{ data: orgRow }, { data: screenRows }, { data: reportRows }, { data: inviteRows }, screeningOn, invitesOn, directOn, englishOn, aptitudeOn, typingOn, { data: testRows }] = await Promise.all([
     supabase.from("organizations").select("*").eq("id", role.org_id).maybeSingle(),
     supabase
       .from("cv_screens")
@@ -50,6 +50,7 @@ export default async function RolePage({ params, searchParams }: { params: Promi
     isOn("employer_direct_invites"),
     isOn("employer_english"),
     isOn("employer_aptitude"),
+    isOn("employer_typing"),
     createAdminClient().from("assessments").select("id, token, kind, cv_screen_id, email, candidate_name, status, score, result, created_at, completed_at, expires_at").eq("org_role_id", id).eq("source", "employer").order("created_at", { ascending: false }),
   ]);
   const org = orgRow as Org | null;
@@ -142,6 +143,7 @@ export default async function RolePage({ params, searchParams }: { params: Promi
           roleId={id}
           englishOn={englishOn && org.status === "active" && postingOpen}
           aptitudeOn={aptitudeOn && org.status === "active" && postingOpen}
+          typingOn={typingOn && org.status === "active" && postingOpen}
           candidates={screens.map((s) => ({ id: s.id, name: s.candidate_name || s.candidate_email || "Candidate", email: s.candidate_email }))}
           tests={testRows || []}
         />

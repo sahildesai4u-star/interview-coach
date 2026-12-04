@@ -213,6 +213,16 @@ async function CandidatesHome() {
             <p className="mt-1 text-sm text-muted">{ATS_FREE_PER_MONTH} free ATS check every month, and an ATS-friendly rewrite for ₹{prices.cvBuild.price}.</p>
           </Link>
         </div>
+        <Link href="/start/typing-test" className="group flex flex-wrap items-center justify-between gap-4 rounded-[28px] border border-line bg-white px-7 py-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+          <span className="flex items-center gap-4">
+            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand/10 text-2xl" aria-hidden="true">⌨️</span>
+            <span>
+              <span className="block font-serif text-xl font-bold">Typing speed test <span className="ml-1 rounded-full bg-emerald-50 px-2 py-0.5 align-middle font-sans text-xs font-bold text-emerald-700">Free</span></span>
+              <span className="block text-sm text-muted">Words per minute and accuracy, the numbers data entry and BPO roles ask for. 1, 3 or 5 minutes.</span>
+            </span>
+          </span>
+          <span className="text-sm font-semibold text-brand group-hover:translate-x-0.5">Take the test →</span>
+        </Link>
       </section>
 
       {/* How it works */}
@@ -361,7 +371,7 @@ async function EmployersHome() {
         <div className="grid gap-4 md:grid-cols-3">
           {[
             { id: "screening", Art: ScreenArt, t: "Screen every CV", d: "Upload 20 or 500. Each gets a match score, a one-line reason and the must-haves it's missing." },
-            { id: "tests", Art: ShieldArt, t: "Aptitude & English tests", d: "Send a test to anyone by email. No account needed. See scores by section." },
+            { id: "tests", Art: ShieldArt, t: "Aptitude, English & typing tests", d: "Send a test to anyone by email: aptitude, spoken English, or typing speed and accuracy. See scores by section." },
             { id: "interviews", Art: CameraArt, t: "AI interviews", d: "18-question bank per role, randomised per candidate, always covering the same skills." },
             { id: "invite", Art: CvArt, t: "Invite anyone directly", d: "Already know the candidate? Add their name, email and CV and send an interview link." },
             { id: "board", Art: BoardArt, t: "A board your team decides on", d: "Move people from screened to shortlisted, add notes and compare finalists side by side." },

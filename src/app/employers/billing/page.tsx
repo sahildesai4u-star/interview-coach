@@ -10,6 +10,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { billingState, fmtDate, isRecurring } from "@/lib/billing";
 import { chargeTarget, nextCharge, startsOnPayment, type BillingOrg } from "@/lib/org-billing";
 import BillingActions from "./billing-actions";
+import { outstandingExtra, BILL_DAYS_BEFORE } from "@/lib/org-bills";
 
 // Behind sign-in by design: commercials are never shown on public pages.
 export default async function BillingPage() {
@@ -19,10 +20,12 @@ export default async function BillingPage() {
   const current = ORG_PLANS[org.plan as OrgPlan] || ORG_PLANS.trial;
   const trial = org.plan === "trial";
   const periodEnd = trialEndsAt(org);
-  const [{ data: bill }, { data: me }] = await Promise.all([
+  const [{ data: bill }, { data: me }, { data: bills }] = await Promise.all([
     createAdminClient().from("org_billing_admin").select("price_override_inr, override_until").eq("org_id", org.id).maybeSingle(),
     supabase.from("org_members").select("role").eq("org_id", org.id).eq("user_id", user.id).maybeSingle(),
+    supabase.from("org_bills").select("id, period_end, plan, plan_inr, plan_gst_inr, extra_inr, extra_gst_inr, total_inr, usage, status, created_at").eq("org_id", org.id).order("period_end", { ascending: false }).limit(6),
   ]);
+  const extraOwed = outstandingExtra(org as unknown as BillingOrg);
   const state = billingState(org, bill?.override_until);
   const recurring = isRecurring(org.plan) && !trial;
   const target = chargeTarget(org as unknown as BillingOrg);
@@ -98,6 +101,13 @@ export default async function BillingPage() {
         {pending && !org.cancel_at && (waitsForPayment
           ? <p className="rounded-xl bg-brand/5 p-3 text-sm"><b>{pending.label}</b> is ready: it starts the moment you pay ₹{charge.total.toLocaleString("en-IN")} below. Until then you stay on {current.label}.</p>
           : <p className="rounded-xl bg-brand/5 p-3 text-sm">Plan change queued: <b>{pending.label}</b> starts on {fmtDate(org.pending_effective)}.</p>)}
+        {recurring && org.autopay && <p className="text-sm text-muted">Autopay: {BILL_DAYS_BEFORE} days before each renewal we send your bill (plan + extra usage so far) by email and show it below. The renewal charge collects both. Usage after the bill date goes on next month&apos;s bill.</p>}
+        {recurring && extraOwed > 0 && (org.autopay || org.payment_status === "paid") && me?.role === "owner" && (
+          <div className="flex flex-wrap items-center gap-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">
+            <span className="flex-1">Extra usage so far this month: <b>₹{extraOwed.toLocaleString("en-IN")}</b>{ORG_GST_PERCENT > 0 ? " + GST" : ""}. {org.autopay ? "It goes on your next bill, or you can pay it now." : "It's added to your next payment, or you can pay it now."}</span>
+            <PayButton body={{ extraOnly: true }} label="Pay extra usage now" orderUrl="/api/employers/billing/pay" verifyUrl="/api/employers/billing/verify" className="btn-ghost !py-1.5 text-xs" />
+          </div>
+        )}
         {payg && <p className="text-sm text-muted">Pay as you go: buy a pack of {ORG_PLANS.payg.interviews} interviews and {ORG_PLANS.payg.screens} CV screens at a time. No renewal.</p>}
         <BillingActions
           isOwner={me?.role === "owner"}
@@ -111,6 +121,25 @@ export default async function BillingPage() {
           autopay={org.autopay}
           canAutopay={recurring && !org.cancel_at && !org.pending_plan}
         />
+        {bills && bills.length > 0 && (
+          <div className="overflow-x-auto">
+            <h3 className="mb-2 text-sm font-semibold">Bills</h3>
+            <table className="w-full text-sm">
+              <thead className="text-left text-xs uppercase text-muted"><tr><th className="py-1.5 pr-3">Charge date</th><th className="pr-3">Plan</th><th className="pr-3">Extra usage</th><th className="pr-3">Total</th><th>Status</th></tr></thead>
+              <tbody>
+                {bills.map((b) => (
+                  <tr key={b.id} className="border-t border-line">
+                    <td className="py-2 pr-3">{fmtDate(b.period_end)}</td>
+                    <td className="pr-3">₹{(b.plan_inr + b.plan_gst_inr).toLocaleString("en-IN")}</td>
+                    <td className="pr-3">{b.extra_inr ? `₹${(b.extra_inr + b.extra_gst_inr).toLocaleString("en-IN")}` : "None"}</td>
+                    <td className="pr-3 font-medium">₹{b.total_inr.toLocaleString("en-IN")}</td>
+                    <td>{b.status === "paid" ? "Paid" : b.status === "failed" ? "Not charged" : b.status === "pay_extra" ? "Pay extra online" : "Will be charged"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
         <p className="text-xs text-muted">{ORG_GST_PERCENT > 0 ? "Prices exclude GST; GST is added at payment. " : ""}Monthly plans are charged in advance. Custom plans are arranged with our team: <Link href="/support" className="text-brand">contact support</Link>.</p>
       </section>
     </div>

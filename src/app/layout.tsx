@@ -79,6 +79,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <nav aria-label="Candidates" className="space-y-2">
               <p className="font-semibold">Candidates</p>
               <Link href="/start/practice" className="block text-muted hover:text-ink">Practise an interview</Link>
+              <Link href="/start/typing-test" className="block text-muted hover:text-ink">Typing test</Link>
               <Link href="/start/cv-studio" className="block text-muted hover:text-ink">CV Studio</Link>
               <Link href="/pricing" className="block text-muted hover:text-ink">Pricing</Link>
               <Link href="/interview-questions" className="block text-muted hover:text-ink">Interview questions</Link>

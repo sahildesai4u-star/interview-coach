@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { scoreEnglish } from "@/lib/assessments/english-score";
 import { APT_MINUTES, scoreAptitude } from "@/lib/assessments/aptitude-bank";
 import type { EnglishItem } from "@/lib/assessments/english-content";
+import { scoreTyping, type TypingItems } from "@/lib/assessments/typing";
 
 export const maxDuration = 60;
 
@@ -24,7 +25,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   // The page submits by itself when its timer ends, so honest candidates are never caught by this.
   const now = Date.now();
   if (a.expires_at && now > new Date(a.expires_at).getTime() + 3600_000) return NextResponse.json({ error: "This test link has expired." }, { status: 410 });
-  const allowedMin = a.kind === "aptitude" ? APT_MINUTES + 5 : 60;
+  const allowedMin = a.kind === "aptitude" ? APT_MINUTES + 5 : a.kind === "typing" ? ((a.items as TypingItems).minutes || 1) + 2 : 60;
   if (a.started_at && now > new Date(a.started_at).getTime() + allowedMin * 60_000) {
     return NextResponse.json({ error: "The time for this test has run out, so it can't be submitted. Contact whoever sent it if you need another attempt." }, { status: 410 });
   }
@@ -39,7 +40,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   try {
     let result;
     let stored: Record<string, unknown>;
-    if (a.kind === "english") {
+    if (a.kind === "typing") {
+      // Time used comes from the server's clock (since the test started), never from the browser.
+      const typed = String((raw as { typed?: unknown }).typed ?? "").slice(0, 8000);
+      const secondsUsed = a.started_at ? (Date.now() - new Date(a.started_at).getTime()) / 1000 : 60;
+      result = scoreTyping(a.items as TypingItems, typed, secondsUsed);
+      stored = { typed };
+    } else if (a.kind === "english") {
       const answers: Record<string, string> = {};
       for (const [k, v] of Object.entries(raw)) answers[k] = String(v ?? "").slice(0, 2500);
       result = await scoreEnglish(a.items as EnglishItem[], answers);
