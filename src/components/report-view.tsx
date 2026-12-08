@@ -53,19 +53,19 @@ export function ReportView({ report, showTranscript = true }: { report: Employer
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">By skill area</p>
+          <p className="text-xs font-semibold text-muted">By skill area</p>
           {report.areas.map((a) => <Bar key={a.name} label={a.name} value={a.score} note={a.comment} />)}
         </div>
         <div className="space-y-4">
           {report.strengths.length > 0 && (
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">Strengths</p>
+              <p className="text-xs font-semibold text-muted">Strengths</p>
               <ul className="mt-1 space-y-1 text-sm">{report.strengths.map((s) => <li key={s}><span className="text-emerald-700">+</span> {s}</li>)}</ul>
             </div>
           )}
           {report.concerns.length > 0 && (
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">Worth probing</p>
+              <p className="text-xs font-semibold text-muted">Worth probing</p>
               <ul className="mt-1 space-y-1 text-sm">{report.concerns.map((s) => <li key={s}><span className="text-amber-700">?</span> {s}</li>)}</ul>
             </div>
           )}

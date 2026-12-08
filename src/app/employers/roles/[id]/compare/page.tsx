@@ -24,7 +24,7 @@ export default async function ComparePage({ params, searchParams }: { params: Pr
   return (
     <div className="space-y-6">
       <Link href={`/employers/roles/${id}`} className="text-sm text-muted hover:text-ink">← {role.title}</Link>
-      <h1 className="font-serif text-3xl font-extrabold sm:text-[2.1rem]">Compare candidates</h1>
+      <h1 className="text-3xl font-bold sm:text-[2.1rem]">Compare candidates</h1>
       <div className="card overflow-x-auto !p-0">
         <table className="w-full min-w-[640px] text-sm">
           <thead>

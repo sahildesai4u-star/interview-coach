@@ -42,7 +42,7 @@ export default async function OrgsPage({ searchParams }: { searchParams: Promise
       <div className="card overflow-x-auto !p-0">
         <table className="w-full min-w-[900px] text-left text-sm">
           <thead>
-            <tr className="border-b border-line text-xs uppercase text-muted">
+            <tr className="border-b border-line text-xs text-muted">
               <th className="px-5 py-3 font-semibold">Workspace</th>
               <th className="px-3 py-3 font-semibold">Plan</th>
               <th className="px-3 py-3 font-semibold">Status</th>

@@ -21,7 +21,7 @@ export default function AdminNav({ groups }: { groups: Group[] }) {
           const on = g.id === current.id;
           const total = g.tabs.reduce((n, t) => n + (t.badge || 0), 0);
           return (
-            <Link key={g.id} href={g.tabs[0].href} role="tab" aria-selected={on} className={`flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition ${on ? "bg-ink text-deep" : "text-muted hover:text-ink"}`}>
+            <Link key={g.id} href={g.tabs[0].href} role="tab" aria-selected={on} className={`flex items-center gap-2 rounded-[10px] px-5 py-2 text-sm font-semibold transition ${on ? "bg-ink text-deep" : "text-muted hover:text-ink"}`}>
               {g.label}
               {total > 0 && <span className={`rounded-full px-1.5 text-xs ${on ? "bg-brand-dark text-white" : "bg-amber-100 text-amber-900"}`}>{total}</span>}
             </Link>

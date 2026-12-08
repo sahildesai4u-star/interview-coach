@@ -24,7 +24,7 @@ export default function EmployerRequestForm() {
 
   if (done) {
     return (
-      <div className="grid place-items-center rounded-3xl bg-deep p-8 text-center">
+      <div className="grid place-items-center rounded-[14px] bg-deep p-8 text-center">
         <div>
           <p className="font-serif text-2xl font-bold">Thank you!</p>
           <p className="mt-2 text-muted">We&apos;ve got your request and will be in touch within one working day.</p>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "@/components/ui";
 import { useRouter } from "next/navigation";
 import { AudioAnalyzer } from "@/lib/client/audio-analyzer";
 import { LiveTranscriber, speak, speechSupported, stopSpeaking } from "@/lib/client/speech";
@@ -324,13 +325,13 @@ export default function VoiceInterview({
           </>
         ) : (
           <>
-            <p className="text-xs font-semibold uppercase tracking-wide text-brand">{q.type.replace("_", " ")}</p>
+            <p className="text-xs font-semibold text-brand">{q.type.replace("_", " ")}</p>
             <h2 className="text-lg font-semibold leading-snug">{q.question}</h2>
 
             {(phase === "asking" || phase === "ready") && (
               <div className="flex flex-wrap gap-3">
-                <button className="btn-primary" onClick={startAnswer}>🎙 Start answering</button>
-                <button className="btn-ghost" onClick={() => ask(index)}>🔊 Repeat question</button>
+                <button className="btn-primary" onClick={startAnswer}><Icon name="mic" className="mr-2 h-4 w-4" />Start answering</button>
+                <button className="btn-ghost" onClick={() => ask(index)}><Icon name="speaker" className="mr-2 h-4 w-4" />Repeat question</button>
               </div>
             )}
 

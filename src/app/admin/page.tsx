@@ -4,13 +4,13 @@ import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { StatusBadge } from "@/components/status-badge";
 
-const TONE: Record<string, string> = { indigo: "from-indigo-50 text-indigo-700", emerald: "from-emerald-50 text-emerald-700", violet: "from-violet-50 text-violet-700", amber: "from-amber-50 text-amber-700", sky: "from-sky-50 text-sky-700", rose: "from-rose-50 text-rose-700" };
+const TONE: Record<string, string> = { indigo: "bg-ink", emerald: "bg-brand", violet: "bg-ink-soft", amber: "bg-accent", sky: "bg-muted", rose: "bg-pen" };
 function Stat({ label, value, sub, tone = "indigo" }: { label: string; value: string | number; sub?: string; tone?: string }) {
-  const [from, text] = TONE[tone].split(" ");
   return (
-    <div className={`rounded-3xl border border-line bg-linear-to-br ${from} to-white p-5 shadow-sm`}>
-      <p className="text-xs font-semibold text-muted">{label}</p>
-      <p className={`mt-2 font-serif text-3xl font-extrabold ${text}`}>{value}</p>
+    <div className="relative overflow-hidden rounded-[14px] border border-line bg-surface p-5 pl-6">
+      <span className={`absolute inset-y-0 left-0 w-1 ${TONE[tone]}`} aria-hidden="true" />
+      <p className="text-sm font-semibold text-muted">{label}</p>
+      <p className="mt-2 text-3xl font-bold" style={{ fontStretch: "118%" }}>{value}</p>
       {sub && <p className="mt-1 text-xs text-muted">{sub}</p>}
     </div>
   );
@@ -69,7 +69,7 @@ export default async function AdminOverview() {
             {days.map((d) => (
               <div key={d.label} className="group relative flex flex-1 flex-col items-center justify-end">
                 <span className="pointer-events-none absolute -top-6 hidden whitespace-nowrap rounded-md bg-ink px-2 py-0.5 text-[10px] text-white group-hover:block">{d.label}: {inr(d.total)}</span>
-                <div className="w-full rounded-t-md bg-linear-to-t from-brand to-[#7c3aed]" style={{ height: `${Math.max(d.total ? 6 : 2, (d.total / peak) * 100)}%`, opacity: d.total ? 1 : 0.25 }} />
+                <div className="w-full rounded-t-md bg-ink" style={{ height: `${Math.max(d.total ? 6 : 2, (d.total / peak) * 100)}%`, opacity: d.total ? 1 : 0.25 }} />
               </div>
             ))}
           </div>
@@ -86,10 +86,10 @@ export default async function AdminOverview() {
       <div className="card">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-serif text-xl font-bold">Tickets needing attention</h2>
-          <Link href="/admin/tickets" className="text-sm text-brand">All tickets →</Link>
+          <Link href="/admin/tickets" className="text-sm text-brand">All tickets</Link>
         </div>
         {!tickets.data?.length ? (
-          <p className="text-sm text-muted">No open tickets. 🎉</p>
+          <p className="text-sm text-muted">No open tickets.</p>
         ) : (
           <div className="divide-y divide-line">
             {tickets.data.map((t) => (

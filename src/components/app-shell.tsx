@@ -132,7 +132,7 @@ function NavList({ who, path, onNavigate }: { who: Who; path: string; onNavigate
     <nav aria-label="App" className="space-y-6">
       {sections(who).map((s, idx) => (
         <div key={idx}>
-          {s.label && <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-[0.12em] text-muted/80">{s.label}</p>}
+          {s.label && <p className="mb-2 px-3 text-sm font-semibold text-muted">{s.label}</p>}
           <ul className="space-y-0.5">
             {s.items.map((i) => {
               const on = isOn(i);
@@ -142,16 +142,16 @@ function NavList({ who, path, onNavigate }: { who: Who; path: string; onNavigate
                     href={i.href}
                     onClick={onNavigate}
                     aria-current={on ? "page" : undefined}
-                    className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                      on ? "bg-white text-ink shadow-sm ring-1 ring-line" : "text-muted hover:bg-white/70 hover:text-ink"
+                    className={`group relative flex items-center gap-3 rounded-[10px] px-3 py-2 text-[0.95rem] font-medium transition-colors ${
+                      on ? "bg-surface text-ink ring-1 ring-line" : "text-ink/70 hover:bg-surface/70 hover:text-ink"
                     }`}
                   >
-                    {on && <span className="absolute -left-3 top-2 bottom-2 w-1 rounded-r-full bg-brand" />}
-                    <span className={`grid h-8 w-8 place-items-center rounded-lg transition ${on ? "bg-brand text-white" : "bg-raised/70 text-muted group-hover:text-brand"}`}>
+                    {on && <span className="absolute -left-3 top-2 bottom-2 w-[3px] rounded-r-full bg-accent" />}
+                    <span className={`grid h-8 w-8 place-items-center rounded-[8px] transition-colors ${on ? "bg-ink text-white" : "text-muted group-hover:text-ink"}`}>
                       <Icon name={i.icon} />
                     </span>
                     <span className="flex-1">{i.label}</span>
-                    {!!i.badge && <span className="rounded-full bg-amber-400 px-1.5 text-[11px] font-bold text-amber-950">{i.badge}</span>}
+                    {!!i.badge && <span className="rounded-md bg-accent px-1.5 text-xs font-bold text-ink">{i.badge}</span>}
                   </Link>
                 </li>
               );
@@ -168,7 +168,7 @@ function AccountCard({ who }: { who: Who }) {
   return (
     <div className="relative">
       {open && (
-        <div className="absolute bottom-full left-0 right-0 mb-2 overflow-hidden rounded-2xl border border-line bg-white py-1 text-sm shadow-xl shadow-indigo-950/10">
+        <div className="absolute bottom-full left-0 right-0 mb-2 overflow-hidden rounded-[12px] border border-line bg-white py-1 text-[0.95rem] shadow-[0_18px_50px_-20px_rgba(20,33,61,0.35)]">
           {who.canChangePassword && <Link href="/auth/update-password" className="block px-4 py-2 hover:bg-raised">Change password</Link>}
           {!who.isAdmin && !who.isEmployer && <Link href="/onboarding" className="block px-4 py-2 hover:bg-raised">Edit profile & CV</Link>}
           <Link href="/" className="block px-4 py-2 hover:bg-raised">Proveo website</Link>
@@ -177,8 +177,8 @@ function AccountCard({ who }: { who: Who }) {
           </form>
         </div>
       )}
-      <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full items-center gap-3 rounded-2xl border border-line bg-white p-2.5 text-left shadow-sm transition hover:border-brand/40">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-linear-to-br from-[#6d5efc] to-brand-dark text-sm font-bold text-white">{who.initial}</span>
+      <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full items-center gap-3 rounded-[12px] border border-line bg-white p-2.5 text-left transition-colors hover:border-ink/40">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-ink text-sm font-bold text-white">{who.initial}</span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold">{who.name || "Your account"}</span>
           <span className="block truncate text-xs text-muted">{who.isAdmin ? "Admin" : who.isEmployer ? "Employer" : who.email}</span>
@@ -201,7 +201,7 @@ export default function AppShell({ who, footer, children }: { who: Who; footer: 
     return (
       <>
         <SiteHeader who={who} />
-        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
+        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-5 py-8">{children}</main>
         {footer}
       </>
     );
@@ -210,7 +210,7 @@ export default function AppShell({ who, footer, children }: { who: Who; footer: 
   if (isFocus) {
     return (
       <>
-        <header className="sticky top-0 z-30 border-b border-line bg-white/80 backdrop-blur-xl print:hidden">
+        <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur print:hidden">
           <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
             <Link href={who.isEmployer ? "/employers" : "/dashboard"} aria-label="Back to home"><Logo mark="h-7 w-7" text="text-lg" /></Link>
             <Link href={who.isEmployer ? "/employers" : "/dashboard"} className="text-sm font-medium text-muted hover:text-ink">Exit to dashboard</Link>
@@ -223,21 +223,21 @@ export default function AppShell({ who, footer, children }: { who: Who; footer: 
 
   return (
     <div className="flex min-h-screen flex-1">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-line bg-[#f0f2fb]/90 px-4 pb-4 pt-5 backdrop-blur-xl lg:flex print:hidden">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-line bg-deep/70 px-4 pb-4 pt-5 lg:flex print:hidden">
         <Link href="/" className="mb-7 px-2" aria-label="Proveo home"><Logo /></Link>
         <div className="-mx-1 flex-1 overflow-y-auto px-1 pl-3"><NavList who={who} path={path} /></div>
         {!who.isAdmin && !who.isEmployer && (
-          <Link href="/tests" className="mb-3 block overflow-hidden rounded-2xl bg-linear-to-br from-[#1e1b4b] via-[#312e81] to-brand-dark p-4 text-white shadow-lg shadow-indigo-900/20">
-            <p className="text-xs font-semibold text-emerald-300">Free once</p>
-            <p className="mt-1 text-sm font-bold leading-snug">Know your spoken English band in 8 minutes</p>
-            <p className="mt-2 text-xs text-white/70">Take the test →</p>
+          <Link href="/tests" className="mb-3 block overflow-hidden rounded-[12px] bg-ink p-4 text-white">
+            <p className="hand -rotate-1 text-accent">first one is free</p>
+            <p className="mt-1 font-semibold leading-snug">Know your spoken English band in 8 minutes</p>
+            <p className="mt-2 text-sm text-white/70 underline decoration-accent underline-offset-4">Take the test</p>
           </Link>
         )}
         <AccountCard who={who} />
       </aside>
 
       {/* Mobile top bar */}
-      <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-white/85 px-4 backdrop-blur-xl lg:hidden print:hidden">
+      <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-paper/95 px-4 backdrop-blur lg:hidden print:hidden">
         <Link href="/" aria-label="Proveo home"><Logo mark="h-7 w-7" text="text-lg" /></Link>
         <button onClick={() => setDrawer(true)} aria-label="Open menu" className="grid h-10 w-10 place-items-center rounded-xl hover:bg-raised">
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
@@ -246,7 +246,7 @@ export default function AppShell({ who, footer, children }: { who: Who; footer: 
       {drawer && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true">
           <button aria-label="Close menu" className="absolute inset-0 bg-ink/30 backdrop-blur-sm" onClick={() => setDrawer(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-[280px] flex-col bg-[#f0f2fb] px-4 pb-4 pt-5 shadow-2xl">
+          <div className="absolute inset-y-0 left-0 flex w-[280px] flex-col bg-paper px-4 pb-4 pt-5 shadow-2xl">
             <div className="mb-6 flex items-center justify-between px-2"><LogoMark className="h-8 w-8" /><button onClick={() => setDrawer(false)} className="text-sm text-muted">Close</button></div>
             <div className="flex-1 overflow-y-auto pl-3"><NavList who={who} path={path} onNavigate={() => setDrawer(false)} /></div>
             <AccountCard who={who} />

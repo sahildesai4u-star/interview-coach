@@ -11,8 +11,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">Admin console</p>
-          <h1 className="font-serif text-3xl font-extrabold">Proveo control centre</h1>
+          <p className="text-sm font-semibold text-muted">Admin console</p>
+          <h1 className="text-3xl font-bold">Proveo control centre</h1>
           <p className="text-sm text-muted">{level === "super" ? "Super admin: full access" : "Support admin: plans, team and switches are read-only"}</p>
         </div>
       </div>

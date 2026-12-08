@@ -82,7 +82,7 @@ export default async function RolePage({ params, searchParams }: { params: Promi
       <div>
         <Link href="/employers" className="text-sm text-muted hover:text-ink">← All roles</Link>
         <div className="mt-1 flex flex-wrap items-center gap-3">
-          <h1 className="font-serif text-3xl font-extrabold sm:text-[2.1rem]">{role.title}</h1>
+          <h1 className="text-3xl font-bold sm:text-[2.1rem]">{role.title}</h1>
           <span className={`chip ${role.questions_locked ? "!bg-emerald-50 !text-emerald-700" : "!bg-amber-50 !text-amber-700"}`}>
             {role.questions_locked ? "Question bank locked" : "Question bank not locked"}
           </span>
@@ -104,7 +104,7 @@ export default async function RolePage({ params, searchParams }: { params: Promi
               <p className="text-xs text-muted">{l}</p>
               <p className="mt-1 font-serif text-3xl font-bold">{v}</p>
               <div className="mt-2 h-1 rounded-full bg-line">
-                <div className="h-full rounded-full bg-linear-to-r from-brand to-[#7c3aed]" style={{ width: `${counts.screened ? Math.round((v / counts.screened) * 100) : 0}%`, opacity: 1 - i * 0.15 }} />
+                <div className="h-full rounded-full bg-brand" style={{ width: `${counts.screened ? Math.round((v / counts.screened) * 100) : 0}%`, opacity: 1 - i * 0.15 }} />
               </div>
             </div>
           ))}

@@ -48,7 +48,7 @@ export default function RequestCard({ r, isSuper }: { r: Req; isSuper: boolean }
           <p className="mt-1 text-xs text-muted">{[r.team_size && `${r.team_size} staff`, r.hiring_volume && `hires ${r.hiring_volume.toLowerCase()}`].filter(Boolean).join(" · ")} · {new Date(r.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</p>
         </div>
         {r.org_id ? (
-          <Link href={`/admin/employers/orgs/${r.org_id}`} className="chip !bg-emerald-50 !text-emerald-700">Approved · open workspace →</Link>
+          <Link href={`/admin/employers/orgs/${r.org_id}`} className="chip !bg-emerald-50 !text-emerald-700">Approved · open workspace</Link>
         ) : (
           <div className="flex flex-wrap gap-1">
             {STAGES.map((s) => (

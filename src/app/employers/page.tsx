@@ -2,7 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getMyOrg, inactiveOrgMessage } from "@/lib/employers";
 import { ORG_PLANS, type OrgPlan } from "@/lib/config";
-import { BoardArt } from "@/components/art";
 import { trialEndsAt } from "@/lib/orgs";
 import { Meter, PageHeader, StatTile, SectionTitle } from "@/components/ui";
 
@@ -62,29 +61,29 @@ export default async function EmployersHome() {
           <StatTile label="Shortlisted" value={String(totals.shortlisted)} tone="emerald" />
         </div>
         <div className="card space-y-4">
-          <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">This period&apos;s usage</p>
+          <p className="text-xs font-bold text-muted">This period&apos;s usage</p>
           <Meter label="CV screens" used={org.used_screens} included={org.included_screens} note={!trial && org.used_screens > org.included_screens ? `${org.used_screens - org.included_screens} over plan (billed as overage)` : undefined} />
           <Meter label="AI interviews" used={org.used_interviews} included={org.included_interviews} note={!trial && org.used_interviews > org.included_interviews ? `${org.used_interviews - org.included_interviews} over plan (billed as overage)` : undefined} />
         </div>
       </section>
 
       {org.status === "active" && (roles || []).length === 0 && (
-        <div className="grid items-center gap-6 overflow-hidden rounded-[28px] bg-linear-to-br from-[#1e1b4b] via-[#312e81] to-brand-dark p-8 text-white shadow-xl shadow-indigo-900/20 sm:grid-cols-[1fr_240px]">
+        <div className="grid items-center gap-6 overflow-hidden rounded-[14px] bg-ink p-8 text-white sm:grid-cols-[1fr_240px]">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-300">Get started</p>
-            <h2 className="mt-2 font-serif text-2xl font-bold">Create your first job opening</h2>
+            <p className="hand -rotate-1 text-xl text-accent">start here</p>
+            <h2 className="mt-1 text-2xl font-bold">Create your first job opening</h2>
             <p className="mt-2 text-sm text-white/75">Paste a job description. We draft an 18-question interview bank, then you upload CVs and invite your shortlist.</p>
-            <Link href="/employers/roles/new" className="mt-5 inline-flex rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-brand-dark">New job opening →</Link>
+            <Link href="/employers/roles/new" className="mt-5 inline-flex rounded-[10px] bg-accent px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-white">New job opening</Link>
           </div>
-          <div className="aspect-[3/2] rounded-2xl bg-white/10 p-2"><BoardArt /></div>
+          <ol className="space-y-2 text-sm text-white/80">{["Paste the job description", "Upload CVs and get a ranked list", "Invite the best to an AI interview"].map((x, n) => <li key={x} className="flex gap-3"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-white/10 text-xs font-bold text-accent">{n + 1}</span>{x}</li>)}</ol>
         </div>
       )}
 
       {(roles || []).length > 0 && (
         <section className="space-y-4">
           <SectionTitle title="Job openings" sub="Click a role to screen CVs, send tests and review interviews." />
-          <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-sm">
-            <div className="hidden grid-cols-[1.6fr_repeat(4,1fr)_90px] gap-4 border-b border-line bg-deep/60 px-6 py-3 text-xs font-bold uppercase tracking-wider text-muted md:grid">
+          <div className="overflow-hidden rounded-[14px] border border-line bg-surface">
+            <div className="hidden grid-cols-[1.6fr_repeat(4,1fr)_90px] gap-4 border-b border-line bg-deep/60 px-6 py-3 text-xs font-bold text-muted md:grid">
               <span>Role</span><span>Screened</span><span>Invited</span><span>Interviewed</span><span>Shortlisted</span><span className="text-right">Top</span>
             </div>
             <ul className="divide-y divide-line">
@@ -95,9 +94,9 @@ export default async function EmployersHome() {
                   <li key={r.id}>
                     <Link href={`/employers/roles/${r.id}`} className="group grid gap-3 px-6 py-5 transition hover:bg-raised/50 md:grid-cols-[1.6fr_repeat(4,1fr)_90px] md:items-center md:gap-4">
                       <span>
-                        <span className="block font-serif text-lg font-bold group-hover:text-brand">{r.title}</span>
+                        <span className="block text-lg font-bold group-hover:underline group-hover:decoration-accent group-hover:decoration-[3px] group-hover:underline-offset-4">{r.title}</span>
                         <span className="mt-1 flex flex-wrap gap-1.5">
-                          <span className="chip">{r.interview_mode === "video" ? "🎥 Video" : "🎙️ Audio"}</span>
+                          <span className="chip">{r.interview_mode === "video" ? "Video" : "Audio"} interview</span>
                           <span className={`chip ${r.questions_locked ? "!bg-emerald-50 !text-emerald-800" : "!bg-amber-50 !text-amber-900"}`}>{r.questions_locked ? "Ready" : "Questions not locked"}</span>
                           <span className="chip">{r.cvs_deleted_at || r.closed_at || new Date(r.ends_at).getTime() <= Date.now() ? "Ended" : `Ends ${new Date(r.ends_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`}</span>
                         </span>
@@ -106,7 +105,7 @@ export default async function EmployersHome() {
                         <span key={l} className="flex items-center gap-2 md:block">
                           <span className="text-xs text-muted md:hidden">{l}</span>
                           <span className="font-serif text-xl font-bold">{v}</span>
-                          <span className="mt-1 hidden h-1.5 overflow-hidden rounded-full bg-raised md:block"><span className="block h-full rounded-full bg-linear-to-r from-brand to-[#7c3aed]" style={{ width: `${f.screened ? Math.max(v ? 6 : 0, Math.round((v / f.screened) * 100)) : 0}%` }} /></span>
+                          <span className="mt-1 hidden h-1.5 overflow-hidden rounded-full bg-raised md:block"><span className="block h-full rounded-full bg-brand" style={{ width: `${f.screened ? Math.max(v ? 6 : 0, Math.round((v / f.screened) * 100)) : 0}%` }} /></span>
                         </span>
                       ))}
                       <span className="md:text-right">{f.best !== null ? <span className="rounded-full bg-emerald-100 px-3 py-1 text-sm font-bold text-emerald-800">{f.best}</span> : <span className="text-sm text-muted">–</span>}</span>

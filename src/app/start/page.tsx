@@ -6,10 +6,10 @@ import { getUser } from "@/lib/supabase/server";
 export const metadata: Metadata = { title: "Get started · Proveo" };
 
 const CANDIDATE = [
-  { href: "/start/practice", icon: "🎤", t: "Practise an interview", d: "AI mock interview for your role, score free" },
-  { href: "/start/english-test", icon: "🗣️", t: "Test my spoken English", d: "8 minutes, first test free" },
-  { href: "/start/typing-test", icon: "⌨️", t: "Test my typing speed", d: "Free, words per minute and accuracy" },
-  { href: "/start/cv-studio", icon: "📄", t: "Check my CV", d: "Free ATS check every month" },
+  { href: "/start/practice", t: "Practise an interview", d: "An AI mock interview for your role. Your score is free." },
+  { href: "/start/english-test", t: "Test my spoken English", d: "8 minutes. Your first test is free." },
+  { href: "/start/typing-test", t: "Test my typing speed", d: "Free. Words per minute and accuracy." },
+  { href: "/start/cv-studio", t: "Check my CV", d: "A free ATS check every month." },
 ];
 
 export default async function GetStarted() {
@@ -19,34 +19,34 @@ export default async function GetStarted() {
     redirect((count || 0) > 0 ? "/employers" : "/dashboard");
   }
   return (
-    <div className="mx-auto max-w-4xl space-y-10 pb-6 pt-4">
-      <div className="text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">Get started</p>
-        <h1 className="mt-3 font-serif text-4xl font-extrabold sm:text-5xl">What brings you to Proveo?</h1>
-        <p className="mt-3 text-muted">Pick one and we&apos;ll show you how it works before you sign up.</p>
-      </div>
-      <div className="grid gap-5 md:grid-cols-2">
-        <div className="rounded-[28px] border border-line bg-white p-7 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">I&apos;m job hunting</p>
-          <h2 className="mt-2 font-serif text-2xl font-bold">Get interview-ready</h2>
-          <div className="mt-5 space-y-2">
+    <div className="mx-auto max-w-5xl pb-6 pt-6">
+      <h1 className="text-[2.6rem] sm:text-[3.6rem]">What brings you to Proveo?</h1>
+      <p className="mt-4 max-w-[52ch] text-[1.1rem] text-muted">Pick one. We&apos;ll show you how it works before you sign up.</p>
+      <div className="mt-12 grid gap-10 md:grid-cols-[1.25fr_1fr]">
+        <section aria-labelledby="seek">
+          <h2 id="seek" className="text-2xl font-bold">I&apos;m looking for a job</h2>
+          <ul className="mt-5 border-t-2 border-ink">
             {CANDIDATE.map((c) => (
-              <Link key={c.href} href={c.href} className="group flex items-center gap-4 rounded-2xl border border-line p-4 transition hover:border-brand/40 hover:bg-raised/50">
-                <span className="text-2xl">{c.icon}</span>
-                <span className="flex-1"><span className="block font-semibold">{c.t}</span><span className="block text-sm text-muted">{c.d}</span></span>
-                <span className="text-brand transition group-hover:translate-x-0.5">→</span>
-              </Link>
+              <li key={c.href} className="border-b border-ink/15">
+                <Link href={c.href} className="group flex items-baseline justify-between gap-6 py-5">
+                  <span>
+                    <span className="text-xl font-semibold"><span className="group-hover:hl">{c.t}</span></span>
+                    <span className="mt-1 block text-muted">{c.d}</span>
+                  </span>
+                  <svg viewBox="0 0 20 20" className="h-5 w-5 shrink-0 translate-y-1 transition-transform group-hover:translate-x-1" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 10h11m-4-4 4 4-4 4" /></svg>
+                </Link>
+              </li>
             ))}
-          </div>
-        </div>
-        <Link href="/start/hiring" className="group flex flex-col rounded-[28px] bg-linear-to-br from-[#1e1b4b] via-[#312e81] to-brand-dark p-7 text-white shadow-xl shadow-indigo-900/20 transition hover:brightness-110">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-300">I&apos;m hiring</p>
-          <h2 className="mt-2 font-serif text-2xl font-bold">Screen and interview candidates</h2>
-          <p className="mt-3 flex-1 text-white/75">Rank CVs against your job description, send aptitude and spoken English tests by email, and run consistent AI interviews. Free 14-day trial, no card.</p>
-          <span className="mt-6 inline-flex w-fit rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-brand-dark">See how it works →</span>
-        </Link>
+          </ul>
+        </section>
+        <section aria-labelledby="hire" className="flex flex-col rounded-[14px] bg-ink p-7 text-white">
+          <h2 id="hire" className="text-2xl font-bold">I&apos;m hiring</h2>
+          <p className="mt-3 flex-1 text-white/75">Rank CVs against your job description, send aptitude, spoken English and typing tests by email, and run consistent AI interviews.</p>
+          <p className="hand mt-6 -rotate-1 text-lg text-accent">14 days free, no card</p>
+          <Link href="/start/hiring" className="mt-3 inline-flex w-fit items-center rounded-[10px] bg-accent px-5 py-3 font-semibold text-ink transition-colors hover:bg-white">See how it works for employers</Link>
+        </section>
       </div>
-      <p className="text-center text-sm text-muted">Already have an account? <Link href="/login" className="font-semibold text-brand">Sign in</Link></p>
+      <p className="mt-12 text-muted">Already have an account? <Link href="/login" className="font-semibold text-ink underline decoration-accent decoration-[3px] underline-offset-4">Sign in</Link></p>
     </div>
   );
 }

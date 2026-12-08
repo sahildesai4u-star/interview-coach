@@ -62,7 +62,7 @@ export default async function EmployersOverview() {
         <section className="card">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-semibold">Latest access requests</h2>
-            <Link href="/admin/employers/requests" className="text-sm text-brand">All requests →</Link>
+            <Link href="/admin/employers/requests" className="text-sm text-brand">All requests</Link>
           </div>
           {!recent?.length ? <p className="text-sm text-muted">No requests yet.</p> : (
             <ul className="divide-y divide-line">

@@ -60,9 +60,9 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[["Visits", visits, `${pv.length} page views`], ["Sign-ups", totalSignups, `${pct(totalSignups, visits)} of visits`], ["Paying customers", payers.size, `₹${[...payers.values()].reduce((a, b) => a + b, 0).toLocaleString("en-IN")}`], ["On mobile", pct(mobile, visits), `${mobile} visits`]].map(([l, v, s]) => (
-          <div key={String(l)} className="rounded-3xl border border-line bg-white p-5 shadow-sm">
+          <div key={String(l)} className="rounded-[14px] border border-line bg-white p-5 shadow-sm">
             <p className="text-xs font-semibold text-muted">{l}</p>
-            <p className="mt-2 font-serif text-3xl font-extrabold">{v}</p>
+            <p className="mt-2 text-3xl font-bold">{v}</p>
             <p className="mt-1 text-xs text-muted">{s}</p>
           </div>
         ))}
@@ -72,15 +72,15 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
         <h3 className="font-serif text-lg font-bold">Visits per day</h3>
         <div className="mt-5 flex h-32 items-end gap-1">
           {daily.map((x) => (
-            <div key={x.d} title={`${x.d}: ${x.n}`} className="flex-1 rounded-t bg-linear-to-t from-brand to-[#7c3aed]" style={{ height: `${Math.max(x.n ? 5 : 2, (x.n / peak) * 100)}%`, opacity: x.n ? 1 : 0.25 }} />
+            <div key={x.d} title={`${x.d}: ${x.n}`} className="flex-1 rounded-t bg-ink" style={{ height: `${Math.max(x.n ? 5 : 2, (x.n / peak) * 100)}%`, opacity: x.n ? 1 : 0.25 }} />
           ))}
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-3xl border border-line bg-white shadow-sm">
+      <div className="overflow-x-auto rounded-[14px] border border-line bg-white shadow-sm">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead>
-            <tr className="border-b border-line bg-deep/60 text-xs uppercase tracking-wider text-muted">
+            <tr className="border-b border-line bg-deep/60 text-xs text-muted">
               <th className="px-5 py-3">Source</th><th className="px-3 py-3">Visits</th><th className="px-3 py-3">Page views</th><th className="px-3 py-3">Sign-ups</th><th className="px-3 py-3">Sign-up rate</th><th className="px-3 py-3">Paying</th><th className="px-5 py-3">Revenue</th>
             </tr>
           </thead>

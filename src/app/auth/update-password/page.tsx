@@ -29,7 +29,7 @@ export default function UpdatePassword() {
   return (
     <div className="mx-auto max-w-sm">
       <form onSubmit={submit} className="card space-y-4">
-        <h1 className="font-serif text-3xl font-extrabold">Set a new password</h1>
+        <h1 className="text-3xl font-bold">Set a new password</h1>
         {done ? (
           <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">Password updated. Taking you to your dashboard…</p>
         ) : (

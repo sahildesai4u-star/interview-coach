@@ -249,7 +249,7 @@ export default function Screening({
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead>
-                <tr className="border-b border-line text-xs uppercase text-muted">
+                <tr className="border-b border-line text-xs text-muted">
                   <th className="py-2 pr-3 font-semibold">#</th>
                   <th className="py-2 pr-3 font-semibold">Candidate</th>
                   <th className="py-2 pr-3 font-semibold">Match</th>

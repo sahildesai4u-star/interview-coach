@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Tick } from "@/components/ui";
 import type { Metadata } from "next";
 import { ANNUAL_MONTHS_CHARGED, APP_NAME, ATS_FREE_PER_MONTH, FIRST_REPORT_PRICE, MODES, ORG_PLANS, PACKS, TEST_PACK, VERIFIED_PRICE, WEEK_PASS, type InterviewMode, type OrgPlan, type PackId } from "@/lib/config";
 import { getPrices } from "@/lib/pricing";
@@ -9,29 +10,31 @@ export const metadata: Metadata = { title: `Pricing · ${APP_NAME}`, description
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 function Tabs({ employers }: { employers: boolean }) {
-  const tab = (on: boolean) => `rounded-full px-5 py-2 text-sm font-semibold transition ${on ? "bg-ink text-white shadow-md" : "text-muted hover:text-ink"}`;
+  const tab = (on: boolean) => `px-1 pb-1 text-[0.95rem] font-semibold transition-colors border-b-[3px] ${on ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink"}`;
   return (
-    <div className="mx-auto flex w-fit gap-1 rounded-full border border-line bg-white/80 p-1 shadow-sm">
-      <Link href="/pricing" className={tab(!employers)}>For candidates</Link>
-      <Link href="/pricing?for=employers" className={tab(employers)}>For employers</Link>
-    </div>
+    <nav className="flex gap-6" aria-label="Prices for">
+      <Link href="/pricing" aria-current={!employers ? "page" : undefined} className={tab(!employers)}>For job seekers</Link>
+      <Link href="/pricing?for=employers" aria-current={employers ? "page" : undefined} className={tab(employers)}>For employers</Link>
+    </nav>
   );
 }
+
+
+const BIG = { fontStretch: "118%" } as const;
 
 export default async function Pricing({ searchParams }: { searchParams: Promise<{ for?: string; billing?: string }> }) {
   const sp = await searchParams;
   const employers = sp.for === "employers";
   return (
-    <div className="space-y-14 pb-6">
-      <div className="text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">Pricing</p>
-        <h1 className="mx-auto mt-3 max-w-3xl font-serif text-4xl font-extrabold leading-tight sm:text-6xl">{employers ? "Pay for hiring, not for seats." : "See your score free. Pay for the full picture."}</h1>
-        <p className="mx-auto mt-4 max-w-xl text-muted">{employers ? "Start free, then pick the plan that matches how many people you hire." : "Prices in Indian rupees, no subscription and nothing renews automatically."}</p>
-        <div className="mt-8"><Tabs employers={employers} /></div>
+    <div className="space-y-16 pb-6 pt-2">
+      <div>
+        <Tabs employers={employers} />
+        <h1 className="mt-10 max-w-[18ch] text-[2.6rem] sm:text-[4rem]">{employers ? "Pay for hiring, not for seats." : "See your score free. Pay for the full picture."}</h1>
+        <p className="mt-5 max-w-[56ch] text-[1.1rem] text-muted">{employers ? "Start free, then pick the plan that matches how many people you hire." : "Prices in Indian rupees. No subscription, and nothing renews automatically."}</p>
       </div>
       {employers ? <EmployerPricing annual={sp.billing === "annual"} /> : <CandidatePricing />}
-      <p className="text-center text-xs text-muted">
-        UPI, cards, net banking and wallets via Razorpay. See our <Link href="/refund" className="underline">refund policy</Link> and <Link href="/terms" className="underline">terms</Link>.
+      <p className="text-sm text-muted">
+        Pay by UPI, card, net banking or wallet through Razorpay. See our <Link href="/refund" className="underline underline-offset-4">refund policy</Link> and <Link href="/terms" className="underline underline-offset-4">terms</Link>.
       </p>
     </div>
   );
@@ -41,76 +44,72 @@ async function CandidatePricing() {
   const prices = await getPrices();
   return (
     <>
-      <section className="grid gap-5 md:grid-cols-3">
-        {(Object.keys(MODES) as InterviewMode[]).map((key) => {
+      <section aria-label="Interview reports" className="grid overflow-hidden rounded-[14px] border border-ink/15 bg-surface md:grid-cols-3">
+        {(Object.keys(MODES) as InterviewMode[]).map((key, i) => {
           const m = MODES[key];
-          const hot = key === "video";
           return (
-            <div key={key} className={`relative flex flex-col rounded-[28px] p-7 ${hot ? "bg-ink text-white shadow-2xl shadow-indigo-900/30" : "border border-line bg-white shadow-sm"}`}>
-              {hot && <span className="absolute -top-3 right-6 rounded-full bg-emerald-400 px-3 py-1 text-[11px] font-bold text-emerald-950">Most realistic</span>}
-              <h3 className="font-semibold">{m.label}</h3>
-              <p className="mt-3 font-serif text-5xl font-extrabold"><Price price={prices.modes[key].price} full={m.priceInr} /></p>
-              <p className={`mt-1 text-xs ${hot ? "text-white/60" : "text-muted"}`}>{key === "text" ? "always free" : "per full report · overall score always free"}</p>
-              <p className={`mt-3 text-sm ${hot ? "text-white/75" : "text-muted"}`}>{m.blurb}</p>
-              <ul className="mt-5 flex-1 space-y-2 text-sm">{m.features.map((f) => <li key={f} className="flex gap-2"><span className={hot ? "text-emerald-300" : "text-emerald-600"}>✓</span>{f}</li>)}</ul>
-              <Link href="/start/practice" className={`mt-7 inline-flex justify-center rounded-full px-5 py-3 text-sm font-semibold transition ${hot ? "bg-white text-ink" : "bg-raised hover:bg-brand hover:text-white"}`}>{key === "text" ? "Start free" : "Try it"}</Link>
+            <div key={key} className={`flex flex-col p-7 ${i ? "border-t border-line md:border-l md:border-t-0" : ""}`}>
+              <h2 className="text-xl font-bold">{m.label}</h2>
+              <p className="mt-4 text-5xl font-bold" style={BIG}><Price price={prices.modes[key].price} full={m.priceInr} /></p>
+              <p className="mt-1 text-sm text-muted">{key === "text" ? "Always free" : "Per full report. Your overall score is always free."}</p>
+              <p className="mt-4 text-ink/85">{m.blurb}</p>
+              <ul className="mt-5 flex-1 space-y-2 text-[0.95rem]">{m.features.map((f) => <li key={f} className="flex gap-2.5"><Tick />{f}</li>)}</ul>
+              <Link href="/start/practice" className={`${key === "video" ? "btn-primary" : "btn-ghost"} mt-7`}>{key === "text" ? "Start free" : `Try ${key === "audio" ? "an" : "a"} ${m.label.toLowerCase()}`}</Link>
             </div>
           );
         })}
       </section>
 
-      <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-5 text-center text-sm">
-        <b>First report offer:</b> your first paid report is just <b>{inr(FIRST_REPORT_PRICE)}</b>, audio or video. Once per account.
-      </div>
+      <p className="-mt-8 text-[1.05rem]">
+        <span className="hand mr-2 inline-block -rotate-1 text-xl text-brand">first one&apos;s cheaper:</span>
+        your first paid report is just <b className="hl">{inr(FIRST_REPORT_PRICE)}</b>, voice or video, once per account.
+      </p>
 
-      <section id="pass" className="scroll-mt-28 grid items-center gap-8 overflow-hidden rounded-[36px] bg-linear-to-br from-[#1e1b4b] via-[#312e81] to-brand-dark p-8 text-white shadow-2xl shadow-indigo-900/30 sm:p-12 lg:grid-cols-[1.2fr_1fr]">
+      <section id="pass" className="scroll-mt-24 grid items-center gap-10 rounded-[14px] bg-ink p-8 text-white sm:p-12 lg:grid-cols-[1.3fr_1fr]">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-300">Interview coming up?</p>
-          <h2 className="mt-3 font-serif text-3xl font-extrabold sm:text-4xl">Interview Week Pass</h2>
-          <p className="mt-3 text-white/75">Everything you need for the week before a real interview: practise every day, fix your CV and check your English.</p>
+          <p className="hand -rotate-1 text-xl text-accent">interview coming up?</p>
+          <h2 className="mt-2 text-[2rem] font-bold leading-tight sm:text-[2.6rem]">Interview Week Pass</h2>
+          <p className="mt-3 max-w-[52ch] text-white/75">Everything for the week before a real interview: practise every day, fix your CV and check your English.</p>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-            {[`${WEEK_PASS.reports} audio or video reports`, `${WEEK_PASS.cvRewrites} ATS-friendly CV rewrite`, `${WEEK_PASS.englishTests} spoken English retest`, `Valid for ${WEEK_PASS.days} days`].map((x) => (
-              <li key={x} className="flex gap-2 text-sm"><span className="text-emerald-300">✓</span>{x}</li>
+            {[`${WEEK_PASS.reports} voice or video reports`, `${WEEK_PASS.cvRewrites} ATS-friendly CV rewrite`, `${WEEK_PASS.englishTests} spoken English retest`, `Valid for ${WEEK_PASS.days} days`].map((x) => (
+              <li key={x} className="flex gap-2.5"><Tick light />{x}</li>
             ))}
           </ul>
         </div>
-        <div className="rounded-3xl bg-white p-7 text-ink">
-          <p className="text-sm text-muted">One payment</p>
-          <p className="font-serif text-5xl font-extrabold">{inr(WEEK_PASS.priceInr)}</p>
-          <p className="mt-1 text-sm text-muted">Worth {inr(MODES.audio.priceInr * WEEK_PASS.reports + prices.cvBuild.full + prices.englishTest.full)}+ if bought separately</p>
+        <div className="rounded-[10px] bg-surface p-7 text-ink">
+          <p className="text-muted">One payment</p>
+          <p className="text-6xl font-bold" style={BIG}>{inr(WEEK_PASS.priceInr)}</p>
+          <p className="mt-2 text-sm text-muted">Worth {inr(MODES.audio.priceInr * WEEK_PASS.reports + prices.cvBuild.full + prices.englishTest.full)} or more if bought separately</p>
           <Link href="/start/practice" className="btn-primary mt-6 w-full !py-3">Get the Week Pass</Link>
-          <p className="mt-3 text-center text-xs text-muted">Buy it from your dashboard after signing in</p>
+          <p className="mt-3 text-center text-sm text-muted">You buy it from your dashboard after signing in.</p>
         </div>
       </section>
 
-      <section className="grid gap-5 md:grid-cols-3">
-        <div className="card">
-          <p className="text-xs font-bold uppercase tracking-wider text-brand">Spoken English test</p>
-          <p className="mt-3 font-serif text-3xl font-extrabold">Free</p>
-          <p className="text-sm text-muted">first test, then <Price price={prices.englishTest.price} full={prices.englishTest.full} /> per retest</p>
-          <p className="mt-3 text-sm">Read, repeat and speak. Get a score out of 100, your band and what to fix. Tests an employer sends you are always free.</p>
-        </div>
-        <div className="card">
-          <p className="text-xs font-bold uppercase tracking-wider text-brand">CV Studio</p>
-          <p className="mt-3 font-serif text-3xl font-extrabold"><Price price={prices.cvBuild.price} full={prices.cvBuild.full} /></p>
-          <p className="text-sm text-muted">per ATS-friendly rewrite</p>
-          <p className="mt-3 text-sm">{ATS_FREE_PER_MONTH} free ATS check every month, then <Price price={prices.atsCheck.price} full={prices.atsCheck.full} /> each. See your new score and a preview before you pay.</p>
-        </div>
-        <div className="card">
-          <p className="text-xs font-bold uppercase tracking-wider text-brand">Proveo Verified</p>
-          <p className="mt-3 font-serif text-3xl font-extrabold">{inr(VERIFIED_PRICE)}</p>
-          <p className="text-sm text-muted">per certificate</p>
-          <p className="mt-3 text-sm">A shareable link to your English band and best interview score, for your CV and LinkedIn.</p>
-        </div>
+      <section aria-labelledby="more">
+        <h2 id="more" className="text-[2rem] font-bold">Tests, CV and certificate</h2>
+        <ul className="mt-8 border-t-2 border-ink">
+          {[
+            { name: "Spoken English test", price: <>Free</>, unit: <>first test, then <Price price={prices.englishTest.price} full={prices.englishTest.full} /> per retest</>, d: "Read, repeat and speak. A score out of 100, your band and what to fix. Tests an employer sends you are always free." },
+            { name: "Typing test", price: <>Free</>, unit: <>up to 10 a day</>, d: "Words per minute and accuracy on a real office passage, in 1, 3 or 5 minutes." },
+            { name: "CV Studio", price: <Price price={prices.cvBuild.price} full={prices.cvBuild.full} />, unit: <>per ATS-friendly rewrite</>, d: <>{ATS_FREE_PER_MONTH} free ATS check every month, then <Price price={prices.atsCheck.price} full={prices.atsCheck.full} /> each. See your new score and a preview before you pay.</> },
+            { name: "Proveo Verified", price: <>{inr(VERIFIED_PRICE)}</>, unit: <>per certificate</>, d: "A shareable link to your English band and best interview score, for your CV and LinkedIn." },
+          ].map((r) => (
+            <li key={r.name} className="grid gap-x-8 gap-y-2 border-b border-ink/15 py-6 md:grid-cols-[14rem_12rem_1fr] md:items-baseline">
+              <h3 className="text-xl font-bold">{r.name}</h3>
+              <p><span className="text-3xl font-bold" style={BIG}>{r.price}</span><span className="block text-sm text-muted">{r.unit}</span></p>
+              <p className="max-w-[56ch] text-ink/85">{r.d}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <section className="card">
-        <p className="font-semibold">Packs that never expire</p>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      <section aria-labelledby="packs">
+        <h2 id="packs" className="text-[2rem] font-bold">Packs that never expire</h2>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {(Object.keys(PACKS) as PackId[]).map((id) => (
-            <div key={id} className="flex items-center justify-between rounded-2xl bg-deep px-5 py-4">
-              <span className="font-medium">{PACKS[id].label}</span>
-              <span><b className="font-serif text-xl">{inr(prices.packs[id].price)}</b> <span className="text-xs font-semibold text-emerald-700">save {inr(prices.packs[id].save)}</span></span>
+            <div key={id} className="flex items-baseline justify-between rounded-[12px] border border-line bg-surface px-6 py-5">
+              <span className="text-lg font-semibold">{PACKS[id].label}</span>
+              <span className="text-right"><b className="text-3xl font-bold" style={BIG}>{inr(prices.packs[id].price)}</b><span className="block text-sm text-brand">you save {inr(prices.packs[id].save)}</span></span>
             </div>
           ))}
         </div>
@@ -122,63 +121,60 @@ async function CandidatePricing() {
 function EmployerPricing({ annual }: { annual: boolean }) {
   const order: OrgPlan[] = ["tests", "payg", "starter", "growth"];
   const t = ORG_PLANS.trial;
-  const tab = (on: boolean) => `rounded-full px-4 py-1.5 text-xs font-semibold ${on ? "bg-brand text-white" : "text-muted hover:text-ink"}`;
+  const tab = (on: boolean) => `px-1 pb-1 text-sm font-semibold border-b-[3px] ${on ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink"}`;
   return (
     <>
-      <section className="flex flex-wrap items-center justify-between gap-5 rounded-3xl border border-emerald-200 bg-linear-to-r from-emerald-50 to-white p-6">
+      <section className="flex flex-wrap items-center justify-between gap-6 rounded-[14px] bg-ink p-7 text-white sm:p-9">
         <div>
-          <p className="font-serif text-xl font-bold">Free trial: {t.period}, no card</p>
-          <p className="text-sm text-muted">{t.screens} CV screens · {t.interviews} AI interviews · {t.tests} tests. Your workspace is live in a minute.</p>
+          <p className="hand -rotate-1 text-xl text-accent">try it first</p>
+          <p className="mt-1 text-[1.8rem] font-bold leading-tight">Free trial: {t.period}, no card</p>
+          <p className="mt-2 text-white/75">{t.screens} CV screens, {t.interviews} AI interviews and {t.tests} tests. Your workspace is ready in a minute.</p>
         </div>
-        <Link href="/start/hiring" className="btn-primary">Start free trial</Link>
+        <Link href="/start/hiring" className="inline-flex items-center rounded-[10px] bg-accent px-6 py-3 font-semibold text-ink transition-colors hover:bg-white">Start the free trial</Link>
       </section>
 
-      <div className="flex justify-center">
-        <div className="flex gap-1 rounded-full border border-line bg-white p-1">
-          <Link href="/pricing?for=employers" className={tab(!annual)}>Monthly</Link>
-          <Link href="/pricing?for=employers&billing=annual" className={tab(annual)}>Annual · 2 months free</Link>
-        </div>
+      <div className="flex gap-6">
+        <Link href="/pricing?for=employers" className={tab(!annual)}>Monthly</Link>
+        <Link href="/pricing?for=employers&billing=annual" className={tab(annual)}>Yearly, 2 months free</Link>
       </div>
 
-      <section className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-        {order.map((k) => {
+      <section aria-label="Plans" className="grid overflow-hidden rounded-[14px] border border-ink/15 bg-surface md:grid-cols-2 lg:grid-cols-4">
+        {order.map((k, i) => {
           const p = ORG_PLANS[k];
-          const hot = k === "starter";
           const monthly = p.period === "month";
           const price = monthly && annual ? p.priceInr * ANNUAL_MONTHS_CHARGED : p.priceInr;
           const per = p.interviews ? Math.round(p.priceInr / p.interviews) : p.tests ? Math.round(p.priceInr / p.tests) : 0;
           return (
-            <div key={k} className={`relative flex flex-col rounded-[28px] p-6 ${hot ? "bg-ink text-white shadow-2xl shadow-indigo-900/30" : "border border-line bg-white shadow-sm"}`}>
-              {hot && <span className="absolute -top-3 right-6 rounded-full bg-emerald-400 px-3 py-1 text-[11px] font-bold text-emerald-950">Most popular</span>}
-              <h3 className="font-semibold">{p.label}</h3>
-              <p className="mt-3 font-serif text-4xl font-extrabold">{inr(price)}</p>
-              <p className={`text-xs ${hot ? "text-white/60" : "text-muted"}`}>{monthly ? (annual ? "per year, billed yearly" : "per month") : "one-off, no renewal"}</p>
-              {per > 0 && <p className={`mt-2 inline-flex w-fit rounded-full px-2.5 py-0.5 text-xs font-bold ${hot ? "bg-white/10 text-emerald-300" : "bg-emerald-50 text-emerald-700"}`}>≈ {inr(per)} per {p.interviews ? "interview" : "test"}</p>}
-              <p className={`mt-3 text-sm ${hot ? "text-white/75" : "text-muted"}`}>{p.bestFor}</p>
-              <ul className="mt-4 flex-1 space-y-1.5 text-sm">
-                {p.interviews > 0 && <li>✓ {p.interviews} AI interviews</li>}
-                {p.screens > 0 && <li>✓ {p.screens.toLocaleString("en-IN")} CV screens</li>}
-                <li>✓ {p.tests ? `${p.tests} tests a month` : "Aptitude and English tests included"}</li>
-                <li>✓ {p.seats === 1 ? "1 HR login" : `Up to ${p.seats} HR logins`}</li>
-                {p.overInterview > 0 && <li className={hot ? "text-white/60" : "text-muted"}>Extra: {inr(p.overInterview)}/interview · {inr(p.overScreen)}/CV</li>}
+            <div key={k} className={`flex flex-col p-6 ${i ? "border-t border-line md:border-t-0" : ""} ${i % 2 ? "md:border-l" : ""} ${i === 2 ? "lg:border-l" : ""} ${i >= 2 ? "md:border-t lg:border-t-0" : ""}`}>
+              <h2 className="text-xl font-bold">{p.label}{k === "starter" && <span className="hand ml-2 text-base font-normal text-brand">most teams pick this</span>}</h2>
+              <p className="mt-4 text-4xl font-bold" style={BIG}>{inr(price)}</p>
+              <p className="text-sm text-muted">{monthly ? (annual ? "per year, billed yearly" : "per month") : "one-off, no renewal"}</p>
+              {per > 0 && <p className="mt-2 text-sm"><span className="hl font-semibold">about {inr(per)} per {p.interviews ? "interview" : "test"}</span></p>}
+              <p className="mt-4 text-[0.95rem] text-ink/85">{p.bestFor}</p>
+              <ul className="mt-4 flex-1 space-y-2 text-[0.95rem]">
+                {p.interviews > 0 && <li className="flex gap-2.5"><Tick />{p.interviews} AI interviews</li>}
+                {p.screens > 0 && <li className="flex gap-2.5"><Tick />{p.screens.toLocaleString("en-IN")} CV screens</li>}
+                <li className="flex gap-2.5"><Tick />{p.tests ? `${p.tests} tests a month` : "Aptitude, English and typing tests included"}</li>
+                <li className="flex gap-2.5"><Tick />{p.seats === 1 ? "1 HR login" : `Up to ${p.seats} HR logins`}</li>
+                {p.overInterview > 0 && <li className="text-sm text-muted">Extra: {inr(p.overInterview)} per interview, {inr(p.overScreen)} per CV</li>}
               </ul>
-              <Link href="/start/hiring" className={`mt-6 inline-flex justify-center rounded-full px-5 py-3 text-sm font-semibold ${hot ? "bg-white text-ink" : "bg-raised hover:bg-brand hover:text-white"}`}>Start free, upgrade anytime</Link>
+              <Link href="/start/hiring" className={`${k === "starter" ? "btn-primary" : "btn-ghost"} mt-6`}>Start free, upgrade any time</Link>
             </div>
           );
         })}
       </section>
 
-      <section className="grid gap-5 md:grid-cols-2">
-        <div className="card">
-          <p className="font-semibold">Test pack · {inr(TEST_PACK.priceInr)}</p>
-          <p className="mt-1 text-sm text-muted">{TEST_PACK.tests} extra aptitude or spoken English tests, one-off. Adds to your trial or Tests plan.</p>
+      <section className="grid gap-4 md:grid-cols-2">
+        <div className="rounded-[12px] border border-line bg-surface p-6">
+          <p className="text-lg font-bold">Test pack: {inr(TEST_PACK.priceInr)}</p>
+          <p className="mt-1 text-muted">{TEST_PACK.tests} extra aptitude, English or typing tests, one-off. Adds to your trial or Tests plan.</p>
         </div>
-        <div className="card">
-          <p className="font-semibold">Enterprise</p>
-          <p className="mt-1 text-sm text-muted">200+ hires a month, custom volumes, invoicing or several teams? <Link href="/?for=employers#request" className="font-semibold text-brand">Talk to us</Link>.</p>
+        <div className="rounded-[12px] border border-line bg-surface p-6">
+          <p className="text-lg font-bold">Enterprise</p>
+          <p className="mt-1 text-muted">200 or more hires a month, custom volumes, invoicing or several teams? <Link href="/?for=employers#request" className="font-semibold text-ink underline decoration-accent decoration-[3px] underline-offset-4">Talk to us</Link>.</p>
         </div>
       </section>
-      {annual && <p className="text-center text-xs text-muted">Annual billing is set up with you: choose your plan, then ask for annual billing in Plan &amp; usage.</p>}
+      {annual && <p className="text-sm text-muted">Yearly billing is set up with you: choose your plan, then ask for yearly billing in Plan &amp; usage.</p>}
     </>
   );
 }

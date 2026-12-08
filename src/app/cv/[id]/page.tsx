@@ -92,15 +92,15 @@ export default async function CvBuildPage({ params }: { params: Promise<{ id: st
               <p className="text-xs">{[r.contact.email, r.contact.phone, r.contact.location, r.contact.linkedin].filter(Boolean).join("  |  ")}</p>
             </header>
             <section>
-              <h2 className="border-b border-ink/60 text-sm font-bold uppercase tracking-wide">Professional Summary</h2>
+              <h2 className="border-b border-ink/60 text-sm font-bold">Professional Summary</h2>
               <p className="mt-1">{r.summary}</p>
             </section>
             <section>
-              <h2 className="border-b border-ink/60 text-sm font-bold uppercase tracking-wide">Skills</h2>
+              <h2 className="border-b border-ink/60 text-sm font-bold">Skills</h2>
               <p className="mt-1">{r.skills.join("  •  ")}</p>
             </section>
             <section>
-              <h2 className="border-b border-ink/60 text-sm font-bold uppercase tracking-wide">Experience</h2>
+              <h2 className="border-b border-ink/60 text-sm font-bold">Experience</h2>
               {r.experience.map((e, i) => (
                 <div key={i} className="mt-2">
                   <p><b>{e.title} — {e.company}</b>{e.location ? `, ${e.location}` : ""} <span className="float-right italic">{e.start} – {e.end}</span></p>
@@ -109,18 +109,18 @@ export default async function CvBuildPage({ params }: { params: Promise<{ id: st
               ))}
             </section>
             <section>
-              <h2 className="border-b border-ink/60 text-sm font-bold uppercase tracking-wide">Education</h2>
+              <h2 className="border-b border-ink/60 text-sm font-bold">Education</h2>
               {r.education.map((e, i) => <p key={i} className="mt-1">{e.degree} — {e.institution}{e.year ? ` (${e.year})` : ""}</p>)}
             </section>
             {r.certifications.length > 0 && (
               <section>
-                <h2 className="border-b border-ink/60 text-sm font-bold uppercase tracking-wide">Certifications</h2>
+                <h2 className="border-b border-ink/60 text-sm font-bold">Certifications</h2>
                 <ul className="ml-5 mt-1 list-disc">{r.certifications.map((c) => <li key={c}>{c}</li>)}</ul>
               </section>
             )}
             {r.extras.map((x) => (
               <section key={x.heading}>
-                <h2 className="border-b border-ink/60 text-sm font-bold uppercase tracking-wide">{x.heading}</h2>
+                <h2 className="border-b border-ink/60 text-sm font-bold">{x.heading}</h2>
                 <ul className="ml-5 mt-1 list-disc">{x.items.map((it) => <li key={it}>{it}</li>)}</ul>
               </section>
             ))}
