@@ -7,7 +7,7 @@ import PayButton from "@/components/pay-button";
 import { getPrices } from "@/lib/pricing";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { unlockPrice } from "@/lib/first-report";
-import { ScoreRing } from "@/components/ui";
+import { ScoreRing, Tick } from "@/components/ui";
 import { WEEK_PASS } from "@/lib/config";
 import ShareScore from "@/components/share-score";
 import type { PackId } from "@/lib/config";
@@ -81,16 +81,15 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
         <Link href={`/support?interview=${id}`} className="text-muted hover:text-ink">Report a problem</Link>
       </div>
 
-      <div className="relative overflow-hidden rounded-[28px] bg-linear-to-br from-[#1e1b4b] via-[#2e2a7a] to-brand-dark p-7 text-white shadow-xl shadow-indigo-900/20 sm:p-9">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#6d5efc]/40 blur-3xl" />
-        <div className="relative flex flex-wrap items-center gap-8">
+      <div className="relative overflow-hidden rounded-[14px] bg-ink p-7 text-white sm:p-9">
+                <div className="relative flex flex-wrap items-center gap-8">
           <ScoreRing value={score} size={150} dark label="Overall" />
           <div className="min-w-[220px] flex-1">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-300">{MODES[mode].label} · {interview.target_role}</p>
+            <p className="text-xs font-bold text-accent">{MODES[mode].label} · {interview.target_role}</p>
             <p className="mt-2 font-serif text-2xl font-bold leading-snug">{report?.verdict || teaser?.verdict || "Your interview is scored."}</p>
             <p className="mt-2 text-sm text-white/70">{new Date(interview.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</p>
             {interview.overall_score !== null && interview.status === "completed" && (
-              <ShareScore kind="interview" id={id} text={`I scored ${score}/100 in an AI mock interview for ${interview.target_role}.`} className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/25 transition hover:bg-white/25" />
+              <ShareScore kind="interview" id={id} text={`I scored ${score}/100 in an AI mock interview for ${interview.target_role}.`} className="mt-4 inline-flex items-center gap-2 rounded-[10px] bg-white/15 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/25 transition hover:bg-white/25" />
             )}
           </div>
         </div>
@@ -99,8 +98,8 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
       {!unlocked && (
         <>
           {teaser?.fix && (
-            <div className="rounded-3xl border border-amber-200 bg-amber-50 p-6">
-              <p className="text-xs font-bold uppercase tracking-wider text-amber-900">Fix this first · free preview</p>
+            <div className="rounded-[14px] border border-amber-200 bg-amber-50 p-6">
+              <p className="text-xs font-bold text-amber-900">Fix this first · free preview</p>
               <p className="mt-2 text-amber-950">{teaser.fix}</p>
             </div>
           )}
@@ -116,7 +115,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
             </div>
           )}
 
-          <div className="relative overflow-hidden rounded-[28px] border border-line bg-white shadow-[0_30px_70px_-35px_rgba(49,46,129,0.35)]">
+          <div className="relative overflow-hidden rounded-[14px] border border-line bg-white">
             <div className="pointer-events-none select-none space-y-4 p-7 blur-[6px]" aria-hidden="true">
               {(teaser?.skills.length ? teaser.skills : [{ name: "Answer quality", score: 0 }, { name: "Role knowledge", score: 0 }, { name: "Clarity", score: 0 }]).map((d, i) => (
                 <div key={d.name}>
@@ -128,20 +127,20 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
             </div>
             <div className="absolute inset-0 grid place-items-center bg-white/55 p-6 backdrop-blur-[1px]">
               <div className="w-full max-w-md text-center">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">Your full report</p>
-                <h2 className="mt-2 font-serif text-2xl font-extrabold">See every score, every answer reviewed, and your prep plan</h2>
+                <p className="hand -rotate-1 text-xl text-brand">your full report</p>
+                <h2 className="mt-1 text-2xl font-bold">See every score, every answer reviewed, and your prep plan</h2>
                 <ul className="mx-auto mt-4 max-w-xs space-y-1 text-left text-sm">
-                  <li>✓ All {teaser?.skills.length || "skill"} skill scores with comments</li>
-                  <li>✓ Feedback and a stronger answer for all {questions.length} questions</li>
-                  {mode !== "text" && <li>✓ {mode === "video" ? "Eye contact, posture, " : ""}pace, pauses and filler words</li>}
-                  <li>✓ Your personal 7-day prep plan</li>
+                  <li className="flex gap-2"><Tick />All {teaser?.skills.length || "skill"} skill scores with comments</li>
+                  <li className="flex gap-2"><Tick />Feedback and a stronger answer for all {questions.length} questions</li>
+                  {mode !== "text" && <li className="flex gap-2"><Tick />{mode === "video" ? "Eye contact, posture, " : ""}pace, pauses and filler words</li>}
+                  <li className="flex gap-2"><Tick />Your personal 7-day prep plan</li>
                 </ul>
                 <div className="mt-5">
                   <PayButton body={{ interviewId: id }} label={firstOffer ? `Unlock for ₹${price} (first report offer)` : `Unlock for ₹${price}`} className="btn-primary w-full !py-3" />
                   {firstOffer && <p className="mt-2 text-xs text-muted"><s>₹{interview.price_inr}</s> · ₹{price} on your first report only</p>}
                 </div>
                 <div className="mt-4 rounded-2xl border border-line bg-white p-3 text-left text-xs">
-                  <b>Interview coming up?</b> The <b>Interview Week Pass</b> gives you {WEEK_PASS.reports} reports, a CV rewrite and an English retest for ₹{WEEK_PASS.priceInr} over {WEEK_PASS.days} days. <Link href="/pricing#pass" className="font-semibold text-brand">See the pass →</Link>
+                  <b>Interview coming up?</b> The <b>Interview Week Pass</b> gives you {WEEK_PASS.reports} reports, a CV rewrite and an English retest for ₹{WEEK_PASS.priceInr} over {WEEK_PASS.days} days. <Link href="/pricing#pass" className="font-semibold text-brand">See the pass</Link>
                 </div>
                 <p className="mt-3 text-[11px] text-muted">UPI, cards and net banking · secure payment by Razorpay</p>
               </div>
@@ -190,10 +189,10 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
                   return (
                     <div key={k} className="rounded-xl border border-line p-3">
                       <p className="text-xs text-muted">{m.label}</p>
-                      <p className={`text-xl font-bold ${ok ? "text-emerald-600" : "text-accent"}`}>
+                      <p className={`text-xl font-bold ${ok ? "text-brand" : "text-pen"}`}>
                         {v}{m.unit && <span className="text-xs font-medium text-muted"> {m.unit}</span>}
                       </p>
-                      <p className="text-[11px] text-muted">{ok ? "✓ " : ""}{m.hint}</p>
+                      <p className="text-xs text-muted">{m.hint}</p>
                     </div>
                   );
                 })}
@@ -204,7 +203,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
                     <div key={n.area + n.observation} className="text-sm">
                       <p className="font-semibold">{n.area}</p>
                       <p className="text-muted">{n.observation}</p>
-                      <p className="mt-0.5">👉 {n.tip}</p>
+                      <p className="mt-1"><span className="hand mr-1.5 text-base text-brand">try:</span>{n.tip}</p>
                     </div>
                   ))}
                 </div>

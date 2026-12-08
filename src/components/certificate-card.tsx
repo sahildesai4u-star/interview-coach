@@ -6,13 +6,13 @@ const fmt = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numer
 
 export function CertificateCard({ snap, preview = false }: { snap: CertSnapshot; preview?: boolean }) {
   return (
-    <div className="relative overflow-hidden rounded-[28px] border border-line bg-white p-7 shadow-[0_30px_70px_-35px_rgba(49,46,129,0.35)] sm:p-9">
-      <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-emerald-200/40 blur-3xl" />
+    <div className="relative overflow-hidden rounded-[14px] border border-line bg-white p-7 sm:p-9">
+      
       {preview && <span className="absolute right-5 top-5 rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold text-amber-900">Preview</span>}
       <div className="relative">
         <Logo />
-        <p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-emerald-600">Verified results</p>
-        <h3 className="mt-1 font-serif text-3xl font-extrabold">{snap.name}</h3>
+        <p className="mt-6 text-xs font-bold text-emerald-600">Verified results</p>
+        <h3 className="mt-1 text-3xl font-bold">{snap.name}</h3>
         {snap.role && <p className="text-sm text-muted">Preparing for {snap.role}</p>}
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <div className="flex items-center gap-4 rounded-2xl border border-line p-4">

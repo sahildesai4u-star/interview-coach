@@ -11,7 +11,7 @@ import StartButton from "./start-button";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { englishBand } from "@/lib/assessments/english-content";
 import { WEEK_PASS } from "@/lib/config";
-import { ScoreRing, Sparkline, StatTile, PageHeader, SectionTitle } from "@/components/ui";
+import { ScoreRing, Sparkline, StatTile, PageHeader, SectionTitle, Icon, Tick, type IconName } from "@/components/ui";
 
 export default async function Dashboard() {
   const { supabase, user } = await getUser();
@@ -76,7 +76,7 @@ export default async function Dashboard() {
   const daysToGo = profile.interview_date ? Math.ceil((new Date(`${profile.interview_date}T09:00:00+05:30`).getTime() - Date.now()) / 86400000) : null;
   const first = profile.full_name ? profile.full_name.split(" ")[0] : "";
   const verdict = readiness === null ? "Take your first interview to get a readiness score." : readiness >= 80 ? "You're interview-ready. Keep sharp with a video round." : readiness >= 60 ? "Close. A couple more rounds should get you there." : "Good start. Work through your report's fixes, then try again.";
-  const modeIcon: Record<InterviewMode, string> = { text: "💬", audio: "🎙️", video: "🎥" };
+  const modeIcon: Record<InterviewMode, IconName> = { text: "chat", audio: "mic", video: "video" };
 
   return (
     <div className="space-y-8">
@@ -90,9 +90,9 @@ export default async function Dashboard() {
       />
 
       {daysToGo !== null && daysToGo >= 0 && (
-        <section className="flex flex-wrap items-center gap-5 rounded-3xl border border-emerald-200 bg-linear-to-r from-emerald-50 to-white p-5">
-          <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-emerald-500 text-white shadow-md shadow-emerald-600/20">
-            <div className="text-center leading-none"><p className="font-serif text-2xl font-extrabold">{daysToGo}</p><p className="text-[10px] font-bold uppercase">{daysToGo === 1 ? "day" : "days"}</p></div>
+        <section className="flex flex-wrap items-center gap-5 rounded-[14px] border border-ink/15 bg-surface p-5">
+          <div className="grid h-16 w-16 shrink-0 place-items-center rounded-[10px] bg-accent text-ink">
+            <div className="text-center leading-none"><p className="text-[1.7rem] font-bold" style={{ fontStretch: "118%" }}>{daysToGo}</p><p className="text-xs font-semibold">{daysToGo === 1 ? "day" : "days"}</p></div>
           </div>
           <div className="min-w-[200px] flex-1">
             <p className="font-serif text-lg font-bold">{daysToGo === 0 ? "Your interview is today. You've got this." : `Your interview is in ${daysToGo} ${daysToGo === 1 ? "day" : "days"}`}</p>
@@ -102,9 +102,9 @@ export default async function Dashboard() {
         </section>
       )}
       {(daysToGo === null || daysToGo < 0) && (
-        <Link href="/onboarding" className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-line bg-white/60 px-5 py-3 text-sm transition hover:border-brand/40">
+        <Link href="/onboarding" className="flex items-center justify-between gap-3 rounded-[12px] border border-dashed border-ink/25 px-5 py-3 text-sm transition-colors hover:border-ink">
           <span><b>Got a real interview coming up?</b> <span className="text-muted">Add the date and we&apos;ll count down with you.</span></span>
-          <span className="font-semibold text-brand">Add date →</span>
+          <span className="font-semibold underline decoration-accent decoration-[3px] underline-offset-4">Add date</span>
         </Link>
       )}
 
@@ -113,23 +113,23 @@ export default async function Dashboard() {
           <SectionTitle title="Waiting for you" sub="Sent by employers. These are free for you." />
           <div className="grid gap-3 md:grid-cols-2">
             {(openTests || []).map((t) => (
-              <a key={t.token} href={`/test/${t.token}`} className="group flex items-center gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 transition hover:shadow-md">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-400 text-lg">📝</span>
+              <a key={t.token} href={`/test/${t.token}`} className="group flex items-center gap-4 rounded-[12px] border border-ink/15 bg-surface p-4 transition-colors hover:border-ink">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] bg-accent text-ink"><Icon name="pencil" /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{orgName(t.org_id)}: {t.kind === "english" ? "spoken English" : t.kind === "typing" ? "typing" : "aptitude"} test</span>
                   <span className="block text-xs text-muted">Due {new Date(t.expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}</span>
                 </span>
-                <span className="text-sm font-semibold text-brand group-hover:translate-x-0.5">Start →</span>
+                <span className="text-sm font-semibold text-brand group-hover:translate-x-0.5">Start</span>
               </a>
             ))}
             {openInvites.map((i) => (
-              <a key={i.token} href={`/invite/${i.token}`} className="group flex items-center gap-4 rounded-2xl border border-brand/25 bg-brand/5 p-4 transition hover:shadow-md">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand text-lg text-white">🎯</span>
+              <a key={i.token} href={`/invite/${i.token}`} className="group flex items-center gap-4 rounded-[12px] border border-ink/15 bg-surface p-4 transition-colors hover:border-ink">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] bg-ink text-white"><Icon name="target" /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{i.org_roles?.organizations?.name}: {i.org_roles?.title}</span>
                   <span className="block text-xs text-muted">Interview invitation · due {new Date(i.expires_at).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}</span>
                 </span>
-                <span className="text-sm font-semibold text-brand group-hover:translate-x-0.5">{i.interview_id ? "Continue →" : "Open →"}</span>
+                <span className="text-sm font-semibold text-brand group-hover:translate-x-0.5">{i.interview_id ? "Continue" : "Open"}</span>
               </a>
             ))}
           </div>
@@ -137,18 +137,17 @@ export default async function Dashboard() {
       )}
 
       <section className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
-        <div className="relative overflow-hidden rounded-[28px] bg-linear-to-br from-[#1e1b4b] via-[#2e2a7a] to-brand-dark p-7 text-white shadow-xl shadow-indigo-900/20">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-[#6d5efc]/40 blur-3xl" />
-          <div className="relative flex flex-wrap items-center gap-7">
+        <div className="relative overflow-hidden rounded-[14px] bg-ink p-7 text-white">
+                    <div className="relative flex flex-wrap items-center gap-7">
             <ScoreRing value={readiness} size={132} dark label="Readiness" />
             <div className="min-w-[200px] flex-1">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-300">Interview readiness</p>
-              <p className="mt-2 font-serif text-2xl font-bold leading-snug">{verdict}</p>
+              <p className="hand -rotate-1 text-lg text-accent">interview readiness</p>
+              <p className="mt-1 text-2xl font-bold leading-snug">{verdict}</p>
               <p className="mt-2 text-sm text-white/70">Average of your last {recent.length || 3} scored interviews.</p>
               {trend.length >= 2 && (
                 <div className="mt-4 flex items-end gap-3">
                   <Sparkline values={trend} className="h-10 w-40" />
-                  <span className={`text-sm font-bold ${delta! >= 0 ? "text-emerald-300" : "text-red-300"}`}>{delta! >= 0 ? "▲" : "▼"} {Math.abs(delta!)} pts</span>
+                  <span className={`text-sm font-bold ${delta! >= 0 ? "text-accent" : "text-red-300"}`}>{delta! >= 0 ? "▲" : "▼"} {Math.abs(delta!)} pts</span>
                 </div>
               )}
             </div>
@@ -170,16 +169,16 @@ export default async function Dashboard() {
             const featured = mode === "video";
             const left = mode !== "text" ? profile[`credits_${mode}`] ?? 0 : 0;
             return (
-              <div key={mode} className={`relative flex flex-col rounded-3xl border bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-lg ${featured ? "border-brand/50 shadow-[0_20px_50px_-28px_rgba(79,70,229,0.6)]" : "border-line shadow-sm"}`}>
-                {featured && <span className="absolute -top-3 left-6 rounded-full bg-brand px-3 py-1 text-[11px] font-bold text-white">Most realistic</span>}
+              <div key={mode} className={`relative flex flex-col rounded-[14px] border bg-surface p-6 transition-colors ${featured ? "border-ink" : "border-line hover:border-ink/40"}`}>
+                {featured && <span className="hand absolute -top-4 right-5 -rotate-2 bg-accent px-2 text-base text-ink">most realistic</span>}
                 <div className="flex items-center justify-between">
-                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-raised text-2xl">{modeIcon[mode]}</span>
-                  <Price className="font-serif text-2xl font-extrabold" price={prices.modes[mode].price} full={m.priceInr} />
+                  <span className="grid h-11 w-11 place-items-center rounded-[10px] bg-raised text-ink"><Icon name={modeIcon[mode]} /></span>
+                  <Price className="text-[1.7rem] font-bold" price={prices.modes[mode].price} full={m.priceInr} />
                 </div>
-                <h3 className="mt-4 font-serif text-lg font-bold">{m.label}</h3>
+                <h3 className="mt-4 text-lg font-bold">{m.label}</h3>
                 <p className="mt-1 text-sm text-muted">{m.blurb}</p>
                 <ul className="mt-4 flex-1 space-y-1.5 text-sm">
-                  {m.features.map((f) => <li key={f} className="flex gap-2"><span className="text-emerald-600">✓</span>{f}</li>)}
+                  {m.features.map((f) => <li key={f} className="flex gap-2"><Tick />{f}</li>)}
                 </ul>
                 <p className="mt-4 text-xs text-muted">{left > 0 ? <b className="text-emerald-700">{left} prepaid left, report unlocks automatically</b> : mode === "text" ? "Always free" : "Pay after the interview, only if you want the report"}</p>
                 <div className="mt-4">{m.available ? <StartButton mode={mode} /> : <span className="text-xs font-semibold text-accent">Coming soon</span>}</div>
@@ -196,8 +195,8 @@ export default async function Dashboard() {
             {done.length > 0 && <span className="chip">{done.length} scored</span>}
           </div>
           {!interviews?.length ? (
-            <div className="mt-6 rounded-2xl border border-dashed border-line p-8 text-center">
-              <p className="text-3xl">🎤</p>
+            <div className="mt-6 rounded-[12px] border border-dashed border-ink/25 p-8 text-center">
+              <p className="hand -rotate-1 text-xl text-brand">your first one is free</p>
               <p className="mt-2 font-semibold">No interviews yet</p>
               <p className="text-sm text-muted">Start with a free chat interview. It takes about 10 minutes.</p>
             </div>
@@ -208,16 +207,16 @@ export default async function Dashboard() {
                 const tone = sc === null ? "bg-raised text-muted" : sc >= 75 ? "bg-emerald-100 text-emerald-800" : sc >= 55 ? "bg-amber-100 text-amber-900" : "bg-red-50 text-red-700";
                 return (
                   <li key={i.id}>
-                    <Link href={i.status === "completed" ? `/results/${i.id}` : `/interview/${i.id}`} className="-mx-2 flex items-center gap-4 rounded-xl px-2 py-3 transition hover:bg-raised/60">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-raised text-lg">{modeIcon[i.mode as InterviewMode]}</span>
+                    <Link href={i.status === "completed" ? `/results/${i.id}` : `/interview/${i.id}`} className="-mx-2 flex items-center gap-4 rounded-[10px] px-2 py-3 transition-colors hover:bg-raised/60">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-raised text-ink"><Icon name={modeIcon[i.mode as InterviewMode]} className="h-[18px] w-[18px]" /></span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold">{i.target_role}</span>
                         <span className="block text-xs text-muted">{MODES[i.mode as InterviewMode].label} · {new Date(i.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
                       </span>
                       {i.status === "completed" ? (
-                        <span className={`rounded-full px-3 py-1 text-sm font-bold ${tone}`}>{sc ?? "–"}</span>
+                        <span className={`rounded-md px-2.5 py-1 text-sm font-bold ${tone}`}>{sc ?? "–"}</span>
                       ) : (
-                        <span className="rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">Resume</span>
+                        <span className="rounded-md bg-accent px-2.5 py-1 text-xs font-bold text-ink">Resume</span>
                       )}
                     </Link>
                   </li>
@@ -230,7 +229,7 @@ export default async function Dashboard() {
         <div className="space-y-4">
           {cv && (
             <div className="card">
-              <p className="text-xs font-bold uppercase tracking-[0.12em] text-brand">How interviewers see your CV</p>
+              <p className="font-bold">How interviewers see your CV</p>
               <p className="mt-2 text-sm font-medium">{cv.headline}</p>
               <p className="mt-4 text-xs font-semibold text-muted">Likely to be asked about</p>
               <div className="mt-2 flex flex-wrap gap-1.5">{cv.highlights.slice(0, 4).map((h) => <span key={h} className="rounded-lg bg-emerald-50 px-2 py-1 text-xs text-emerald-800">{h}</span>)}</div>
@@ -242,15 +241,15 @@ export default async function Dashboard() {
               )}
             </div>
           )}
-          <Link href="/cv" className="group flex items-center gap-4 rounded-3xl border border-line bg-white p-5 shadow-sm transition hover:border-brand/40 hover:shadow-md">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand/10 text-2xl">📄</span>
+          <Link href="/cv" className="group flex items-center gap-4 rounded-[14px] border border-line bg-surface p-5 transition-colors hover:border-ink">
+            <span className="grid h-11 w-11 place-items-center rounded-[10px] bg-raised text-ink"><Icon name="doc" /></span>
             <span className="flex-1">
               <span className="block font-semibold">Is your CV passing the ATS?</span>
               <span className="block text-sm text-muted">Free check every month, rewrite for ₹{prices.cvBuild.price}</span>
             </span>
-            <span className="text-brand transition group-hover:translate-x-0.5">→</span>
+            <span className="text-ink transition-transform group-hover:translate-x-0.5" aria-hidden="true">›</span>
           </Link>
-          <div className="rounded-3xl border border-line bg-white p-5 shadow-sm">
+          <div className="rounded-[14px] border border-line bg-surface p-5">
             <p className="font-semibold">Interview Week Pass · ₹{WEEK_PASS.priceInr}</p>
             <p className="text-sm text-muted">{WEEK_PASS.reports} audio or video reports, a CV rewrite and an English retest, for {WEEK_PASS.days} days.</p>
             {!passActive && <PayButton body={{ weekPass: true }} label="Get the pass" className="btn-primary mt-3 w-full" />}

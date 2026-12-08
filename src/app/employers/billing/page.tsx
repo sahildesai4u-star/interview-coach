@@ -52,10 +52,10 @@ export default async function BillingPage() {
         </div>
       </section>
 
-      <section className="overflow-x-auto rounded-3xl border border-line bg-white shadow-sm">
+      <section className="overflow-x-auto rounded-[14px] border border-line bg-white shadow-sm">
         <table className="w-full min-w-[680px] text-left text-sm">
           <thead>
-            <tr className="border-b border-line bg-deep/60 text-xs uppercase tracking-wider text-muted">
+            <tr className="border-b border-line bg-deep/60 text-xs text-muted">
               <th className="px-5 py-3 font-semibold">Plan</th>
               <th className="px-3 py-3 font-semibold">Price</th>
               <th className="px-3 py-3 font-semibold">AI interviews</th>
@@ -90,10 +90,10 @@ export default async function BillingPage() {
         <h2 className="font-serif text-xl font-bold">Billing</h2>
         {recurring && (
           <div className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
-            <div><p className="text-xs uppercase text-muted">Next payment due</p><p className="font-medium">{fmtDate(org.period_end)}</p></div>
-            <div><p className="text-xs uppercase text-muted">Payment method</p><p className="font-medium">{org.autopay ? "Autopay" : "Manual, pay on or before the due date"}</p></div>
-            <div><p className="text-xs uppercase text-muted">Status</p><p className={`font-medium ${state === "overdue" ? "text-red-500" : state === "due" ? "text-amber-500" : ""}`}>{state === "overdue" ? "Overdue: new work paused" : state === "due" ? "Payment due" : org.payment_status === "paid" ? "Paid" : "OK"}</p></div>
-            <div><p className="text-xs uppercase text-muted">Amount for next month</p><p className="font-medium">₹{charge.total.toLocaleString("en-IN")} <span className="text-xs text-muted">{ORG_GST_PERCENT > 0 ? "incl. GST" : "no GST charged"}{charge.overage ? ` · includes ₹${charge.overage.toLocaleString("en-IN")} extra usage` : ""}</span></p></div>
+            <div><p className=" text-xs text-muted">Next payment due</p><p className="font-medium">{fmtDate(org.period_end)}</p></div>
+            <div><p className=" text-xs text-muted">Payment method</p><p className="font-medium">{org.autopay ? "Autopay" : "Manual, pay on or before the due date"}</p></div>
+            <div><p className=" text-xs text-muted">Status</p><p className={`font-medium ${state === "overdue" ? "text-red-500" : state === "due" ? "text-amber-500" : ""}`}>{state === "overdue" ? "Overdue: new work paused" : state === "due" ? "Payment due" : org.payment_status === "paid" ? "Paid" : "OK"}</p></div>
+            <div><p className=" text-xs text-muted">Amount for next month</p><p className="font-medium">₹{charge.total.toLocaleString("en-IN")} <span className="text-xs text-muted">{ORG_GST_PERCENT > 0 ? "incl. GST" : "no GST charged"}{charge.overage ? ` · includes ₹${charge.overage.toLocaleString("en-IN")} extra usage` : ""}</span></p></div>
           </div>
         )}
         {state === "overdue" && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">Your payment is past its due date, so new CV screens and interviews are paused. Your candidates and reports are untouched. Pay below and everything resumes straight away.</p>}
@@ -125,7 +125,7 @@ export default async function BillingPage() {
           <div className="overflow-x-auto">
             <h3 className="mb-2 text-sm font-semibold">Bills</h3>
             <table className="w-full text-sm">
-              <thead className="text-left text-xs uppercase text-muted"><tr><th className="py-1.5 pr-3">Charge date</th><th className="pr-3">Plan</th><th className="pr-3">Extra usage</th><th className="pr-3">Total</th><th>Status</th></tr></thead>
+              <thead className="text-left text-xs text-muted"><tr><th className="py-1.5 pr-3">Charge date</th><th className="pr-3">Plan</th><th className="pr-3">Extra usage</th><th className="pr-3">Total</th><th>Status</th></tr></thead>
               <tbody>
                 {bills.map((b) => (
                   <tr key={b.id} className="border-t border-line">

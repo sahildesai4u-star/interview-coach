@@ -4,7 +4,7 @@ import { getUser } from "@/lib/supabase/server";
 import { loadInvite, maskEmail } from "@/lib/sponsored";
 import { isAdminUser } from "@/lib/admin";
 import { serverTranscribeEnabled } from "@/lib/transcribe";
-import { CameraArt, ShieldArt } from "@/components/art";
+import { Icon } from "@/components/ui";
 import AcceptInvite from "./accept";
 
 export const metadata: Metadata = { title: "Interview invitation · Proveo", robots: { index: false, follow: false } };
@@ -18,7 +18,7 @@ function Message({ title, body, action }: { title: string; body: string; action?
   return (
     <Shell>
       <div className="card space-y-3 text-center">
-        <h1 className="font-serif text-2xl font-extrabold">{title}</h1>
+        <h1 className="text-2xl font-bold">{title}</h1>
         <p className="text-muted">{body}</p>
         {action && <div className="pt-2">{action}</div>}
       </div>
@@ -60,24 +60,23 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
 
   return (
     <Shell>
-      <section className="relative overflow-hidden rounded-[28px] border border-line bg-deep p-7">
-        <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-brand/25 blur-3xl" />
-        <div className="relative grid gap-6 sm:grid-cols-[1fr_160px] sm:items-center">
+      <section className="rounded-[14px] border border-ink/15 bg-surface p-7">
+        <div className="grid gap-6 sm:grid-cols-[1fr_auto] sm:items-center">
           <div>
-            <p className="text-sm text-brand">Interview invitation</p>
-            <h1 className="mt-1 font-serif text-3xl font-extrabold leading-tight">{role.title}</h1>
+            <p className="hand -rotate-1 text-xl text-brand">you&apos;re invited</p>
+            <h1 className="mt-1 text-[2.2rem] leading-tight">{role.title}</h1>
             <p className="mt-2 text-muted">at <b className="text-ink">{org.name}</b></p>
             <p className="mt-4 text-sm text-muted">
               {videoMode ? "Online video interview" : "Online audio interview"} · about 11 questions · up to 3 minutes per answer · about 25–35 minutes
             </p>
           </div>
-          <div className="hidden aspect-[3/2] sm:block"><CameraArt /></div>
+          <span className="hidden h-20 w-20 place-items-center rounded-[14px] bg-accent text-ink sm:grid"><Icon name={videoMode ? "video" : "mic"} className="h-9 w-9" /></span>
         </div>
       </section>
 
       <section className="card space-y-3">
         <div className="flex items-center gap-3">
-          <span className="h-9 w-12 shrink-0"><ShieldArt /></span>
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-ink text-white"><Icon name="shield" /></span>
           <h2 className="font-semibold">Before you start: how your interview is used</h2>
         </div>
         <ul className="list-disc space-y-1.5 pl-5 text-sm text-muted">

@@ -85,7 +85,7 @@ export default function TextInterview({
       </div>
 
       <div className="card space-y-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-brand">{q.type.replace("_", " ")}</p>
+        <p className="text-xs font-semibold text-brand">{q.type.replace("_", " ")}</p>
         <h2 className="text-lg font-semibold leading-snug">{q.question}</h2>
         <textarea
           className="input min-h-48 resize-y"

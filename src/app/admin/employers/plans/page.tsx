@@ -27,12 +27,12 @@ export default async function PlanGuide() {
               </div>
               <p className="text-sm text-muted">{p.bestFor}</p>
               <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
-                <div><dt className="text-xs uppercase text-muted">AI interviews</dt><dd className="font-medium">{p.interviews ? p.interviews : "Agreed per customer"}</dd></div>
-                <div><dt className="text-xs uppercase text-muted">CV screens</dt><dd className="font-medium">{p.screens ? p.screens.toLocaleString("en-IN") : "Agreed per customer"}</dd></div>
-                <div><dt className="text-xs uppercase text-muted">Extra usage</dt><dd className="font-medium">{p.overInterview ? `₹${p.overInterview}/interview · ₹${p.overScreen}/CV` : "None: stops at the limit"}</dd></div>
-                <div><dt className="text-xs uppercase text-muted">HR logins</dt><dd className="font-medium">{p.seats === 1 ? "1 (single user)" : `Up to ${p.seats}`}</dd></div>
-                <div><dt className="text-xs uppercase text-muted">Who can set it</dt><dd className="font-medium">{p.selfServe ? "Employer or admin" : "Admin only"}</dd></div>
-                <div><dt className="text-xs uppercase text-muted">Renews</dt><dd className="font-medium">{p.period === "month" ? "Monthly, charged in advance" : p.period === "one-off" ? "No renewal" : p.period === "14 days" ? "Ends after 14 days" : "As agreed"}</dd></div>
+                <div><dt className=" text-xs text-muted">AI interviews</dt><dd className="font-medium">{p.interviews ? p.interviews : "Agreed per customer"}</dd></div>
+                <div><dt className=" text-xs text-muted">CV screens</dt><dd className="font-medium">{p.screens ? p.screens.toLocaleString("en-IN") : "Agreed per customer"}</dd></div>
+                <div><dt className=" text-xs text-muted">Extra usage</dt><dd className="font-medium">{p.overInterview ? `₹${p.overInterview}/interview · ₹${p.overScreen}/CV` : "None: stops at the limit"}</dd></div>
+                <div><dt className=" text-xs text-muted">HR logins</dt><dd className="font-medium">{p.seats === 1 ? "1 (single user)" : `Up to ${p.seats}`}</dd></div>
+                <div><dt className=" text-xs text-muted">Who can set it</dt><dd className="font-medium">{p.selfServe ? "Employer or admin" : "Admin only"}</dd></div>
+                <div><dt className=" text-xs text-muted">Renews</dt><dd className="font-medium">{p.period === "month" ? "Monthly, charged in advance" : p.period === "one-off" ? "No renewal" : p.period === "14 days" ? "Ends after 14 days" : "As agreed"}</dd></div>
               </dl>
             </section>
           );

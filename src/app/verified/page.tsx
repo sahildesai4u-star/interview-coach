@@ -6,7 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { buildSnapshot } from "@/lib/certificates";
 import { VERIFIED_PRICE } from "@/lib/config";
 import PayButton from "@/components/pay-button";
-import { PageHeader } from "@/components/ui";
+import { PageHeader, Tick } from "@/components/ui";
 import { CertificateCard } from "@/components/certificate-card";
 import CopyLink from "./copy-link";
 
@@ -54,8 +54,8 @@ export default async function VerifiedPage() {
 
       {!snap ? (
         <div className="card text-center">
-          <p className="text-3xl">🎯</p>
-          <p className="mt-2 font-semibold">Nothing to certify yet</p>
+          <p className="hand -rotate-1 text-xl text-brand">nothing here yet</p>
+          <p className="mt-1 font-semibold">Nothing to certify yet</p>
           <p className="text-sm text-muted">Take the spoken English test or a practice interview first. Your best results go on the certificate.</p>
           <div className="mt-4 flex justify-center gap-2">
             <Link href="/tests" className="btn-primary">Take the English test</Link>
@@ -68,10 +68,10 @@ export default async function VerifiedPage() {
           <div className="card space-y-4">
             <h2 className="font-serif text-xl font-bold">{issued.length ? "Issue an updated certificate" : "Get your certificate"}</h2>
             <ul className="space-y-2 text-sm">
-              <li>✓ A permanent link you can paste on your CV and LinkedIn</li>
-              <li>✓ Shows your best English band and interview score, with dates</li>
-              <li>✓ Anyone can open it to check it&apos;s real</li>
-              <li>✓ Practise more and issue a new one whenever your scores improve</li>
+              <li className="flex gap-2"><Tick />A permanent link you can paste on your CV and LinkedIn</li>
+              <li className="flex gap-2"><Tick />Shows your best English band and interview score, with dates</li>
+              <li className="flex gap-2"><Tick />Anyone can open it to check it&apos;s real</li>
+              <li className="flex gap-2"><Tick />Practise more and issue a new one whenever your scores improve</li>
             </ul>
             {draft && <PayButton body={{ certificateId: draft.id }} label={`Get verified · ₹${VERIFIED_PRICE}`} className="btn-primary w-full !py-3" />}
             <p className="text-xs text-muted">Scores come from tests taken on Proveo. Proveo does not check identity documents.</p>

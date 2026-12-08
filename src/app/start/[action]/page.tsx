@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Tick } from "@/components/ui";
 import { notFound, redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { getPrices } from "@/lib/pricing";
@@ -29,51 +30,50 @@ export default async function StartAction({ params }: { params: Promise<{ action
   if (user) redirect(a.next);
 
   return (
-    <div className="grid items-start gap-10 pb-6 lg:grid-cols-[1.2fr_1fr]">
-      <div className="space-y-8">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">{a.eyebrow} · how it works</p>
-          <h1 className="mt-3 font-serif text-4xl font-extrabold leading-tight sm:text-5xl">{a.title}</h1>
-          <p className="mt-4 text-lg text-muted">{a.intro}</p>
-          <a href="#signup" className="btn-primary mt-6 !px-6 !py-3 lg:hidden">{a.cta} ↓</a>
-        </div>
+    <div className="grid items-start gap-12 pb-6 pt-4 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+      <div>
+        <p className="font-semibold text-muted">{a.eyebrow}: how it works</p>
+        <h1 className="mt-3 text-[2.5rem] sm:text-[3.4rem]">{a.title}</h1>
+        <p className="mt-5 max-w-[56ch] text-[1.1rem] text-muted">{a.intro}</p>
+        <a href="#signup" className="btn-primary mt-6 !px-6 !py-3 lg:hidden">{a.cta}</a>
 
-        <ol className="space-y-3">
+        <ol className="mt-10 border-t-2 border-ink">
           {a.steps.map((s, i) => (
-            <li key={s.title} className="flex gap-4 rounded-2xl border border-line bg-white p-5 shadow-sm">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand/10 font-serif text-lg font-extrabold text-brand">{i + 1}</span>
+            <li key={s.title} className="grid grid-cols-[2.75rem_1fr] gap-4 border-b border-ink/15 py-5">
+              <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-ink text-lg font-bold" style={{ fontStretch: "118%" }}>{i + 1}</span>
               <div>
-                <p className="font-semibold">{s.title}</p>
-                <p className="mt-0.5 text-sm text-muted">{s.body}</p>
+                <p className="text-lg font-semibold">{s.title}</p>
+                <p className="mt-1 text-muted">{s.body}</p>
               </div>
             </li>
           ))}
         </ol>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">Free</p>
-            <ul className="mt-2 space-y-1.5 text-sm text-emerald-950">{a.free.map((x) => <li key={x}>✓ {x}</li>)}</ul>
+        <dl className="mt-10 grid gap-8 sm:grid-cols-2">
+          <div>
+            <dt className="text-lg font-bold"><span className="hl">Free</span></dt>
+            <dd><ul className="mt-3 space-y-2">{a.free.map((x) => <li key={x} className="flex gap-2.5"><Tick />{x}</li>)}</ul></dd>
           </div>
-          <div className="rounded-2xl border border-line bg-white p-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-muted">If you want more</p>
-            <ul className="mt-2 space-y-1.5 text-sm">{a.paid.map((x) => <li key={x}>• {x}</li>)}</ul>
+          <div>
+            <dt className="text-lg font-bold">If you want more</dt>
+            <dd><ul className="mt-3 space-y-2 text-ink/85">{a.paid.map((x) => <li key={x}>{x}</li>)}</ul></dd>
           </div>
-        </div>
+        </dl>
 
-        <div className="rounded-2xl border border-line bg-white p-5">
-          <p className="font-semibold">What you get</p>
-          <ul className="mt-2 grid gap-1.5 text-sm sm:grid-cols-2">{a.youGet.map((x) => <li key={x} className="flex gap-2"><span className="text-brand">✓</span>{x}</li>)}</ul>
+        <div className="mt-10 rounded-[14px] border border-line bg-surface p-6">
+          <p className="text-lg font-bold">What you get</p>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">{a.youGet.map((x) => <li key={x} className="flex gap-2.5"><Tick />{x}</li>)}</ul>
         </div>
-        <p className="text-sm text-muted">
-          {a.audience === "candidate" ? <>Hiring instead? <Link href="/start/hiring" className="font-semibold text-brand">See how it works for employers</Link>.</> : <>Looking for a job? <Link href="/start/practice" className="font-semibold text-brand">Practise interviews instead</Link>.</>}
+        <p className="mt-8 text-muted">
+          {a.audience === "candidate" ? <>Hiring instead? <Link href="/start/hiring" className="font-semibold text-ink underline decoration-accent decoration-[3px] underline-offset-4">See how it works for employers</Link>.</> : <>Looking for a job? <Link href="/start/practice" className="font-semibold text-ink underline decoration-accent decoration-[3px] underline-offset-4">Practise interviews instead</Link>.</>}
         </p>
       </div>
 
       <div id="signup" className="scroll-mt-24 lg:sticky lg:top-28">
-        <p className="mb-3 text-center text-sm font-semibold text-muted">{a.cta}, or sign in if you already have an account</p>
+        <p className="hand mb-2 -rotate-1 text-center text-lg text-ink/75">takes under a minute</p>
         <AuthCardBox next={a.next} initialTab="signup" embedded />
       </div>
     </div>
   );
 }
+

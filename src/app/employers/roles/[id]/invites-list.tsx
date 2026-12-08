@@ -36,7 +36,7 @@ export default function InvitesList({ invites, names }: { invites: Invite[]; nam
     <div className="card overflow-x-auto !p-0">
       <table className="w-full min-w-[720px] text-left text-sm">
         <thead>
-          <tr className="border-b border-line text-xs uppercase text-muted">
+          <tr className="border-b border-line text-xs text-muted">
             <th className="px-5 py-3 font-semibold">Candidate</th>
             <th className="px-3 py-3 font-semibold">Email</th>
             <th className="px-3 py-3 font-semibold">Progress</th>

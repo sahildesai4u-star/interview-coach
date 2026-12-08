@@ -136,7 +136,7 @@ export default function Board({
             return (
               <section key={col.id} aria-label={col.label} className="flex flex-col rounded-2xl bg-deep p-2.5">
                 <div className="flex items-center justify-between px-1.5 pb-2">
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">{col.label}</h3>
+                  <h3 className="text-xs font-semibold text-muted">{col.label}</h3>
                   <span className="chip">{byCol.get(col.id)!.length}</span>
                 </div>
                 <div className="space-y-2">
@@ -186,7 +186,7 @@ export default function Board({
       </div>
 
       {selected.length > 0 && (
-        <div className="sticky bottom-4 z-10 mx-auto flex w-fit flex-wrap items-center gap-2 rounded-full border border-line bg-surface/95 px-4 py-2 shadow-2xl shadow-black/50 backdrop-blur">
+        <div className="sticky bottom-4 z-10 mx-auto flex w-fit flex-wrap items-center gap-2 rounded-[12px] border border-line bg-surface/95 px-4 py-2 shadow-2xl shadow-black/50 backdrop-blur">
           <span className="px-2 text-sm font-semibold">{selected.length} selected</span>
           {canInvite && <button className="btn-primary !py-1.5" disabled={!locked || busy !== ""} onClick={() => invite({ screenIds: selected })}>Invite to interview</button>}
           <Link

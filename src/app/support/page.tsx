@@ -19,7 +19,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="font-serif text-3xl font-extrabold">Help &amp; support</h1>
+        <h1 className="text-3xl font-bold">Help &amp; support</h1>
         <p className="text-sm text-muted">Tell us what went wrong — we usually reply within a day. Replies appear here.</p>
       </div>
 

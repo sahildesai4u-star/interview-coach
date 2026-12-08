@@ -1,4 +1,4 @@
-import { ScoreRing, PageHeader } from "@/components/ui";
+import { ScoreRing, PageHeader, Icon, type IconName } from "@/components/ui";
 import ShareScore from "@/components/share-score";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -43,20 +43,20 @@ export default async function TestsPage() {
     <div className="space-y-8">
       <PageHeader eyebrow="Spoken English test" title="How good is your spoken English?" sub="About 8 minutes: read aloud, listen and repeat, and answer two short questions. Get a score out of 100, your band and what to work on." actions={<Link href="/verified" className="btn-ghost">Get Proveo Verified</Link>} />
       <div className="grid gap-4 lg:grid-cols-[1fr_1.3fr]">
-        <div className="flex items-center gap-6 rounded-[28px] bg-linear-to-br from-[#1e1b4b] via-[#2e2a7a] to-brand-dark p-7 text-white shadow-xl shadow-indigo-900/20">
+        <div className="flex items-center gap-6 rounded-[14px] bg-ink p-7 text-white">
           <ScoreRing value={done[0]?.score ?? null} size={120} dark label="Latest" />
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-300">Your band</p>
-            <p className="mt-1 font-serif text-3xl font-extrabold">{(done[0]?.result as { band?: string } | null)?.band || "Not tested yet"}</p>
+            <p className="hand -rotate-1 text-lg text-accent">your band</p>
+            <p className="mt-1 text-3xl font-bold">{(done[0]?.result as { band?: string } | null)?.band || "Not tested yet"}</p>
             <p className="mt-1 text-sm text-white/70">{done.length ? `${done.length} test${done.length === 1 ? "" : "s"} taken` : "Your first test is free"}</p>
             {done[0]?.score != null && (
-              <ShareScore kind="english" id={done[0].token} text={`My spoken English score is ${done[0].score}/100.`} className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/25 transition hover:bg-white/25" />
+              <ShareScore kind="english" id={done[0].token} text={`My spoken English score is ${done[0].score}/100.`} className="mt-3 inline-flex items-center gap-2 rounded-[10px] bg-white/15 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/25 transition hover:bg-white/25" />
             )}
           </div>
         </div>
         <div className="grid grid-cols-3 gap-3">
-          {[["📖", "Read aloud", "3 sentences"], ["🎧", "Listen & repeat", "3 sentences"], ["🗣️", "Speak", "2 short questions"]].map(([i, t, d]) => (
-            <div key={t} className="rounded-3xl border border-line bg-white p-4 text-center shadow-sm"><p className="text-2xl">{i}</p><p className="mt-2 text-sm font-semibold">{t}</p><p className="text-xs text-muted">{d}</p></div>
+          {([["book", "Read aloud", "3 sentences"], ["ear", "Listen and repeat", "3 sentences"], ["speak", "Speak", "2 short questions"]] as [IconName, string, string][]).map(([i, t, d]) => (
+            <div key={t} className="rounded-[14px] border border-line bg-surface p-4"><Icon name={i} className="h-6 w-6 text-ink" /><p className="mt-3 text-sm font-semibold">{t}</p><p className="text-xs text-muted">{d}</p></div>
           ))}
         </div>
       </div>
@@ -90,7 +90,7 @@ export default async function TestsPage() {
       <section className="card space-y-4" id="typing">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">Typing test · free</p>
+            <p className="text-sm font-semibold text-muted">Typing test · free</p>
             <h2 className="mt-1 font-serif text-2xl font-bold">How fast and accurately do you type?</h2>
             <p className="mt-1 text-sm text-muted">Type a short workplace passage on your keyboard. You get words per minute and accuracy, the two numbers data entry, back-office and BPO roles ask for.</p>
           </div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Tick } from "@/components/ui";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { GUIDES, guideBySlug, questionCount } from "@/lib/interview-guides";
@@ -19,17 +20,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 function Cta({ role, dark = false }: { role: string; dark?: boolean }) {
   const href = "/start/practice";
   return dark ? (
-    <div className="rounded-[28px] bg-linear-to-br from-[#1e1b4b] via-[#312e81] to-brand-dark p-7 text-white shadow-xl shadow-indigo-900/20 sm:p-9">
-      <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-300">Practise, don&apos;t just read</p>
-      <h2 className="mt-2 font-serif text-2xl font-extrabold sm:text-3xl">Answer these out loud with an AI interviewer</h2>
+    <div className="rounded-[14px] bg-ink p-7 text-white sm:p-9">
+      <p className="hand -rotate-1 text-lg text-accent">practise, don&apos;t just read</p>
+      <h2 className="mt-2 text-2xl font-bold sm:text-3xl">Answer these out loud with an AI interviewer</h2>
       <p className="mt-2 text-white/75">It asks {role.toLowerCase()} questions based on your own CV, follows up when an answer is vague, and scores you. The chat interview is free, and you always see your score free.</p>
       <div className="mt-6 flex flex-wrap gap-3">
-        <Link href={href} className="inline-flex rounded-full bg-white px-6 py-3 text-sm font-semibold text-brand-dark">Practise free →</Link>
-        <Link href="/start/english-test" className="inline-flex rounded-full border border-white/30 px-6 py-3 text-sm font-semibold text-white">Test my spoken English</Link>
+        <Link href={href} className="inline-flex rounded-[10px] bg-accent px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-white">Practise free</Link>
+        <Link href="/start/english-test" className="inline-flex rounded-[10px] border border-white/30 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-white">Test my spoken English</Link>
       </div>
     </div>
   ) : (
-    <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-brand/20 bg-brand/5 p-5">
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-[14px] border border-brand/20 bg-brand/5 p-5">
       <p className="text-sm"><b>Nervous about this interview?</b> Practise these exact questions with an AI interviewer and get a score in minutes.</p>
       <Link href={href} className="btn-primary">Practise free</Link>
     </div>
@@ -50,14 +51,14 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faq).replace(/</g, "\\u003c") }} />
       <nav className="text-sm text-muted"><Link href="/interview-questions" className="hover:text-ink">Interview questions</Link> / {g.short}</nav>
       <header>
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">{questionCount(g)} questions · sample answer · common mistakes</p>
+        <p className="text-sm font-semibold text-muted">{questionCount(g)} questions · sample answer · common mistakes</p>
         <h1 className="mt-3 font-serif text-4xl font-extrabold leading-tight sm:text-5xl">{g.role} interview questions and answers</h1>
         <p className="mt-4 text-lg text-muted">{g.intro}</p>
       </header>
 
-      <section className="rounded-3xl border border-line bg-white p-6 shadow-sm">
+      <section className="rounded-[14px] border border-line bg-white p-6 shadow-sm">
         <h2 className="font-serif text-xl font-bold">What interviewers look for</h2>
-        <ul className="mt-3 space-y-2">{g.lookingFor.map((x) => <li key={x} className="flex gap-2"><span className="text-emerald-600">✓</span>{x}</li>)}</ul>
+        <ul className="mt-3 space-y-2">{g.lookingFor.map((x) => <li key={x} className="flex gap-2"><Tick />{x}</li>)}</ul>
       </section>
 
       <Cta role={g.role} />
@@ -81,14 +82,14 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
       <section className="space-y-3">
         <h2 className="font-serif text-2xl font-bold">Sample answer</h2>
-        <div className="rounded-3xl border border-emerald-200 bg-emerald-50 p-6">
+        <div className="rounded-[14px] border border-emerald-200 bg-emerald-50 p-6">
           <p className="font-semibold">&ldquo;{g.sample.q}&rdquo;</p>
           <p className="mt-3 leading-relaxed text-emerald-950">{g.sample.answer}</p>
         </div>
         <p className="text-sm text-muted">Use it as a shape, not a script. Interviewers can tell when an answer is memorised, so swap in your own example.</p>
       </section>
 
-      <section className="rounded-3xl border border-amber-200 bg-amber-50 p-6">
+      <section className="rounded-[14px] border border-amber-200 bg-amber-50 p-6">
         <h2 className="font-serif text-xl font-bold">Mistakes to avoid</h2>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-amber-950">{g.mistakes.map((m) => <li key={m}>{m}</li>)}</ul>
       </section>

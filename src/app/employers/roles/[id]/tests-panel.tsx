@@ -70,7 +70,7 @@ export default function TestsPanel({ roleId, candidates, tests, englishOn, aptit
         </div>
         <div className="flex flex-wrap gap-2">
           {([["english", "Spoken English test", englishOn], ["aptitude", "Aptitude test", aptitudeOn], ["typing", "Typing test", typingOn]] as const).map(([k, label, on]) => (
-            <button key={k} type="button" disabled={!on} onClick={() => { setKind(k); setPicked(new Set()); }} className={`rounded-full border px-4 py-2 text-sm font-semibold ${kind === k ? "border-ink bg-ink text-deep" : "border-line"} ${on ? "" : "opacity-50"}`}>
+            <button key={k} type="button" disabled={!on} onClick={() => { setKind(k); setPicked(new Set()); }} className={`rounded-[10px] border px-4 py-2 text-sm font-semibold ${kind === k ? "border-ink bg-ink text-deep" : "border-line"} ${on ? "" : "opacity-50"}`}>
               {label}{on ? "" : " (paused)"}
             </button>
           ))}
@@ -132,7 +132,7 @@ export default function TestsPanel({ roleId, candidates, tests, englishOn, aptit
         ) : (
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead>
-              <tr className="border-b border-line text-xs uppercase text-muted">
+              <tr className="border-b border-line text-xs text-muted">
                 <th className="px-5 py-3 font-semibold">Candidate</th>
                 <th className="px-3 py-3 font-semibold">Test</th>
                 <th className="px-3 py-3 font-semibold">Status</th>

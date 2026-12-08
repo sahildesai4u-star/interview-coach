@@ -32,7 +32,7 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-serif text-3xl font-extrabold sm:text-[2.1rem]">{screenLabel(s)}</h1>
+          <h1 className="text-3xl font-bold sm:text-[2.1rem]">{screenLabel(s)}</h1>
           <p className="text-sm text-muted">{s.candidate_email || "No email on CV"} · screened {new Date(s.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</p>
         </div>
         <a href={`/api/employers/screens/${s.id}/cv`} target="_blank" rel="noopener noreferrer" className="btn-ghost">Open CV ↗</a>
@@ -50,7 +50,7 @@ export default async function CandidatePage({ params }: { params: Promise<{ id: 
             </div>
             {s.missing_must_haves.length > 0 && (
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted">Must-haves not shown on the CV</p>
+                <p className="text-xs font-semibold text-muted">Must-haves not shown on the CV</p>
                 <div className="mt-1 flex flex-wrap gap-1.5">{s.missing_must_haves.map((m) => <span key={m} className="chip">{m}</span>)}</div>
               </div>
             )}

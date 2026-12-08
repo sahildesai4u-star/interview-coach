@@ -37,8 +37,8 @@ export default async function CvStudio() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">CV Studio</p>
-        <h1 className="mt-1 font-serif text-3xl font-extrabold sm:text-[2.1rem]">Get your CV past the filters</h1>
+        <p className="text-sm font-semibold text-muted">CV Studio</p>
+        <h1 className="mt-1 text-3xl font-bold sm:text-[2.1rem]">Get your CV past the filters</h1>
         <p className="mt-1 text-sm text-muted">
           Check how your CV scores with ATS (the software recruiters use to filter CVs) for <b className="text-ink">{profile.target_role}</b>, then get an ATS-friendly version.{" "}
           <Link href="/onboarding" className="text-brand">Change role or CV</Link>

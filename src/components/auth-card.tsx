@@ -120,10 +120,10 @@ export function AuthCard({ next: nextProp, initialTab, embedded = false }: { nex
 
   return (
     <div className={embedded ? "" : "mx-auto max-w-sm pt-6"}>
-      <div className="card space-y-5 !p-7 shadow-[0_30px_70px_-35px_rgba(49,46,129,0.35)]">
+      <div className="card space-y-5 !p-7">
         <div>
           {!embedded && <LogoMark className="mb-4 h-11 w-11" />}
-          <h1 className="font-serif text-2xl font-extrabold">{titles[tab]}</h1>
+          <h1 className="text-2xl font-bold">{titles[tab]}</h1>
           {tab === "signin" && (
             <p className="mt-1 text-sm text-muted">
               New here?{" "}
