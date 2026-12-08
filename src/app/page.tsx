@@ -87,7 +87,7 @@ function AnswerSheet() {
           <span className="block text-[0.7rem] font-semibold">out of 100</span>
         </span>
       </div>
-      <figcaption className="mt-4 max-w-[80%] text-sm text-muted">A sample answer as Proveo marks it. Every answer in your report gets the same treatment.</figcaption>
+      <figcaption className="mt-4 max-w-[68%] text-sm text-muted sm:max-w-[80%]">A sample answer as Proveo marks it. Every answer in your report gets the same treatment.</figcaption>
     </figure>
   );
 }
