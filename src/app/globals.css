@@ -1,57 +1,133 @@
 @import "tailwindcss";
 
-/* Proveo theme: light, clean, confident. Ink navy text, white cards, one indigo accent. */
+/*
+ * Proveo design system (Dec 2026): "the marked-up answer".
+ * Feedback on your answers is the product, so the look borrows from a reviewed answer sheet:
+ * ink-navy type on clean paper, a fluorescent highlighter for what worked, a red pen for what to fix,
+ * and handwritten margin notes. Type is Anek Latin (Ek Type, an Indian foundry) with its width axis used
+ * for display, and Kalam (Indian Type Foundry) for handwritten notes only.
+ *
+ * Token names are kept from the previous theme so every page picks up the new look.
+ */
 @theme {
-  --color-ink: #0f1330;          /* main text */
-  --color-muted: #566083;        /* secondary text */
-  --color-line: #e2e6f3;         /* borders, dividers, tracks */
-  --color-paper: #f5f6fc;        /* page background */
-  --color-surface: #ffffff;      /* cards, inputs */
-  --color-deep: #eef0fa;         /* wells, footers, soft panels */
-  --color-raised: #e8ebf8;       /* hover, chips */
-  --color-brand: #5148e8;        /* accent text, highlights */
-  --color-brand-dark: #4338ca;   /* filled buttons (white text passes contrast) */
-  --color-accent: #7c3aed;
-  --color-proof: #10b981;        /* "proved" / success green */
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Plus Jakarta Sans Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #14213d;          /* text, filled buttons, dark sections */
+  --color-ink-soft: #24365e;     /* hover on ink */
+  --color-muted: #59647a;        /* secondary text (AA on paper and white) */
+  --color-line: #d7dde6;         /* borders, dividers */
+  --color-paper: #eef1f5;        /* page background: cool exam-paper grey */
+  --color-surface: #ffffff;      /* sheets, inputs */
+  --color-deep: #e5e9f0;         /* wells, soft panels */
+  --color-raised: #dfe5ee;       /* hover, chips */
+  --color-brand: #0d7a52;        /* links and accents: "proof" green (AA on white) */
+  --color-brand-dark: #0a6343;   /* pressed / filled green */
+  --color-accent: #e8f55c;       /* highlighter (backgrounds only, never text) */
+  --color-pen: #d1352b;          /* red pen: corrections only */
+  --color-proof: #16a34a;        /* success */
+  --font-sans: "Anek Latin Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Anek Latin Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Kalam", "Segoe Print", cursive;
+  --radius-sheet: 6px;
 }
 
 html {
   color-scheme: light;
+  font-stretch: 100%;
+  text-rendering: optimizeLegibility;
 }
 body {
   color: var(--color-ink);
   background-color: var(--color-paper);
-  background-image:
-    radial-gradient(900px 520px at 88% -8%, rgba(99, 102, 241, 0.16), transparent 62%),
-    radial-gradient(760px 420px at -8% 4%, rgba(124, 58, 237, 0.09), transparent 58%);
-  background-repeat: no-repeat;
+  font-size: 1.0625rem;
+  line-height: 1.55;
 }
+/* Display type: Anek's wide cut, heavy and tight. */
 h1, h2, h3, .font-serif {
-  letter-spacing: -0.022em;
+  font-stretch: 112%;
+  letter-spacing: -0.018em;
+}
+h1, .display {
+  font-stretch: 112%;
+  font-weight: 760;
+  letter-spacing: -0.03em;
+  line-height: 0.96;
 }
 ::selection {
-  background: color-mix(in srgb, var(--color-brand) 28%, transparent);
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+/* Highlighter: a slightly uneven fluorescent swipe behind text. */
+@utility hl {
+  background-image: linear-gradient(100deg, transparent 0, var(--color-accent) 0.12em, var(--color-accent) calc(100% - 0.12em), transparent 100%);
+  background-repeat: no-repeat;
+  background-size: 100% 78%;
+  background-position: 0 70%;
+  padding: 0 0.15em;
+  margin: 0 -0.15em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+/* Red-pen strike for filler words. */
+@utility pen-strike {
+  text-decoration: line-through;
+  text-decoration-color: var(--color-pen);
+  text-decoration-thickness: 2px;
+}
+@utility hand {
+  font-family: var(--font-hand);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.25;
 }
 
 @utility btn-primary {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-600/25 transition bg-linear-to-b from-[#5b52f0] to-brand-dark hover:brightness-110 hover:shadow-lg hover:shadow-indigo-600/30 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+  @apply inline-flex items-center justify-center gap-2 rounded-[10px] bg-ink px-5 py-2.5 text-[0.95rem] font-semibold text-white transition-colors hover:bg-ink-soft active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-ghost {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition border border-line bg-white text-ink shadow-sm hover:border-brand/40 hover:bg-raised disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+  @apply inline-flex items-center justify-center gap-2 rounded-[10px] border border-ink/20 bg-surface px-5 py-2.5 text-[0.95rem] font-semibold text-ink transition-colors hover:border-ink/50 disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility card {
-  @apply rounded-2xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(15,19,48,0.04),0_10px_28px_-14px_rgba(15,19,48,0.10)] sm:p-6;
+  @apply rounded-[14px] border border-line bg-surface p-5 sm:p-6;
 }
 @utility input {
-  @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15;
+  @apply w-full rounded-[10px] border border-line bg-white px-3.5 py-2.5 text-[0.95rem] text-ink placeholder:text-muted/70 outline-none transition focus:border-ink focus:ring-4 focus:ring-accent/70;
 }
 @utility label {
-  @apply mb-1.5 block text-sm font-medium text-ink;
+  @apply mb-1.5 block text-sm font-semibold text-ink;
 }
 @utility chip {
-  @apply inline-flex items-center gap-1 rounded-full bg-raised px-2.5 py-0.5 text-xs font-semibold text-ink;
+  @apply inline-flex items-center gap-1 rounded-md bg-raised px-2 py-0.5 text-xs font-semibold text-ink;
+}
+
+/* Answer-sheet reveal on the homepage: one orchestrated sequence, off for reduced motion. */
+@keyframes swipe {
+  from { background-size: 0% 78%; }
+  to { background-size: 100% 78%; }
+}
+@keyframes ink-in {
+  from { opacity: 0; transform: translateY(4px) rotate(var(--tilt, -2deg)); }
+  to { opacity: 1; transform: translateY(0) rotate(var(--tilt, -2deg)); }
+}
+@keyframes strike {
+  from { text-decoration-color: transparent; }
+  to { text-decoration-color: var(--color-pen); }
+}
+@keyframes stamp {
+  0% { opacity: 0; transform: scale(1.35) rotate(-10deg); }
+  70% { opacity: 1; transform: scale(0.96) rotate(-6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-6deg); }
+}
+.reveal .hl { animation: swipe 0.55s cubic-bezier(0.6, 0, 0.3, 1) both; animation-delay: var(--d, 0s); }
+.reveal .note { animation: ink-in 0.45s ease-out both; animation-delay: var(--d, 0s); }
+.reveal .pen-strike { animation: strike 0.3s linear both; animation-delay: var(--d, 0s); }
+.reveal .stamp { animation: stamp 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--d, 0s); }
+@media (prefers-reduced-motion: reduce) {
+  .reveal .hl, .reveal .note, .reveal .pen-strike, .reveal .stamp { animation: none; }
+  *, *::before, *::after { scroll-behavior: auto !important; }
 }
 
 /* A white "paper" area (CV documents) inside the dark app, and for printing. */
