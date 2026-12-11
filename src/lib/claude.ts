@@ -340,7 +340,7 @@ export function scoreGuestTry(input: { role: string; items: { id: string; questi
       "You are a supportive but honest interview coach in India. Score typed interview answers fairly against what a real hiring manager expects for the role. Be specific and short, and never invent things the candidate did not say.",
     prompt: `Score these 2 interview answers for the role: ${u(input.role, 120)}.
 For each answer give a score 0-100, one thing that worked (quote their words if you can, max 20 words) and the single most useful fix (max 25 words). If an answer is empty, off-topic or nonsense, score it under 20 and say so kindly.
-Then give an overall score and a one-sentence summary of how a hiring manager would see these answers.
+Then give an overall score and a one-sentence summary of how a hiring manager would see these answers. Speak to the candidate as "you", call them "your first answer" and "your second answer" (never by letter or id), and never suggest adding something the answer already says.
 
 ${qa}`,
     toolName: "guest_try_feedback",
