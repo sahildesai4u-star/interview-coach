@@ -25,7 +25,7 @@ const MENUS: Menu[] = [
       { href: "/pricing", label: "Pricing" },
       { href: "/support", label: "Help and support" },
     ],
-    cta: { href: "/start/practice", label: "Start a free practice round" },
+    cta: { href: "/try", label: "Try 2 questions free, no sign-up" },
     note: "Your score is free on every interview.",
   },
   {

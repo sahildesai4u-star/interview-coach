@@ -8,10 +8,11 @@ export const dynamic = "force-dynamic";
 
 export default function Privacy() {
   const fallback = serverTranscribeEnabled();
+  const adTags = Boolean(process.env.NEXT_PUBLIC_META_PIXEL_ID || process.env.NEXT_PUBLIC_GTAG_ID);
   return (
     <>
       <h1>Privacy Policy</h1>
-      <p className="text-muted">Last updated: 24 November 2026</p>
+      <p className="text-muted">Last updated: 11 December 2026</p>
       <p>
         This policy explains how {APP_NAME} (a sole proprietorship based in {BUSINESS_ADDRESS}) collects and uses your personal data, in line with India's Digital Personal Data Protection Act, 2023. By using the Service you consent to this processing for the purposes below.
       </p>
@@ -24,6 +25,8 @@ export default function Privacy() {
         <li><b>Delivery measurements:</b> for audio and video interviews, numbers such as speaking pace, pauses, filler words, eye-contact percentage and posture percentage.</li>
         <li><b>Test answers:</b> for the spoken English and aptitude tests, the text of your spoken answers (made by your browser's speech recognition), your multiple-choice answers and your scores. If an employer sent you the test, they receive your answers and scores.</li>
         <li><b>Visit statistics:</b> which page was viewed, the site or campaign that sent you there, whether you are on a phone or a computer, and your country. We don&apos;t use cookies for this or store your IP address. Your browser keeps a small note of where you first came from, so that if you sign up we can see which channel brought you.</li>
+        <li><b>Free try without an account:</b> when you try two questions before signing up, your answers are sent to our AI provider to be scored and are not saved. We keep only the role, the score, the channel that brought you and a one-way scrambled form of your IP address (used to limit free tries).</li>
+        {adTags && <li><b>Advertising measurement:</b> our pages use the Meta Pixel{process.env.NEXT_PUBLIC_GTAG_ID ? " and Google tag" : ""}, which set cookies so Meta{process.env.NEXT_PUBLIC_GTAG_ID ? " and Google" : ""} can tell us whether a visit, sign-up or purchase came from one of our ads. They are not used on interview, test or employer pages, and we never share your CV, answers or scores with them.</li>}
         <li><b>Payment records:</b> order and payment IDs and amounts from Razorpay. We never receive your card, UPI PIN or bank details.</li>
       </ul>
 
@@ -52,6 +55,7 @@ export default function Privacy() {
         <li><b>Supabase</b> — secure database, sign-in and file storage.</li>
         <li><b>Vercel</b> — website hosting.</li>
         <li><b>Razorpay</b> — payments.</li>
+        {adTags && <li><b>{process.env.NEXT_PUBLIC_META_PIXEL_ID ? "Meta" : ""}{process.env.NEXT_PUBLIC_META_PIXEL_ID && process.env.NEXT_PUBLIC_GTAG_ID ? " and " : ""}{process.env.NEXT_PUBLIC_GTAG_ID ? "Google" : ""}</b> — advertising measurement, as described above.</li>}
         <li><b>Brevo</b> — sends our emails (sign-in links, receipts, reminders, test and interview invitations, support replies).</li>
         <li><b>A speech-to-text provider</b> — only if your browser could not turn a spoken answer into text, that one answer&apos;s audio is sent to be transcribed and is not stored by us.</li>
       </ul>

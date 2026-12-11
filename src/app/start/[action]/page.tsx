@@ -36,6 +36,11 @@ export default async function StartAction({ params }: { params: Promise<{ action
         <h1 className="mt-3 text-[2.5rem] sm:text-[3.4rem]">{a.title}</h1>
         <p className="mt-5 max-w-[56ch] text-[1.1rem] text-muted">{a.intro}</p>
         <a href="#signup" className="btn-primary mt-6 !px-6 !py-3 lg:hidden">{a.cta}</a>
+        {a.slug === "practice" && (
+          <p className="mt-6 rounded-[14px] border border-brand/20 bg-brand/5 p-4">
+            <b>Not ready to sign up?</b> <Link href="/try" className="font-semibold text-ink underline decoration-accent decoration-[3px] underline-offset-4">Try 2 interview questions first</Link> and get a score in a minute, no account needed.
+          </p>
+        )}
 
         <ol className="mt-10 border-t-2 border-ink">
           {a.steps.map((s, i) => (

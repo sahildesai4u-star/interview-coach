@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import SiteFooter from "@/components/site-footer";
 import AppShell, { type Who } from "@/components/app-shell";
 import VisitTracker from "@/components/visit-tracker";
+import AdTags from "@/components/ad-tags";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://proveo.in").replace(/\/$/, "");
@@ -19,6 +20,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   openGraph: { type: "website", siteName: APP_NAME, url: SITE, title: `${APP_NAME} — Prove you're ready. Hire with proof.`, description: DESC, locale: "en_IN" },
   twitter: { card: "summary_large_image", title: `${APP_NAME} — Prove you're ready. Hire with proof.`, description: DESC },
+  // Google Search Console ownership check: set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION to the code Search Console gives.
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION.trim() } } : {}),
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -68,6 +71,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Skip to content
         </a>
         <VisitTracker signedIn={who.signedIn} />
+        {!who.isAdmin && <AdTags />}
         <AppShell who={who} footer={<SiteFooter />}>
           {children}
         </AppShell>

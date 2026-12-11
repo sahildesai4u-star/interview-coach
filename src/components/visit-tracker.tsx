@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { fireConversion } from "@/lib/analytics";
 
 // Counts page views without cookies. Remembers only where this browser first came from (for sign-up attribution).
 const FIRST = "pv_first";
@@ -41,9 +42,15 @@ export default function VisitTracker({ signedIn }: { signedIn: boolean }) {
     if (!signedIn) return;
     const ls = window.localStorage;
     if (read(DONE, ls)) return;
-    const first = read(FIRST, ls);
-    fetch("/api/attribution", { method: "POST", headers: { "content-type": "application/json" }, body: first || "{}" })
-      .then(() => write(DONE, "1", ls))
+    let first: Record<string, unknown> = {};
+    try { first = JSON.parse(read(FIRST, ls) || "{}"); } catch { first = {}; }
+    const guestTry = read("guest_try_id", ls);
+    fetch("/api/attribution", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...first, ...(guestTry ? { guest_try: guestTry } : {}) }) })
+      .then((r) => r.json().catch(() => ({})))
+      .then((d: { newSignup?: boolean }) => {
+        write(DONE, "1", ls);
+        if (d?.newSignup) fireConversion("sign_up");
+      })
       .catch(() => {});
   }, [signedIn]);
 

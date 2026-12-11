@@ -320,6 +320,55 @@ ${qa}`,
   });
 }
 
+// ---------- Guest try (no account): two typed answers, short feedback, cheap model ----------
+
+export type GuestTryResult = {
+  overall: number;
+  summary: string;
+  answers: { id: string; score: number; good: string; fix: string }[];
+};
+
+export function scoreGuestTry(input: { role: string; items: { id: string; question: string; answer: string }[] }) {
+  const qa = input.items
+    .map((i) => `### ${i.id}\nQuestion: ${i.question}\nAnswer: <answer>${u(i.answer, 1500).trim() || "(no answer)"}</answer>`)
+    .join("\n\n");
+  // One call on the fast model with a small answer, so a visitor's try costs very little. No retry on the big model.
+  return structuredOnce<GuestTryResult>({
+    model: FAST_MODEL,
+    maxTokens: 900,
+    system:
+      "You are a supportive but honest interview coach in India. Score typed interview answers fairly against what a real hiring manager expects for the role. Be specific and short, and never invent things the candidate did not say.",
+    prompt: `Score these 2 interview answers for the role: ${u(input.role, 120)}.
+For each answer give a score 0-100, one thing that worked (quote their words if you can, max 20 words) and the single most useful fix (max 25 words). If an answer is empty, off-topic or nonsense, score it under 20 and say so kindly.
+Then give an overall score and a one-sentence summary of how a hiring manager would see these answers.
+
+${qa}`,
+    toolName: "guest_try_feedback",
+    schema: {
+      properties: {
+        overall: { type: "integer", minimum: 0, maximum: 100 },
+        summary: { type: "string" },
+        answers: {
+          type: "array",
+          minItems: input.items.length,
+          maxItems: input.items.length,
+          items: {
+            type: "object",
+            properties: {
+              id: { type: "string" },
+              score: { type: "integer", minimum: 0, maximum: 100 },
+              good: { type: "string" },
+              fix: { type: "string" },
+            },
+            required: ["id", "score", "good", "fix"],
+          },
+        },
+      },
+      required: ["overall", "summary", "answers"],
+    },
+  });
+}
+
 // ---------- ATS (Applicant Tracking System) review ----------
 
 export type AtsReport = {

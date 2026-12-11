@@ -122,13 +122,13 @@ async function CandidatesHome() {
             Proveo&apos;s AI interviewer reads your CV, asks what a hiring manager for your role would ask, and marks up every answer so you know exactly what to change.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Link href="/start/practice" className="btn-primary !px-6 !py-3 !text-base">Practise free</Link>
+            <Link href="/try" className="btn-primary !px-6 !py-3 !text-base">Try 2 questions free</Link>
             <Link href="/start/english-test" className="font-semibold underline decoration-accent decoration-[3px] underline-offset-[6px] hover:decoration-ink">Test my spoken English</Link>
           </div>
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[0.95rem] text-muted">
             <li>Chat interviews are free</li>
             <li>Your score is always free</li>
-            <li>No card to sign up</li>
+            <li>No sign-up to try</li>
           </ul>
         </div>
         <div className="lg:pl-4"><AnswerSheet /></div>
@@ -179,7 +179,7 @@ async function CandidatesHome() {
           <p className="mt-3 max-w-[52ch] text-white/75">Practise every day for {WEEK_PASS.days} days with voice or video, plus {WEEK_PASS.cvRewrites} CV rewrite and {WEEK_PASS.englishTests} spoken English retest. Your first single report is just ₹19.</p>
         </div>
         <div className="flex flex-wrap gap-3 lg:justify-end">
-          <Link href="/start/practice" className="inline-flex items-center rounded-[10px] bg-accent px-6 py-3 font-semibold text-ink transition-colors hover:bg-white">Start practising</Link>
+          <Link href="/try" className="inline-flex items-center rounded-[10px] bg-accent px-6 py-3 font-semibold text-ink transition-colors hover:bg-white">Start practising</Link>
           <Link href="/pricing" className="inline-flex items-center rounded-[10px] border border-white/30 px-6 py-3 font-semibold text-white hover:border-white">See all prices</Link>
         </div>
       </section>

@@ -414,6 +414,336 @@ export const GUIDES: Guide[] = [
     },
     mistakes: ["Vague answers on GST and TDS", "No example of a reconciliation you did", "Guessing numbers or rates"],
   },
+  {
+    slug: "business-development-executive",
+    role: "Business Development Executive",
+    short: "Business development",
+    intro:
+      "Business development interviews look for someone who can find new customers, open conversations with strangers and keep going after a no. Expect questions on prospecting, your pitch, handling objections and the numbers you have hit before, often with a short role-play.",
+    lookingFor: ["Confidence opening a conversation with a new prospect", "A clear, simple pitch for the product", "Handling objections without arguing", "Discipline with follow-ups and a CRM", "Comfort with monthly targets"],
+    sections: [
+      {
+        title: "About you",
+        questions: [
+          { q: "Tell me about yourself.", tip: "Keep it to a minute: your education, any sales or customer-facing work, one result you're proud of, and why business development." },
+          { q: "Why do you want a career in business development?", tip: "Talk about enjoying people, targets and winning new business. Show you understand it involves rejection." },
+          { q: "What do you know about our product and customers?", tip: "Name who buys it, the problem it solves and one competitor. Shows you prepared." },
+          { q: "What targets have you worked with, and how did you do?", tip: "Give real numbers: meetings booked, leads converted or revenue. If you're a fresher, use a college fest or internship target." },
+        ],
+      },
+      {
+        title: "Selling",
+        questions: [
+          { q: "Sell me this pen.", tip: "Don't list features first. Ask what they use a pen for, then link one benefit to their need and ask for the sale." },
+          { q: "How would you find new clients for us?", tip: "LinkedIn and industry lists, referrals from current customers, cold calls and email, events. Say how you'd decide who to approach first." },
+          { q: "A prospect says your price is too high. What do you say?", tip: "Ask what they're comparing with, show the value or savings, and only then talk about options. Never drop the price straight away." },
+          { q: "How do you handle a prospect who stops replying?", tip: "A planned follow-up sequence with something useful each time, a different channel, and a polite close-the-loop message." },
+        ],
+      },
+      {
+        title: "Process and pipeline",
+        questions: [
+          { q: "How do you plan your day to hit a monthly target?", tip: "Work backwards from the target to calls, meetings and proposals per day, and protect time for prospecting." },
+          { q: "Have you used a CRM? How?", tip: "Name it (Salesforce, Zoho, HubSpot or a sheet) and say how you logged calls, next steps and deal stages." },
+          { q: "Tell me about a deal you lost and what you learned.", tip: "Be honest about why it was lost and the one thing you now do differently." },
+        ],
+      },
+    ],
+    sample: {
+      q: "A prospect says your price is too high. What do you say?",
+      answer:
+        "I'd first thank them for being direct and ask what they're comparing it with, because 'too high' usually means against something. Then I'd go back to what they told me matters most, say saving time for their team, and show what that's worth in rupees each month. If the budget is truly the issue, I'd look at a smaller plan or a phased start rather than discount straight away, and agree a clear next step before ending the call.",
+    },
+    mistakes: ["Talking more than listening in the role-play", "No numbers when asked about past results", "Badmouthing competitors", "Giving a discount the moment price comes up"],
+  },
+  {
+    slug: "digital-marketing-executive",
+    role: "Digital Marketing Executive",
+    short: "Digital marketing",
+    intro:
+      "Digital marketing interviews check whether you understand the main channels (SEO, social, paid ads and email), can read basic numbers like CTR and cost per lead, and have actually run something, even a small campaign of your own.",
+    lookingFor: ["Working knowledge of SEO, social media, Google and Meta ads, and email", "Comfort with metrics: CTR, CPC, CPL, conversion rate, ROAS", "Writing clear copy for posts and ads", "Hands-on tools: Google Analytics, Search Console, Meta Ads Manager, Canva", "Testing and learning from results"],
+    sections: [
+      {
+        title: "About you",
+        questions: [
+          { q: "Tell me about yourself.", tip: "Your background, the channels you have worked on, and one campaign with a result." },
+          { q: "Which digital marketing channel are you strongest in, and why?", tip: "Pick one and prove it with what you did and the numbers it got." },
+          { q: "Show us a campaign or page you worked on.", tip: "Have one ready: the goal, the audience, what you ran, the result, and what you'd change." },
+        ],
+      },
+      {
+        title: "Campaigns and situations",
+        questions: [
+          { q: "Our ads get clicks but no sign-ups. What would you check?", tip: "Whether the ad promise matches the landing page, page speed on mobile, the form length, tracking set-up, and the audience." },
+          { q: "How would you plan social media for a small brand with no budget?", tip: "Pick one or two platforms where the audience is, a simple posting calendar, reels or short video, and engaging with comments." },
+          { q: "How would you improve a website's Google ranking?", tip: "Keyword research, useful pages that answer searches, titles and descriptions, speed, internal links and getting other sites to link." },
+          { q: "How do you decide the budget split between channels?", tip: "Start small on each, measure cost per lead or sale, and move money to what works." },
+        ],
+      },
+      {
+        title: "Numbers and tools",
+        questions: [
+          { q: "What do CTR, CPC and ROAS mean?", tip: "Click-through rate, cost per click and return on ad spend. Give a quick example calculation." },
+          { q: "Which tools do you use every week?", tip: "Name them and the task you do in each, such as GA4 reports, Search Console queries or Ads Manager." },
+          { q: "How do you know if a campaign worked?", tip: "Agree the goal first, track conversions properly, and compare cost per result with what a customer is worth." },
+        ],
+      },
+    ],
+    sample: {
+      q: "Our ads get clicks but no sign-ups. What would you check?",
+      answer:
+        "Clicks without sign-ups usually means the problem is after the click. I'd first check that tracking works, so we're not missing sign-ups that happened. Then I'd open the landing page on a phone, because most ad traffic is mobile, and check speed and whether it shows the same offer the ad promised. I'd look at the form: if it asks for too much too early, people leave. Finally I'd check the audience and search terms to make sure the clicks are from the right people, and run one change at a time so we know what fixed it.",
+    },
+    mistakes: ["Listing every tool without showing results", "Talking about likes and followers instead of leads and sales", "No example of your own work", "Not knowing basic metric definitions"],
+  },
+  {
+    slug: "telecaller",
+    role: "Telecaller / Telesales Executive",
+    short: "Telecaller",
+    intro:
+      "Telecaller interviews are short and practical. The interviewer wants to hear a clear, friendly voice, check that you can handle rejection and follow a script, and often asks you to make a mock call on the spot.",
+    lookingFor: ["Clear, polite speech in Hindi, English or the regional language of the process", "Energy and patience across many calls", "Handling rejection without losing confidence", "Following a script while sounding natural", "Accurate notes and lead updates"],
+    sections: [
+      {
+        title: "About you",
+        questions: [
+          { q: "Tell me about yourself.", tip: "Short and confident: your education, any calling or customer work, and why you like talking to people." },
+          { q: "Why do you want to work as a telecaller?", tip: "Say you enjoy conversations and targets. Avoid saying it's the only job you could find." },
+          { q: "Which languages can you speak fluently?", tip: "Be honest. Many processes need a second language, so mention any you can use on a call." },
+          { q: "Are you comfortable making 100 or more calls a day?", tip: "Say yes only if true, and how you keep your energy up." },
+        ],
+      },
+      {
+        title: "On the call",
+        questions: [
+          { q: "A customer says 'not interested' as soon as you introduce yourself. What do you do?", tip: "Stay polite, ask one short question to understand why, offer one benefit, and if it's still no, thank them and end the call well." },
+          { q: "Make a mock call to sell me a credit card (or our product).", tip: "Greet, introduce yourself and the company, ask if it's a good time, ask a question, give one or two benefits, handle a doubt, and ask for the next step." },
+          { q: "How do you handle a rude customer on the phone?", tip: "Don't take it personally, keep your tone calm, and end the call politely if they don't stop." },
+          { q: "How would you follow up with an interested lead?", tip: "Note the best time and their question, call back at that time, and update the lead status every time." },
+        ],
+      },
+      {
+        title: "Targets and process",
+        questions: [
+          { q: "What would you do on a day when nobody is buying?", tip: "Check your pitch, listen to a top caller's calls, keep the call count up, and stay positive for the next call." },
+          { q: "Why is updating the CRM or lead sheet important?", tip: "So follow-ups happen on time, nobody calls the same person twice, and the team can see the pipeline." },
+          { q: "Do you know what DND rules mean for calling customers?", tip: "Numbers on the national Do Not Disturb list shouldn't get promotional calls. Follow the company's process and the customer's wishes." },
+        ],
+      },
+    ],
+    sample: {
+      q: "A customer says 'not interested' as soon as you introduce yourself. What do you do?",
+      answer:
+        "I'd stay friendly and not argue. I'd say something like, 'No problem at all, may I ask what you're using right now?' If they answer, I'd share one benefit that fits what they said, in one sentence. If they still say no, I'd thank them for their time and end on a good note, and mark the reason in the sheet so the team knows. Some of my best leads came from a polite second call weeks later.",
+    },
+    mistakes: ["Speaking too fast or too softly", "Arguing with the customer in the mock call", "Reading the script like a robot", "Forgetting to ask for the next step"],
+  },
+  {
+    slug: "relationship-manager-bank",
+    role: "Relationship Manager (Banking)",
+    short: "Relationship manager",
+    intro:
+      "Bank relationship manager interviews test how you build trust with customers, how well you know banking products, and how you balance sales targets with honest advice and compliance. Expect product questions and a client scenario.",
+    lookingFor: ["Knowledge of savings and current accounts, loans, cards, insurance and mutual funds", "Building long-term client relationships", "Cross-selling that fits the client's needs", "KYC and compliance awareness", "Meeting targets without mis-selling"],
+    sections: [
+      {
+        title: "About you",
+        questions: [
+          { q: "Tell me about yourself.", tip: "Education, banking or sales experience, your client base or results, and why relationship management." },
+          { q: "Why do you want to join our bank?", tip: "Mention the bank's products, reach or values, and the kind of clients you want to serve." },
+          { q: "What targets have you achieved in your current role?", tip: "Give numbers: new accounts, book size, cross-sell or premiums. Explain how you did it." },
+        ],
+      },
+      {
+        title: "Clients and products",
+        questions: [
+          { q: "A high-value client wants to move their money to another bank. What would you do?", tip: "Meet them quickly, understand the real reason, fix what you can, offer suitable options, and escalate if needed." },
+          { q: "How do you find new clients?", tip: "Referrals from existing clients, local businesses, corporate salary tie-ups, and events. Mention follow-ups." },
+          { q: "How would you decide which product to offer a client?", tip: "Understand their income, goals, risk comfort and existing products first. Suggest what fits, not what pays the most." },
+          { q: "Explain the difference between a mutual fund and a fixed deposit to a customer.", tip: "Simple words: FD gives fixed interest and capital safety; mutual funds can earn more but go up and down with the market." },
+        ],
+      },
+      {
+        title: "Compliance and judgement",
+        questions: [
+          { q: "Why is KYC important?", tip: "It confirms the customer's identity, prevents fraud and money laundering, and is required by RBI rules." },
+          { q: "Your manager pushes you to sell a product that doesn't suit a client. What do you do?", tip: "Explain politely why it doesn't fit, suggest what does, and never mis-sell. Long-term trust protects the bank too." },
+          { q: "How do you keep in touch with a large client portfolio?", tip: "Segment clients, a regular call and meeting plan, reminders for renewals and maturities, and notes in the CRM." },
+        ],
+      },
+    ],
+    sample: {
+      q: "A high-value client wants to move their money to another bank. What would you do?",
+      answer:
+        "I'd ask to meet them the same day or call straight away, and mostly listen. Usually there's a specific reason: a bad service experience, a better rate offered elsewhere, or a need we haven't met. If it was a service problem, I'd own it and fix it with the branch. If it's the rate, I'd check what I can offer and show the full value they get with us, like their relationship benefits and the products they already hold. If I still can't match their need, I'd make the move easy for them, because a client who leaves happy often comes back.",
+    },
+    mistakes: ["Pushing products before understanding the client", "Weak basic product knowledge", "Ignoring compliance in scenarios", "No numbers on past performance"],
+  },
+  {
+    slug: "front-office-receptionist",
+    role: "Front Office Executive / Receptionist",
+    short: "Front office",
+    intro:
+      "Front office interviews check how you present yourself, how you speak with visitors and callers, and whether you can stay organised when several things happen at once. Your first impression in the interview is part of the test.",
+    lookingFor: ["Professional appearance and a warm manner", "Clear, polite speaking on the phone and in person", "Handling several tasks at once calmly", "Basic computer, email and MS Office skills", "Discretion with visitor and company information"],
+    sections: [
+      {
+        title: "About you",
+        questions: [
+          { q: "Tell me about yourself.", tip: "Education, any front desk, hotel or customer work, and why you enjoy meeting people." },
+          { q: "Why do you want to work at the front desk?", tip: "Talk about being the first face of the company and liking organised, people-facing work." },
+          { q: "What computer skills do you have?", tip: "Email, MS Word and Excel, any visitor or booking software, and typing speed if you know it." },
+        ],
+      },
+      {
+        title: "At the desk",
+        questions: [
+          { q: "The phone is ringing, a visitor is waiting and your manager asks for something urgently. What do you do?", tip: "Greet the visitor with a smile and ask them to wait a moment, answer the call briefly or take a message, then handle the visitor and the manager's task in order of urgency." },
+          { q: "How would you handle an angry visitor at reception?", tip: "Stay calm, listen, apologise for the trouble, and connect them with the right person quickly." },
+          { q: "How do you answer a business phone call?", tip: "Greeting, company name, your name, 'How may I help you?', then note name, number and message clearly." },
+          { q: "A visitor arrives without an appointment and insists on meeting a senior manager. What do you do?", tip: "Be polite, take their details and purpose, check with the manager's office, and follow the visitor policy." },
+        ],
+      },
+      {
+        title: "Organisation",
+        questions: [
+          { q: "How do you keep track of meetings, couriers and visitors?", tip: "A visitor register or system, a shared calendar, a courier log, and checking it at the start and end of the day." },
+          { q: "What would you do if you made a mistake in a meeting room booking?", tip: "Tell the people affected straight away, find another room, and double-check bookings in future." },
+          { q: "How do you handle confidential information you hear at the desk?", tip: "Keep it to yourself, never discuss visitors or staff matters, and lock away registers and files." },
+        ],
+      },
+    ],
+    sample: {
+      q: "The phone is ringing, a visitor is waiting and your manager asks for something urgently. What do you do?",
+      answer:
+        "First I'd look up and smile at the visitor and say, 'Good morning, I'll be with you in just a moment.' I'd answer the call, and if it can't be handled in a few seconds, I'd take the caller's name and number and promise a call back. Then I'd attend to the visitor, since they're standing in front of me. I'd confirm what exactly my manager needs and by when, and if it's truly urgent I'd ask a colleague to cover the desk for a few minutes while I do it.",
+    },
+    mistakes: ["Weak greeting or no eye contact in the interview itself", "Saying you'd ignore the phone or the visitor", "Sharing details about other visitors or staff", "Poor phone manners in a mock call"],
+  },
+  {
+    slug: "data-analyst-fresher",
+    role: "Data Analyst (Fresher)",
+    short: "Data analyst",
+    intro:
+      "Entry-level data analyst interviews test Excel and SQL skills, basic statistics, and whether you can turn numbers into a clear answer for the business. Expect a SQL question, a case question and questions about your projects.",
+    lookingFor: ["Excel: formulas, pivot tables, lookups and charts", "SQL: SELECT, WHERE, GROUP BY, JOINs", "Basic statistics: mean, median, percentages, outliers", "A BI tool such as Power BI or Tableau", "Explaining findings simply to non-technical people"],
+    sections: [
+      {
+        title: "About you and projects",
+        questions: [
+          { q: "Tell me about yourself.", tip: "Education, the tools you know, one project with a real finding, and why you like working with data." },
+          { q: "Walk me through a data project you did.", tip: "The question, the data, how you cleaned it, what you found, and what someone could do with the answer." },
+          { q: "Which tools are you most confident in?", tip: "Be honest and specific: 'Excel pivots and XLOOKUP, SQL joins and group by, basic Power BI dashboards.'" },
+        ],
+      },
+      {
+        title: "Problem solving",
+        questions: [
+          { q: "Sales dropped 20% last month. How would you find out why?", tip: "Check the data is right, then break the drop down by region, product, channel and customer type to find where it came from." },
+          { q: "Write a SQL query to find the top 5 customers by total order value.", tip: "SELECT customer_id, SUM(amount) AS total FROM orders GROUP BY customer_id ORDER BY total DESC LIMIT 5. Explain each part." },
+          { q: "What is the difference between an INNER JOIN and a LEFT JOIN?", tip: "Inner join keeps only matching rows; left join keeps all rows from the left table, with blanks where there's no match." },
+          { q: "How do you handle missing or wrong values in a dataset?", tip: "Find out why they're missing, then remove, fill or flag them, and note what you did so others can trust the result." },
+        ],
+      },
+      {
+        title: "Statistics and communication",
+        questions: [
+          { q: "When would you use the median instead of the average?", tip: "When a few very large or small values would pull the average, like salaries or order values." },
+          { q: "How would you explain your findings to a manager who doesn't like numbers?", tip: "Lead with the answer in one sentence, show one clear chart, and say what action it suggests." },
+          { q: "What makes a good dashboard?", tip: "It answers a few key questions, has clear labels, shows trends over time, and isn't crowded." },
+        ],
+      },
+    ],
+    sample: {
+      q: "Sales dropped 20% last month. How would you find out why?",
+      answer:
+        "I'd first make sure the drop is real and not a data problem, like missing orders from one store or a change in how sales are recorded. Then I'd break the number down: by region, product, channel and new versus returning customers, to see where most of the drop came from. If one area explains most of it, I'd look at what changed there, such as stock running out, a price change or a competitor offer. I'd come back with a short answer: where the drop came from, the most likely cause and what we could check or try next.",
+    },
+    mistakes: ["Jumping to a cause before checking the data", "Writing SQL without explaining it", "Listing tools without a project to show", "Explaining findings with jargon"],
+  },
+  {
+    slug: "retail-sales-associate",
+    role: "Retail Sales Associate",
+    short: "Retail sales",
+    intro:
+      "Retail interviews look for a friendly, energetic person who can greet customers, understand what they need and close the sale, while keeping the store neat and handling billing and stock accurately. Weekend and festival shifts are usually expected.",
+    lookingFor: ["A warm, approachable manner with customers", "Understanding needs before showing products", "Product knowledge and upselling", "Comfort with billing, stock and store upkeep", "Availability for weekends and festive season"],
+    sections: [
+      {
+        title: "About you",
+        questions: [
+          { q: "Tell me about yourself.", tip: "Short: education, any shop, sales or customer work, and why you like retail." },
+          { q: "Why do you want to work in our store?", tip: "Say something specific about the brand or products and the customers who come in." },
+          { q: "Are you available on weekends, holidays and during festival sales?", tip: "Retail is busiest then. Answer honestly and show you understand why it matters." },
+        ],
+      },
+      {
+        title: "On the shop floor",
+        questions: [
+          { q: "A customer is just looking around. How do you approach them?", tip: "Greet with a smile, give them space, then offer help with a light question like 'Looking for something for an occasion?'" },
+          { q: "How would you upsell to a customer buying one item?", tip: "Suggest something that genuinely goes with it, mention any offer, and don't push if they say no." },
+          { q: "A customer wants to return a product without a bill. What do you do?", tip: "Stay polite, explain the return policy, check if the purchase can be found another way, and involve the store manager." },
+          { q: "How do you handle a long billing queue during a sale?", tip: "Stay calm and quick, call for another counter if allowed, and keep customers informed." },
+        ],
+      },
+      {
+        title: "Store and targets",
+        questions: [
+          { q: "How would you learn about our products quickly?", tip: "Read tags and catalogues, ask senior staff, try the products where you can, and listen to customer questions." },
+          { q: "What would you do if you saw someone shoplifting?", tip: "Don't confront them alone. Inform the store manager or security quietly and follow the store's process." },
+          { q: "How do you stay motivated to hit daily sales targets?", tip: "Small goals through the day, learning from top sellers, and enjoying helping customers find the right thing." },
+        ],
+      },
+    ],
+    sample: {
+      q: "A customer is just looking around. How do you approach them?",
+      answer:
+        "I'd greet them as they come in, something like 'Hi, welcome, let me know if I can help,' and then give them a minute so they don't feel followed. I'd keep an eye out, and when they pick something up or look around for a size, I'd come over with a simple question like 'Is this for yourself or a gift?' Once I know what they need, I can show two or three good options instead of everything in the store.",
+    },
+    mistakes: ["Following customers too closely", "Pushing expensive items without understanding the need", "Not being honest about shift availability", "Arguing about the return policy"],
+  },
+  {
+    slug: "admin-executive",
+    role: "Admin Executive / Office Administrator",
+    short: "Admin executive",
+    intro:
+      "Admin executive interviews look for someone organised and dependable who keeps the office running: vendors, supplies, facilities, travel bookings, records and small budgets. Expect questions about handling several requests at once and dealing with vendors.",
+    lookingFor: ["Organisation and follow-through", "Vendor management and negotiation", "Handling petty cash, bills and records accurately", "MS Office, especially Excel and email", "Calm problem solving when something breaks"],
+    sections: [
+      {
+        title: "About you",
+        questions: [
+          { q: "Tell me about yourself.", tip: "Your education, admin or office experience, the size of office you supported, and one thing you improved." },
+          { q: "What does a typical day in your current admin role look like?", tip: "Walk through it briefly: facilities checks, supplies, vendor calls, bookings, bills and employee requests." },
+          { q: "Which tools do you use to stay organised?", tip: "Excel trackers, a calendar, email folders, and any ticketing or expense system." },
+        ],
+      },
+      {
+        title: "Situations",
+        questions: [
+          { q: "The office internet goes down an hour before an important client meeting. What do you do?", tip: "Call the provider and escalate, arrange a backup like a mobile hotspot, inform the meeting host, and log it for follow-up." },
+          { q: "How would you reduce office supply costs?", tip: "Track usage, compare quotes from vendors, buy in bulk where it makes sense, and stop waste." },
+          { q: "Two senior people need the same meeting room at the same time. How do you handle it?", tip: "Check the booking record, offer alternatives, and let the people involved agree with your help. Don't pick a side yourself." },
+          { q: "A vendor keeps delivering late. What do you do?", tip: "Raise it with them in writing, agree on dates, check the contract terms, and find a backup vendor." },
+        ],
+      },
+      {
+        title: "Money and records",
+        questions: [
+          { q: "How do you manage petty cash?", tip: "A float with a register, bills for every spend, regular reconciliation, and approval for anything above the limit." },
+          { q: "How do you plan travel and stay for a team going to another city?", tip: "Confirm dates and policy limits, book early, share one itinerary with all details, and keep a contact ready for problems." },
+          { q: "How do you keep important documents organised?", tip: "Clear folder structure, naming rules, digital copies, and controlled access to confidential files." },
+        ],
+      },
+    ],
+    sample: {
+      q: "The office internet goes down an hour before an important client meeting. What do you do?",
+      answer:
+        "I'd call the internet provider right away and raise a priority complaint, and ask our IT person to check the router. In parallel, I'd prepare a backup: a mobile hotspot for the meeting room, and check the laptop and video call work on it. I'd let the meeting host know what's happening and that a backup is ready, so they aren't surprised. After the meeting, I'd follow up with the provider on the cause and see if we need a backup connection.",
+    },
+    mistakes: ["Vague answers with no example", "No system for tracking requests", "Weak handling of money and bills", "Blaming vendors without showing what you did"],
+  },
 ];
 
 export const guideBySlug = (slug: string) => GUIDES.find((g) => g.slug === slug);

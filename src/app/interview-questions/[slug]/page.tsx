@@ -17,22 +17,22 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title, description, alternates: { canonical: `/interview-questions/${g.slug}` }, openGraph: { title, description, type: "article" } };
 }
 
-function Cta({ role, dark = false }: { role: string; dark?: boolean }) {
-  const href = "/start/practice";
+function Cta({ role, slug, dark = false }: { role: string; slug: string; dark?: boolean }) {
+  const href = `/try?role=${slug}`;
   return dark ? (
     <div className="rounded-[14px] bg-ink p-7 text-white sm:p-9">
       <p className="hand -rotate-1 text-lg text-accent">practise, don&apos;t just read</p>
       <h2 className="mt-2 text-2xl font-bold sm:text-3xl">Answer these out loud with an AI interviewer</h2>
-      <p className="mt-2 text-white/75">It asks {role.toLowerCase()} questions based on your own CV, follows up when an answer is vague, and scores you. The chat interview is free, and you always see your score free.</p>
+      <p className="mt-2 text-white/75">It asks {role.toLowerCase()} questions based on your own CV, follows up when an answer is vague, and scores you. Try two of these questions now with no sign-up, then do a full interview free.</p>
       <div className="mt-6 flex flex-wrap gap-3">
-        <Link href={href} className="inline-flex rounded-[10px] bg-accent px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-white">Practise free</Link>
+        <Link href={href} className="inline-flex rounded-[10px] bg-accent px-6 py-3 text-sm font-semibold text-ink transition-colors hover:bg-white">Try 2 questions free</Link>
         <Link href="/start/english-test" className="inline-flex rounded-[10px] border border-white/30 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-white">Test my spoken English</Link>
       </div>
     </div>
   ) : (
     <div className="flex flex-wrap items-center justify-between gap-4 rounded-[14px] border border-brand/20 bg-brand/5 p-5">
       <p className="text-sm"><b>Nervous about this interview?</b> Practise these exact questions with an AI interviewer and get a score in minutes.</p>
-      <Link href={href} className="btn-primary">Practise free</Link>
+      <Link href={href} className="btn-primary">Try 2 questions free</Link>
     </div>
   );
 }
@@ -61,7 +61,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         <ul className="mt-3 space-y-2">{g.lookingFor.map((x) => <li key={x} className="flex gap-2"><Tick />{x}</li>)}</ul>
       </section>
 
-      <Cta role={g.role} />
+      <Cta role={g.role} slug={g.slug} />
 
       {g.sections.map((s) => (
         <section key={s.title} className="space-y-4">
@@ -94,7 +94,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         <ul className="mt-3 list-disc space-y-1 pl-5 text-amber-950">{g.mistakes.map((m) => <li key={m}>{m}</li>)}</ul>
       </section>
 
-      <Cta role={g.role} dark />
+      <Cta role={g.role} slug={g.slug} dark />
 
       <section>
         <h2 className="font-serif text-xl font-bold">More interview guides</h2>

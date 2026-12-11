@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { fireConversion } from "@/lib/analytics";
 
 type RazorpayResponse = {
   razorpay_order_id: string;
@@ -84,7 +85,10 @@ export default function PayButton({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(r),
         });
-        if (v.ok) router.refresh();
+        if (v.ok) {
+          fireConversion("purchase", { value: Math.round((Number(order.amount) || 0) / 100), currency: order.currency || "INR", label: order.description });
+          router.refresh();
+        }
         else setError("Payment received but not verified yet. Please refresh in a minute.");
         setBusy(false);
       },

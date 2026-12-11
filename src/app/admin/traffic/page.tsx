@@ -12,10 +12,11 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
   const days = [7, 30, 90].includes(Number((await searchParams).days)) ? Number((await searchParams).days) : 30;
   const since = new Date(Date.now() - days * 86400000).toISOString();
 
-  const [{ data: views }, { data: signups }, { data: pays }] = await Promise.all([
+  const [{ data: views }, { data: signups }, { data: pays }, { data: tries }] = await Promise.all([
     admin.from("page_views").select("created_at, path, landing, source, device").gte("created_at", since).order("created_at", { ascending: false }).limit(50000),
     admin.from("profiles").select("id, signup_source, created_at").gte("created_at", since).eq("is_admin", false),
     admin.from("payments").select("user_id, amount_inr").eq("status", "paid").gte("created_at", since),
+    admin.from("guest_tries").select("score, user_id").gte("created_at", since).limit(50000),
   ]);
 
   const pv = views || [];
@@ -32,6 +33,9 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
   const visits = pv.filter((v) => v.landing).length;
   const mobile = pv.filter((v) => v.landing && v.device === "mobile").length;
   const totalSignups = (signups || []).length;
+  const tryCount = (tries || []).length;
+  const triedThenSigned = (tries || []).filter((t) => t.user_id).length;
+  const avgTry = tryCount ? Math.round((tries || []).reduce((a, t) => a + (t.score || 0), 0) / tryCount) : 0;
 
   const landingPages = new Map<string, number>();
   for (const v of pv) if (v.landing) landingPages.set(v.path, (landingPages.get(v.path) || 0) + 1);
@@ -66,6 +70,19 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
             <p className="mt-1 text-xs text-muted">{s}</p>
           </div>
         ))}
+      </div>
+
+      <div className="card">
+        <h3 className="font-serif text-lg font-bold">Funnel</h3>
+        <div className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+          {[["Visits", visits, ""], ["Tried 2 questions", tryCount, `${pct(tryCount, visits)} of visits · avg score ${avgTry || "–"}`], ["Signed up after a try", triedThenSigned, `${pct(triedThenSigned, tryCount)} of tries`], ["Paying customers", payers.size, `${pct(payers.size, totalSignups)} of sign-ups`]].map(([l, v, s2]) => (
+            <div key={String(l)} className="rounded-[10px] bg-surface p-4">
+              <p className="text-xs font-semibold text-muted">{l}</p>
+              <p className="mt-1 text-2xl font-bold">{v}</p>
+              {s2 && <p className="mt-1 text-xs text-muted">{s2}</p>}
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="card">
