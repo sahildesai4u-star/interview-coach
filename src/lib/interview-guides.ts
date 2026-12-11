@@ -744,6 +744,214 @@ export const GUIDES: Guide[] = [
     },
     mistakes: ["Vague answers with no example", "No system for tracking requests", "Weak handling of money and bills", "Blaming vendors without showing what you did"],
   },
+  {
+    slug: "hr-round",
+    role: "HR Round",
+    short: "HR round",
+    intro:
+      "The HR round comes after the skills round, or first for freshers. It is less about your job skills and more about fit: why you want the job, how you handle people and pressure, whether you will stay, and what salary and joining date you expect.",
+    lookingFor: ["A clear, honest story about your background and choices", "Real reasons for wanting this company and role", "Maturity in handling conflict, failure and feedback", "Signs you will stay and grow, not leave in three months", "Realistic salary and notice period expectations"],
+    sections: [
+      {
+        title: "About you",
+        questions: [
+          { q: "Tell me about yourself.", tip: "60 to 90 seconds: where you are now, what you've done that fits this job, and why you're here today. Don't repeat your whole CV." },
+          { q: "What are your strengths and weaknesses?", tip: "Give one strength with a short example. For the weakness, pick a real one that doesn't block the job and say what you're doing about it." },
+          { q: "Why should we hire you?", tip: "Match two or three things from the job description to things you've actually done, and end with your attitude." },
+          { q: "Where do you see yourself in five years?", tip: "Show growth inside the same field, like leading a small team or becoming an expert. Avoid saying you'll start your own business." },
+        ],
+      },
+      {
+        title: "Fit and behaviour",
+        questions: [
+          { q: "Why do you want to leave your current job? (or) Why did you have a gap?", tip: "Stay positive and brief. Talk about what you're moving towards, never badmouth a past employer, and explain a gap in one honest line." },
+          { q: "Tell me about a time you disagreed with your manager.", tip: "Show you raised it politely with facts, listened, and accepted the final decision or found a middle way." },
+          { q: "Describe a failure and what you learned.", tip: "Pick a real but small failure, own your part, and say what you now do differently." },
+          { q: "How do you handle pressure or tight deadlines?", tip: "Give a method: list tasks, do the most urgent first, tell people early if something will slip. Add one short example." },
+        ],
+      },
+      {
+        title: "Salary and joining",
+        questions: [
+          { q: "What are your salary expectations?", tip: "Give a range based on the role and market, not a single number. If you're a fresher, say you're flexible and ask about the standard package." },
+          { q: "What is your notice period, and can you join early?", tip: "State it exactly. If you can buy out or shorten it, say so, but don't promise what your current employer won't allow." },
+          { q: "Do you have any questions for us?", tip: "Always ask one or two: what a typical day looks like, how performance is measured, or what training is given." },
+        ],
+      },
+    ],
+    sample: {
+      q: "Why should we hire you?",
+      answer:
+        "Your job description asks for someone who can handle customers on calls, keep accurate records, and meet daily targets. In my last role I handled around 80 calls a day, kept my notes in the CRM up to date, and was in the top five of my team for quality scores for three months. I also learn fast: I picked up a new billing system in my first week and later trained two new joiners on it. I'm looking for a place to grow for the long term, and this role fits that.",
+    },
+    mistakes: ["Memorised answers that sound like a speech", "Speaking badly about a past employer", "Naming a salary far above the role's range", "Saying you have no questions at the end"],
+  },
+  {
+    slug: "non-voice-process",
+    role: "Non-Voice Process Executive",
+    short: "Non-voice process",
+    intro:
+      "Non-voice process roles cover email, chat and back-office support. Interviews check written English, typing speed, attention to detail and whether you can follow a process exactly, often with a short email or typing test.",
+    lookingFor: ["Correct, polite written English", "Typing speed and accuracy", "Attention to detail and following process steps", "Handling several chats or tickets at once", "Comfort with shifts and targets on turnaround time"],
+    sections: [
+      {
+        title: "About you",
+        questions: [
+          { q: "Tell me about yourself.", tip: "Mention your education, typing speed if it's good, and any email, chat or data work you've done." },
+          { q: "Why do you prefer a non-voice process?", tip: "Talk about writing clearly and being detail-oriented. Don't say it's because you are scared of calls." },
+          { q: "What is your typing speed?", tip: "Give your real words-per-minute and accuracy. If you haven't measured it, take a free typing test before the interview." },
+          { q: "Are you comfortable with night shifts and weekend work?", tip: "Be honest and show you've planned for travel and routine." },
+        ],
+      },
+      {
+        title: "Email and chat support",
+        questions: [
+          { q: "Write a reply to a customer whose order is delayed.", tip: "Apologise, explain the reason in one line, give the new date, and say what you'll do if it slips again. Keep it short and polite." },
+          { q: "How would you handle three chats at the same time?", tip: "Greet all quickly, answer the simplest first, use saved templates carefully, and never leave a customer waiting without an update." },
+          { q: "A customer writes in capital letters and is very angry. How do you reply?", tip: "Stay calm in writing, acknowledge the frustration, avoid blaming, and give a clear next step with a time frame." },
+          { q: "What's the difference between a formal and a casual email?", tip: "Formal uses full sentences, a greeting and sign-off, and no slang or emojis. Use the tone the process asks for." },
+        ],
+      },
+      {
+        title: "Accuracy and process",
+        questions: [
+          { q: "How do you make sure your work has no errors?", tip: "Re-read before sending, check names, numbers and dates, and use a checklist for repeated tasks." },
+          { q: "What would you do if you made a mistake in a customer's ticket?", tip: "Tell your team leader at once, fix it, inform the customer if it affects them, and note how to avoid it next time." },
+          { q: "What is TAT and why does it matter?", tip: "Turnaround time is how fast a ticket or email is closed. Clients measure it, so missing it hurts the team's score." },
+        ],
+      },
+    ],
+    sample: {
+      q: "Write a reply to a customer whose order is delayed.",
+      answer:
+        "Hi Priya, I'm sorry your order hasn't reached you yet. It was held up at our warehouse because of a stock delay, and it is now packed and will be delivered by Friday, 12 December. I've added a note to track it daily, and if it doesn't reach you by Friday, I'll arrange a full refund of the delivery charge. Thank you for your patience. Regards, Rahul, Customer Support.",
+    },
+    mistakes: ["Spelling and grammar errors in the written test", "Long replies that bury the answer", "Copy-pasting templates without changing the name", "Guessing a typing speed you can't show"],
+  },
+  {
+    slug: "kyc-analyst",
+    role: "KYC Analyst",
+    short: "KYC analyst",
+    intro:
+      "KYC analyst interviews, common at banks and finance back offices in Mumbai and Pune, test whether you understand customer due diligence, can spot red flags in documents, and follow regulations carefully under volume targets.",
+    lookingFor: ["Understanding of KYC, CDD and EDD", "Knowledge of AML basics and red flags", "Careful document checking", "Following RBI or client rules exactly", "Clear notes for audit"],
+    sections: [
+      {
+        title: "Basics",
+        questions: [
+          { q: "Tell me about yourself.", tip: "Mention your degree, any banking, finance or back-office work, and your attention to detail." },
+          { q: "What is KYC and why do banks need it?", tip: "Know Your Customer: verifying who a customer is and the risk they carry, to prevent fraud, money laundering and terror financing, as regulators require." },
+          { q: "What is the difference between CDD and EDD?", tip: "Customer due diligence is the standard check for everyone. Enhanced due diligence is deeper checking for high-risk customers, like PEPs or certain countries." },
+          { q: "Which documents are accepted as proof of identity and address in India?", tip: "Officially valid documents such as passport, Aadhaar, voter ID and driving licence, with PAN for tax. Follow your bank's current list." },
+        ],
+      },
+      {
+        title: "Risk and red flags",
+        questions: [
+          { q: "What is a PEP and why are they high risk?", tip: "A politically exposed person holds or held a senior public role. They carry higher bribery and corruption risk, so they need EDD and senior approval." },
+          { q: "Name some red flags you'd look for during onboarding.", tip: "Mismatched names or dates, edited documents, unclear source of funds, complex ownership with no reason, and reluctance to share details." },
+          { q: "What do you do if you find adverse media on a customer?", tip: "Check it is the same person, judge how serious and recent it is, record it, and escalate as per process. Don't decide alone." },
+          { q: "What is UBO and how do you find it?", tip: "Ultimate beneficial owner: the real person who owns or controls a company. Trace the ownership chain through company documents to the threshold the rules set." },
+        ],
+      },
+      {
+        title: "Process and quality",
+        questions: [
+          { q: "How do you balance accuracy with daily targets?", tip: "Never skip a check to hit a number. Use checklists, batch similar cases, and raise it early if volume is too high." },
+          { q: "What is periodic review?", tip: "Re-checking existing customers at set intervals based on risk: high risk more often, low risk less often." },
+          { q: "Why are clear case notes important?", tip: "Auditors and regulators must be able to see what you checked and why you decided, without asking you." },
+        ],
+      },
+    ],
+    sample: {
+      q: "What do you do if you find adverse media on a customer?",
+      answer:
+        "First I'd confirm it's actually the same person, by matching the name with date of birth, location or company. Then I'd judge how serious it is: a fraud or money laundering case is very different from an old civil dispute. I'd record the source, the date and my assessment in the case notes, and escalate to my team leader or compliance as our process says. I wouldn't approve or reject on my own, and I wouldn't tell the customer, because that could count as tipping off.",
+    },
+    mistakes: ["Mixing up CDD and EDD", "Saying you'd skip checks to meet targets", "Not knowing basic Indian ID documents", "Vague answers on red flags"],
+  },
+  {
+    slug: "mis-executive",
+    role: "MIS Executive",
+    short: "MIS executive",
+    intro:
+      "MIS executive interviews are mostly about Excel. Expect questions on formulas, pivot tables and building daily reports, and often a short practical test on a laptop, plus a few questions on accuracy and deadlines.",
+    lookingFor: ["Strong Excel: lookups, pivots, IF and text formulas", "Building clean daily and monthly reports", "Accuracy with numbers", "Meeting reporting deadlines", "Basic data cleaning and, ideally, some SQL or Power BI"],
+    sections: [
+      {
+        title: "About you",
+        questions: [
+          { q: "Tell me about yourself.", tip: "Mention your degree, the reports you've made, and your Excel level with one example." },
+          { q: "What reports have you prepared in your last role?", tip: "Name them: daily attendance, sales tracker, productivity. Say who used them and how often." },
+          { q: "Rate yourself in Excel out of 10.", tip: "Be honest, then back the number with what you can do. Saying 10 invites a hard test." },
+        ],
+      },
+      {
+        title: "Excel and data",
+        questions: [
+          { q: "What is the difference between VLOOKUP and XLOOKUP (or INDEX-MATCH)?", tip: "VLOOKUP only looks to the right and breaks if columns move. XLOOKUP and INDEX-MATCH can look either way and are sturdier." },
+          { q: "How would you make a pivot table of sales by region and month?", tip: "Select clean data, insert pivot, put region in rows, month in columns, sales in values as sum. Group dates by month." },
+          { q: "How do you remove duplicates and clean messy data?", tip: "Use Remove Duplicates, TRIM, PROPER, Text to Columns, and check for blanks and wrong formats before reporting." },
+          { q: "What is conditional formatting and when have you used it?", tip: "Formatting that changes with the value, like red for below target. Give a real example." },
+          { q: "Have you used SQL, Power BI or macros?", tip: "If yes, give one example. If not, say what you've started learning. Don't claim tools you can't use in a test." },
+        ],
+      },
+      {
+        title: "Accuracy and deadlines",
+        questions: [
+          { q: "Your report has a wrong number and it's already been sent. What do you do?", tip: "Tell your manager at once, send a corrected version with a short note on what changed, and add a check so it doesn't repeat." },
+          { q: "How do you make sure daily reports go out on time?", tip: "Automate repeated steps, keep a template, start early, and flag late data from other teams before the deadline." },
+        ],
+      },
+    ],
+    sample: {
+      q: "Your report has a wrong number and it's already been sent. What do you do?",
+      answer:
+        "I'd tell my manager straight away rather than hope nobody notices. Then I'd find the cause, for example a lookup pulling from the wrong date range, fix it, and resend the report to the same people with a one-line note saying which figure changed and why. After that I'd add a check to my template, like a total that must match the source, so the same mistake gets caught before sending next time.",
+    },
+    mistakes: ["Claiming expert Excel and failing the practical", "Not knowing pivot tables", "Hiding errors instead of correcting them", "No examples of real reports"],
+  },
+  {
+    slug: "collections-executive",
+    role: "Collections Executive",
+    short: "Collections",
+    intro:
+      "Collections interviews check whether you can talk firmly but politely to customers who owe money, follow the rules on fair recovery, handle excuses and anger, and keep accurate records of every promise to pay.",
+    lookingFor: ["Firm, polite communication", "Negotiation and handling excuses", "Knowledge of fair practice rules for recovery", "Accurate notes on promises to pay", "Resilience with daily targets"],
+    sections: [
+      {
+        title: "About you",
+        questions: [
+          { q: "Tell me about yourself.", tip: "Mention any calling, sales or collections work, the languages you speak, and that you stay calm on hard calls." },
+          { q: "Why do you want to work in collections?", tip: "Talk about problem-solving and negotiation, and that you can be firm without being rude." },
+          { q: "Which languages can you speak on calls?", tip: "Be honest. Regional languages are a real plus in collections." },
+        ],
+      },
+      {
+        title: "On the call",
+        questions: [
+          { q: "A customer says they lost their job and can't pay. What do you do?", tip: "Show empathy, ask what they can pay and when, explain options like a part payment or plan, and record the promise and date." },
+          { q: "The customer gets angry and threatens to complain. How do you respond?", tip: "Stay calm and polite, don't argue or threaten back, restate the facts and options, and escalate if needed." },
+          { q: "Do a mock call reminding a customer about an overdue EMI.", tip: "Greet, confirm you're speaking to the right person, state the amount and due date, ask the reason, agree a payment date, and confirm it back." },
+          { q: "What would you do if a customer keeps breaking promises to pay?", tip: "Note each broken promise, ask for a smaller amount now, explain the consequences calmly and truthfully, and escalate as per process." },
+        ],
+      },
+      {
+        title: "Rules and records",
+        questions: [
+          { q: "What are some do's and don'ts for recovery calls?", tip: "Call only at allowed hours, don't threaten or abuse, don't discuss the debt with family or neighbours, and always identify yourself." },
+          { q: "What is a PTP and why is it tracked?", tip: "A promise to pay: the amount and date the customer commits to. Tracking it drives follow-ups and the team's collection forecast." },
+          { q: "How do you handle a target you're behind on near month-end?", tip: "Focus on promises due soon, call back missed ones, and prioritise accounts most likely to pay, without breaking any rule." },
+        ],
+      },
+    ],
+    sample: {
+      q: "A customer says they lost their job and can't pay. What do you do?",
+      answer:
+        "I'd first say I'm sorry to hear that, because it's a hard situation. Then I'd ask what they could manage right now, even a small amount, and by when. I'd explain any options the company allows, like a part payment or a short restructure, and what happens if the account stays unpaid, honestly and without threats. Once we agree on an amount and date, I'd repeat it back, record it as a promise to pay, and set a reminder to call a day before.",
+    },
+    mistakes: ["Sounding aggressive or threatening in the mock call", "Not confirming the customer's identity first", "Forgetting to agree a specific date and amount", "Not knowing basic fair practice rules"],
+  },
 ];
 
 export const guideBySlug = (slug: string) => GUIDES.find((g) => g.slug === slug);

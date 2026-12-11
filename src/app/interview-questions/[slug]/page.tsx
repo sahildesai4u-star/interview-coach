@@ -45,10 +45,19 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
     "@type": "FAQPage",
     mainEntity: g.sections.flatMap((s) => s.questions).map((q) => ({ "@type": "Question", name: q.q, acceptedAnswer: { "@type": "Answer", text: q.tip } })),
   };
+  const crumbs = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Interview questions", item: "https://proveo.in/interview-questions" },
+      { "@type": "ListItem", position: 2, name: `${g.role} interview questions`, item: `https://proveo.in/interview-questions/${g.slug}` },
+    ],
+  };
   let n = 0;
   return (
     <div className="mx-auto max-w-3xl space-y-10 pb-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faq).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs).replace(/</g, "\\u003c") }} />
       <nav className="text-sm text-muted"><Link href="/interview-questions" className="hover:text-ink">Interview questions</Link> / {g.short}</nav>
       <header>
         <p className="text-sm font-semibold text-muted">{questionCount(g)} questions · sample answer · common mistakes</p>

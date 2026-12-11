@@ -4,7 +4,7 @@ import { GUIDES, questionCount } from "@/lib/interview-guides";
 
 export const metadata: Metadata = {
   title: "Interview questions and answers by role · Proveo",
-  description: "Common interview questions for customer support, BPO voice process, team leader, sales, HR, freshers and more, with tips on what interviewers look for and sample answers.",
+  description: "Common interview questions for the HR round, customer support, BPO voice and non-voice, telecaller, sales, KYC, MIS, collections, freshers and more, with tips on what interviewers look for and sample answers.",
   alternates: { canonical: "/interview-questions" },
 };
 
