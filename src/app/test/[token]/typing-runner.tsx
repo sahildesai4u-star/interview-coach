@@ -5,7 +5,7 @@ import AssessmentResult, { type AssessmentResultData } from "@/components/assess
 
 // Typing test: type the passage shown. Copy and paste are blocked; the timer runs from when the test started
 // (it survives a page refresh) and the test submits itself when time is up. Scoring happens on the server.
-export default function TypingRunner({ token, text, minutes, startedAt, self }: { token: string; text: string; minutes: number; startedAt: string | null; self: boolean }) {
+export default function TypingRunner({ token, text, minutes, startedAt, self, nextHref }: { token: string; text: string; minutes: number; startedAt: string | null; self: boolean; nextHref?: string | null }) {
   const [typed, setTyped] = useState("");
   const [left, setLeft] = useState(minutes * 60);
   const [submitting, setSubmitting] = useState(false);
@@ -65,7 +65,8 @@ export default function TypingRunner({ token, text, minutes, startedAt, self }: 
     ) : (
       <div className="card space-y-2 text-center">
         <h2 className="font-serif text-2xl font-bold">Thank you, your test is submitted</h2>
-        <p className="text-muted">{self ? "Your result is on the Tests page." : "The employer will review your result and be in touch about next steps."}</p>
+        <p className="text-muted">{self ? "Your result is on the Tests page." : nextHref ? "The employer has asked for one more test." : "The employer will review your result and be in touch about next steps."}</p>
+        {nextHref && <a href={nextHref} className="btn-primary inline-block">Start the next test</a>}
       </div>
     );
   }

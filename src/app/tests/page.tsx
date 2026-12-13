@@ -11,6 +11,8 @@ import { getPrices } from "@/lib/pricing";
 import PayButton from "@/components/pay-button";
 import StartEnglish from "./start-button";
 import StartTyping from "./start-typing";
+import StartCall from "./start-call";
+import { CALL_PRACTICE_PER_DAY } from "@/lib/config";
 
 export const metadata: Metadata = { title: "Tests · Proveo" };
 export const dynamic = "force-dynamic";
@@ -21,14 +23,19 @@ export default async function TestsPage() {
   if (await isAdminUser(user.id)) redirect("/admin");
 
   const admin = createAdminClient();
-  const [on, prices, { data: profile }, { data: mine }, typingOn, { data: typingRows }] = await Promise.all([
+  const [on, prices, { data: profile }, { data: mine }, typingOn, { data: typingRows }, callOn, { data: callRows }] = await Promise.all([
     isOn("english_test"),
     getPrices(),
     admin.from("profiles").select("english_credits").eq("id", user.id).single(),
     admin.from("assessments").select("token, status, score, result, via_credit, created_at, completed_at").eq("user_id", user.id).eq("kind", "english").eq("source", "self").order("created_at", { ascending: false }).limit(20),
     isOn("typing_test"),
     admin.from("assessments").select("token, status, result, created_at, completed_at, expires_at").eq("user_id", user.id).eq("kind", "typing").eq("source", "self").order("created_at", { ascending: false }).limit(20),
+    isOn("call_test"),
+    admin.from("assessments").select("token, status, score, result, created_at, completed_at, expires_at").eq("user_id", user.id).eq("kind", "call").eq("source", "self").order("created_at", { ascending: false }).limit(20),
   ]);
+  type CallRes = { verdict: string; lang: string };
+  const callDone = (callRows || []).filter((r) => r.status === "completed" && r.result);
+  const callOpen = (callRows || []).find((r) => r.status !== "completed" && new Date(r.expires_at) > new Date());
   type TypingRes = { net_wpm: number; accuracy: number; band: string; minutes: number };
   const typingDone = (typingRows || []).filter((r) => r.status === "completed" && r.result);
   const typingOpen = (typingRows || []).find((r) => r.status !== "completed" && new Date(r.expires_at) > new Date());
@@ -118,6 +125,36 @@ export default async function TestsPage() {
                 <li key={r.token} className="flex items-center justify-between gap-3 py-2">
                   <span>{new Date(r.completed_at || r.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} · {t.minutes} min</span>
                   <span className="font-semibold">{t.net_wpm} wpm <span className="font-normal text-muted">{t.accuracy}% accuracy</span></span>
+                  <Link href={`/test/${r.token}`} className="text-brand">View</Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section className="card space-y-4" id="call">
+        <div>
+          <p className="text-sm font-semibold text-muted">Customer call practice · free · new</p>
+          <h2 className="mt-1 font-serif text-2xl font-bold">Can you handle a real customer call?</h2>
+          <p className="mt-1 text-sm text-muted">Take two short calls with an AI customer: an upset customer and an everyday query, like the ops round at a BPO. Speak your answers out loud. You get a score for opening, empathy, solving the problem, clear speaking and closing, with tips.</p>
+        </div>
+        {!callOn ? (
+          <p className="text-sm text-muted">Call practice is paused for maintenance. Please try again later.</p>
+        ) : callOpen ? (
+          <Link href={`/test/${callOpen.token}`} className="btn-primary">Continue your practice call</Link>
+        ) : (
+          <StartCall />
+        )}
+        <p className="text-xs text-muted">About 10 minutes. Use Chrome, Edge or Safari with your volume up, in a quiet place. Free, up to {CALL_PRACTICE_PER_DAY} a day. Only the words we hear are kept, never a recording.</p>
+        {callDone.length > 0 && (
+          <ul className="divide-y divide-line border-t border-line text-sm">
+            {callDone.slice(0, 5).map((r) => {
+              const c = r.result as CallRes;
+              return (
+                <li key={r.token} className="flex items-center justify-between gap-3 py-2">
+                  <span>{new Date(r.completed_at || r.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} · {c.lang === "hinglish" ? "Hinglish" : "English"}</span>
+                  <span className="font-semibold">{r.score ?? "-"} / 100 <span className="font-normal text-muted">{c.verdict}</span></span>
                   <Link href={`/test/${r.token}`} className="text-brand">View</Link>
                 </li>
               );

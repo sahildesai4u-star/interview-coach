@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function BeginTest({ token, needsConsent, orgName, kind, minutes }: { token: string; needsConsent: boolean; orgName: string | null; kind: "english" | "aptitude" | "typing"; minutes: number }) {
+export default function BeginTest({ token, needsConsent, orgName, kind, minutes }: { token: string; needsConsent: boolean; orgName: string | null; kind: "english" | "aptitude" | "typing" | "call"; minutes: number }) {
   const router = useRouter();
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -34,6 +34,13 @@ export default function BeginTest({ token, needsConsent, orgName, kind, minutes 
           <>
             <li>• About 8 minutes. You will read 3 sentences aloud, repeat 3 sentences you hear, and answer 2 short questions by speaking.</li>
             <li>• Use Chrome (or Edge or Safari) on a phone or laptop, in a quiet place, and allow the microphone when asked.</li>
+            <li>• Once you submit, the test can&apos;t be redone.</li>
+          </>
+        ) : kind === "call" ? (
+          <>
+            <li>• About {Math.min(minutes, 15)} to {minutes} minutes. First a few quick questions about shifts and joining, then two short phone calls with an AI customer.</li>
+            <li>• Speak your answers out loud as you would on a real call. The customer replies out loud too, so turn your volume up and use Chrome (or Edge or Safari) in a quiet place.</li>
+            <li>• Allow the microphone when asked. Only the words we hear are kept, never a recording of your voice. Your accent is never judged.</li>
             <li>• Once you submit, the test can&apos;t be redone.</li>
           </>
         ) : kind === "typing" ? (

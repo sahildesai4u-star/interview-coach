@@ -9,9 +9,20 @@ export type TestRow = { id: string; token: string; kind: string; cv_screen_id: s
 
 const fmt = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 
-export default function TestsPanel({ roleId, candidates, tests, englishOn, aptitudeOn, typingOn }: { roleId: string; candidates: Cand[]; tests: TestRow[]; englishOn: boolean; aptitudeOn: boolean; typingOn: boolean }) {
+type Kind = "english" | "aptitude" | "typing" | "call";
+const LABEL: Record<Kind, string> = { english: "Spoken English", aptitude: "Aptitude", typing: "Typing", call: "Customer call" };
+const ABOUT: Record<Kind, string> = {
+  english: "Spoken English: about 8 minutes. Read aloud, listen and repeat, two spoken answers.",
+  typing: "Typing: speed and accuracy on a keyboard, in words per minute.",
+  call: "Customer call: shift and joining questions, then two live calls with an AI customer (an upset one and an everyday one). Scored on opening, empathy, solving the problem, clear speaking and closing.",
+  aptitude: "Aptitude: 20 minutes, 15 questions on numbers, logic and English.",
+};
+
+export default function TestsPanel({ roleId, candidates, tests, englishOn, aptitudeOn, typingOn, callOn }: { roleId: string; candidates: Cand[]; tests: TestRow[]; englishOn: boolean; aptitudeOn: boolean; typingOn: boolean; callOn: boolean }) {
   const router = useRouter();
-  const [kind, setKind] = useState<"english" | "aptitude" | "typing">(englishOn || !aptitudeOn ? "english" : "aptitude");
+  const onFor: Record<Kind, boolean> = { english: englishOn, aptitude: aptitudeOn, typing: typingOn, call: callOn };
+  const [kinds, setKinds] = useState<Set<Kind>>(new Set([callOn ? "call" : englishOn ? "english" : "aptitude"]));
+  const [lang, setLang] = useState<"english" | "hinglish">("english");
   const [minutes, setMinutes] = useState(3);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
@@ -21,9 +32,19 @@ export default function TestsPanel({ roleId, candidates, tests, englishOn, aptit
   const [copied, setCopied] = useState("");
   const [typed, setTyped] = useState("");
 
-  const sentFor = new Set(tests.filter((t) => t.kind === kind && (t.status === "completed" || new Date(t.expires_at) > new Date())).map((t) => t.cv_screen_id));
-  const eligible = candidates.filter((c) => c.email && !sentFor.has(c.id));
-  const enabled = kind === "english" ? englishOn : kind === "typing" ? typingOn : aptitudeOn;
+  // A candidate is listed while at least one of the chosen tests hasn't been sent to them yet.
+  const has = new Set(tests.filter((t) => t.status === "completed" || new Date(t.expires_at) > new Date()).map((t) => `${t.kind}:${t.cv_screen_id}`));
+  const eligible = candidates.filter((c) => c.email && [...kinds].some((k) => !has.has(`${k}:${c.id}`)));
+  const enabled = kinds.size > 0 && [...kinds].every((k) => onFor[k]);
+  const kind = kinds.size === 1 ? [...kinds][0] : null;
+
+  function toggleKind(k: Kind) {
+    const n = new Set(kinds);
+    if (n.has(k)) n.delete(k);
+    else n.add(k);
+    setKinds(n);
+    setPicked(new Set());
+  }
 
   function toggle(id: string) {
     const n = new Set(picked);
@@ -45,7 +66,7 @@ export default function TestsPanel({ roleId, candidates, tests, englishOn, aptit
         const m = l.match(/[^\s,<>]+@[^\s,<>]+/);
         return { email: m ? m[0] : l, name: m ? l.replace(m[0], "").replace(/[<>,]/g, " ").trim() : "" };
       });
-    const res = await fetch("/api/employers/assessments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ roleId, kind, minutes, screenIds: [...picked], people }) });
+    const res = await fetch("/api/employers/assessments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ roleId, kinds: [...kinds], minutes, lang, screenIds: [...picked], people }) });
     const json = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) return setError(json.error || "Something went wrong. Please try again.");
@@ -65,18 +86,31 @@ export default function TestsPanel({ roleId, candidates, tests, englishOn, aptit
     <div className="space-y-6">
       <section className="card space-y-4">
         <div>
-          <h2 className="font-semibold">Send a test</h2>
-          <p className="text-sm text-muted">Each candidate gets a personal link by email. Results come to you only. On Starter and Growth tests are included; on the trial and the Tests plan each test uses one from your allowance. Choose a test, then the candidates.</p>
+          <h2 className="font-semibold">Send tests</h2>
+          <p className="text-sm text-muted">Pick one or more tests. Each candidate gets one email and takes them one after another. Results come to you only, and the Shortlist tab ranks everyone. On Starter and Growth tests are included; on the trial and the Tests plan each test uses one from your allowance.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {([["english", "Spoken English test", englishOn], ["aptitude", "Aptitude test", aptitudeOn], ["typing", "Typing test", typingOn]] as const).map(([k, label, on]) => (
-            <button key={k} type="button" disabled={!on} onClick={() => { setKind(k); setPicked(new Set()); }} className={`rounded-[10px] border px-4 py-2 text-sm font-semibold ${kind === k ? "border-ink bg-ink text-deep" : "border-line"} ${on ? "" : "opacity-50"}`}>
-              {label}{on ? "" : " (paused)"}
+          {(["call", "english", "typing", "aptitude"] as Kind[]).map((k) => (
+            <button key={k} type="button" disabled={!onFor[k]} aria-pressed={kinds.has(k)} onClick={() => toggleKind(k)} className={`rounded-[10px] border px-4 py-2 text-sm font-semibold ${kinds.has(k) ? "border-ink bg-ink text-deep" : "border-line"} ${onFor[k] ? "" : "opacity-50"}`}>
+              {kinds.has(k) ? "✓ " : ""}{LABEL[k]}{k === "call" ? " (new)" : ""}{onFor[k] ? "" : " (paused)"}
             </button>
           ))}
+          {callOn && englishOn && typingOn && (
+            <button type="button" onClick={() => { setKinds(new Set<Kind>(["english", "typing", "call"])); setPicked(new Set()); }} className="rounded-[10px] border border-dashed border-line px-4 py-2 text-sm text-brand">BPO set: English + typing + call</button>
+          )}
         </div>
-        <p className="text-xs text-muted">{kind === "english" ? "About 8 minutes. Read aloud, listen and repeat, two spoken answers. Scored out of 100." : kind === "typing" ? "Typing speed and accuracy on a keyboard. Score = correct words per minute (shown out of 100), plus accuracy %." : "20 minutes, 15 questions: numerical, logical and verbal reasoning. Scored out of 100."}</p>
-        {kind === "typing" && (
+        <ul className="space-y-1 text-xs text-muted">
+          {[...kinds].map((k) => <li key={k}>• {ABOUT[k]}</li>)}
+        </ul>
+        {kinds.has("call") && (
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-muted">Call language:</span>
+            {([["english", "English (international or English process)"], ["hinglish", "Hinglish (domestic process)"]] as const).map(([l, label]) => (
+              <button key={l} type="button" onClick={() => setLang(l)} className={`rounded-full border px-3 py-1 ${lang === l ? "border-ink bg-ink text-deep" : "border-line"}`}>{label}</button>
+            ))}
+          </div>
+        )}
+        {kinds.has("typing") && (
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="text-muted">Test length:</span>
             {[1, 3, 5].map((m) => (
@@ -105,14 +139,14 @@ export default function TestsPanel({ roleId, candidates, tests, englishOn, aptit
             </ul>
           </>
         ) : (
-          <p className="text-sm text-muted">Everyone in this role with an email address already has this test.</p>
+          <p className="text-sm text-muted">Everyone in this role with an email address already has {kind ? "this test" : "these tests"}.</p>
         ))}
         <div>
           <label className="label" htmlFor="tp-emails">Or send to any email address</label>
           <textarea id="tp-emails" className="input min-h-[5rem]" placeholder={"priya@example.com\nArjun Mehta, arjun@example.com"} value={typed} onChange={(e) => setTyped(e.target.value)} />
           <p className="mt-1 text-xs text-muted">One person per line, name optional. They don&apos;t need an Proveo account or a CV in this role.</p>
         </div>
-        <button className="btn-primary" disabled={busy || !enabled || (!picked.size && !typed.trim())} onClick={send}>{busy ? "Sending…" : "Send test"}</button>
+        <button className="btn-primary" disabled={busy || !enabled || (!picked.size && !typed.trim())} onClick={send}>{busy ? "Sending…" : kinds.size > 1 ? `Send ${kinds.size} tests` : "Send test"}</button>
         {error && <p className="text-sm text-red-600" role="alert">{error}</p>}
         {out.length > 0 && (
           <ul className="space-y-1 text-sm">
@@ -147,7 +181,7 @@ export default function TestsPanel({ roleId, candidates, tests, englishOn, aptit
                 return (
                   <tr key={t.id} className="border-b border-line align-top last:border-0">
                     <td className="px-5 py-3"><p className="font-medium">{t.candidate_name || "Candidate"}</p><p className="text-xs text-muted">{t.email}</p></td>
-                    <td className="px-3 py-3">{t.kind === "english" ? "Spoken English" : t.kind === "typing" ? "Typing" : "Aptitude"}</td>
+                    <td className="px-3 py-3">{LABEL[t.kind as Kind] || t.kind}</td>
                     <td className="px-3 py-3">{t.status === "completed" ? `Done ${t.completed_at ? fmt(t.completed_at) : ""}` : expired ? "Expired" : t.status === "in_progress" ? "In progress" : `Sent ${fmt(t.created_at)}`}</td>
                     <td className="px-3 py-3 font-semibold">{t.kind === "typing" && t.result ? `${(t.result as { net_wpm?: number }).net_wpm ?? t.score} wpm · ${(t.result as { accuracy?: number }).accuracy ?? "-"}%` : t.score ?? "-"}</td>
                     <td className="px-5 py-3 text-right">
@@ -165,7 +199,7 @@ export default function TestsPanel({ roleId, candidates, tests, englishOn, aptit
         )}
         {open && (() => {
           const t = tests.find((x) => x.id === open);
-          return t?.result ? <div className="border-t border-line p-5"><AssessmentResult result={t.result as AssessmentResultData} /></div> : null;
+          return t?.result ? <div className="border-t border-line p-5"><AssessmentResult result={t.result as AssessmentResultData} forEmployer /></div> : null;
         })()}
       </section>
     </div>

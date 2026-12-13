@@ -12,7 +12,7 @@ const HELP = {
   speak: "Answer in your own words. Speak for 30 to 45 seconds.",
 } as const;
 
-export default function EnglishRunner({ token, items }: { token: string; items: EnglishItem[] }) {
+export default function EnglishRunner({ token, items, nextHref }: { token: string; items: EnglishItem[]; nextHref?: string | null }) {
   const [idx, setIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [phase, setPhase] = useState<"ready" | "playing" | "recording" | "review">("ready");
@@ -107,7 +107,8 @@ export default function EnglishRunner({ token, items }: { token: string; items: 
     return (
       <div className="card space-y-4">
         <h2 className="font-serif text-2xl font-bold">{done.result ? "Your English test result" : "Thank you, your test is submitted"}</h2>
-        {done.result ? <AssessmentResult result={done.result} /> : <p className="text-muted">The employer will review your result and be in touch about next steps.</p>}
+        {done.result ? <AssessmentResult result={done.result} /> : <p className="text-muted">{nextHref ? "The employer has asked for one more test." : "The employer will review your result and be in touch about next steps."}</p>}
+        {nextHref && <a href={nextHref} className="btn-primary inline-block">Start the next test</a>}
       </div>
     );
   }

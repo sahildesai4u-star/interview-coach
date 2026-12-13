@@ -1,8 +1,10 @@
+import type { CallResult } from "@/lib/assessments/call-shared";
+
 // Shows a finished test result. Used for the candidate's own English result and in the employer's view.
 type EnglishRes = { kind: "english"; overall: number; band: string; reading: number; repeating: number; speaking: { grammar: number; vocabulary: number; fluency: number; relevance: number; score: number; feedback: string }; note?: string };
 type AptRes = { kind: "aptitude"; overall: number; band: string; correct: number; total: number; unanswered: number; sections: { section: string; correct: number; total: number; pct: number }[] };
 type TypingRes = { kind: "typing"; overall: number; band: string; net_wpm: number; gross_wpm: number; accuracy: number; minutes: number; words_typed: number; words_correct: number; flagged?: string };
-export type AssessmentResultData = EnglishRes | AptRes | TypingRes;
+export type AssessmentResultData = EnglishRes | AptRes | TypingRes | CallResult;
 
 function Bar({ label, value }: { label: string; value: number }) {
   return (
@@ -13,7 +15,62 @@ function Bar({ label, value }: { label: string; value: number }) {
   );
 }
 
-export default function AssessmentResult({ result, showNote = true }: { result: AssessmentResultData; showNote?: boolean }) {
+const SKILL_LABELS: [keyof CallResult["skills"], string][] = [
+  ["opening", "Opening and verification"],
+  ["empathy", "Listening and empathy"],
+  ["problem_solving", "Solving the problem"],
+  ["clarity", "Clear speaking"],
+  ["call_control", "Call control and closing"],
+];
+
+function CallView({ result, showNote, forEmployer }: { result: CallResult; showNote: boolean; forEmployer: boolean }) {
+  const av = result.availability;
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-end gap-3">
+        <p className="font-serif text-5xl font-bold">{result.overall}<span className="text-lg text-muted"> / 100</span></p>
+        <span className="chip mb-2">{result.verdict}</span>
+        <span className="mb-2 text-xs text-muted">{result.lang === "hinglish" ? "Hinglish calls" : "English calls"}</span>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {SKILL_LABELS.map(([k, label]) => <Bar key={k} label={label} value={result.skills[k]} />)}
+      </div>
+      {(result.strengths.length > 0 || result.improve.length > 0) && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {result.strengths.length > 0 && <div className="rounded-xl bg-deep p-3 text-sm"><p className="mb-1 text-xs font-semibold text-muted">Did well</p><ul className="space-y-1">{result.strengths.map((x) => <li key={x}>• {x}</li>)}</ul></div>}
+          {result.improve.length > 0 && <div className="rounded-xl bg-deep p-3 text-sm"><p className="mb-1 text-xs font-semibold text-muted">To improve</p><ul className="space-y-1">{result.improve.map((x) => <li key={x}>• {x}</li>)}</ul></div>}
+        </div>
+      )}
+      {forEmployer && av && (
+        <div className="rounded-xl border border-line p-3 text-sm">
+          <p className="mb-1 text-xs font-semibold text-muted">Availability</p>
+          <p>Night shifts: <b>{av.night}</b> · Rotational: <b>{av.rotational}</b> · Joining: <b>{av.joining}</b></p>
+          <p>Lives in: <b>{av.location}</b>{av.pay ? <> · Expects: <b>₹{av.pay.toLocaleString("en-IN")}</b> a month</> : null}</p>
+          {av.languages.length > 0 && <p>Languages: {av.languages.join(", ")}</p>}
+        </div>
+      )}
+      <div className="space-y-2">
+        {result.calls.map((c, i) => (
+          <details key={c.scenario} className="rounded-xl border border-line p-3 text-sm">
+            <summary className="cursor-pointer"><b>Call {i + 1}: {c.title}</b> · {c.score}/100{c.typed_turns ? ` · ${c.typed_turns} typed` : ""}</summary>
+            <p className="mt-2">{c.summary}</p>
+            {c.evidence && <p className="mt-1 text-muted">&ldquo;{c.evidence}&rdquo;</p>}
+            {c.transcript.length > 0 && (
+              <div className="mt-2 space-y-1 rounded-lg bg-deep p-2 text-xs">
+                {c.transcript.map((t, j) => <p key={j}><b>{t.who === "agent" ? (forEmployer ? "Candidate" : "You") : "Customer"}{t.typed ? " (typed)" : ""}:</b> {t.text || "(nothing heard)"}</p>)}
+              </div>
+            )}
+          </details>
+        ))}
+      </div>
+      {result.flagged && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{result.flagged}</p>}
+      {showNote && <p className="text-xs text-muted">{result.note}</p>}
+    </div>
+  );
+}
+
+export default function AssessmentResult({ result, showNote = true, forEmployer = false }: { result: AssessmentResultData; showNote?: boolean; forEmployer?: boolean }) {
+  if (result.kind === "call") return <CallView result={result} showNote={showNote} forEmployer={forEmployer} />;
   if (result.kind === "typing") {
     return (
       <div className="space-y-4">

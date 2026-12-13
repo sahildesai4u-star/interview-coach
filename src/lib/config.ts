@@ -123,6 +123,7 @@ export const FEATURE_SWITCHES = {
   candidate_nudges: { side: "candidate", label: "Reminder emails", hint: "Soft reminder emails to candidates who finished an interview but haven't unlocked the report." },
   english_test: { side: "candidate", label: "Spoken English test", hint: "Candidates can take the spoken English test (one free per account, more are paid)." },
   typing_test: { side: "candidate", label: "Typing test", hint: "Candidates can take the free typing speed test." },
+  call_test: { side: "candidate", label: "Customer call practice", hint: "Candidates can take the free practice call with an AI customer (a few a day)." },
   // ---- Employer side
   employer_requests: { side: "employer", label: "Employer access requests", hint: "The public Request access form for employers." },
   employer_screening: { side: "employer", label: "Employer CV screening", hint: "Employers can upload and screen CVs." },
@@ -131,6 +132,7 @@ export const FEATURE_SWITCHES = {
   employer_aptitude: { side: "employer", label: "Aptitude tests", hint: "Employers can send candidates an aptitude test." },
   employer_english: { side: "employer", label: "Spoken English tests", hint: "Employers can send candidates the spoken English test." },
   employer_typing: { side: "employer", label: "Typing tests", hint: "Employers can send candidates the typing speed test." },
+  employer_call: { side: "employer", label: "Customer call tests", hint: "Employers can send candidates the AI customer call test, and see the shortlist." },
   employer_team: { side: "employer", label: "Add HR colleagues", hint: "Workspace owners can add and remove HR logins." },
   employer_sharing: { side: "employer", label: "Share links", hint: "Employers can share a candidate report with a colleague by link." },
   employer_online_payments: { side: "employer", label: "Online plan payments and autopay", hint: "Employers can pay their plan and set up autopay from Plan & usage." },
@@ -142,5 +144,7 @@ export type SwitchId = keyof typeof FEATURE_SWITCHES;
 export const ENGLISH_TEST_PRICE = 99;
 /** How long an employer's test link stays valid. */
 export const ASSESSMENT_DAYS = 14;
+/** Free practice calls a candidate can take in a rolling 24 hours (each uses a little AI). */
+export const CALL_PRACTICE_PER_DAY = 2;
 /** Abuse guard: tests one organization can send in a rolling 24 hours. */
 export const ORG_DAILY_TEST_CAP = 200;

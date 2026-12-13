@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 type Q = { id: string; section: string; q: string; options: string[] };
 
-export default function AptitudeRunner({ token, questions, minutes, startedAt }: { token: string; questions: Q[]; minutes: number; startedAt: string | null }) {
+export default function AptitudeRunner({ token, questions, minutes, startedAt, nextHref }: { token: string; questions: Q[]; minutes: number; startedAt: string | null; nextHref?: string | null }) {
   const [i, setI] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number | null>>({});
   const endAt = useRef(0);
@@ -48,7 +48,8 @@ export default function AptitudeRunner({ token, questions, minutes, startedAt }:
     return (
       <div className="card space-y-2 text-center">
         <h2 className="font-serif text-2xl font-bold">Thank you, your test is submitted</h2>
-        <p className="text-muted">The employer will review your result and be in touch about next steps.</p>
+        <p className="text-muted">{nextHref ? "The employer has asked for one more test." : "The employer will review your result and be in touch about next steps."}</p>
+        {nextHref && <a href={nextHref} className="btn-primary inline-block">Start the next test</a>}
       </div>
     );
   }

@@ -5,6 +5,8 @@ import { scoreEnglish } from "@/lib/assessments/english-score";
 import { APT_MINUTES, scoreAptitude } from "@/lib/assessments/aptitude-bank";
 import type { EnglishItem } from "@/lib/assessments/english-content";
 import { scoreTyping, type TypingItems } from "@/lib/assessments/typing";
+import { scoreCall } from "@/lib/assessments/call-score";
+import { readAnswers, type CallItems } from "@/lib/assessments/call-scenarios";
 
 export const maxDuration = 60;
 
@@ -16,7 +18,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!/^[0-9a-f]{64}$/.test(token)) return NextResponse.json({ error: "This link isn't valid." }, { status: 404 });
 
   const admin = createAdminClient();
-  const { data: a } = await admin.from("assessments").select("id, kind, source, user_id, status, items, expires_at, started_at").eq("token", token).maybeSingle();
+  const { data: a } = await admin.from("assessments").select("id, kind, source, user_id, status, items, answers, expires_at, started_at").eq("token", token).maybeSingle();
   if (!a || a.user_id !== user.id) return NextResponse.json({ error: "This test isn't yours." }, { status: 403 });
   if (a.status === "completed") return NextResponse.json({ error: "This test was already submitted." }, { status: 409 });
   if (a.status !== "in_progress") return NextResponse.json({ error: "Start the test first." }, { status: 409 });
@@ -26,7 +28,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const now = Date.now();
   if (a.expires_at && now > new Date(a.expires_at).getTime() + 3600_000) return NextResponse.json({ error: "This test link has expired." }, { status: 410 });
   const allowedMin = a.kind === "aptitude" ? APT_MINUTES + 5 : a.kind === "typing" ? ((a.items as TypingItems).minutes || 1) + 2 : 60;
-  if (a.started_at && now > new Date(a.started_at).getTime() + allowedMin * 60_000) {
+  // The call test's transcript is kept on the server as it happens, so a late submit can't add anything: it is always scored.
+  if (a.kind !== "call" && a.started_at && now > new Date(a.started_at).getTime() + allowedMin * 60_000) {
     return NextResponse.json({ error: "The time for this test has run out, so it can't be submitted. Contact whoever sent it if you need another attempt." }, { status: 410 });
   }
 
@@ -40,7 +43,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   try {
     let result;
     let stored: Record<string, unknown>;
-    if (a.kind === "typing") {
+    if (a.kind === "call") {
+      const answers = readAnswers(a.answers);
+      result = await scoreCall(a.items as CallItems, answers);
+      stored = answers;
+    } else if (a.kind === "typing") {
       // Time used comes from the server's clock (since the test started), never from the browser.
       const typed = String((raw as { typed?: unknown }).typed ?? "").slice(0, 8000);
       const secondsUsed = a.started_at ? (Date.now() - new Date(a.started_at).getTime()) / 1000 : 60;
