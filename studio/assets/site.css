@@ -232,7 +232,7 @@ a:hover .arrow, button:hover .arrow { transform: translateX(4px); }
 .stamp::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; border: 1px solid currentColor; opacity: .5; }
 .stamp span { font-size: .56rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
 .stamp b { font-family: var(--font); font-size: 1.6rem; font-weight: 700; font-stretch: 120%; letter-spacing: -0.04em; margin: 3px 0; }
-.stamp-card { top: -44px; right: -40px; }
+.stamp-card { top: -64px; right: -52px; }
 .js .stamp { animation: stamp-in .7s cubic-bezier(.2, .9, .3, 1.2) 1.3s both; }
 @keyframes stamp-in { 0% { opacity: 0; transform: scale(2.4) rotate(-22deg); } 55% { opacity: 1; transform: scale(.94) rotate(-10deg); } 75% { transform: scale(1.03) rotate(-12deg); } 100% { opacity: 1; transform: scale(1) rotate(-12deg); } }
 @media (max-width: 520px) { .stamp-card { right: -6px; top: -54px; width: 92px; height: 92px; } }
@@ -262,7 +262,9 @@ a:hover .arrow, button:hover .arrow { transform: translateX(4px); }
 .live.is-live .live-done { opacity: 1; transform: none; }
 @media (min-width: 1024px) { .live-wrap { display: none; } }
 @media (min-width: 1280px) {
-  .live-wrap { display: block; position: absolute; left: -150px; bottom: -86px; margin: 0; width: 250px; z-index: 5; animation: floaty 8s ease-in-out infinite reverse; }
+  .live-wrap { display: block; position: absolute; left: -140px; bottom: -282px; margin: 0; width: 250px; z-index: 5; animation: floaty 8s ease-in-out infinite reverse; }
+  .stage[data-side="right"] .holo-wrap { margin-top: -120px; }
+  .stage[data-side="right"] .panel-note { bottom: -318px; left: 120px; text-align: left; }
   .live { padding: 14px 16px; }
   .live ol { gap: 6px; }
 }
@@ -272,8 +274,8 @@ a:hover .arrow, button:hover .arrow { transform: translateX(4px); }
 .chip small, .toast-card small { display: block; font-weight: 400; color: var(--muted); font-size: .74rem; }
 .chip .ico, .toast-card .ico { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: rgba(62, 230, 168, .16); color: var(--accent); flex: none; }
 .chip .ico svg, .toast-card .ico svg { width: 15px; height: 15px; }
-.chip-a { left: -46px; bottom: -34px; animation: floaty 6s ease-in-out infinite reverse; }
-.chip-b { right: -40px; bottom: -32px; animation: floaty 8s ease-in-out infinite; }
+.chip-a { left: -34px; bottom: -62px; animation: floaty 6s ease-in-out infinite reverse; }
+.chip-b { right: -36px; bottom: -58px; animation: floaty 8s ease-in-out infinite; }
 @media (max-width: 1180px) { .chip-a { left: -8px; } .chip-b { right: -8px; } }
 
 /* A phone with a coaching class site that scrolls by itself */
@@ -356,7 +358,7 @@ a:hover .arrow, button:hover .arrow { transform: translateX(4px); }
 @keyframes co-chip { 0%, 56% { opacity: 0; transform: translateY(12px); } 62%, 88% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; } }
 
 .panel-note { margin-top: 64px; font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; color: rgba(255, 255, 255, .55); text-align: center; }
-@media (min-width: 1024px) { .panel-note { position: absolute; left: 0; right: 0; bottom: -64px; margin: 0; } .stage[data-side="right"] .panel-note { bottom: -150px; } }
+@media (min-width: 1024px) { .panel-note { position: absolute; left: 0; right: 0; bottom: -126px; margin: 0; } }
 
 /* ---------------- Statement that lights up ---------------- */
 .statement { background: var(--bg-2); padding: clamp(110px, 15vw, 200px) 0; border-top: 1px solid var(--line); }

@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2] / "studio"
 SITE = "https://studio.proveo.in"
 EMAIL = "support@proveo.in"
 UPDATED = "21 December 2026"
-V = "9"  # bump to refresh cached CSS and JS
+V = "10"  # bump to refresh cached CSS and JS
 
 
 def mailto(subject: str, body: str = "") -> str:
@@ -634,7 +634,7 @@ page("/clinics", "Clinic compliance pages for Maharashtra's new clinic rules",
 
 # ================================================================ Websites
 WEBSITES = stage("left", "Introduction", service_art("02", "Websites", "Business websites",
-    lines("A website that makes it", it("easy to reach you.")),
+    lines("A website that", "makes it", it("easy to reach you.")),
     "Clear, fast websites for shops, coaching classes, salons, restaurants and local services. Every page makes it easy to call you, message you on WhatsApp or find your door.",
     f'<a class="btn btn-primary" href="{mailto("Website enquiry", "Business name:\nWhat you do:\nPages you need:\n")}" data-magnet>Ask for a quote</a>'
     f'<a class="btn btn-ghost" href="#included">What\'s included {ARROW}</a>'), SITE_PANEL, "An example site for a made-up coaching class.") + f"""
@@ -749,7 +749,7 @@ page("/web-apps", "Web apps, dashboards and SaaS products",
 
 # ================================================================ Payments
 PAYMENTS = stage("left", "Introduction", service_art("04", "Payments", "Razorpay payment setup",
-    lines("Let customers pay you", f"online, {it('straight to')}", it("your bank.")),
+    lines("Let customers", "pay you online,", it("straight to your bank.")),
     "We connect Razorpay to your website so customers can pay by UPI, card or netbanking, and your records update on their own when a payment comes in.",
     f'<a class="btn btn-primary" href="{mailto("Payment setup enquiry", "Your website:\nWhat customers pay for:\n")}" data-magnet>Ask about payment setup</a>'
     f'<a class="btn btn-ghost" href="#who">Who does what {ARROW}</a>'), PAY_PANEL, "An example checkout for a made-up coaching class.") + f"""
