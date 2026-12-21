@@ -63,6 +63,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
       ["Terms", "/terms"],
       ["Privacy", "/privacy"],
       ["Refunds", "/refund"],
+      ["For businesses", "https://studio.proveo.in"],
     ],
   },
 ];
