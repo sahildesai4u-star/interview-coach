@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample clinic compliance page | Proveo Studio</title>
+<meta name="description" content="An example clinic page by Proveo Studio: rates in English, Marathi and Hindi, an itemised bill promise, registration and a privacy section, with a checklist of the rule each part answers. The clinic is made up.">
+<link rel="canonical" href="https://studio.proveo.in/clinics/sample">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Proveo Studio">
+<meta property="og:title" content="Sample clinic compliance page | Proveo Studio">
+<meta property="og:description" content="Rates in English, Marathi and Hindi, an itemised bill promise and a privacy section, on one clinic page.">
+<meta property="og:url" content="https://studio.proveo.in/clinics/sample">
+<meta property="og:image" content="https://studio.proveo.in/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Anek Latin";font-style:normal;font-weight:100 800;font-stretch:75% 125%;font-display:swap;src:url(/assets/fonts/anek-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Anek Latin";font-style:normal;font-weight:100 800;font-stretch:75% 125%;font-display:swap;src:url(/assets/fonts/anek-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Noto Sans Devanagari";font-style:normal;font-weight:400 700;font-display:swap;src:url(/assets/fonts/noto-deva.woff2) format("woff2");unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF}
+:root{color-scheme:light;--bg:#fff;--ink:#14161a;--soft:#5a6470;--teal:#0b5d63;--tint:#e8f3f3;--line:#d9e2e4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Anek Latin","Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+.dv{font-family:"Noto Sans Devanagari","Anek Latin",sans-serif}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.studio{background:#14213d;color:#fff;font-size:14.5px;padding:10px max(5vw,16px)}
+.studio .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between}
+.studio a{color:#fff;font-weight:650}
+.studio b{color:#e8f55c;font-weight:700}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
+.logo{display:flex;gap:10px;align-items:center;font-weight:800;font-size:20px;color:var(--teal);font-stretch:108%}
+.logo svg{flex:none}
+nav{display:flex;flex-wrap:wrap;gap:0 18px}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;padding:10px 0}
+nav a:hover,nav a:focus-visible{color:var(--teal)}
+.hero{background:var(--teal);color:#fff}
+.hero h1{font-size:clamp(32px,5vw,50px);line-height:1.02;margin:0 0 10px;font-stretch:112%;letter-spacing:-.025em}
+.hero p{margin:0;max-width:60ch;opacity:.92}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--bg);color:var(--ink);border-radius:14px;padding:clamp(16px,3vw,28px);box-shadow:0 14px 40px rgba(0,0,0,.18);margin-top:24px}
+.board h2{margin:0;font-size:26px;line-height:1.15;font-stretch:108%}
+.board .sub{color:var(--soft);font-size:14px;margin:4px 0 14px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft);font-weight:600}
+td.r{text-align:right;font-weight:800;font-size:18px;white-space:nowrap}
+th.r{text-align:right}
+td .en{font-weight:650}
+td .mr,td .hi{font-size:14px;color:var(--soft)}
+.promise{margin-top:16px;background:var(--tint);border-radius:10px;padding:14px 16px;font-size:15px}
+.promise p{margin:2px 0}
+.side{display:grid;gap:16px;margin-top:24px}
+.card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:16px 18px}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{margin:0;font-size:15px}
+.card dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px}
+.card dt{opacity:.8}.card dd{margin:0;font-weight:600}
+h2.sec{font-size:clamp(26px,3.5vw,36px);line-height:1.1;margin:0 0 14px;font-stretch:110%;letter-spacing:-.02em}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}
+.two section{border-top:3px solid var(--teal);padding-top:14px}
+.two h3{margin:0 0 8px;font-size:20px}
+.two ul{margin:0;padding-left:20px}
+.two li{margin:4px 0}
+footer{background:var(--tint);font-size:14px;color:var(--soft)}
+footer p{margin:4px 0}
+.map{background:var(--tint)}
+.checks{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.checks li{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1.1fr);gap:12px;align-items:start;background:var(--bg);border-radius:10px;padding:12px 14px}
+@media(max-width:700px){.checks li{grid-template-columns:28px minmax(0,1fr)}.checks li .why{grid-column:2}}
+.tick{width:28px;height:28px;border-radius:50%;background:var(--teal);color:var(--bg);display:grid;place-items:center;font-weight:800}
+.checks b{display:block}
+.why{color:var(--soft);font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:650;color:var(--teal);margin-bottom:2px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;border-radius:9px;font-weight:650;text-decoration:none}
+.btn.dark{background:#14213d;color:#fff}
+.btn.line{border:1.5px solid #14213d;color:#14213d}
+a{color:var(--teal)}
+:focus-visible{outline:2px solid #14213d;outline-offset:3px}
+</style>
+</head>
+<body>
+<div class="studio">
+  <div class="wrap">
+    <span><b>Example page</b> made by Proveo Studio. The clinic, doctor, address and rates are made up.</span>
+    <a href="/clinics">&larr; Back to clinic plans</a>
+  </div>
+</div>
+
+<header>
+  <div class="logo">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="currentColor"/><path d="M14 8h6v6h6v6h-6v6h-6v-6H8v-6h6z" fill="#fff"/></svg>
+    Sample Family Clinic
+  </div>
+  <nav aria-label="Clinic sections">
+    <a href="#rates">Rates</a><a href="#visit">Timings</a><a href="#privacy">Your data</a><a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+<div class="hero band">
+  <div class="wrap grid">
+    <div>
+      <h1>Family doctor in Vashi, open six days a week</h1>
+      <p>General consultations, dressings, ECG and basic tests. Every rate below is the full charge.</p>
+
+      <div class="board" id="rates">
+        <h2>Rates <span class="dv">&middot; दरपत्रक &middot; दर सूची</span></h2>
+        <div class="sub">Last updated 21 December 2026 &middot; rates in rupees, including GST where it applies</div>
+        <table>
+          <thead><tr><th scope="col">Service &middot; <span class="dv">सेवा</span></th><th scope="col" class="r">&#8377;</th></tr></thead>
+          <tbody>
+            <tr><td><div class="en">General consultation</div><div class="mr dv">सामान्य तपासणी (सल्ला)</div><div class="hi dv">सामान्य परामर्श</div></td><td class="r">400</td></tr>
+            <tr><td><div class="en">Follow-up visit within 7 days</div><div class="mr dv">७ दिवसांतील पुन्हा तपासणी</div><div class="hi dv">7 दिनों के भीतर दोबारा परामर्श</div></td><td class="r">200</td></tr>
+            <tr><td><div class="en">Dressing, small wound</div><div class="mr dv">जखमेची मलमपट्टी (लहान)</div><div class="hi dv">घाव की मरहम-पट्टी (छोटी)</div></td><td class="r">150</td></tr>
+            <tr><td><div class="en">Injection, giving only (medicine extra)</div><div class="mr dv">इंजेक्शन देणे (औषध वेगळे)</div><div class="hi dv">इंजेक्शन लगाना (दवा अलग)</div></td><td class="r">100</td></tr>
+            <tr><td><div class="en">ECG</div><div class="mr dv">ईसीजी</div><div class="hi dv">ईसीजी</div></td><td class="r">300</td></tr>
+            <tr><td><div class="en">Blood sugar test</div><div class="mr dv">रक्तातील साखर तपासणी</div><div class="hi dv">ब्लड शुगर जांच</div></td><td class="r">80</td></tr>
+            <tr><td><div class="en">Nebulisation</div><div class="mr dv">नेब्युलायझेशन</div><div class="hi dv">नेबुलाइजेशन</div></td><td class="r">200</td></tr>
+            <tr><td><div class="en">Medical certificate</div><div class="mr dv">वैद्यकीय प्रमाणपत्र</div><div class="hi dv">मेडिकल सर्टिफिकेट</div></td><td class="r">200</td></tr>
+            <tr><td><div class="en">Home visit, up to 3 km</div><div class="mr dv">घरी भेट (३ किमी पर्यंत)</div><div class="hi dv">घर पर विज़िट (3 किमी तक)</div></td><td class="r">1,000</td></tr>
+          </tbody>
+        </table>
+        <div class="promise">
+          <p><b>We do not charge more than these rates. You can ask for an itemised bill.</b></p>
+          <p class="dv">आम्ही या दरांपेक्षा जास्त शुल्क आकारत नाही. तुम्ही तपशीलवार बिल मागू शकता.</p>
+          <p class="dv">हम इन दरों से अधिक शुल्क नहीं लेते। आप मदवार बिल मांग सकते हैं।</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <h3>Registration</h3>
+        <p>To be registered under the Maharashtra Clinical Establishments Act once it is in force. The certificate will be displayed at the reception desk, and its number will appear here once issued.</p>
+      </div>
+      <div class="card" id="visit">
+        <h3>Timings</h3>
+        <dl>
+          <dt>Mon to Sat</dt><dd>10 am to 1 pm, 6 pm to 9 pm</dd>
+          <dt>Sunday</dt><dd>Closed</dd>
+          <dt>Emergency</dt><dd>Call 112</dd>
+        </dl>
+      </div>
+      <div class="card" id="contact">
+        <h3>Contact</h3>
+        <dl>
+          <dt>Doctor</dt><dd>Dr. A. Sample, MBBS</dd>
+          <dt>Address</dt><dd>Shop 4, Sample Plaza, Sector 17, Vashi</dd>
+          <dt>Phone</dt><dd>Shown here on a real page</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="band" id="privacy">
+  <div class="wrap">
+    <h2 class="sec">How we look after your data</h2>
+    <div class="two">
+      <section>
+        <h3>What we collect and why</h3>
+        <ul>
+          <li>Name, age, phone and address, to register you and reach you about your visit.</li>
+          <li>Symptoms, diagnosis, prescriptions and test results, to treat you.</li>
+          <li>Payment records, to issue bills and meet tax rules.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>Your choices</h3>
+        <ul>
+          <li>Reminders by SMS or WhatsApp only if you tick yes on the registration form.</li>
+          <li>You can ask to see, correct or delete your details. We reply within 90 days.</li>
+          <li>You can withdraw consent for reminders at any time.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>Privacy contact</h3>
+        <ul>
+          <li>Clinic manager, Sample Family Clinic</li>
+          <li>privacy@sampleclinic.example</li>
+          <li>The full privacy notice in English, Marathi and Hindi is at the reception desk.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="band map">
+  <div class="wrap">
+    <h2 class="sec">What makes this page meet the rules</h2>
+    <ul class="checks">
+      <li><span class="tick" aria-hidden="true">✓</span><div><span class="tag">Clinic bill, once notified</span><b>Rates in Marathi, Hindi and English, on the website</b></div><div class="why">The rate board above. The same list prints as the waiting-room board.</div></li>
+      <li><span class="tick" aria-hidden="true">✓</span><div><span class="tag">Clinic bill, once notified</span><b>No charge above displayed rates, itemised bills</b></div><div class="why">The promise under the rates, in all three languages.</div></li>
+      <li><span class="tick" aria-hidden="true">✓</span><div><span class="tag">Clinic bill, once notified</span><b>Registration certificate displayed</b></div><div class="why">The registration card. The number is added once the clinic receives it.</div></li>
+      <li><span class="tick" aria-hidden="true">✓</span><div><span class="tag">Clinic bill, once notified</span><b>Rates kept current</b></div><div class="why">A last-updated date. The doctor sends changes and the page is updated within 1 working day.</div></li>
+      <li><span class="tick" aria-hidden="true">✓</span><div><span class="tag">Data protection law</span><b>Clear notice of what is collected and why</b></div><div class="why">The data section, with a full notice in three languages.</div></li>
+      <li><span class="tick" aria-hidden="true">✓</span><div><span class="tag">Data protection law</span><b>Published contact for privacy questions</b></div><div class="why">The privacy contact, plus a 90-day reply promise for requests.</div></li>
+      <li><span class="tick" aria-hidden="true">✓</span><div><span class="tag">Data protection law</span><b>Consent that is easy to withdraw</b></div><div class="why">Reminders only with a tick on the form, and withdrawal at any time.</div></li>
+    </ul>
+    <div class="cta">
+      <a class="btn dark" href="/clinics">See clinic plans</a>
+      <a class="btn line" href="mailto:support@proveo.in?subject=Clinic%20page%20enquiry">Ask about your clinic</a>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p>Sample Family Clinic &middot; Sector 17, Vashi, Navi Mumbai</p>
+    <p>Example made by <a href="/">Proveo Studio</a> to show a clinic compliance page. Not a real clinic.</p>
+  </div>
+</footer>
+</body>
+</html>
