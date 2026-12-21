@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2] / "studio"
 SITE = "https://studio.proveo.in"
 EMAIL = "support@proveo.in"
 UPDATED = "21 December 2026"
-V = "10"  # bump to refresh cached CSS and JS
+V = "11"  # bump to refresh cached CSS and JS
 
 
 def mailto(subject: str, body: str = "") -> str:
@@ -424,7 +424,7 @@ HOME = f"""{stage("right", "Introduction", HOME_ART, HOME_PANEL, "An example cli
 
 <section class="faq-sec" aria-labelledby="faq-h">
   <div class="wrap faq-grid">
-    <div><p class="label" data-reveal>Questions</p><h2 id="faq-h" data-reveal style="--d:80ms">Before you {it('write to us.')}</h2></div>
+    <div><p class="label" data-reveal>Questions</p><h2 id="faq-h" data-reveal style="--d:80ms">Before you<br>{it('write to us.')}</h2></div>
     <div class="faq" data-reveal style="--d:140ms">
       <details><summary>Do I keep my domain and content?</summary><div><p>Yes. Your domain name and your content stay yours.</p></div></details>
       <details><summary>How is the work priced?</summary><div><p>Every project gets a written quote before any work starts, with the price, what's included and the delivery date.</p></div></details>
