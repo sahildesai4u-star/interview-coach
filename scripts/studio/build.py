@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2] / "studio"
 SITE = "https://studio.proveo.in"
 EMAIL = "support@proveo.in"
 UPDATED = "21 December 2026"
-V = "5"  # bump to refresh cached CSS and JS
+V = "6"  # bump to refresh cached CSS and JS
 
 
 def mailto(subject: str, body: str = "") -> str:
@@ -268,7 +268,7 @@ HOME = f"""<section class="stage" data-liquid="540" data-holo-zone aria-label="I
       <div class="chip chip-a" aria-hidden="true"><span class="ico"><svg width="16" height="16" viewBox="0 0 20 20"><path d="M5 10.5l3 3 7-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Rate list published<small>Marathi, Hindi, English</small></span></div>
       <div class="chip chip-b" aria-hidden="true"><span class="ico"><svg width="16" height="16" viewBox="0 0 20 20"><rect x="2.5" y="5" width="15" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 8.5h15" stroke="currentColor" stroke-width="1.8"/></svg></span><span>UPI checkout<small>Connected with Razorpay</small></span></div>
     </div>
-    <p class="panel-note fade" style="--d:900ms">An example clinic page. Tap a language, or move your pointer over the card.</p>
+    <p class="panel-note fade" style="--d:900ms">An example clinic page. Tap a language to switch.</p>
   </div>
   <a class="scroll-cue fade" style="--d:1100ms" href="#statement"><span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>Scroll</a>
 </section>

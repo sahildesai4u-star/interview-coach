@@ -190,8 +190,8 @@ a:hover .arrow, button:hover .arrow { transform: translateX(4px); }
 .chip .ico { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: rgba(62, 230, 168, .14); color: var(--accent); flex: none; }
 .chip-a { left: -200px; top: 24%; animation: floaty 6s ease-in-out infinite reverse; }
 .chip-b { right: -34px; bottom: -24px; animation: floaty 8s ease-in-out infinite; }
-@media (max-width: 1180px) { .chip-a { left: -20px; top: -28px; } .chip-b { right: -8px; } }
-@media (max-width: 520px) { .chip-a { left: -6px; } .chip-b { right: -4px; bottom: -30px; } .rc-tabs button { padding: 5px 8px; } }
+@media (max-width: 1180px) { .chip-a { left: -20px; top: -62px; } .chip-b { right: -8px; } }
+@media (max-width: 520px) { .chip-a { left: 0; top: -66px; } .chip-b { right: -4px; bottom: -30px; } .rc-tabs button { padding: 5px 8px; } }
 .panel-note { margin-top: 52px; color: rgba(255, 255, 255, .6); font-size: .9rem; text-align: center; }
 .scroll-cue { position: absolute; left: max(24px, calc((100vw - var(--max)) / 2 + 24px)); bottom: 26px; z-index: 3; display: none; align-items: center; gap: 12px; font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); text-decoration: none; }
 .scroll-cue:hover { color: #fff; }
