@@ -474,7 +474,7 @@ WEBSITES = f"""<section class="page-hero">
   <div class="wrap">
     <p class="crumbs"><a href="/">Home</a> / Websites</p>
     <p class="eyebrow">Business websites</p>
-    <h1>A website that brings you calls, not just visits</h1>
+    <h1>A website that makes it easy for customers to reach you</h1>
     <p class="lead">Clear, fast websites for shops, coaching classes, salons, restaurants and local services. Every page makes it easy to call you, message you on WhatsApp or find your door.</p>
     <div class="actions">
       <a class="btn btn-primary" href="{mailto('Website enquiry', 'Business name:\nWhat you do:\nPages you need:\n')}">Ask for a quote</a>
@@ -598,7 +598,7 @@ PAYMENTS = f"""<section class="page-hero">
   <div class="wrap">
     <p class="crumbs"><a href="/">Home</a> / Payments</p>
     <p class="eyebrow">Razorpay payment setup</p>
-    <h1>Take payments on your website, the right way</h1>
+    <h1>Let customers pay you online, straight to your bank</h1>
     <p class="lead">We connect Razorpay to your website so customers can pay by UPI, card or netbanking, and your records update on their own when a payment comes in.</p>
     <div class="actions">
       <a class="btn btn-primary" href="{mailto('Payment setup enquiry', 'Your website:\nWhat customers pay for:\n')}">Ask about payment setup</a>
