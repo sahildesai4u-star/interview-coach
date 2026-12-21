@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2] / "studio"
 SITE = "https://studio.proveo.in"
 EMAIL = "support@proveo.in"
 UPDATED = "21 December 2026"
-V = "8"  # bump to refresh cached CSS and JS
+V = "9"  # bump to refresh cached CSS and JS
 
 
 def mailto(subject: str, body: str = "") -> str:
@@ -39,19 +39,21 @@ NAV = [
     ("/web-apps", "Web apps"),
     ("/payments", "Payments"),
 ]
+STAGE_PAGES = {"/", "/clinics", "/websites", "/web-apps", "/payments"}
 
 
 def header(current: str) -> str:
     links = "".join(
         f'<a href="{h}"{" aria-current=\"page\"" if h == current else ""}>{t}</a>' for h, t in NAV
     )
+    solid = "" if current in STAGE_PAGES else " solid"
     return f"""<a class="skip" href="#main">Skip to content</a>
-<header class="site-header{' solid' if current != '/' else ''}">
+<header class="site-header{solid}">
   <div class="wrap bar">
     <a class="brand" href="/" aria-label="Proveo Studio home">
       <span class="wordmark" aria-hidden="true">prove{RING}</span><span class="studio-tag">Studio</span>
     </a>
-    <nav class="nav" aria-label="Main">{links}</nav>
+    <nav class="nav" aria-label="Main">{links}<span class="nav-line" aria-hidden="true"></span></nav>
     <div class="cta-wrap">
       <a class="btn btn-primary" href="/#contact" data-magnet>Start a project</a>
       <details class="menu">
@@ -109,30 +111,36 @@ def closing(subject: str, heading: str, text: str, after_alt: bool = False) -> s
   {WAVE_SVG}
   <div class="glow" aria-hidden="true"></div>
   <div class="wrap" style="position:relative;z-index:1">
-    <h2 id="contact-h" data-reveal>{heading}</h2>
-    <p class="lead" data-reveal style="--d:80ms">{text}</p>
-    <a class="mail-big" href="{mailto(subject)}" data-reveal style="--d:160ms">{EMAIL} {ARROW}</a>
-    <div class="actions" data-reveal style="--d:220ms">
-      <a class="btn btn-primary" href="{mailto(subject)}" data-magnet>Write an email</a>
+    <p class="label" data-reveal>Start a project</p>
+    <h2 id="contact-h" data-reveal style="--d:60ms">{heading}</h2>
+    <p class="lead" data-reveal style="--d:120ms">{text}</p>
+    <a class="mail-big" href="{mailto(subject)}" data-reveal style="--d:180ms">{EMAIL} {ARROW}</a>
+    <div class="actions" data-reveal style="--d:240ms">
+      <a class="btn btn-light" href="{mailto(subject)}" data-magnet>Write an email</a>
       <button class="copy" type="button" data-copy="{EMAIL}">Copy address</button>
     </div>
   </div>
 </section>"""
 
 
+# Before the first paint: cover the page if it opens under a liquid wipe, or hide the stage content if
+# the panel is about to sweep across from the last page (large screens only).
 HEAD_SCRIPT = (
-    "<script>try{var w=sessionStorage.getItem('studio-wipe');"
-    "if(w&&Date.now()-+w<4000&&!matchMedia('(prefers-reduced-motion: reduce)').matches)"
-    "document.documentElement.classList.add('wiping')}catch(e){}</script>"
+    "<script>try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches,d=document.documentElement,"
+    "w=sessionStorage.getItem('studio-wipe'),s=sessionStorage.getItem('studio-sweep');"
+    "if(!r&&w&&Date.now()-+w<4000)d.classList.add('wiping');"
+    "if(!r&&s&&matchMedia('(min-width: 1024px)').matches&&Date.now()-JSON.parse(s).at<4000)d.classList.add('sweeping')"
+    "}catch(e){}</script>"
 )
 
 
 def page(path: str, title: str, description: str, body: str, current: str = "", extra_head: str = "",
-         jsonld: dict | None = None, full_title: bool = False) -> None:
+         jsonld: dict | None = None, full_title: bool = False, cta_subject: str = "Enquiry from studio.proveo.in") -> None:
     url = SITE + ("" if path == "/" else path)
     t = title if full_title else f"{title} | Proveo Studio"
     ld = f'\n<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ""
-    body_class = "home" if path == "/" else "inner"
+    body_class = "home" if path == "/" else ("staged" if path in STAGE_PAGES else "inner")
+    mcta = f'<div class="mcta" inert><a class="btn btn-primary" href="{mailto(cta_subject)}">Email us about your project</a></div>'
     doc = f"""<!DOCTYPE html>
 <html lang="en-IN">
 <head>
@@ -143,7 +151,8 @@ def page(path: str, title: str, description: str, body: str, current: str = "", 
 <link rel="canonical" href="{url}">
 <meta name="theme-color" content="#07090e">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/mona-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/instrument-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v={V}">
 {HEAD_SCRIPT}
 <script src="/assets/motion.js?v={V}" defer></script>
@@ -163,6 +172,7 @@ def page(path: str, title: str, description: str, body: str, current: str = "", 
 {body}
 </main>
 {FOOTER}
+{mcta}
 </body>
 </html>
 """
@@ -173,32 +183,43 @@ def page(path: str, title: str, description: str, body: str, current: str = "", 
     out.write_text(doc, encoding="utf-8")
 
 
-def page_hero(crumb: str, eyebrow: str, h1: str, lead: str, actions: str, num: str = "", tag: str = "") -> str:
-    panel = ""
-    attrs = 'class="page-hero"'
-    if num:
-        attrs = 'class="page-hero has-panel" data-liquid="730"'
-        panel = f"""
+def stage(side: str, label: str, art: str, panel: str, note: str = "") -> str:
+    """The V2 liquid stage: a green panel with a moving edge on one side, the words on the other.
+    side is where the panel sits on large screens. Moving between pages whose panels sit on opposite
+    sides sweeps the panel across."""
+    panel_lx = "117.39%" if side == "right" else "0%"
+    art_lx = "0%" if side == "right" else "85.19%"
+    note_html = f'<p class="panel-note fade" style="--d:1000ms">{note}</p>' if note else ""
+    return f"""<section class="stage" data-side="{side}" data-holo-zone aria-label="{label}">
   <svg class="stage-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-    <defs><linearGradient id="lq-grad" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#0f4a39"/><stop offset=".55" stop-color="#0b3a2d"/><stop offset="1" stop-color="#05261c"/></linearGradient></defs>
-    <path class="lq-back"/><path class="lq-front" fill="url(#lq-grad)"/>
+    <path class="lq-back"/><path class="lq-front"/>
   </svg>
-  <div class="ph-mark" aria-hidden="true"><span class="ph-num">{num}</span><span class="ph-tag">{tag}</span></div>"""
-    return f"""<section {attrs}>{panel}
-  <div class="aura aura-a" aria-hidden="true"></div>
-  <div class="grid-bg" aria-hidden="true"></div>
-  <div class="wrap">
-    <p class="crumbs fade" style="--d:0ms"><a href="/">Home</a> / {crumb}</p>
-    <p class="eyebrow fade" style="--d:60ms">{eyebrow}</p>
-    <h1>{h1}</h1>
-    <p class="lead fade" style="--d:420ms">{lead}</p>
-    <div class="actions fade" style="--d:540ms">{actions}</div>
+  <div class="st-art" style="--lx:{art_lx}">
+    <div class="aura aura-a" aria-hidden="true"></div>
+    <div class="grid-bg" aria-hidden="true"></div>
+    <div class="st-art-in">{art}</div>
+  </div>
+  <div class="st-panel" style="--lx:{panel_lx}">
+    <svg class="stage-wave" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="lq-edge-back"/><path class="lq-edge-front"/></svg>
+    <div class="st-panel-in">{panel}{note_html}</div>
   </div>
 </section>"""
 
 
 def lines(*parts: str, start: int = 120, step: int = 110) -> str:
     return "".join(f'<span class="line"><span style="--d:{start + i * step}ms">{p}</span></span>' for i, p in enumerate(parts))
+
+
+def it(word: str) -> str:
+    """An accent word in the serif italic."""
+    return f'<em class="it">{word}</em>'
+
+
+TICK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+
+def stamp(top: str, mid: str, bottom: str, cls: str = "") -> str:
+    return f'<span class="stamp {cls}" aria-hidden="true"><span>{top}</span><b>{mid}</b><span>{bottom}</span></span>'
 
 
 # ================================================================ Home
@@ -214,6 +235,30 @@ PANES = "".join(
     for i, (k, v) in enumerate(RATES.items())
 )
 
+RATECARD = f"""<div class="ratecard" data-cycle role="group" aria-label="Example: a clinic rate list in three languages">
+  <div class="rc-top">
+    <span class="rc-clinic"><i aria-hidden="true"></i>Sample Family Clinic</span>
+    <span class="rc-tabs" role="tablist" aria-label="Language">
+      <button type="button" role="tab" data-tab aria-selected="true">EN</button>
+      <button type="button" role="tab" data-tab aria-selected="false" lang="mr">मराठी</button>
+      <button type="button" role="tab" data-tab aria-selected="false" lang="hi">हिंदी</button>
+    </span>
+  </div>
+  <div class="rc-body">{PANES}</div>
+  <div class="rc-foot"><span class="stampy" data-stamp>Updated today</span><span>Itemised bills on request</span></div>
+</div>"""
+
+LIVE_STEPS = ["Domain connected", "Rates in three languages", "Itemised-bill promise", "Privacy notice", "UPI checkout tested"]
+LIVE = f"""<div class="live" data-live aria-hidden="true">
+  <div class="live-top"><span class="live-tag">Live build</span><span class="live-dot">Example</span></div>
+  <div class="live-mid">
+    <svg class="lc-ring" viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" class="lc-ring-off"/><circle cx="26" cy="26" r="22" class="lc-ring-on" transform="rotate(-90 26 26)"/></svg>
+    <div><b data-pct>0%</b><span>Sample Family Clinic</span></div>
+  </div>
+  <ol>{"".join(f'<li data-step><i>{TICK}</i>{s}</li>' for s in LIVE_STEPS)}</ol>
+  <p class="live-done">Live on the clinic's own domain</p>
+</div>"""
+
 PEEKS = """<div class="peek" aria-hidden="true">
   <div data-peek-pane="clinic"><div class="mini"><div class="mbar"><i></i><i></i><i></i></div><div class="mh">Rates &middot; दरपत्रक &middot; दर सूची</div><div class="mrow"><span>General consultation</span><b>&#8377;400</b></div><div class="mrow"><span>ECG</span><b>&#8377;300</b></div><div class="mrow"><span>Blood sugar test</span><b>&#8377;80</b></div><span class="mbtn">Itemised bill on request</span></div></div>
   <div data-peek-pane="web"><div class="mini"><div class="mbar"><i></i><i></i><i></i></div><div class="mh">Bright Minds Coaching</div><div class="mrow"><span>Class 10 &middot; Maths batch</span><span>Mon, Wed, Fri</span></div><div class="mrow"><span>Class 12 &middot; Science</span><span>Tue, Thu, Sat</span></div><div class="mrow"><span>Results 2026</span><span>See toppers</span></div><span class="mbtn">WhatsApp us</span></div></div>
@@ -221,61 +266,109 @@ PEEKS = """<div class="peek" aria-hidden="true">
   <div data-peek-pane="pay"><div class="mini"><div class="mbar"><i></i><i></i><i></i></div><div class="mh">Pay securely</div><div class="pay"><span><b>UPI</b><span>Selected</span></span><span><b>Card</b><span></span></span><span><b>Netbanking</b><span></span></span></div><span class="mbtn">Continue</span></div></div>
 </div>"""
 
-HOME = f"""<section class="stage" data-liquid="540" data-holo-zone aria-label="Introduction">
-  <svg class="stage-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-    <defs><linearGradient id="lq-grad" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#0f4a39"/><stop offset=".55" stop-color="#0b3a2d"/><stop offset="1" stop-color="#05261c"/></linearGradient></defs>
-    <path class="lq-back"/><path class="lq-front" fill="url(#lq-grad)"/>
-  </svg>
-  <div class="stage-art">
-    <div class="aura aura-a" aria-hidden="true"></div>
-    <div class="aura aura-b" aria-hidden="true"></div>
-    <div class="grid-bg" aria-hidden="true"></div>
-    <div style="position:relative;z-index:1;width:100%;max-width:40rem">
-      <span class="kicker fade" style="--d:0ms"><span class="dot" aria-hidden="true"></span>Proveo Studio &middot; Navi Mumbai</span>
-      <h1 class="hero-title">{lines("We build the part", 'of your business', 'people <span class="grad">see first.</span>')}</h1>
-      <p class="hero-lead fade" style="--d:520ms">Websites, web apps and online payments for <b>clinics, coaching classes, shops and growing teams</b>. We design it, build it and keep it running, so you can get back to your work.</p>
-      <div class="actions fade" style="--d:640ms">
-        <a class="btn btn-primary" href="#contact" data-magnet>Start a project {ARROW}</a>
-        <a class="btn btn-ghost" href="#work">See what we build</a>
-      </div>
-      <ul class="svc-index fade" style="--d:760ms" aria-label="Services">
-        <li><a href="/clinics"><span>01</span>Clinic pages</a></li>
-        <li><a href="/websites"><span>02</span>Business websites</a></li>
-        <li><a href="/web-apps"><span>03</span>Web apps and SaaS</a></li>
-        <li><a href="/payments"><span>04</span>Razorpay payments</a></li>
-      </ul>
+STATS = [
+    (3, "languages on every clinic rate list"),
+    (7, "days to a one-page clinic site, once we have your rates"),
+    (1, "working day to change a rate on your page"),
+    (4, "services, run by one team"),
+]
+STATS_HTML = '<dl class="stats fade" style="--d:820ms">' + "".join(
+    f'<div><dt class="sr">{n} {t}</dt><dd aria-hidden="true"><b data-count="{n}">{n}</b><span>{t}</span></dd></div>' for n, t in STATS
+) + "</dl>"
+
+HOME_ART = f"""<span class="kicker fade" style="--d:0ms"><span class="dot" aria-hidden="true"></span>Proveo Studio &middot; Navi Mumbai</span>
+<h1 class="hero-title">{lines("We build the part", "of your business", f"people {it('see first.')}")}</h1>
+<p class="hero-lead fade" style="--d:520ms">Websites, web apps and online payments for <b>clinics, coaching classes, shops and growing teams</b>. We design it, build it and keep it running, so you can get back to your work.</p>
+<div class="actions fade" style="--d:640ms">
+  <a class="btn btn-primary" href="#contact" data-magnet>Start a project {ARROW}</a>
+  <a class="btn btn-ghost" href="#fit">Find what fits you</a>
+</div>
+{STATS_HTML}"""
+
+HOME_PANEL = f"""<div class="holo-wrap fade" style="--d:450ms">
+  <div class="float"><div class="holo" data-holo>{RATECARD}</div></div>
+  {stamp("Rates shown", "MH", "3 languages", "stamp-card")}
+  <div class="live-wrap">{LIVE}</div>
+</div>"""
+
+FIT = f"""<section class="fit-sec" id="fit" aria-labelledby="fit-h">
+  <div class="wrap">
+    <div class="fit-head">
+      <div><p class="label" data-reveal>Not sure where to start?</p><h2 id="fit-h" data-reveal style="--d:80ms">Find what fits you, {it('in 30 seconds.')}</h2></div>
+      <p data-reveal style="--d:140ms">Answer a few questions. We'll show where we would start, and you can send it to us in one email.</p>
     </div>
-  </div>
-  <div class="stage-panel">
-    <svg class="stage-wave" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="lq-edge-back"/><path class="lq-edge-front"/></svg>
-    <div class="holo-wrap fade" style="--d:500ms">
-      <div class="float">
-        <div class="holo" data-holo>
-          <div class="ratecard" data-cycle role="group" aria-label="Example: a clinic rate list in three languages">
-            <div class="rc-top">
-              <span class="rc-clinic"><i aria-hidden="true"></i>Sample Family Clinic</span>
-              <span class="rc-tabs" role="tablist" aria-label="Language">
-                <button type="button" role="tab" data-tab aria-selected="true">EN</button>
-                <button type="button" role="tab" data-tab aria-selected="false" lang="mr">मराठी</button>
-                <button type="button" role="tab" data-tab aria-selected="false" lang="hi">हिंदी</button>
-              </span>
-            </div>
-            <div class="rc-body">{PANES}</div>
-            <div class="rc-foot"><span class="stampy" data-stamp>Updated today</span><span>Itemised bills on request</span></div>
-          </div>
+    <div class="fit" data-fit data-reveal style="--d:160ms">
+      <div class="fit-qs">
+        <p class="fit-q">What kind of business is it?</p>
+        <div class="chips" role="group" aria-label="Kind of business">
+          <button type="button" aria-pressed="false" data-kind="clinic">Clinic or lab</button>
+          <button type="button" aria-pressed="false" data-kind="coaching">Coaching class</button>
+          <button type="button" aria-pressed="false" data-kind="shop">Shop or restaurant</button>
+          <button type="button" aria-pressed="false" data-kind="service">Salon or local service</button>
+          <button type="button" aria-pressed="false" data-kind="startup">Startup or team</button>
         </div>
+        <div class="yn"><span id="q-site">Do you already have a website?</span><span class="yn-b" role="group" aria-labelledby="q-site"><button type="button" aria-pressed="false" data-q="site" data-v="yes">Yes</button><button type="button" aria-pressed="false" data-q="site" data-v="no">No</button></span></div>
+        <div class="yn"><span id="q-pay">Do you want customers to pay online?</span><span class="yn-b" role="group" aria-labelledby="q-pay"><button type="button" aria-pressed="false" data-q="pay" data-v="yes">Yes</button><button type="button" aria-pressed="false" data-q="pay" data-v="no">No</button></span></div>
+        <div class="yn"><span id="q-log">Do staff or customers need their own logins?</span><span class="yn-b" role="group" aria-labelledby="q-log"><button type="button" aria-pressed="false" data-q="logins" data-v="yes">Yes</button><button type="button" aria-pressed="false" data-q="logins" data-v="no">No</button></span></div>
       </div>
-      <div class="chip chip-a" aria-hidden="true"><span class="ico"><svg width="16" height="16" viewBox="0 0 20 20"><path d="M5 10.5l3 3 7-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Rate list published<small>Marathi, Hindi, English</small></span></div>
-      <div class="chip chip-b" aria-hidden="true"><span class="ico"><svg width="16" height="16" viewBox="0 0 20 20"><rect x="2.5" y="5" width="15" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 8.5h15" stroke="currentColor" stroke-width="1.8"/></svg></span><span>UPI checkout<small>Connected with Razorpay</small></span></div>
+      <div class="fit-box">
+        <div data-fit-out aria-live="polite"></div>
+        <a class="btn btn-light fit-mail" data-fit-mail hidden href="mailto:{EMAIL}">Email us these answers {ARROW}</a>
+      </div>
     </div>
-    <p class="panel-note fade" style="--d:900ms">An example clinic page. Tap a language to switch.</p>
   </div>
-  <a class="scroll-cue fade" style="--d:1100ms" href="#statement"><span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>Scroll</a>
-</section>
+</section>"""
+
+
+def steps(items: list[tuple[str, str]]) -> str:
+    return '<ol class="how-steps" data-progress>' + "".join(
+        f'<li data-reveal style="--d:{i * 90}ms"><h3>{h}</h3><p>{p}</p></li>' for i, (h, p) in enumerate(items)
+    ) + "</ol>"
+
+
+HOW_TABS = [
+    ("clinic", "Clinic page", [
+        ("Send your rate list", "Email it to us, or a clear photo of the board in your waiting room."),
+        ("Get a written quote", "You see the price, what's included and the date before any work starts."),
+        ("Check the preview", "Your page on a private link, in Marathi, Hindi and English. Ask for changes."),
+        ("Go live", "Your page goes live with a printed board. A rate change takes 1 working day."),
+    ]),
+    ("site", "Website", [
+        ("Tell us about the business", "What you sell, who your customers are, and a site you like if you have one."),
+        ("Get a written quote", "The price depends on the pages you need and whether your content is ready."),
+        ("Check the preview", "We build on a private link. Check it on your phone and ask for changes."),
+        ("Go live, then upkeep", "We put it on your domain. Monthly care is there if you want us to make changes."),
+    ]),
+    ("app", "Web app", [
+        ("Agree the first version", "We list what it must do on day one, and leave the rest for later."),
+        ("Get a written quote", "Price, scope and delivery date in writing before work starts."),
+        ("Try each part", "You use every part on a private link as it's built, and tell us what to change."),
+        ("Launch and support", "We put it live and can look after it monthly as you grow."),
+    ]),
+    ("pay", "Payments", [
+        ("Open your Razorpay account", "You sign up on Razorpay's own site and finish their KYC, in your business's name."),
+        ("We connect it", "Checkout, payment links or subscriptions, set up in Razorpay's test mode first."),
+        ("Every flow tested", "Paid, failed and refunded payments are tried before anything goes live."),
+        ("Switch to live", "Payments settle to your bank, and you can see each one in your Razorpay dashboard."),
+    ]),
+]
+HOW = f"""<section class="how" aria-labelledby="how-h">
+  <div class="wrap" data-tabs>
+    <p class="label" data-reveal>How we work</p>
+    <h2 id="how-h" data-reveal style="--d:80ms">From first email {it('to live site.')}</h2>
+    <div class="tabs" role="tablist" aria-label="Kind of project" data-reveal style="--d:140ms">
+      {"".join(f'<button type="button" role="tab" id="tab-{k}" aria-controls="pane-{k}" aria-selected="{"true" if i == 0 else "false"}" tabindex="{0 if i == 0 else -1}">{t}</button>' for i, (k, t, _) in enumerate(HOW_TABS))}
+      <span class="tab-line" aria-hidden="true"></span>
+    </div>
+    {"".join(f'<div class="tab-pane" role="tabpanel" id="pane-{k}" aria-labelledby="tab-{k}"{"" if i == 0 else " hidden"}>{steps(items)}</div>' for i, (k, _, items) in enumerate(HOW_TABS))}
+  </div>
+</section>"""
+
+HOME = f"""{stage("right", "Introduction", HOME_ART, HOME_PANEL, "An example clinic page. Tap a language to switch.")}
 
 <section class="statement" id="statement" aria-label="What we do">
   <div class="wrap">
-    <p data-words>Most small businesses don't need a bigger website. They need one that is correct, fast and kept up to date. That's the part we take off your hands.</p>
+    <p data-words="correct|fast">Most small businesses don't need a bigger website. They need one that is correct, fast and kept up to date. That's the part we take off your hands.</p>
     <p class="sign">Proveo Studio</p>
   </div>
 </section>
@@ -283,7 +376,7 @@ HOME = f"""<section class="stage" data-liquid="540" data-holo-zone aria-label="I
 <section class="work" id="work" aria-labelledby="work-h" data-peek-list>
   <div class="wrap" style="position:relative">
     <div class="work-head">
-      <div><p class="label" data-reveal>What we build</p><h2 id="work-h" data-reveal style="--d:80ms">Four things,<br>done properly.</h2></div>
+      <div><p class="label" data-reveal>What we build</p><h2 id="work-h" data-reveal style="--d:80ms">Four things, {it('done properly.')}</h2></div>
       <p data-reveal style="--d:160ms">Start with one. Most businesses add the next when they need it, and the same team looks after all of it.</p>
     </div>
     <ul class="rows">
@@ -296,6 +389,8 @@ HOME = f"""<section class="stage" data-liquid="540" data-holo-zone aria-label="I
   </div>
 </section>
 
+{FIT}
+
 <div class="marquee" aria-hidden="true">
   <div class="mq-row">{"".join(f"<span>{w}</span>" for w in ["Rate lists in 3 languages", "UPI checkout", "Staff dashboards", "Itemised bills", "WhatsApp buttons", "Search Console", "Subscriptions", "Privacy notices"] * 2)}</div>
   <div class="mq-row rev">{"".join(f"<span>{w}</span>" for w in ["Clinics", "Coaching classes", "Shops", "Salons", "Labs", "Consultants", "Startups"] * 2)}</div>
@@ -306,7 +401,7 @@ HOME = f"""<section class="stage" data-liquid="540" data-holo-zone aria-label="I
   <div class="wrap proof-grid">
     <div>
       <p class="label" data-reveal>Proof</p>
-      <h2 id="proof-h" data-reveal style="--d:80ms">We build on what we run ourselves.</h2>
+      <h2 id="proof-h" data-reveal style="--d:80ms">We build on what we {it('run ourselves.')}</h2>
       <p class="lead" data-reveal style="--d:140ms">Proveo, our interview-practice platform at proveo.in, is designed, built and run by the same team.</p>
       <ul class="facts" data-reveal style="--d:200ms">
         <li><b>Accounts</b><span>Sign-in for candidates and hiring teams</span></li>
@@ -325,24 +420,12 @@ HOME = f"""<section class="stage" data-liquid="540" data-holo-zone aria-label="I
   </div>
 </section>
 
-<section class="how" aria-labelledby="how-h">
-  <div class="wrap">
-    <p class="label" data-reveal>How we work</p>
-    <h2 id="how-h" data-reveal style="--d:80ms">From first email to live site.</h2>
-    <ol class="how-steps" data-progress>
-      <li data-reveal><h3>Tell us what you need</h3><p>Email us what your business does and what you want built. A rate list, a menu or a site you like helps.</p></li>
-      <li data-reveal style="--d:90ms"><h3>Get a written quote</h3><p>You see the price, what's included and the delivery date before any work starts.</p></li>
-      <li data-reveal style="--d:180ms"><h3>Review a preview</h3><p>We build on a private preview link. Check it on your phone and ask for changes.</p></li>
-      <li data-reveal style="--d:270ms"><h3>Go live, then upkeep</h3><p>We put it on your domain. With monthly care, send us a change and we make it for you.</p></li>
-    </ol>
-  </div>
-</section>
+{HOW}
 
 <section class="faq-sec" aria-labelledby="faq-h">
-  <div class="wrap">
-    <p class="label" data-reveal>Questions</p>
-    <h2 id="faq-h" data-reveal style="--d:80ms" class="">Before you write to us.</h2>
-    <div class="faq" data-reveal style="--d:140ms;margin-top:44px">
+  <div class="wrap faq-grid">
+    <div><p class="label" data-reveal>Questions</p><h2 id="faq-h" data-reveal style="--d:80ms">Before you {it('write to us.')}</h2></div>
+    <div class="faq" data-reveal style="--d:140ms">
       <details><summary>Do I keep my domain and content?</summary><div><p>Yes. Your domain name and your content stay yours.</p></div></details>
       <details><summary>How is the work priced?</summary><div><p>Every project gets a written quote before any work starts, with the price, what's included and the delivery date.</p></div></details>
       <details><summary>Who handles Razorpay sign-up and KYC?</summary><div><p>You do, on Razorpay's own site and in your business's name, because the account and the money are yours. We connect it to your site once it's approved. We never ask for your bank password, OTPs or card numbers.</p></div></details>
@@ -351,7 +434,7 @@ HOME = f"""<section class="stage" data-liquid="540" data-holo-zone aria-label="I
   </div>
 </section>
 
-{closing('Enquiry from studio.proveo.in', "Tell us what you're building.", "Email us what your business does and what you need. We'll reply with any questions, then a written quote.")}"""
+{closing('Enquiry from studio.proveo.in', f"Tell us what you're {it('building.')}", "Email us what your business does and what you need. We'll reply with any questions, then a written quote.")}"""
 
 HOME_LD = {
     "@context": "https://schema.org",
@@ -369,6 +452,67 @@ page("/", "Proveo Studio | Websites, web apps and payment setup in Navi Mumbai",
      "Clinic compliance pages, business websites, web apps and Razorpay payment setup for small businesses in Navi Mumbai, from the team behind Proveo.",
      HOME, current="/", jsonld=HOME_LD, full_title=True)
 
+
+# ================================================================ Service pages: the panel sits on the left
+def service_art(n: str, crumb: str, eyebrow: str, h1: str, lead: str, actions: str) -> str:
+    return f"""<p class="crumbs fade" style="--d:0ms"><a href="/">Home</a> <span aria-hidden="true">/</span> {crumb}</p>
+<p class="eyebrow fade" style="--d:60ms"><span class="sn">{n} / 04</span>{eyebrow}</p>
+<h1 class="svc-title">{h1}</h1>
+<p class="lead fade" style="--d:420ms">{lead}</p>
+<div class="actions fade" style="--d:540ms">{actions}</div>"""
+
+
+CLINIC_PANEL = f"""<div class="holo-wrap fade" style="--d:450ms">
+  <div class="float"><div class="holo" data-holo>{RATECARD}</div></div>
+  {stamp("Rates shown", "MH", "3 languages", "stamp-card")}
+  <div class="chip chip-a" aria-hidden="true"><span class="ico">{TICK}</span><span>Printed board ready<small>For the waiting room</small></span></div>
+</div>"""
+
+SITE_PANEL = f"""<div class="phone-wrap fade" style="--d:450ms">
+  <div class="float"><div class="holo phone" data-holo>
+    <div class="ph-notch" aria-hidden="true"></div>
+    <div class="ph-screen" aria-hidden="true">
+      <div class="ph-scroll">
+        <div class="ps-hero"><span class="ps-tag">Classes 8 to 12 &middot; Vashi</span><b>Bright Minds Coaching</b><span class="ps-btns"><i>Call</i><i class="wa">WhatsApp</i></span></div>
+        <div class="ps-card"><b>Class 10 &middot; Maths</b><span>Mon, Wed, Fri &middot; 5 PM</span></div>
+        <div class="ps-card"><b>Class 12 &middot; Science</b><span>Tue, Thu, Sat &middot; 6 PM</span></div>
+        <div class="ps-card"><b>Results 2026</b><span>See our toppers</span></div>
+        <div class="ps-map"><span>Directions</span></div>
+        <div class="ps-card"><b>Batches fill early</b><span>Enquire for the next term</span></div>
+      </div>
+      <span class="ps-wa">WhatsApp us</span>
+    </div>
+  </div></div>
+  <div class="toast-card" aria-hidden="true"><span class="ico">{TICK}</span><span>New enquiry<small>Class 10 &middot; Maths batch</small></span></div>
+</div>"""
+
+APP_PANEL = f"""<div class="holo-wrap fade" style="--d:450ms">
+  <div class="float"><div class="holo dash" data-holo aria-hidden="true">
+    <div class="dash-top"><b>Bookings</b><span>Today</span></div>
+    <div class="dash-big"><b data-count="18">18</b><span>bookings so far</span></div>
+    <div class="dash-bars">{"".join(f'<i style="--h:{h};--d:{i * 90}ms"></i>' for i, h in enumerate([38, 52, 46, 70, 64, 88, 76]))}</div>
+    <ul class="dash-rows">
+      <li><span>10:30</span><b>Riya S.</b><em>Confirmed</em></li>
+      <li><span>11:15</span><b>Aman K.</b><em>Confirmed</em></li>
+      <li><span>12:00</span><b>Neha P.</b><em class="wait">Paid online</em></li>
+    </ul>
+  </div></div>
+  <div class="chip chip-b" aria-hidden="true"><span class="ico">{TICK}</span><span>Daily report sent<small>To the owner, at 8 PM</small></span></div>
+</div>"""
+
+PAY_PANEL = f"""<div class="holo-wrap fade" style="--d:450ms">
+  <div class="float"><div class="holo checkout" data-holo aria-hidden="true">
+    <div class="co-top"><span class="co-logo"></span><div><b>Bright Minds Coaching</b><span>December tuition fee</span></div></div>
+    <div class="co-opts">
+      <span class="on"><i></i><b>UPI</b><em>Pay with any UPI app</em></span>
+      <span><i></i><b>Card</b><em>Debit or credit</em></span>
+      <span><i></i><b>Netbanking</b><em>All major banks</em></span>
+    </div>
+    <span class="co-btn"><span class="co-fill"></span><span class="co-label">Pay securely</span></span>
+    <div class="co-done"><span class="co-tick">{TICK}</span><b>Payment received</b><span>Settles to the school's bank account</span></div>
+  </div></div>
+  <div class="chip chip-b co-chip" aria-hidden="true"><span class="ico">{TICK}</span><span>Order marked paid<small>Receipt emailed to the parent</small></span></div>
+</div>"""
 # ================================================================ Clinics
 PLAN_ROWS = [
     ("Best for", "Single-doctor clinics", "Polyclinics, labs, diagnostic centres, small nursing homes"),
@@ -385,14 +529,11 @@ PLAN_ROWS = [
 ]
 TABLE = "".join(f"<tr><th scope=\"row\">{a}</th><td>{b}</td><td>{c}</td></tr>" for a, b, c in PLAN_ROWS)
 
-CLINICS = page_hero(
-    "Clinic pages", "For clinics, labs and diagnostic centres",
-    lines("Get your clinic ready", "for Maharashtra's", "new clinic rules."),
+CLINICS = stage("left", "Introduction", service_art("01", "Clinic pages", "For clinics, labs and diagnostic centres",
+    lines("Get your clinic ready", "for Maharashtra's", it("new clinic rules.")),
     "The Maharashtra Clinical Establishments Bill, passed by the Assembly on 16 December 2026, asks every clinic to show its rates in Marathi, Hindi and English, at the clinic and on its website, and to give itemised bills. We build the page, print the rate board and keep your rates current.",
     f'<a class="btn btn-primary" href="{mailto("Clinic page enquiry", "Clinic name:\nArea:\nNumber of doctors:\n")}" data-magnet>Ask about your clinic</a>'
-    f'<a class="btn btn-ghost" href="/clinics/sample">View a sample clinic page {ARROW}</a>',
-    num="01", tag="Clinic pages",
-) + f"""
+    f'<a class="btn btn-ghost" href="/clinics/sample">View a sample clinic page {ARROW}</a>'), CLINIC_PANEL, "An example clinic page. Tap a language to switch.") + f"""
 
 <section class="section white" aria-labelledby="rule-h">
   <div class="wrap">
@@ -485,21 +626,18 @@ CLINICS = page_hero(
   </div>
 </section>
 
-{closing('Clinic page enquiry', 'Ask about your clinic.', 'Email us your clinic name, area and how many doctors you have. Send your current rate list too, and we will reply with a written quote.')}"""
+{closing('Clinic page enquiry', f"Ask about {it('your clinic.')}", 'Email us your clinic name, area and how many doctors you have. Send your current rate list too, and we will reply with a written quote.')}"""
 
 page("/clinics", "Clinic compliance pages for Maharashtra's new clinic rules",
      "Rate lists in Marathi, Hindi and English, itemised bill format and privacy notice for clinics, labs and diagnostic centres in Maharashtra.",
-     CLINICS, current="/clinics")
+     CLINICS, current="/clinics", cta_subject="Clinic page enquiry")
 
 # ================================================================ Websites
-WEBSITES = page_hero(
-    "Websites", "Business websites",
-    lines("A website that makes it", "easy to reach you."),
+WEBSITES = stage("left", "Introduction", service_art("02", "Websites", "Business websites",
+    lines("A website that makes it", it("easy to reach you.")),
     "Clear, fast websites for shops, coaching classes, salons, restaurants and local services. Every page makes it easy to call you, message you on WhatsApp or find your door.",
     f'<a class="btn btn-primary" href="{mailto("Website enquiry", "Business name:\nWhat you do:\nPages you need:\n")}" data-magnet>Ask for a quote</a>'
-    f'<a class="btn btn-ghost" href="#included">What\'s included {ARROW}</a>',
-    num="02", tag="Websites",
-) + f"""
+    f'<a class="btn btn-ghost" href="#included">What\'s included {ARROW}</a>'), SITE_PANEL, "An example site for a made-up coaching class.") + f"""
 
 <section class="section white" id="included" aria-labelledby="inc-h">
   <div class="wrap split">
@@ -542,21 +680,18 @@ WEBSITES = page_hero(
   </div>
 </section>
 
-{closing('Website enquiry', 'Get a quote for your website.', 'Email us your business name, what you do and the pages you have in mind. A link to a site you like helps too.')}"""
+{closing('Website enquiry', f"Get a quote for {it('your website.')}", 'Email us your business name, what you do and the pages you have in mind. A link to a site you like helps too.')}"""
 
 page("/websites", "Business websites for shops, coaching classes and local services",
      "Mobile-first business websites with call, WhatsApp and directions buttons, enquiry forms and search basics, for small businesses in Navi Mumbai.",
-     WEBSITES, current="/websites")
+     WEBSITES, current="/websites", cta_subject="Website enquiry")
 
 # ================================================================ Web apps
-WEBAPPS = page_hero(
-    "Web apps", "Web apps and SaaS",
-    lines("Software for the way", "your business works."),
+WEBAPPS = stage("left", "Introduction", service_art("03", "Web apps", "Web apps and SaaS",
+    lines("Software for the way", f"your business {it('works.')}"),
     "Customer portals, booking systems, internal dashboards and software products you can sell, with logins, a database, payments and AI where they help.",
     f'<a class="btn btn-primary" href="{mailto("Web app enquiry", "What the app should do:\nWho will use it:\n")}" data-magnet>Describe your idea</a>'
-    f'<a class="btn btn-ghost" href="#example">See a working example {ARROW}</a>',
-    num="03", tag="Web apps",
-) + f"""
+    f'<a class="btn btn-ghost" href="#example">See a working example {ARROW}</a>'), APP_PANEL, "An example dashboard with made-up bookings.") + f"""
 
 <section class="section white" aria-labelledby="build-h">
   <div class="wrap">
@@ -606,21 +741,18 @@ WEBAPPS = page_hero(
   </div>
 </section>
 
-{closing('Web app enquiry', 'Tell us what you want to build.', 'Describe what the app should do and who will use it. Rough notes are fine. We will reply with questions, then a written quote.', after_alt=True)}"""
+{closing('Web app enquiry', f"Tell us what you want {it('to build.')}", 'Describe what the app should do and who will use it. Rough notes are fine. We will reply with questions, then a written quote.', after_alt=True)}"""
 
 page("/web-apps", "Web apps, dashboards and SaaS products",
      "Customer portals, booking systems, internal dashboards and SaaS products with logins, databases, Razorpay payments and AI features, from the team behind Proveo.",
-     WEBAPPS, current="/web-apps")
+     WEBAPPS, current="/web-apps", cta_subject="Web app enquiry")
 
 # ================================================================ Payments
-PAYMENTS = page_hero(
-    "Payments", "Razorpay payment setup",
-    lines("Let customers pay you", "online, straight to", "your bank."),
+PAYMENTS = stage("left", "Introduction", service_art("04", "Payments", "Razorpay payment setup",
+    lines("Let customers pay you", f"online, {it('straight to')}", it("your bank.")),
     "We connect Razorpay to your website so customers can pay by UPI, card or netbanking, and your records update on their own when a payment comes in.",
     f'<a class="btn btn-primary" href="{mailto("Payment setup enquiry", "Your website:\nWhat customers pay for:\n")}" data-magnet>Ask about payment setup</a>'
-    f'<a class="btn btn-ghost" href="#who">Who does what {ARROW}</a>',
-    num="04", tag="Payments",
-) + f"""
+    f'<a class="btn btn-ghost" href="#who">Who does what {ARROW}</a>'), PAY_PANEL, "An example checkout for a made-up coaching class.") + f"""
 
 <section class="section white" aria-labelledby="set-h">
   <div class="wrap">
@@ -660,11 +792,11 @@ PAYMENTS = page_hero(
   </div>
 </section>
 
-{closing('Payment setup enquiry', 'Start taking payments online.', 'Tell us your website and what your customers pay for. If you already have a Razorpay account, mention that too.')}"""
+{closing('Payment setup enquiry', f"Start taking payments {it('online.')}", 'Tell us your website and what your customers pay for. If you already have a Razorpay account, mention that too.')}"""
 
 page("/payments", "Razorpay payment setup for your website",
      "Razorpay checkout, payment links, subscriptions and automatic order updates set up on your website. You keep your Razorpay account; payments go straight to your bank.",
-     PAYMENTS, current="/payments")
+     PAYMENTS, current="/payments", cta_subject="Payment setup enquiry")
 
 # ================================================================ Privacy
 PRIVACY = f"""<section class="page-hero">
@@ -687,12 +819,19 @@ PRIVACY = f"""<section class="page-hero">
 page("/privacy", "Privacy", "How Proveo Studio handles your information.", PRIVACY)
 
 # ================================================================ 404
-NOTFOUND = page_hero(
-    "Page not found", "Page not found",
-    lines("We couldn't find", "that page."),
-    "It may have moved. These are the pages people look for most.",
-    f'<a class="btn btn-primary" href="/">Go to the home page</a><a class="btn btn-ghost" href="/clinics">Clinic pages {ARROW}</a>',
-)
+NOTFOUND = f"""<section class="page-hero nf">
+  <div class="aura aura-a" aria-hidden="true"></div>
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="wrap nf-wrap">
+    <div>
+      <p class="eyebrow fade" style="--d:0ms">Error 404</p>
+      <h1>{lines("We couldn't find", it("that page."))}</h1>
+      <p class="lead fade" style="--d:420ms">It may have moved. These are the pages people look for most.</p>
+      <div class="actions fade" style="--d:540ms"><a class="btn btn-primary" href="/">Go to the home page</a><a class="btn btn-ghost" href="/clinics">Clinic pages {ARROW}</a></div>
+    </div>
+    {stamp("Page", "404", "Not found", "stamp-big")}
+  </div>
+</section>"""
 page("/404", "Page not found", "This page doesn't exist on Proveo Studio.", NOTFOUND, extra_head='\n<meta name="robots" content="noindex">')
 
 # ================================================================ Static extras

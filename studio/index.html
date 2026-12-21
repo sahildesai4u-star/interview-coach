@@ -8,10 +8,11 @@
 <link rel="canonical" href="https://studio.proveo.in">
 <meta name="theme-color" content="#07090e">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=8">
-<script>try{var w=sessionStorage.getItem('studio-wipe');if(w&&Date.now()-+w<4000&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('wiping')}catch(e){}</script>
-<script src="/assets/motion.js?v=8" defer></script>
+<link rel="preload" href="/assets/fonts/mona-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/instrument-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=9">
+<script>try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches,d=document.documentElement,w=sessionStorage.getItem('studio-wipe'),s=sessionStorage.getItem('studio-sweep');if(!r&&w&&Date.now()-+w<4000)d.classList.add('wiping');if(!r&&s&&matchMedia('(min-width: 1024px)').matches&&Date.now()-JSON.parse(s).at<4000)d.classList.add('sweeping')}catch(e){}</script>
+<script src="/assets/motion.js?v=9" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Proveo Studio">
 <meta property="og:title" content="Proveo Studio | Websites, web apps and payment setup in Navi Mumbai">
@@ -30,7 +31,7 @@
     <a class="brand" href="/" aria-label="Proveo Studio home">
       <span class="wordmark" aria-hidden="true">prove<svg class="ring-o" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14.5" fill="none" stroke-width="7"/><circle cx="20" cy="20" r="14.5" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="68 91" transform="rotate(-90 20 20)"/></svg></span><span class="studio-tag">Studio</span>
     </a>
-    <nav class="nav" aria-label="Main"><a href="/clinics">Clinic pages</a><a href="/websites">Websites</a><a href="/web-apps">Web apps</a><a href="/payments">Payments</a></nav>
+    <nav class="nav" aria-label="Main"><a href="/clinics">Clinic pages</a><a href="/websites">Websites</a><a href="/web-apps">Web apps</a><a href="/payments">Payments</a><span class="nav-line" aria-hidden="true"></span></nav>
     <div class="cta-wrap">
       <a class="btn btn-primary" href="/#contact" data-magnet>Start a project</a>
       <details class="menu">
@@ -45,61 +46,54 @@
   </div>
 </header>
 <main id="main">
-<section class="stage" data-liquid="540" data-holo-zone aria-label="Introduction">
+<section class="stage" data-side="right" data-holo-zone aria-label="Introduction">
   <svg class="stage-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-    <defs><linearGradient id="lq-grad" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#0f4a39"/><stop offset=".55" stop-color="#0b3a2d"/><stop offset="1" stop-color="#05261c"/></linearGradient></defs>
-    <path class="lq-back"/><path class="lq-front" fill="url(#lq-grad)"/>
+    <path class="lq-back"/><path class="lq-front"/>
   </svg>
-  <div class="stage-art">
+  <div class="st-art" style="--lx:0%">
     <div class="aura aura-a" aria-hidden="true"></div>
-    <div class="aura aura-b" aria-hidden="true"></div>
     <div class="grid-bg" aria-hidden="true"></div>
-    <div style="position:relative;z-index:1;width:100%;max-width:40rem">
-      <span class="kicker fade" style="--d:0ms"><span class="dot" aria-hidden="true"></span>Proveo Studio &middot; Navi Mumbai</span>
-      <h1 class="hero-title"><span class="line"><span style="--d:120ms">We build the part</span></span><span class="line"><span style="--d:230ms">of your business</span></span><span class="line"><span style="--d:340ms">people <span class="grad">see first.</span></span></span></h1>
-      <p class="hero-lead fade" style="--d:520ms">Websites, web apps and online payments for <b>clinics, coaching classes, shops and growing teams</b>. We design it, build it and keep it running, so you can get back to your work.</p>
-      <div class="actions fade" style="--d:640ms">
-        <a class="btn btn-primary" href="#contact" data-magnet>Start a project <span class="arrow" aria-hidden="true">&rarr;</span></a>
-        <a class="btn btn-ghost" href="#work">See what we build</a>
-      </div>
-      <ul class="svc-index fade" style="--d:760ms" aria-label="Services">
-        <li><a href="/clinics"><span>01</span>Clinic pages</a></li>
-        <li><a href="/websites"><span>02</span>Business websites</a></li>
-        <li><a href="/web-apps"><span>03</span>Web apps and SaaS</a></li>
-        <li><a href="/payments"><span>04</span>Razorpay payments</a></li>
-      </ul>
-    </div>
+    <div class="st-art-in"><span class="kicker fade" style="--d:0ms"><span class="dot" aria-hidden="true"></span>Proveo Studio &middot; Navi Mumbai</span>
+<h1 class="hero-title"><span class="line"><span style="--d:120ms">We build the part</span></span><span class="line"><span style="--d:230ms">of your business</span></span><span class="line"><span style="--d:340ms">people <em class="it">see first.</em></span></span></h1>
+<p class="hero-lead fade" style="--d:520ms">Websites, web apps and online payments for <b>clinics, coaching classes, shops and growing teams</b>. We design it, build it and keep it running, so you can get back to your work.</p>
+<div class="actions fade" style="--d:640ms">
+  <a class="btn btn-primary" href="#contact" data-magnet>Start a project <span class="arrow" aria-hidden="true">&rarr;</span></a>
+  <a class="btn btn-ghost" href="#fit">Find what fits you</a>
+</div>
+<dl class="stats fade" style="--d:820ms"><div><dt class="sr">3 languages on every clinic rate list</dt><dd aria-hidden="true"><b data-count="3">3</b><span>languages on every clinic rate list</span></dd></div><div><dt class="sr">7 days to a one-page clinic site, once we have your rates</dt><dd aria-hidden="true"><b data-count="7">7</b><span>days to a one-page clinic site, once we have your rates</span></dd></div><div><dt class="sr">1 working day to change a rate on your page</dt><dd aria-hidden="true"><b data-count="1">1</b><span>working day to change a rate on your page</span></dd></div><div><dt class="sr">4 services, run by one team</dt><dd aria-hidden="true"><b data-count="4">4</b><span>services, run by one team</span></dd></div></dl></div>
   </div>
-  <div class="stage-panel">
+  <div class="st-panel" style="--lx:117.39%">
     <svg class="stage-wave" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="lq-edge-back"/><path class="lq-edge-front"/></svg>
-    <div class="holo-wrap fade" style="--d:500ms">
-      <div class="float">
-        <div class="holo" data-holo>
-          <div class="ratecard" data-cycle role="group" aria-label="Example: a clinic rate list in three languages">
-            <div class="rc-top">
-              <span class="rc-clinic"><i aria-hidden="true"></i>Sample Family Clinic</span>
-              <span class="rc-tabs" role="tablist" aria-label="Language">
-                <button type="button" role="tab" data-tab aria-selected="true">EN</button>
-                <button type="button" role="tab" data-tab aria-selected="false" lang="mr">मराठी</button>
-                <button type="button" role="tab" data-tab aria-selected="false" lang="hi">हिंदी</button>
-              </span>
-            </div>
-            <div class="rc-body"><div class="rc-pane on" data-pane lang="en"><div class="rc-row"><span>General consultation</span><b>&#8377;400</b></div><div class="rc-row"><span>Follow-up within 7 days</span><b>&#8377;200</b></div><div class="rc-row"><span>ECG</span><b>&#8377;300</b></div><div class="rc-row"><span>Blood sugar test</span><b>&#8377;80</b></div><div class="rc-row"><span>Medical certificate</span><b>&#8377;200</b></div></div><div class="rc-pane" data-pane lang="mr"><div class="rc-row"><span>सामान्य तपासणी</span><b>&#8377;400</b></div><div class="rc-row"><span>७ दिवसांतील पुन्हा तपासणी</span><b>&#8377;200</b></div><div class="rc-row"><span>ईसीजी</span><b>&#8377;300</b></div><div class="rc-row"><span>रक्तातील साखर तपासणी</span><b>&#8377;80</b></div><div class="rc-row"><span>वैद्यकीय प्रमाणपत्र</span><b>&#8377;200</b></div></div><div class="rc-pane" data-pane lang="hi"><div class="rc-row"><span>सामान्य परामर्श</span><b>&#8377;400</b></div><div class="rc-row"><span>7 दिनों में दोबारा परामर्श</span><b>&#8377;200</b></div><div class="rc-row"><span>ईसीजी</span><b>&#8377;300</b></div><div class="rc-row"><span>ब्लड शुगर जांच</span><b>&#8377;80</b></div><div class="rc-row"><span>मेडिकल सर्टिफिकेट</span><b>&#8377;200</b></div></div></div>
-            <div class="rc-foot"><span class="stampy" data-stamp>Updated today</span><span>Itemised bills on request</span></div>
-          </div>
-        </div>
-      </div>
-      <div class="chip chip-a" aria-hidden="true"><span class="ico"><svg width="16" height="16" viewBox="0 0 20 20"><path d="M5 10.5l3 3 7-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Rate list published<small>Marathi, Hindi, English</small></span></div>
-      <div class="chip chip-b" aria-hidden="true"><span class="ico"><svg width="16" height="16" viewBox="0 0 20 20"><rect x="2.5" y="5" width="15" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 8.5h15" stroke="currentColor" stroke-width="1.8"/></svg></span><span>UPI checkout<small>Connected with Razorpay</small></span></div>
-    </div>
-    <p class="panel-note fade" style="--d:900ms">An example clinic page. Tap a language to switch.</p>
+    <div class="st-panel-in"><div class="holo-wrap fade" style="--d:450ms">
+  <div class="float"><div class="holo" data-holo><div class="ratecard" data-cycle role="group" aria-label="Example: a clinic rate list in three languages">
+  <div class="rc-top">
+    <span class="rc-clinic"><i aria-hidden="true"></i>Sample Family Clinic</span>
+    <span class="rc-tabs" role="tablist" aria-label="Language">
+      <button type="button" role="tab" data-tab aria-selected="true">EN</button>
+      <button type="button" role="tab" data-tab aria-selected="false" lang="mr">मराठी</button>
+      <button type="button" role="tab" data-tab aria-selected="false" lang="hi">हिंदी</button>
+    </span>
   </div>
-  <a class="scroll-cue fade" style="--d:1100ms" href="#statement"><span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>Scroll</a>
+  <div class="rc-body"><div class="rc-pane on" data-pane lang="en"><div class="rc-row"><span>General consultation</span><b>&#8377;400</b></div><div class="rc-row"><span>Follow-up within 7 days</span><b>&#8377;200</b></div><div class="rc-row"><span>ECG</span><b>&#8377;300</b></div><div class="rc-row"><span>Blood sugar test</span><b>&#8377;80</b></div><div class="rc-row"><span>Medical certificate</span><b>&#8377;200</b></div></div><div class="rc-pane" data-pane lang="mr"><div class="rc-row"><span>सामान्य तपासणी</span><b>&#8377;400</b></div><div class="rc-row"><span>७ दिवसांतील पुन्हा तपासणी</span><b>&#8377;200</b></div><div class="rc-row"><span>ईसीजी</span><b>&#8377;300</b></div><div class="rc-row"><span>रक्तातील साखर तपासणी</span><b>&#8377;80</b></div><div class="rc-row"><span>वैद्यकीय प्रमाणपत्र</span><b>&#8377;200</b></div></div><div class="rc-pane" data-pane lang="hi"><div class="rc-row"><span>सामान्य परामर्श</span><b>&#8377;400</b></div><div class="rc-row"><span>7 दिनों में दोबारा परामर्श</span><b>&#8377;200</b></div><div class="rc-row"><span>ईसीजी</span><b>&#8377;300</b></div><div class="rc-row"><span>ब्लड शुगर जांच</span><b>&#8377;80</b></div><div class="rc-row"><span>मेडिकल सर्टिफिकेट</span><b>&#8377;200</b></div></div></div>
+  <div class="rc-foot"><span class="stampy" data-stamp>Updated today</span><span>Itemised bills on request</span></div>
+</div></div></div>
+  <span class="stamp stamp-card" aria-hidden="true"><span>Rates shown</span><b>MH</b><span>3 languages</span></span>
+  <div class="live-wrap"><div class="live" data-live aria-hidden="true">
+  <div class="live-top"><span class="live-tag">Live build</span><span class="live-dot">Example</span></div>
+  <div class="live-mid">
+    <svg class="lc-ring" viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" class="lc-ring-off"/><circle cx="26" cy="26" r="22" class="lc-ring-on" transform="rotate(-90 26 26)"/></svg>
+    <div><b data-pct>0%</b><span>Sample Family Clinic</span></div>
+  </div>
+  <ol><li data-step><i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Domain connected</li><li data-step><i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Rates in three languages</li><li data-step><i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Itemised-bill promise</li><li data-step><i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i>Privacy notice</li><li data-step><i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i>UPI checkout tested</li></ol>
+  <p class="live-done">Live on the clinic's own domain</p>
+</div></div>
+</div><p class="panel-note fade" style="--d:1000ms">An example clinic page. Tap a language to switch.</p></div>
+  </div>
 </section>
 
 <section class="statement" id="statement" aria-label="What we do">
   <div class="wrap">
-    <p data-words>Most small businesses don't need a bigger website. They need one that is correct, fast and kept up to date. That's the part we take off your hands.</p>
+    <p data-words="correct|fast">Most small businesses don't need a bigger website. They need one that is correct, fast and kept up to date. That's the part we take off your hands.</p>
     <p class="sign">Proveo Studio</p>
   </div>
 </section>
@@ -107,7 +101,7 @@
 <section class="work" id="work" aria-labelledby="work-h" data-peek-list>
   <div class="wrap" style="position:relative">
     <div class="work-head">
-      <div><p class="label" data-reveal>What we build</p><h2 id="work-h" data-reveal style="--d:80ms">Four things,<br>done properly.</h2></div>
+      <div><p class="label" data-reveal>What we build</p><h2 id="work-h" data-reveal style="--d:80ms">Four things, <em class="it">done properly.</em></h2></div>
       <p data-reveal style="--d:160ms">Start with one. Most businesses add the next when they need it, and the same team looks after all of it.</p>
     </div>
     <ul class="rows">
@@ -125,6 +119,34 @@
   </div>
 </section>
 
+<section class="fit-sec" id="fit" aria-labelledby="fit-h">
+  <div class="wrap">
+    <div class="fit-head">
+      <div><p class="label" data-reveal>Not sure where to start?</p><h2 id="fit-h" data-reveal style="--d:80ms">Find what fits you, <em class="it">in 30 seconds.</em></h2></div>
+      <p data-reveal style="--d:140ms">Answer a few questions. We'll show where we would start, and you can send it to us in one email.</p>
+    </div>
+    <div class="fit" data-fit data-reveal style="--d:160ms">
+      <div class="fit-qs">
+        <p class="fit-q">What kind of business is it?</p>
+        <div class="chips" role="group" aria-label="Kind of business">
+          <button type="button" aria-pressed="false" data-kind="clinic">Clinic or lab</button>
+          <button type="button" aria-pressed="false" data-kind="coaching">Coaching class</button>
+          <button type="button" aria-pressed="false" data-kind="shop">Shop or restaurant</button>
+          <button type="button" aria-pressed="false" data-kind="service">Salon or local service</button>
+          <button type="button" aria-pressed="false" data-kind="startup">Startup or team</button>
+        </div>
+        <div class="yn"><span id="q-site">Do you already have a website?</span><span class="yn-b" role="group" aria-labelledby="q-site"><button type="button" aria-pressed="false" data-q="site" data-v="yes">Yes</button><button type="button" aria-pressed="false" data-q="site" data-v="no">No</button></span></div>
+        <div class="yn"><span id="q-pay">Do you want customers to pay online?</span><span class="yn-b" role="group" aria-labelledby="q-pay"><button type="button" aria-pressed="false" data-q="pay" data-v="yes">Yes</button><button type="button" aria-pressed="false" data-q="pay" data-v="no">No</button></span></div>
+        <div class="yn"><span id="q-log">Do staff or customers need their own logins?</span><span class="yn-b" role="group" aria-labelledby="q-log"><button type="button" aria-pressed="false" data-q="logins" data-v="yes">Yes</button><button type="button" aria-pressed="false" data-q="logins" data-v="no">No</button></span></div>
+      </div>
+      <div class="fit-box">
+        <div data-fit-out aria-live="polite"></div>
+        <a class="btn btn-light fit-mail" data-fit-mail hidden href="mailto:support@proveo.in">Email us these answers <span class="arrow" aria-hidden="true">&rarr;</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <div class="marquee" aria-hidden="true">
   <div class="mq-row"><span>Rate lists in 3 languages</span><span>UPI checkout</span><span>Staff dashboards</span><span>Itemised bills</span><span>WhatsApp buttons</span><span>Search Console</span><span>Subscriptions</span><span>Privacy notices</span><span>Rate lists in 3 languages</span><span>UPI checkout</span><span>Staff dashboards</span><span>Itemised bills</span><span>WhatsApp buttons</span><span>Search Console</span><span>Subscriptions</span><span>Privacy notices</span></div>
   <div class="mq-row rev"><span>Clinics</span><span>Coaching classes</span><span>Shops</span><span>Salons</span><span>Labs</span><span>Consultants</span><span>Startups</span><span>Clinics</span><span>Coaching classes</span><span>Shops</span><span>Salons</span><span>Labs</span><span>Consultants</span><span>Startups</span></div>
@@ -135,7 +157,7 @@
   <div class="wrap proof-grid">
     <div>
       <p class="label" data-reveal>Proof</p>
-      <h2 id="proof-h" data-reveal style="--d:80ms">We build on what we run ourselves.</h2>
+      <h2 id="proof-h" data-reveal style="--d:80ms">We build on what we <em class="it">run ourselves.</em></h2>
       <p class="lead" data-reveal style="--d:140ms">Proveo, our interview-practice platform at proveo.in, is designed, built and run by the same team.</p>
       <ul class="facts" data-reveal style="--d:200ms">
         <li><b>Accounts</b><span>Sign-in for candidates and hiring teams</span></li>
@@ -155,23 +177,21 @@
 </section>
 
 <section class="how" aria-labelledby="how-h">
-  <div class="wrap">
+  <div class="wrap" data-tabs>
     <p class="label" data-reveal>How we work</p>
-    <h2 id="how-h" data-reveal style="--d:80ms">From first email to live site.</h2>
-    <ol class="how-steps" data-progress>
-      <li data-reveal><h3>Tell us what you need</h3><p>Email us what your business does and what you want built. A rate list, a menu or a site you like helps.</p></li>
-      <li data-reveal style="--d:90ms"><h3>Get a written quote</h3><p>You see the price, what's included and the delivery date before any work starts.</p></li>
-      <li data-reveal style="--d:180ms"><h3>Review a preview</h3><p>We build on a private preview link. Check it on your phone and ask for changes.</p></li>
-      <li data-reveal style="--d:270ms"><h3>Go live, then upkeep</h3><p>We put it on your domain. With monthly care, send us a change and we make it for you.</p></li>
-    </ol>
+    <h2 id="how-h" data-reveal style="--d:80ms">From first email <em class="it">to live site.</em></h2>
+    <div class="tabs" role="tablist" aria-label="Kind of project" data-reveal style="--d:140ms">
+      <button type="button" role="tab" id="tab-clinic" aria-controls="pane-clinic" aria-selected="true" tabindex="0">Clinic page</button><button type="button" role="tab" id="tab-site" aria-controls="pane-site" aria-selected="false" tabindex="-1">Website</button><button type="button" role="tab" id="tab-app" aria-controls="pane-app" aria-selected="false" tabindex="-1">Web app</button><button type="button" role="tab" id="tab-pay" aria-controls="pane-pay" aria-selected="false" tabindex="-1">Payments</button>
+      <span class="tab-line" aria-hidden="true"></span>
+    </div>
+    <div class="tab-pane" role="tabpanel" id="pane-clinic" aria-labelledby="tab-clinic"><ol class="how-steps" data-progress><li data-reveal style="--d:0ms"><h3>Send your rate list</h3><p>Email it to us, or a clear photo of the board in your waiting room.</p></li><li data-reveal style="--d:90ms"><h3>Get a written quote</h3><p>You see the price, what's included and the date before any work starts.</p></li><li data-reveal style="--d:180ms"><h3>Check the preview</h3><p>Your page on a private link, in Marathi, Hindi and English. Ask for changes.</p></li><li data-reveal style="--d:270ms"><h3>Go live</h3><p>Your page goes live with a printed board. A rate change takes 1 working day.</p></li></ol></div><div class="tab-pane" role="tabpanel" id="pane-site" aria-labelledby="tab-site" hidden><ol class="how-steps" data-progress><li data-reveal style="--d:0ms"><h3>Tell us about the business</h3><p>What you sell, who your customers are, and a site you like if you have one.</p></li><li data-reveal style="--d:90ms"><h3>Get a written quote</h3><p>The price depends on the pages you need and whether your content is ready.</p></li><li data-reveal style="--d:180ms"><h3>Check the preview</h3><p>We build on a private link. Check it on your phone and ask for changes.</p></li><li data-reveal style="--d:270ms"><h3>Go live, then upkeep</h3><p>We put it on your domain. Monthly care is there if you want us to make changes.</p></li></ol></div><div class="tab-pane" role="tabpanel" id="pane-app" aria-labelledby="tab-app" hidden><ol class="how-steps" data-progress><li data-reveal style="--d:0ms"><h3>Agree the first version</h3><p>We list what it must do on day one, and leave the rest for later.</p></li><li data-reveal style="--d:90ms"><h3>Get a written quote</h3><p>Price, scope and delivery date in writing before work starts.</p></li><li data-reveal style="--d:180ms"><h3>Try each part</h3><p>You use every part on a private link as it's built, and tell us what to change.</p></li><li data-reveal style="--d:270ms"><h3>Launch and support</h3><p>We put it live and can look after it monthly as you grow.</p></li></ol></div><div class="tab-pane" role="tabpanel" id="pane-pay" aria-labelledby="tab-pay" hidden><ol class="how-steps" data-progress><li data-reveal style="--d:0ms"><h3>Open your Razorpay account</h3><p>You sign up on Razorpay's own site and finish their KYC, in your business's name.</p></li><li data-reveal style="--d:90ms"><h3>We connect it</h3><p>Checkout, payment links or subscriptions, set up in Razorpay's test mode first.</p></li><li data-reveal style="--d:180ms"><h3>Every flow tested</h3><p>Paid, failed and refunded payments are tried before anything goes live.</p></li><li data-reveal style="--d:270ms"><h3>Switch to live</h3><p>Payments settle to your bank, and you can see each one in your Razorpay dashboard.</p></li></ol></div>
   </div>
 </section>
 
 <section class="faq-sec" aria-labelledby="faq-h">
-  <div class="wrap">
-    <p class="label" data-reveal>Questions</p>
-    <h2 id="faq-h" data-reveal style="--d:80ms" class="">Before you write to us.</h2>
-    <div class="faq" data-reveal style="--d:140ms;margin-top:44px">
+  <div class="wrap faq-grid">
+    <div><p class="label" data-reveal>Questions</p><h2 id="faq-h" data-reveal style="--d:80ms">Before you <em class="it">write to us.</em></h2></div>
+    <div class="faq" data-reveal style="--d:140ms">
       <details><summary>Do I keep my domain and content?</summary><div><p>Yes. Your domain name and your content stay yours.</p></div></details>
       <details><summary>How is the work priced?</summary><div><p>Every project gets a written quote before any work starts, with the price, what's included and the delivery date.</p></div></details>
       <details><summary>Who handles Razorpay sign-up and KYC?</summary><div><p>You do, on Razorpay's own site and in your business's name, because the account and the money are yours. We connect it to your site once it's approved. We never ask for your bank password, OTPs or card numbers.</p></div></details>
@@ -184,11 +204,12 @@
   <svg class="wave-top" data-wave viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="wv-back"/><path class="wv-front"/></svg>
   <div class="glow" aria-hidden="true"></div>
   <div class="wrap" style="position:relative;z-index:1">
-    <h2 id="contact-h" data-reveal>Tell us what you're building.</h2>
-    <p class="lead" data-reveal style="--d:80ms">Email us what your business does and what you need. We'll reply with any questions, then a written quote.</p>
-    <a class="mail-big" href="mailto:support@proveo.in?subject=Enquiry%20from%20studio.proveo.in" data-reveal style="--d:160ms">support@proveo.in <span class="arrow" aria-hidden="true">&rarr;</span></a>
-    <div class="actions" data-reveal style="--d:220ms">
-      <a class="btn btn-primary" href="mailto:support@proveo.in?subject=Enquiry%20from%20studio.proveo.in" data-magnet>Write an email</a>
+    <p class="label" data-reveal>Start a project</p>
+    <h2 id="contact-h" data-reveal style="--d:60ms">Tell us what you're <em class="it">building.</em></h2>
+    <p class="lead" data-reveal style="--d:120ms">Email us what your business does and what you need. We'll reply with any questions, then a written quote.</p>
+    <a class="mail-big" href="mailto:support@proveo.in?subject=Enquiry%20from%20studio.proveo.in" data-reveal style="--d:180ms">support@proveo.in <span class="arrow" aria-hidden="true">&rarr;</span></a>
+    <div class="actions" data-reveal style="--d:240ms">
+      <a class="btn btn-light" href="mailto:support@proveo.in?subject=Enquiry%20from%20studio.proveo.in" data-magnet>Write an email</a>
       <button class="copy" type="button" data-copy="support@proveo.in">Copy address</button>
     </div>
   </div>
@@ -227,5 +248,6 @@
     </div>
   </div>
 </footer>
+<div class="mcta" inert><a class="btn btn-primary" href="mailto:support@proveo.in?subject=Enquiry%20from%20studio.proveo.in">Email us about your project</a></div>
 </body>
 </html>

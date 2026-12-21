@@ -8,10 +8,11 @@
 <link rel="canonical" href="https://studio.proveo.in/privacy">
 <meta name="theme-color" content="#07090e">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=8">
-<script>try{var w=sessionStorage.getItem('studio-wipe');if(w&&Date.now()-+w<4000&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('wiping')}catch(e){}</script>
-<script src="/assets/motion.js?v=8" defer></script>
+<link rel="preload" href="/assets/fonts/mona-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/instrument-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=9">
+<script>try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches,d=document.documentElement,w=sessionStorage.getItem('studio-wipe'),s=sessionStorage.getItem('studio-sweep');if(!r&&w&&Date.now()-+w<4000)d.classList.add('wiping');if(!r&&s&&matchMedia('(min-width: 1024px)').matches&&Date.now()-JSON.parse(s).at<4000)d.classList.add('sweeping')}catch(e){}</script>
+<script src="/assets/motion.js?v=9" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Proveo Studio">
 <meta property="og:title" content="Privacy | Proveo Studio">
@@ -29,7 +30,7 @@
     <a class="brand" href="/" aria-label="Proveo Studio home">
       <span class="wordmark" aria-hidden="true">prove<svg class="ring-o" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14.5" fill="none" stroke-width="7"/><circle cx="20" cy="20" r="14.5" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="68 91" transform="rotate(-90 20 20)"/></svg></span><span class="studio-tag">Studio</span>
     </a>
-    <nav class="nav" aria-label="Main"><a href="/clinics">Clinic pages</a><a href="/websites">Websites</a><a href="/web-apps">Web apps</a><a href="/payments">Payments</a></nav>
+    <nav class="nav" aria-label="Main"><a href="/clinics">Clinic pages</a><a href="/websites">Websites</a><a href="/web-apps">Web apps</a><a href="/payments">Payments</a><span class="nav-line" aria-hidden="true"></span></nav>
     <div class="cta-wrap">
       <a class="btn btn-primary" href="/#contact" data-magnet>Start a project</a>
       <details class="menu">
@@ -94,5 +95,6 @@
     </div>
   </div>
 </footer>
+<div class="mcta" inert><a class="btn btn-primary" href="mailto:support@proveo.in?subject=Enquiry%20from%20studio.proveo.in">Email us about your project</a></div>
 </body>
 </html>

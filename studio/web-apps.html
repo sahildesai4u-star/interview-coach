@@ -8,10 +8,11 @@
 <link rel="canonical" href="https://studio.proveo.in/web-apps">
 <meta name="theme-color" content="#07090e">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=8">
-<script>try{var w=sessionStorage.getItem('studio-wipe');if(w&&Date.now()-+w<4000&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('wiping')}catch(e){}</script>
-<script src="/assets/motion.js?v=8" defer></script>
+<link rel="preload" href="/assets/fonts/mona-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/instrument-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=9">
+<script>try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches,d=document.documentElement,w=sessionStorage.getItem('studio-wipe'),s=sessionStorage.getItem('studio-sweep');if(!r&&w&&Date.now()-+w<4000)d.classList.add('wiping');if(!r&&s&&matchMedia('(min-width: 1024px)').matches&&Date.now()-JSON.parse(s).at<4000)d.classList.add('sweeping')}catch(e){}</script>
+<script src="/assets/motion.js?v=9" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Proveo Studio">
 <meta property="og:title" content="Web apps, dashboards and SaaS products | Proveo Studio">
@@ -22,14 +23,14 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 </head>
-<body class="inner">
+<body class="staged">
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header solid">
+<header class="site-header">
   <div class="wrap bar">
     <a class="brand" href="/" aria-label="Proveo Studio home">
       <span class="wordmark" aria-hidden="true">prove<svg class="ring-o" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14.5" fill="none" stroke-width="7"/><circle cx="20" cy="20" r="14.5" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="68 91" transform="rotate(-90 20 20)"/></svg></span><span class="studio-tag">Studio</span>
     </a>
-    <nav class="nav" aria-label="Main"><a href="/clinics">Clinic pages</a><a href="/websites">Websites</a><a href="/web-apps" aria-current="page">Web apps</a><a href="/payments">Payments</a></nav>
+    <nav class="nav" aria-label="Main"><a href="/clinics">Clinic pages</a><a href="/websites">Websites</a><a href="/web-apps" aria-current="page">Web apps</a><a href="/payments">Payments</a><span class="nav-line" aria-hidden="true"></span></nav>
     <div class="cta-wrap">
       <a class="btn btn-primary" href="/#contact" data-magnet>Start a project</a>
       <details class="menu">
@@ -44,20 +45,34 @@
   </div>
 </header>
 <main id="main">
-<section class="page-hero has-panel" data-liquid="730">
+<section class="stage" data-side="left" data-holo-zone aria-label="Introduction">
   <svg class="stage-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-    <defs><linearGradient id="lq-grad" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#0f4a39"/><stop offset=".55" stop-color="#0b3a2d"/><stop offset="1" stop-color="#05261c"/></linearGradient></defs>
-    <path class="lq-back"/><path class="lq-front" fill="url(#lq-grad)"/>
+    <path class="lq-back"/><path class="lq-front"/>
   </svg>
-  <div class="ph-mark" aria-hidden="true"><span class="ph-num">03</span><span class="ph-tag">Web apps</span></div>
-  <div class="aura aura-a" aria-hidden="true"></div>
-  <div class="grid-bg" aria-hidden="true"></div>
-  <div class="wrap">
-    <p class="crumbs fade" style="--d:0ms"><a href="/">Home</a> / Web apps</p>
-    <p class="eyebrow fade" style="--d:60ms">Web apps and SaaS</p>
-    <h1><span class="line"><span style="--d:120ms">Software for the way</span></span><span class="line"><span style="--d:230ms">your business works.</span></span></h1>
-    <p class="lead fade" style="--d:420ms">Customer portals, booking systems, internal dashboards and software products you can sell, with logins, a database, payments and AI where they help.</p>
-    <div class="actions fade" style="--d:540ms"><a class="btn btn-primary" href="mailto:support@proveo.in?subject=Web%20app%20enquiry&body=What%20the%20app%20should%20do%3A%0AWho%20will%20use%20it%3A%0A" data-magnet>Describe your idea</a><a class="btn btn-ghost" href="#example">See a working example <span class="arrow" aria-hidden="true">&rarr;</span></a></div>
+  <div class="st-art" style="--lx:85.19%">
+    <div class="aura aura-a" aria-hidden="true"></div>
+    <div class="grid-bg" aria-hidden="true"></div>
+    <div class="st-art-in"><p class="crumbs fade" style="--d:0ms"><a href="/">Home</a> <span aria-hidden="true">/</span> Web apps</p>
+<p class="eyebrow fade" style="--d:60ms"><span class="sn">03 / 04</span>Web apps and SaaS</p>
+<h1 class="svc-title"><span class="line"><span style="--d:120ms">Software for the way</span></span><span class="line"><span style="--d:230ms">your business <em class="it">works.</em></span></span></h1>
+<p class="lead fade" style="--d:420ms">Customer portals, booking systems, internal dashboards and software products you can sell, with logins, a database, payments and AI where they help.</p>
+<div class="actions fade" style="--d:540ms"><a class="btn btn-primary" href="mailto:support@proveo.in?subject=Web%20app%20enquiry&body=What%20the%20app%20should%20do%3A%0AWho%20will%20use%20it%3A%0A" data-magnet>Describe your idea</a><a class="btn btn-ghost" href="#example">See a working example <span class="arrow" aria-hidden="true">&rarr;</span></a></div></div>
+  </div>
+  <div class="st-panel" style="--lx:0%">
+    <svg class="stage-wave" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="lq-edge-back"/><path class="lq-edge-front"/></svg>
+    <div class="st-panel-in"><div class="holo-wrap fade" style="--d:450ms">
+  <div class="float"><div class="holo dash" data-holo aria-hidden="true">
+    <div class="dash-top"><b>Bookings</b><span>Today</span></div>
+    <div class="dash-big"><b data-count="18">18</b><span>bookings so far</span></div>
+    <div class="dash-bars"><i style="--h:38;--d:0ms"></i><i style="--h:52;--d:90ms"></i><i style="--h:46;--d:180ms"></i><i style="--h:70;--d:270ms"></i><i style="--h:64;--d:360ms"></i><i style="--h:88;--d:450ms"></i><i style="--h:76;--d:540ms"></i></div>
+    <ul class="dash-rows">
+      <li><span>10:30</span><b>Riya S.</b><em>Confirmed</em></li>
+      <li><span>11:15</span><b>Aman K.</b><em>Confirmed</em></li>
+      <li><span>12:00</span><b>Neha P.</b><em class="wait">Paid online</em></li>
+    </ul>
+  </div></div>
+  <div class="chip chip-b" aria-hidden="true"><span class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3 3 7-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Daily report sent<small>To the owner, at 8 PM</small></span></div>
+</div><p class="panel-note fade" style="--d:1000ms">An example dashboard with made-up bookings.</p></div>
   </div>
 </section>
 
@@ -113,11 +128,12 @@
   <svg class="wave-top" data-wave viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="wv-back"/><path class="wv-front"/></svg>
   <div class="glow" aria-hidden="true"></div>
   <div class="wrap" style="position:relative;z-index:1">
-    <h2 id="contact-h" data-reveal>Tell us what you want to build.</h2>
-    <p class="lead" data-reveal style="--d:80ms">Describe what the app should do and who will use it. Rough notes are fine. We will reply with questions, then a written quote.</p>
-    <a class="mail-big" href="mailto:support@proveo.in?subject=Web%20app%20enquiry" data-reveal style="--d:160ms">support@proveo.in <span class="arrow" aria-hidden="true">&rarr;</span></a>
-    <div class="actions" data-reveal style="--d:220ms">
-      <a class="btn btn-primary" href="mailto:support@proveo.in?subject=Web%20app%20enquiry" data-magnet>Write an email</a>
+    <p class="label" data-reveal>Start a project</p>
+    <h2 id="contact-h" data-reveal style="--d:60ms">Tell us what you want <em class="it">to build.</em></h2>
+    <p class="lead" data-reveal style="--d:120ms">Describe what the app should do and who will use it. Rough notes are fine. We will reply with questions, then a written quote.</p>
+    <a class="mail-big" href="mailto:support@proveo.in?subject=Web%20app%20enquiry" data-reveal style="--d:180ms">support@proveo.in <span class="arrow" aria-hidden="true">&rarr;</span></a>
+    <div class="actions" data-reveal style="--d:240ms">
+      <a class="btn btn-light" href="mailto:support@proveo.in?subject=Web%20app%20enquiry" data-magnet>Write an email</a>
       <button class="copy" type="button" data-copy="support@proveo.in">Copy address</button>
     </div>
   </div>
@@ -156,5 +172,6 @@
     </div>
   </div>
 </footer>
+<div class="mcta" inert><a class="btn btn-primary" href="mailto:support@proveo.in?subject=Web%20app%20enquiry">Email us about your project</a></div>
 </body>
 </html>
