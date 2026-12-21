@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2] / "studio"
 SITE = "https://studio.proveo.in"
 EMAIL = "support@proveo.in"
 UPDATED = "21 December 2026"
-V = "6"  # bump to refresh cached CSS and JS
+V = "7"  # bump to refresh cached CSS and JS
 
 
 def mailto(subject: str, body: str = "") -> str:
@@ -177,7 +177,7 @@ def page_hero(crumb: str, eyebrow: str, h1: str, lead: str, actions: str, num: s
     panel = ""
     attrs = 'class="page-hero"'
     if num:
-        attrs = 'class="page-hero has-panel" data-liquid="700"'
+        attrs = 'class="page-hero has-panel" data-liquid="730"'
         panel = f"""
   <svg class="stage-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
     <defs><linearGradient id="lq-grad" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#0f4a39"/><stop offset=".55" stop-color="#0b3a2d"/><stop offset="1" stop-color="#05261c"/></linearGradient></defs>
