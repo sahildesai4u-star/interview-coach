@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2] / "studio"
 SITE = "https://studio.proveo.in"
 EMAIL = "support@proveo.in"
 UPDATED = "21 December 2026"
-V = "7"  # bump to refresh cached CSS and JS
+V = "8"  # bump to refresh cached CSS and JS
 
 
 def mailto(subject: str, body: str = "") -> str:
