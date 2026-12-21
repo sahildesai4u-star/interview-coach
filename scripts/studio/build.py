@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2] / "studio"
 SITE = "https://studio.proveo.in"
 EMAIL = "support@proveo.in"
 UPDATED = "21 December 2026"
-V = "4"  # bump to refresh cached CSS and JS
+V = "5"  # bump to refresh cached CSS and JS
 
 
 def mailto(subject: str, body: str = "") -> str:
@@ -173,8 +173,18 @@ def page(path: str, title: str, description: str, body: str, current: str = "", 
     out.write_text(doc, encoding="utf-8")
 
 
-def page_hero(crumb: str, eyebrow: str, h1: str, lead: str, actions: str) -> str:
-    return f"""<section class="page-hero">
+def page_hero(crumb: str, eyebrow: str, h1: str, lead: str, actions: str, num: str = "", tag: str = "") -> str:
+    panel = ""
+    attrs = 'class="page-hero"'
+    if num:
+        attrs = 'class="page-hero has-panel" data-liquid="700"'
+        panel = f"""
+  <svg class="stage-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="lq-grad" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#0f4a39"/><stop offset=".55" stop-color="#0b3a2d"/><stop offset="1" stop-color="#05261c"/></linearGradient></defs>
+    <path class="lq-back"/><path class="lq-front" fill="url(#lq-grad)"/>
+  </svg>
+  <div class="ph-mark" aria-hidden="true"><span class="ph-num">{num}</span><span class="ph-tag">{tag}</span></div>"""
+    return f"""<section {attrs}>{panel}
   <div class="aura aura-a" aria-hidden="true"></div>
   <div class="grid-bg" aria-hidden="true"></div>
   <div class="wrap">
@@ -381,6 +391,7 @@ CLINICS = page_hero(
     "The Maharashtra Clinical Establishments Bill, passed by the Assembly on 16 December 2026, asks every clinic to show its rates in Marathi, Hindi and English, at the clinic and on its website, and to give itemised bills. We build the page, print the rate board and keep your rates current.",
     f'<a class="btn btn-primary" href="{mailto("Clinic page enquiry", "Clinic name:\nArea:\nNumber of doctors:\n")}" data-magnet>Ask about your clinic</a>'
     f'<a class="btn btn-ghost" href="/clinics/sample">View a sample clinic page {ARROW}</a>',
+    num="01", tag="Clinic pages",
 ) + f"""
 
 <section class="section white" aria-labelledby="rule-h">
@@ -487,6 +498,7 @@ WEBSITES = page_hero(
     "Clear, fast websites for shops, coaching classes, salons, restaurants and local services. Every page makes it easy to call you, message you on WhatsApp or find your door.",
     f'<a class="btn btn-primary" href="{mailto("Website enquiry", "Business name:\nWhat you do:\nPages you need:\n")}" data-magnet>Ask for a quote</a>'
     f'<a class="btn btn-ghost" href="#included">What\'s included {ARROW}</a>',
+    num="02", tag="Websites",
 ) + f"""
 
 <section class="section white" id="included" aria-labelledby="inc-h">
@@ -543,6 +555,7 @@ WEBAPPS = page_hero(
     "Customer portals, booking systems, internal dashboards and software products you can sell, with logins, a database, payments and AI where they help.",
     f'<a class="btn btn-primary" href="{mailto("Web app enquiry", "What the app should do:\nWho will use it:\n")}" data-magnet>Describe your idea</a>'
     f'<a class="btn btn-ghost" href="#example">See a working example {ARROW}</a>',
+    num="03", tag="Web apps",
 ) + f"""
 
 <section class="section white" aria-labelledby="build-h">
@@ -606,6 +619,7 @@ PAYMENTS = page_hero(
     "We connect Razorpay to your website so customers can pay by UPI, card or netbanking, and your records update on their own when a payment comes in.",
     f'<a class="btn btn-primary" href="{mailto("Payment setup enquiry", "Your website:\nWhat customers pay for:\n")}" data-magnet>Ask about payment setup</a>'
     f'<a class="btn btn-ghost" href="#who">Who does what {ARROW}</a>',
+    num="04", tag="Payments",
 ) + f"""
 
 <section class="section white" aria-labelledby="set-h">

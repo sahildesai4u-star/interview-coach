@@ -280,26 +280,32 @@
   function peek(list) {
     var box = list.querySelector(".peek");
     if (!box || reduce || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    var x = 0, y = 0, tx = 0, ty = 0, on = false, raf = 0;
+    var x = 0, y = 0, tx = 0, ty = 0, cx = -1, cy = -1, on = false, fresh = true, raf = 0;
     function loop() {
       x += (tx - x) * 0.16; y += (ty - y) * 0.16;
       box.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) rotate(" + ((tx - x) * 0.04).toFixed(2) + "deg)";
       raf = on || Math.abs(tx - x) > 0.5 ? requestAnimationFrame(loop) : 0;
     }
+    function aim() {
+      if (cx < 0) return;
+      var r = list.getBoundingClientRect();
+      tx = cx - r.left - 150; ty = cy - r.top - 105;
+      if (fresh) { x = tx; y = ty; fresh = false; }
+    }
+    function track(e) { cx = e.clientX; cy = e.clientY; aim(); }
     list.querySelectorAll("[data-peek]").forEach(function (row) {
-      row.addEventListener("mouseenter", function () {
+      row.addEventListener("mouseenter", function (e) {
         var id = row.getAttribute("data-peek");
         box.querySelectorAll("[data-peek-pane]").forEach(function (p) { p.classList.toggle("on", p.getAttribute("data-peek-pane") === id); });
+        if (!on) fresh = true;
+        track(e);
         box.classList.add("show"); on = true;
         if (!raf) raf = requestAnimationFrame(loop);
       });
       row.addEventListener("mouseleave", function () { box.classList.remove("show"); on = false; });
     });
-    list.addEventListener("mousemove", function (e) {
-      var r = list.getBoundingClientRect();
-      tx = e.clientX - r.left - 150; ty = e.clientY - r.top - 105;
-      if (!x && !y) { x = tx; y = ty; }
-    });
+    list.addEventListener("mousemove", track);
+    window.addEventListener("scroll", function () { if (on) aim(); }, { passive: true });
   }
 
   /* ---------------- Scroll-linked values ---------------- */
