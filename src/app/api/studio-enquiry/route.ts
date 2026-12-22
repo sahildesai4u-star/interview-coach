@@ -9,6 +9,7 @@ import { SUPPORT_INBOX } from "@/lib/ticket-mail";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const NEEDS = new Set(["Clinic page", "Website", "Web app", "Payments", "Not sure yet"]);
+const MAX_PER_EMAIL_PER_DAY = 10;
 const clip = (v: unknown, n: number) => String(v ?? "").replace(/\r/g, "").trim().slice(0, n);
 const oneLine = (v: unknown, n: number) => clip(v, n).replace(/\s+/g, " ");
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -69,7 +70,8 @@ export async function POST(request: Request) {
   const admin = createAdminClient();
   const since = new Date(Date.now() - 86400000).toISOString();
   const { count } = await admin.from("studio_enquiries").select("id", { count: "exact", head: true }).eq("email", row.email).gte("created_at", since);
-  if ((count || 0) >= 3) return reply(origin, { ok: true }); // already received several today
+  // A generous daily limit against floods. It always says so: an enquiry is never dropped while showing "sent".
+  if ((count || 0) >= MAX_PER_EMAIL_PER_DAY) return reply(origin, { error: "We already have several enquiries from this email today. Please write to support@proveo.in to add to them." }, 429);
 
   const { data, error } = await admin.from("studio_enquiries").insert(row).select("id").single();
   if (error || !data) {

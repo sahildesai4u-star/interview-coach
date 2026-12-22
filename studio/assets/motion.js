@@ -342,13 +342,17 @@
   /* ---------------- Words that light up as they scroll in ---------------- */
   function lightWords(el) {
     var text = el.textContent.trim().replace(/\s+/g, " ");
-    el.setAttribute("aria-label", text);
     var accent = (el.getAttribute("data-words") || "").split("|").filter(Boolean);
     var words = text.split(" ");
+    // Screen readers get the sentence once, from a hidden copy; the animated words are decoration.
+    var plain = document.createElement("span");
+    plain.className = "sr";
+    plain.textContent = text;
     el.innerHTML = words.map(function (w, i) {
       var ac = accent.indexOf(w.replace(/[.,]/g, "")) >= 0 ? " ac" : "";
       return '<span class="lw' + ac + '" aria-hidden="true" style="--i:' + (i / words.length).toFixed(3) + '">' + w + "</span> ";
     }).join("");
+    el.insertBefore(plain, el.firstChild);
     var native = window.CSS && CSS.supports && CSS.supports("animation-timeline: view()");
     if (reduce || native) { if (reduce) el.classList.add("lw-all"); return; }
     var spans = el.querySelectorAll(".lw"), n = spans.length, ticking = false;

@@ -7,6 +7,8 @@ the generated files in studio/.
 """
 from __future__ import annotations
 
+import base64
+import hashlib
 import html
 import json
 from pathlib import Path
@@ -16,8 +18,12 @@ ROOT = Path(__file__).resolve().parents[2] / "studio"
 SITE = "https://studio.proveo.in"
 EMAIL = "support@proveo.in"
 UPDATED = "22 December 2026"
-V = "15"
-API = "https://proveo.in/api/studio-enquiry"  # saves the enquiry and emails it to support@proveo.in  # bump to refresh cached CSS and JS
+API = "https://proveo.in/api/studio-enquiry"  # saves the enquiry and emails it to support@proveo.in
+
+
+def asset(path: str) -> str:
+    """An asset URL that changes whenever the file does, so browsers can keep each version for a year."""
+    return f"/assets/{path}?v={hashlib.sha256((ROOT / 'assets' / path).read_bytes()).hexdigest()[:10]}"
 
 
 NEEDS = ["Clinic page", "Website", "Web app", "Payments", "Not sure yet"]
@@ -93,7 +99,7 @@ FOOTER = f"""<footer class="site-footer">
         <p style="margin-top:14px"><a href="mailto:{EMAIL}">{EMAIL}</a></p>
       </div>
       <nav aria-label="Services">
-        <h4>Services</h4>
+        <h2>Services</h2>
         <ul>
           <li><a href="/clinics">Clinic compliance pages</a></li>
           <li><a href="/clinics/sample">Sample clinic page</a></li>
@@ -103,7 +109,7 @@ FOOTER = f"""<footer class="site-footer">
         </ul>
       </nav>
       <nav aria-label="Proveo">
-        <h4>Proveo</h4>
+        <h2>Proveo</h2>
         <ul>
           <li><a href="https://proveo.in">Interview practice at proveo.in</a></li>
           <li><a href="/enquire">Send an enquiry</a></li>
@@ -140,19 +146,22 @@ def closing(subject: str, heading: str, text: str, after_alt: bool = False) -> s
 
 # Before the first paint: cover the page if it opens under a liquid wipe, or hide the stage content if
 # the panel is about to sweep across from the last page (large screens only).
-HEAD_SCRIPT = (
-    "<script>try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches,d=document.documentElement,"
+HEAD_JS = (
+    "try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches,d=document.documentElement,"
     "w=sessionStorage.getItem('studio-wipe'),s=sessionStorage.getItem('studio-sweep');"
     "if(!r&&w&&Date.now()-+w<4000)d.classList.add('wiping');"
     "if(!r&&s&&matchMedia('(min-width: 1024px)').matches&&Date.now()-JSON.parse(s).at<4000)d.classList.add('sweeping')"
-    "}catch(e){}</script>"
+    "}catch(e){}"
 )
+HEAD_SCRIPT = f"<script>{HEAD_JS}</script>"
 
 
 def page(path: str, title: str, description: str, body: str, current: str = "", extra_head: str = "",
-         jsonld: dict | None = None, full_title: bool = False, cta_subject: str = "Enquiry from studio.proveo.in") -> None:
+         jsonld: dict | list | None = None, full_title: bool = False, cta_subject: str = "Enquiry from studio.proveo.in") -> None:
     url = SITE + ("" if path == "/" else path)
     t = title if full_title else f"{title} | Proveo Studio"
+    assert len(t) <= 60, f"{path}: title is {len(t)} characters, search results cut it at about 60"
+    assert len(description) <= 160, f"{path}: description is {len(description)} characters, keep it to 160"
     ld = f'\n<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ""
     body_class = "home" if path == "/" else ("staged" if path in STAGE_PAGES else "inner")
     mcta = "" if path in ("/enquire", "/404") else f'<div class="mcta" inert><a class="btn btn-primary" href="{enquire(NEED_FOR.get(cta_subject, ""))}">Send an enquiry</a></div>'
@@ -168,9 +177,9 @@ def page(path: str, title: str, description: str, body: str, current: str = "", 
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/mona-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/instrument-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v={V}">
+<link rel="stylesheet" href="{asset('site.css')}">
 {HEAD_SCRIPT}
-<script src="/assets/motion.js?v={V}" defer></script>
+<script src="{asset('motion.js')}" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Proveo Studio">
 <meta property="og:title" content="{html.escape(t)}">
@@ -429,7 +438,7 @@ HOME = f"""{stage("right", "Introduction", HOME_ART, HOME_PANEL, "An example cli
     <div class="browser" data-tilt-in>
       <div class="browser-in">
         <div class="browser-bar"><i></i><i></i><i></i><span>proveo.in</span></div>
-        <img src="/assets/img/proveo-in.webp" width="1169" height="630" loading="lazy" decoding="async" alt="The proveo.in homepage: Rehearse the interview before it counts, with a sample answer marked up by the AI interviewer.">
+        <img src="{asset('img/proveo-in.webp')}" width="1169" height="630" loading="lazy" decoding="async" alt="The proveo.in homepage: Rehearse the interview before it counts, with a sample answer marked up by the AI interviewer.">
       </div>
     </div>
   </div>
@@ -463,9 +472,23 @@ HOME_LD = {
     "parentOrganization": {"@type": "Organization", "name": "Proveo", "url": "https://proveo.in"},
 }
 
-page("/", "Proveo Studio | Websites, web apps and payment setup in Navi Mumbai",
+page("/", "Proveo Studio | Websites and web apps in Navi Mumbai",
      "Clinic compliance pages, business websites, web apps and Razorpay payment setup for small businesses in Navi Mumbai, from the team behind Proveo.",
      HOME, current="/", jsonld=HOME_LD, full_title=True)
+
+
+
+def service_ld(path: str, name: str, description: str, area: str = "Navi Mumbai") -> list:
+    """Structured data for a service page: what the service is, and where the page sits on the site."""
+    kind = "State" if area == "Maharashtra" else "City"
+    return [
+        {"@context": "https://schema.org", "@type": "Service", "name": name, "serviceType": name, "description": description,
+         "url": SITE + path, "areaServed": {"@type": kind, "name": area},
+         "provider": {"@type": "ProfessionalService", "name": "Proveo Studio", "url": SITE, "email": EMAIL, "address": HOME_LD["address"]}},
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE},
+            {"@type": "ListItem", "position": 2, "name": name, "item": SITE + path}]},
+    ]
 
 
 # ================================================================ Service pages: the panel sits on the left
@@ -546,7 +569,7 @@ TABLE = "".join(f"<tr><th scope=\"row\">{a}</th><td>{b}</td><td>{c}</td></tr>" f
 
 CLINICS = stage("left", "Introduction", service_art("01", "Clinic pages", "For clinics, labs and diagnostic centres",
     lines("Get your clinic ready", "for Maharashtra's", it("new clinic rules.")),
-    "The Maharashtra Clinical Establishments Bill, passed by the Assembly on 16 December 2026, asks every clinic to show its rates in Marathi, Hindi and English, at the clinic and on its website, and to give itemised bills. We build the page, print the rate board and keep your rates current.",
+    "The Maharashtra Clinical Establishments Bill, passed by the Assembly on 16 December 2026, asks every private clinic to show its rates in Marathi, Hindi and English, at the clinic and on its website, and to give itemised bills. We build the page, print the rate board and keep your rates current.",
     f'<a class="btn btn-primary" href="{enquire("Clinic page")}" data-magnet>Ask about your clinic</a>'
     f'<a class="btn btn-ghost" href="/clinics/sample">View a sample clinic page {ARROW}</a>'), CLINIC_PANEL, "An example clinic page. Tap a language to switch.") + f"""
 
@@ -556,9 +579,9 @@ CLINICS = stage("left", "Introduction", service_art("01", "Clinic pages", "For c
     <div class="grid-3">
       <div class="card" data-reveal><span class="num">01</span><h3>Rates in three languages</h3><p>Your rates shown in Marathi, Hindi and English, at the clinic and on your website.</p></div>
       <div class="card" data-reveal style="--d:80ms"><span class="num">02</span><h3>Itemised bills</h3><p>Bills that list each service, with no charge above the rates you display.</p></div>
-      <div class="card" data-reveal style="--d:160ms"><span class="num">03</span><h3>Registration</h3><p>Once the bill is notified, existing clinics have six months to register.</p></div>
+      <div class="card" data-reveal style="--d:160ms"><span class="num">03</span><h3>Registration</h3><p>Once the law starts, existing clinics have up to six months to apply for provisional registration.</p></div>
     </div>
-    <p class="callout soft" data-reveal style="margin-top:24px">The bill still has to be notified before it's in force. Getting ready now avoids the rush when every clinic needs this at once. Read the <a href="https://prsindia.org/files/bills_acts/bills_states/maharashtra/2026/State_Brief_MH_Clinical_Establishments_Bill_2026.pdf">PRS brief on the bill</a>.</p>
+    <p class="callout soft" data-reveal style="margin-top:24px">The bill isn't in force yet, and details can still change before it is. Getting ready now avoids the rush when every clinic needs this at once. Read the <a href="https://prsindia.org/files/bills_acts/bills_states/maharashtra/2026/State_Brief_MH_Clinical_Establishments_Bill_2026.pdf">PRS brief on the bill</a>.</p>
   </div>
 </section>
 
@@ -631,7 +654,7 @@ CLINICS = stage("left", "Introduction", service_art("01", "Clinic pages", "For c
   <div class="wrap">
     <div class="head"><div><p class="eyebrow" data-reveal>Questions doctors ask</p><h2 id="cfaq-h" data-reveal style="--d:80ms">Straight answers</h2></div></div>
     <div class="faq" data-reveal style="--d:120ms">
-      <details><summary>The law isn't in force yet. Why do this now?</summary><div><p>That's right, the bill still has to be notified. Then every clinic has six months, and everyone will want this at once. Getting ready now avoids the rush.</p></div></details>
+      <details><summary>The law isn't in force yet. Why do this now?</summary><div><p>That's right, it isn't in force yet. Once it is, existing clinics have up to six months to apply for provisional registration, and it can be sooner if you already hold a registration that is due to expire. Everyone will want this at once, so getting ready now avoids the rush.</p></div></details>
       <details><summary>I'm already on Practo and Justdial. Isn't that enough?</summary><div><p>Those are listings on their sites. The bill talks about your own website. Your page can link to your Practo profile, so you keep both.</p></div></details>
       <details><summary>Someone I know can make a website. What do you add?</summary><div><p>The three-language rate board, the itemised bill format, the privacy notice, and keeping your rates current every month.</p></div></details>
       <details><summary>I don't want my rates public.</summary><div><p>The bill asks for rates at the clinic and on the website. We keep them short and clear, and you decide the wording.</p></div></details>
@@ -643,9 +666,10 @@ CLINICS = stage("left", "Introduction", service_art("01", "Clinic pages", "For c
 
 {closing('Clinic page enquiry', f"Ask about {it('your clinic.')}", 'Tell us your clinic name, area and how many doctors you have. We will reply with a written quote, and you can send your current rate list then.')}"""
 
-page("/clinics", "Clinic compliance pages for Maharashtra's new clinic rules",
+page("/clinics", "Clinic compliance pages in Maharashtra",
      "Rate lists in Marathi, Hindi and English, itemised bill format and privacy notice for clinics, labs and diagnostic centres in Maharashtra.",
-     CLINICS, current="/clinics", cta_subject="Clinic page enquiry")
+     CLINICS, current="/clinics", cta_subject="Clinic page enquiry",
+     jsonld=service_ld("/clinics", "Clinic compliance pages", "Rate lists in Marathi, Hindi and English, itemised bill format and privacy notice for clinics, labs and diagnostic centres.", "Maharashtra"))
 
 # ================================================================ Websites
 WEBSITES = stage("left", "Introduction", service_art("02", "Websites", "Business websites",
@@ -697,9 +721,10 @@ WEBSITES = stage("left", "Introduction", service_art("02", "Websites", "Business
 
 {closing('Website enquiry', f"Get a quote for {it('your website.')}", 'Tell us your business name, what you do and the pages you have in mind. A link to a site you like helps too.')}"""
 
-page("/websites", "Business websites for shops, coaching classes and local services",
+page("/websites", "Business websites in Navi Mumbai",
      "Mobile-first business websites with call, WhatsApp and directions buttons, enquiry forms and search basics, for small businesses in Navi Mumbai.",
-     WEBSITES, current="/websites", cta_subject="Website enquiry")
+     WEBSITES, current="/websites", cta_subject="Website enquiry",
+     jsonld=service_ld("/websites", "Business websites", "Mobile-first websites for shops, coaching classes, salons, restaurants and local services."))
 
 # ================================================================ Web apps
 WEBAPPS = stage("left", "Introduction", service_art("03", "Web apps", "Web apps and SaaS",
@@ -737,7 +762,7 @@ WEBAPPS = stage("left", "Introduction", service_art("03", "Web apps", "Web apps 
     <div class="browser" data-tilt-in>
       <div class="browser-in">
         <div class="browser-bar"><i></i><i></i><i></i><span>proveo.in</span></div>
-        <img src="/assets/img/proveo-in.webp" width="1169" height="630" loading="lazy" decoding="async" alt="The proveo.in homepage with a sample interview answer marked up by the AI interviewer.">
+        <img src="{asset('img/proveo-in.webp')}" width="1169" height="630" loading="lazy" decoding="async" alt="The proveo.in homepage with a sample interview answer marked up by the AI interviewer.">
       </div>
     </div>
   </div>
@@ -760,7 +785,8 @@ WEBAPPS = stage("left", "Introduction", service_art("03", "Web apps", "Web apps 
 
 page("/web-apps", "Web apps, dashboards and SaaS products",
      "Customer portals, booking systems, internal dashboards and SaaS products with logins, databases, Razorpay payments and AI features, from the team behind Proveo.",
-     WEBAPPS, current="/web-apps", cta_subject="Web app enquiry")
+     WEBAPPS, current="/web-apps", cta_subject="Web app enquiry",
+     jsonld=service_ld("/web-apps", "Web apps and SaaS", "Customer portals, booking systems, internal dashboards and SaaS products."))
 
 # ================================================================ Payments
 PAYMENTS = stage("left", "Introduction", service_art("04", "Payments", "Razorpay payment setup",
@@ -810,8 +836,9 @@ PAYMENTS = stage("left", "Introduction", service_art("04", "Payments", "Razorpay
 {closing('Payment setup enquiry', f"Start taking payments {it('online.')}", 'Tell us your website and what your customers pay for. If you already have a Razorpay account, mention that too.')}"""
 
 page("/payments", "Razorpay payment setup for your website",
-     "Razorpay checkout, payment links, subscriptions and automatic order updates set up on your website. You keep your Razorpay account; payments go straight to your bank.",
-     PAYMENTS, current="/payments", cta_subject="Payment setup enquiry")
+     "Razorpay checkout, payment links, subscriptions and automatic order updates on your website. You keep your Razorpay account and payments go to your bank.",
+     PAYMENTS, current="/payments", cta_subject="Payment setup enquiry",
+     jsonld=service_ld("/payments", "Razorpay payment setup", "Razorpay checkout, payment links and subscriptions connected to a business website."))
 
 # ================================================================ Enquiry form
 NEED_CHIPS = "".join(f'<button type="button" aria-pressed="false" data-need="{n}">{n}</button>' for n in NEEDS)
@@ -935,4 +962,38 @@ pages = ["/", "/clinics", "/clinics/sample", "/websites", "/web-apps", "/payment
     encoding="utf-8",
 )
 (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
+
+# Vercel settings. The one inline script is allowed by its hash, so the policy stays right whenever it changes.
+# Styles need 'unsafe-inline' because the pages set animation delays in style attributes.
+CSP = "; ".join([
+    "default-src 'self'",
+    f"script-src 'self' 'sha256-{base64.b64encode(hashlib.sha256(HEAD_JS.encode()).digest()).decode()}'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "font-src 'self'",
+    "connect-src 'self' https://proveo.in",
+    "form-action 'self'",
+    "base-uri 'self'",
+    "object-src 'none'",
+    "frame-ancestors 'none'",
+    "upgrade-insecure-requests",
+])
+YEAR = [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}]
+(ROOT / "vercel.json").write_text(json.dumps({
+    "cleanUrls": True,
+    "trailingSlash": False,
+    # Skip the build when nothing in studio/ changed since this branch's last good deployment (0 = skip, 1 = build).
+    "ignoreCommand": '[ -n "$VERCEL_GIT_PREVIOUS_SHA" ] && git diff --quiet "$VERCEL_GIT_PREVIOUS_SHA" HEAD -- . && exit 0; exit 1',
+    "headers": [
+        {"source": "/(.*)", "headers": [
+            {"key": "Content-Security-Policy", "value": CSP},
+            {"key": "X-Content-Type-Options", "value": "nosniff"},
+            {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"},
+            {"key": "X-Frame-Options", "value": "DENY"},
+            {"key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()"},
+            {"key": "Strict-Transport-Security", "value": "max-age=31536000"},
+        ]},
+        {"source": "/assets/(.*)", "headers": YEAR},
+    ],
+}, indent=2) + "\n", encoding="utf-8")
 print("built", ROOT)
