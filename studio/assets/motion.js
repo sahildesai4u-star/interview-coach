@@ -459,10 +459,10 @@
     startup: "Startup or growing team",
   };
   var SERVICES = {
-    clinics: { n: "01", t: "Clinic compliance page", href: "/clinics" },
-    websites: { n: "02", t: "Business website", href: "/websites" },
-    apps: { n: "03", t: "Web app", href: "/web-apps" },
-    payments: { n: "04", t: "Razorpay payments", href: "/payments" },
+    clinics: { n: "01", t: "Clinic compliance page", href: "/clinics", need: "Clinic page" },
+    websites: { n: "02", t: "Business website", href: "/websites", need: "Website" },
+    apps: { n: "03", t: "Web app", href: "/web-apps", need: "Web app" },
+    payments: { n: "04", t: "Razorpay payments", href: "/payments", need: "Payments" },
   };
   function fit(box) {
     var state = { kind: null, pay: null, logins: null, site: null };
@@ -510,11 +510,96 @@
       if (state.site !== null) lines.push("Already have a website: " + (state.site ? "yes" : "no"));
       if (state.pay !== null) lines.push("Want online payments: " + (state.pay ? "yes" : "no"));
       if (state.logins !== null) lines.push("Staff or customers need logins: " + (state.logins ? "yes" : "no"));
-      lines.push("", "Business name:", "Area:");
-      mail.href = "mailto:support@proveo.in?subject=" + encodeURIComponent("Project enquiry: " + picks.map(function (k) { return SERVICES[k].t; }).join(", ")) + "&body=" + encodeURIComponent(lines.join("\n"));
+      mail.href = "/enquire?need=" + encodeURIComponent(picks.map(function (k) { return SERVICES[k].need; }).join(",")) + "&about=" + encodeURIComponent(lines.join("\n"));
       mail.hidden = false;
     }
     render();
+  }
+
+
+  /* ---------------- Enquiry form: sends straight to our inbox ---------------- */
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  function enquiry(form) {
+    var f = form.elements, card = form.parentNode, done = card.querySelector(".enq-done");
+    var send = form.querySelector(".enq-send"), label = form.querySelector(".enq-label"), formErr = form.querySelector(".form-err");
+    var chips = Array.prototype.slice.call(form.querySelectorAll("[data-need]"));
+    var params = new URLSearchParams(location.search);
+    var want = (params.get("need") || "").split(",");
+    chips.forEach(function (b) {
+      if (want.indexOf(b.getAttribute("data-need")) > -1) b.setAttribute("aria-pressed", "true");
+      b.addEventListener("click", function () { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); });
+    });
+    var about = params.get("about");
+    if (about) f.message.value = about.slice(0, 1500) + "\n\n";
+    var from = "";
+    try { var ref = new URL(document.referrer); if (ref.host === location.host) from = ref.pathname; } catch (x) { /* no referrer */ }
+
+    function fieldErr(name, msg) {
+      var input = f[name], p = form.querySelector("#e-" + name);
+      if (p) p.textContent = msg || "";
+      if (msg) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
+      return !msg;
+    }
+    ["name", "email", "message"].forEach(function (n) {
+      f[n].addEventListener("input", function () { if (f[n].getAttribute("aria-invalid")) check(n); });
+      f[n].addEventListener("blur", function () { if (f[n].value.trim()) check(n); });
+    });
+    function check(n) {
+      var v = f[n].value.trim();
+      if (n === "name") return fieldErr("name", v ? "" : "Please add your name.");
+      if (n === "email") return fieldErr("email", !v ? "Please add your email, so we can reply." : EMAIL_RE.test(v) ? "" : "That email address doesn't look right.");
+      return fieldErr("message", v.length >= 10 ? "" : "Please tell us a little about what you need.");
+    }
+    function busy(on) {
+      form.classList.toggle("sending", on);
+      send.disabled = on;
+      label.textContent = on ? "Sending" : "Send enquiry";
+    }
+    function fail(msg) {
+      busy(false);
+      var body = "Name: " + f.name.value.trim() + "\nBusiness: " + f.business.value.trim() + "\nPhone: " + f.phone.value.trim() + "\n\n" + f.message.value.trim();
+      formErr.innerHTML = "";
+      formErr.appendChild(document.createTextNode(msg + " "));
+      var a = document.createElement("a");
+      a.href = "mailto:support@proveo.in?subject=" + encodeURIComponent("Enquiry from studio.proveo.in") + "&body=" + encodeURIComponent(body);
+      a.textContent = "Send it by email instead";
+      formErr.appendChild(a);
+      formErr.hidden = false;
+    }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (form.classList.contains("sending")) return;
+      formErr.hidden = true;
+      var ok = ["name", "email", "message"].map(check), first = ["name", "email", "message"][ok.indexOf(false)];
+      if (first) { f[first].focus(); return; }
+      busy(true);
+      var payload = {
+        name: f.name.value, business: f.business.value, email: f.email.value, phone: f.phone.value,
+        message: f.message.value, company_site: f.company_site.value, page: from,
+        needs: chips.filter(function (b) { return b.getAttribute("aria-pressed") === "true"; }).map(function (b) { return b.getAttribute("data-need"); }),
+      };
+      var ctrl = "AbortController" in window ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 15000);
+      fetch(form.getAttribute("data-api"), {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: ctrl ? ctrl.signal : undefined,
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok, error: j.error }; });
+      }).then(function (res) {
+        clearTimeout(timer);
+        if (!res.ok) return fail(res.error || "We couldn't send your enquiry just now.");
+        var first = f.name.value.trim().split(/\s+/)[0];
+        done.querySelector("[data-done-name]").textContent = first ? ", " + first : "";
+        done.querySelector("[data-done-email]").textContent = f.email.value.trim();
+        form.hidden = true;
+        done.hidden = false;
+        card.classList.add("is-done");
+        done.focus();
+        if (done.getBoundingClientRect().top < 80) done.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+      }).catch(function () {
+        clearTimeout(timer);
+        fail("We couldn't reach our server just now.");
+      });
+    });
   }
 
   /* ---------------- Scroll-linked values ---------------- */
@@ -561,7 +646,7 @@
   /* ---------------- Cards: a soft light that follows the pointer ---------------- */
   function spotlights() {
     if (reduce) return;
-    document.querySelectorAll(".card, .plan, .fit-box").forEach(function (c) {
+    document.querySelectorAll(".card, .plan, .fit-box, .enq-card").forEach(function (c) {
       c.addEventListener("pointermove", function (e) {
         var r = c.getBoundingClientRect();
         c.style.setProperty("--cx", (e.clientX - r.left) + "px");
@@ -605,6 +690,7 @@
     document.querySelectorAll("[data-peek-list]").forEach(peek);
     document.querySelectorAll("[data-tabs]").forEach(tabs);
     document.querySelectorAll("[data-fit]").forEach(fit);
+    document.querySelectorAll("[data-enquiry]").forEach(enquiry);
     countUps();
     navLine();
     reveals();

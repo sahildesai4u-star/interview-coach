@@ -15,8 +15,23 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parents[2] / "studio"
 SITE = "https://studio.proveo.in"
 EMAIL = "support@proveo.in"
-UPDATED = "21 December 2026"
-V = "11"  # bump to refresh cached CSS and JS
+UPDATED = "22 December 2026"
+V = "12"
+API = "https://proveo.in/api/studio-enquiry"  # saves the enquiry and emails it to support@proveo.in  # bump to refresh cached CSS and JS
+
+
+NEEDS = ["Clinic page", "Website", "Web app", "Payments", "Not sure yet"]
+NEED_FOR = {"Clinic page enquiry": "Clinic page", "Website enquiry": "Website", "Web app enquiry": "Web app", "Payment setup enquiry": "Payments"}
+
+
+def enquire(need: str = "", about: str = "") -> str:
+    """Link to the enquiry form, with a service already ticked and an optional first line for the message."""
+    q = []
+    if need:
+        q.append(f"need={quote(need)}")
+    if about:
+        q.append(f"about={quote(about)}")
+    return "/enquire" + ("?" + "&amp;".join(q) if q else "")
 
 
 def mailto(subject: str, body: str = "") -> str:
@@ -55,13 +70,13 @@ def header(current: str) -> str:
     </a>
     <nav class="nav" aria-label="Main">{links}<span class="nav-line" aria-hidden="true"></span></nav>
     <div class="cta-wrap">
-      <a class="btn btn-primary" href="/#contact" data-magnet>Start a project</a>
+      <a class="btn btn-primary" href="/enquire" data-magnet>Start a project</a>
       <details class="menu">
         <summary aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></summary>
         <div class="panel">
           <a href="/"{' aria-current="page"' if current == '/' else ''}>Home</a>
           {links}
-          <a class="btn btn-primary" href="/#contact">Start a project</a>
+          <a class="btn btn-primary" href="/enquire">Start a project</a>
         </div>
       </details>
     </div>
@@ -91,7 +106,7 @@ FOOTER = f"""<footer class="site-footer">
         <h4>Proveo</h4>
         <ul>
           <li><a href="https://proveo.in">Interview practice at proveo.in</a></li>
-          <li><a href="/#contact">Contact</a></li>
+          <li><a href="/enquire">Send an enquiry</a></li>
           <li><a href="/privacy">Privacy</a></li>
         </ul>
       </nav>
@@ -116,7 +131,7 @@ def closing(subject: str, heading: str, text: str, after_alt: bool = False) -> s
     <p class="lead" data-reveal style="--d:120ms">{text}</p>
     <a class="mail-big" href="{mailto(subject)}" data-reveal style="--d:180ms">{EMAIL} {ARROW}</a>
     <div class="actions" data-reveal style="--d:240ms">
-      <a class="btn btn-light" href="{mailto(subject)}" data-magnet>Write an email</a>
+      <a class="btn btn-light" href="{enquire(NEED_FOR.get(subject, ''))}" data-magnet>Send an enquiry {ARROW}</a>
       <button class="copy" type="button" data-copy="{EMAIL}">Copy address</button>
     </div>
   </div>
@@ -140,7 +155,7 @@ def page(path: str, title: str, description: str, body: str, current: str = "", 
     t = title if full_title else f"{title} | Proveo Studio"
     ld = f'\n<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ""
     body_class = "home" if path == "/" else ("staged" if path in STAGE_PAGES else "inner")
-    mcta = f'<div class="mcta" inert><a class="btn btn-primary" href="{mailto(cta_subject)}">Email us about your project</a></div>'
+    mcta = "" if path in ("/enquire", "/404") else f'<div class="mcta" inert><a class="btn btn-primary" href="{enquire(NEED_FOR.get(cta_subject, ""))}">Send an enquiry</a></div>'
     doc = f"""<!DOCTYPE html>
 <html lang="en-IN">
 <head>
@@ -280,7 +295,7 @@ HOME_ART = f"""<span class="kicker fade" style="--d:0ms"><span class="dot" aria-
 <h1 class="hero-title">{lines("We build the part", "of your business", f"people {it('see first.')}")}</h1>
 <p class="hero-lead fade" style="--d:520ms">Websites, web apps and online payments for <b>clinics, coaching classes, shops and growing teams</b>. We design it, build it and keep it running, so you can get back to your work.</p>
 <div class="actions fade" style="--d:640ms">
-  <a class="btn btn-primary" href="#contact" data-magnet>Start a project {ARROW}</a>
+  <a class="btn btn-primary" href="/enquire" data-magnet>Start a project {ARROW}</a>
   <a class="btn btn-ghost" href="#fit">Find what fits you</a>
 </div>
 {STATS_HTML}"""
@@ -313,7 +328,7 @@ FIT = f"""<section class="fit-sec" id="fit" aria-labelledby="fit-h">
       </div>
       <div class="fit-box">
         <div data-fit-out aria-live="polite"></div>
-        <a class="btn btn-light fit-mail" data-fit-mail hidden href="mailto:{EMAIL}">Email us these answers {ARROW}</a>
+        <a class="btn btn-light fit-mail" data-fit-mail hidden href="/enquire">Send these answers {ARROW}</a>
       </div>
     </div>
   </div>
@@ -434,7 +449,7 @@ HOME = f"""{stage("right", "Introduction", HOME_ART, HOME_PANEL, "An example cli
   </div>
 </section>
 
-{closing('Enquiry from studio.proveo.in', f"Tell us what you're {it('building.')}", "Email us what your business does and what you need. We'll reply with any questions, then a written quote.")}"""
+{closing('Enquiry from studio.proveo.in', f"Tell us what you're {it('building.')}", "Tell us what your business does and what you need. We'll reply with any questions, then a written quote.")}"""
 
 HOME_LD = {
     "@context": "https://schema.org",
@@ -532,7 +547,7 @@ TABLE = "".join(f"<tr><th scope=\"row\">{a}</th><td>{b}</td><td>{c}</td></tr>" f
 CLINICS = stage("left", "Introduction", service_art("01", "Clinic pages", "For clinics, labs and diagnostic centres",
     lines("Get your clinic ready", "for Maharashtra's", it("new clinic rules.")),
     "The Maharashtra Clinical Establishments Bill, passed by the Assembly on 16 December 2026, asks every clinic to show its rates in Marathi, Hindi and English, at the clinic and on its website, and to give itemised bills. We build the page, print the rate board and keep your rates current.",
-    f'<a class="btn btn-primary" href="{mailto("Clinic page enquiry", "Clinic name:\nArea:\nNumber of doctors:\n")}" data-magnet>Ask about your clinic</a>'
+    f'<a class="btn btn-primary" href="{enquire("Clinic page")}" data-magnet>Ask about your clinic</a>'
     f'<a class="btn btn-ghost" href="/clinics/sample">View a sample clinic page {ARROW}</a>'), CLINIC_PANEL, "An example clinic page. Tap a language to switch.") + f"""
 
 <section class="section white" aria-labelledby="rule-h">
@@ -565,7 +580,7 @@ CLINICS = stage("left", "Introduction", service_art("01", "Clinic pages", "For c
           <li>Registration document checklist</li>
           <li>Ready 7 days after we receive your rate list</li>
         </ul>
-        <a class="btn btn-ghost" href="{mailto('Clinic Essentials enquiry', 'Clinic name:\nArea:\n')}">Ask about Essentials</a>
+        <a class="btn btn-ghost" href="{enquire('Clinic page', 'I am interested in Clinic Essentials.')}">Ask about Essentials</a>
       </article>
       <article class="plan featured" data-reveal style="--d:100ms">
         <div><h3>Clinic Complete</h3><p class="for">For polyclinics, labs, diagnostic centres and small nursing homes</p></div>
@@ -579,7 +594,7 @@ CLINICS = stage("left", "Introduction", service_art("01", "Clinic pages", "For c
           <li>Google Business Profile set up and kept current</li>
           <li>Ready in 14 days</li>
         </ul>
-        <a class="btn btn-primary" href="{mailto('Clinic Complete enquiry', 'Clinic name:\nArea:\nNumber of doctors or departments:\n')}" data-magnet>Ask about Complete</a>
+        <a class="btn btn-primary" href="{enquire('Clinic page', 'I am interested in Clinic Complete.')}" data-magnet>Ask about Complete</a>
       </article>
     </div>
 
@@ -626,7 +641,7 @@ CLINICS = stage("left", "Introduction", service_art("01", "Clinic pages", "For c
   </div>
 </section>
 
-{closing('Clinic page enquiry', f"Ask about {it('your clinic.')}", 'Email us your clinic name, area and how many doctors you have. Send your current rate list too, and we will reply with a written quote.')}"""
+{closing('Clinic page enquiry', f"Ask about {it('your clinic.')}", 'Tell us your clinic name, area and how many doctors you have. We will reply with a written quote, and you can send your current rate list then.')}"""
 
 page("/clinics", "Clinic compliance pages for Maharashtra's new clinic rules",
      "Rate lists in Marathi, Hindi and English, itemised bill format and privacy notice for clinics, labs and diagnostic centres in Maharashtra.",
@@ -636,7 +651,7 @@ page("/clinics", "Clinic compliance pages for Maharashtra's new clinic rules",
 WEBSITES = stage("left", "Introduction", service_art("02", "Websites", "Business websites",
     lines("A website that", "makes it", it("easy to reach you.")),
     "Clear, fast websites for shops, coaching classes, salons, restaurants and local services. Every page makes it easy to call you, message you on WhatsApp or find your door.",
-    f'<a class="btn btn-primary" href="{mailto("Website enquiry", "Business name:\nWhat you do:\nPages you need:\n")}" data-magnet>Ask for a quote</a>'
+    f'<a class="btn btn-primary" href="{enquire("Website")}" data-magnet>Ask for a quote</a>'
     f'<a class="btn btn-ghost" href="#included">What\'s included {ARROW}</a>'), SITE_PANEL, "An example site for a made-up coaching class.") + f"""
 
 <section class="section white" id="included" aria-labelledby="inc-h">
@@ -680,7 +695,7 @@ WEBSITES = stage("left", "Introduction", service_art("02", "Websites", "Business
   </div>
 </section>
 
-{closing('Website enquiry', f"Get a quote for {it('your website.')}", 'Email us your business name, what you do and the pages you have in mind. A link to a site you like helps too.')}"""
+{closing('Website enquiry', f"Get a quote for {it('your website.')}", 'Tell us your business name, what you do and the pages you have in mind. A link to a site you like helps too.')}"""
 
 page("/websites", "Business websites for shops, coaching classes and local services",
      "Mobile-first business websites with call, WhatsApp and directions buttons, enquiry forms and search basics, for small businesses in Navi Mumbai.",
@@ -690,7 +705,7 @@ page("/websites", "Business websites for shops, coaching classes and local servi
 WEBAPPS = stage("left", "Introduction", service_art("03", "Web apps", "Web apps and SaaS",
     lines("Software for the way", f"your business {it('works.')}"),
     "Customer portals, booking systems, internal dashboards and software products you can sell, with logins, a database, payments and AI where they help.",
-    f'<a class="btn btn-primary" href="{mailto("Web app enquiry", "What the app should do:\nWho will use it:\n")}" data-magnet>Describe your idea</a>'
+    f'<a class="btn btn-primary" href="{enquire("Web app")}" data-magnet>Describe your idea</a>'
     f'<a class="btn btn-ghost" href="#example">See a working example {ARROW}</a>'), APP_PANEL, "An example dashboard with made-up bookings.") + f"""
 
 <section class="section white" aria-labelledby="build-h">
@@ -751,7 +766,7 @@ page("/web-apps", "Web apps, dashboards and SaaS products",
 PAYMENTS = stage("left", "Introduction", service_art("04", "Payments", "Razorpay payment setup",
     lines("Let customers", "pay you online,", it("straight to your bank.")),
     "We connect Razorpay to your website so customers can pay by UPI, card or netbanking, and your records update on their own when a payment comes in.",
-    f'<a class="btn btn-primary" href="{mailto("Payment setup enquiry", "Your website:\nWhat customers pay for:\n")}" data-magnet>Ask about payment setup</a>'
+    f'<a class="btn btn-primary" href="{enquire("Payments")}" data-magnet>Ask about payment setup</a>'
     f'<a class="btn btn-ghost" href="#who">Who does what {ARROW}</a>'), PAY_PANEL, "An example checkout for a made-up coaching class.") + f"""
 
 <section class="section white" aria-labelledby="set-h">
@@ -798,6 +813,76 @@ page("/payments", "Razorpay payment setup for your website",
      "Razorpay checkout, payment links, subscriptions and automatic order updates set up on your website. You keep your Razorpay account; payments go straight to your bank.",
      PAYMENTS, current="/payments", cta_subject="Payment setup enquiry")
 
+# ================================================================ Enquiry form
+NEED_CHIPS = "".join(f'<button type="button" aria-pressed="false" data-need="{n}">{n}</button>' for n in NEEDS)
+TICK_BIG = '<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="M15 27l7 7 15-16"/></svg>'
+ENQUIRE = f"""<section class="page-hero enq" aria-labelledby="enq-h">
+  <div class="aura aura-a" aria-hidden="true"></div>
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="wrap enq-grid">
+    <div class="enq-side">
+      <p class="crumbs fade" style="--d:0ms"><a href="/">Home</a> / Enquire</p>
+      <p class="eyebrow fade" style="--d:60ms">Start a project</p>
+      <h1 id="enq-h">{lines("Tell us what", it("you need."))}</h1>
+      <p class="lead fade" style="--d:420ms">Fill this in and it comes straight to our inbox. We reply by email, usually with a few questions first, then a written quote.</p>
+      <ol class="enq-next fade" style="--d:520ms">
+        <li><b>We read it</b><span>Every enquiry is read by the people who will build your project.</span></li>
+        <li><b>We reply with questions</b><span>Only what we need to price it properly.</span></li>
+        <li><b>You get a written quote</b><span>The price, what's included and the date, before any work starts.</span></li>
+      </ol>
+      <p class="enq-alt fade" style="--d:620ms">Prefer email? Write to <a href="{mailto('Enquiry from studio.proveo.in')}">{EMAIL}</a>.</p>
+    </div>
+    <div class="enq-card fade" style="--d:300ms" data-spot>
+      <form class="enq-form" data-enquiry data-api="{API}" novalidate>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-name">Your name</label>
+            <input id="f-name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="e-name">
+            <p class="err" id="e-name"></p>
+          </div>
+          <div class="field">
+            <label for="f-business">Business name <span class="opt">optional</span></label>
+            <input id="f-business" name="business" type="text" autocomplete="organization" maxlength="150">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-email">Email</label>
+            <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="200" required aria-describedby="e-email">
+            <p class="err" id="e-email"></p>
+          </div>
+          <div class="field">
+            <label for="f-phone">Phone <span class="opt">optional</span></label>
+            <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20">
+          </div>
+        </div>
+        <fieldset class="field">
+          <legend>What do you need? <span class="opt">pick any</span></legend>
+          <div class="chips enq-chips">{NEED_CHIPS}</div>
+        </fieldset>
+        <div class="field">
+          <label for="f-message">Tell us about it</label>
+          <textarea id="f-message" name="message" rows="5" maxlength="3000" required aria-describedby="e-message" placeholder="What your business does, what you'd like built, and any date you're working to."></textarea>
+          <p class="err" id="e-message"></p>
+        </div>
+        <div class="hp" aria-hidden="true"><label for="f-site">Leave this empty</label><input id="f-site" name="company_site" type="text" tabindex="-1" autocomplete="off"></div>
+        <p class="form-err" role="alert" hidden></p>
+        <div class="enq-foot">
+          <button class="btn btn-primary enq-send" type="submit" data-magnet><span class="enq-label">Send enquiry</span> {ARROW}</button>
+          <p class="enq-note">We use these details only to reply to you. <a href="/privacy">Privacy</a></p>
+        </div>
+      </form>
+      <div class="enq-done" hidden tabindex="-1">
+        <div class="enq-tick">{TICK_BIG}</div>
+        <h2>Thanks<span data-done-name></span>.</h2>
+        <p>Your enquiry is with us. We'll reply to <b data-done-email></b>.</p>
+        <div class="actions"><a class="btn btn-ghost" href="/">Back to the home page</a></div>
+      </div>
+    </div>
+  </div>
+</section>"""
+page("/enquire", "Send an enquiry", "Tell Proveo Studio what you need: a clinic page, a business website, a web app or Razorpay payments. It comes straight to our inbox and we reply by email.", ENQUIRE, current="/enquire")
+
 # ================================================================ Privacy
 PRIVACY = f"""<section class="page-hero">
   <div class="aura aura-a" aria-hidden="true"></div>
@@ -806,13 +891,14 @@ PRIVACY = f"""<section class="page-hero">
     <h1>Privacy</h1>
     <p class="lead">Last updated {UPDATED}.</p>
     <h2>What this site collects</h2>
-    <p>This site has no sign-up, no forms, no cookies and no tracking or advertising tags. Our host keeps standard server logs, such as IP addresses and the pages requested, to keep the site running and secure.</p>
-    <h2>When you email us</h2>
-    <p>If you write to {EMAIL}, we use your name, email address and what you tell us about your business only to reply, prepare a quote and do the work you ask for. We don't sell or share it for marketing.</p>
+    <p>This site has no sign-up, no cookies and no tracking or advertising tags. Our host keeps standard server logs, such as IP addresses and the pages requested, to keep the site running and secure.</p>
+    <h2>When you send an enquiry or email us</h2>
+    <p>The enquiry form asks for your name, email address, an optional phone number and business name, and what you need. When you send it, we store it in our database and email it to our inbox at {EMAIL}. The same applies if you write to us directly.</p>
+    <p>We use these details only to reply, prepare a quote and do the work you ask for. We don't sell them or share them for marketing.</p>
     <h2>Work for clients</h2>
     <p>When we build a site or app for your business, what we handle and how is set out in the quote you accept.</p>
     <h2>Contact</h2>
-    <p>For any privacy question, or to ask us to delete your emails, write to <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
+    <p>For any privacy question, or to ask us to delete your enquiry or emails, write to <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
   </div>
 </section>"""
 
@@ -841,10 +927,10 @@ page("/404", "Page not found", "This page doesn't exist on Proveo Studio.", NOTF
     '<circle cx="32" cy="32" r="16" fill="none" stroke="#3ee6a8" stroke-width="7.5" stroke-linecap="round" stroke-dasharray="75 101" transform="rotate(-90 32 32)"/></svg>\n',
     encoding="utf-8",
 )
-pages = ["/", "/clinics", "/clinics/sample", "/websites", "/web-apps", "/payments", "/privacy"]
+pages = ["/", "/clinics", "/clinics/sample", "/websites", "/web-apps", "/payments", "/enquire", "/privacy"]
 (ROOT / "sitemap.xml").write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + "".join(f"  <url><loc>{SITE}{'' if p == '/' else p}</loc><lastmod>2026-12-21</lastmod></url>\n" for p in pages)
+    + "".join(f"  <url><loc>{SITE}{'' if p == '/' else p}</loc><lastmod>2026-12-22</lastmod></url>\n" for p in pages)
     + "</urlset>\n",
     encoding="utf-8",
 )
