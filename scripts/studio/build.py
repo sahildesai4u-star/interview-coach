@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2] / "studio"
 SITE = "https://studio.proveo.in"
 EMAIL = "support@proveo.in"
 UPDATED = "22 December 2026"
-V = "12"
+V = "13"
 API = "https://proveo.in/api/studio-enquiry"  # saves the enquiry and emails it to support@proveo.in  # bump to refresh cached CSS and JS
 
 
