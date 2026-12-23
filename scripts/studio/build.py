@@ -978,7 +978,7 @@ page("/404", "Page not found", "This page doesn't exist on Proveo Studio.", NOTF
 pages = ["/", "/clinics", "/clinics/sample", "/websites", "/web-apps", "/payments", "/enquire", "/privacy"]
 (ROOT / "sitemap.xml").write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + "".join(f"  <url><loc>{SITE}{'' if p == '/' else p}</loc><lastmod>2026-12-22</lastmod></url>\n" for p in pages)
+    + "".join(f"  <url><loc>{SITE}{'' if p == '/' else p}</loc><lastmod>{'2026-12-23' if p == '/' else '2026-12-22'}</lastmod></url>\n" for p in pages)
     + "</urlset>\n",
     encoding="utf-8",
 )
