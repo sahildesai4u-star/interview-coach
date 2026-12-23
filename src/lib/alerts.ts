@@ -12,13 +12,14 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
  * Keep `detail` free of personal data: it is sent by email.
  */
 export function alertTeam(problem: string, detail: string) {
+  if (process.env.VERCEL_ENV === "preview") return; // test builds are not real visitors
   if (!allow(`alert:${problem}`, 1, 1800)) return;
   const when = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
   const health = `${(process.env.NEXT_PUBLIC_SITE_URL || "https://proveo.in").replace(/\/$/, "")}/admin/health`;
-  const text = `${problem}\n\nA visitor hit this on ${when} (India time). It may be affecting everyone.\n\n${detail}\n\nRun the AI health check: ${health}\n\nRepeats of the same problem are held back for 30 minutes.`;
+  const text = `${problem}\n\nThis happened on ${when} (India time) and may be affecting everyone who uses it.\n\n${detail}\n\nRun the AI health check: ${health}\n\nRepeats of the same problem are held back for 30 minutes.`;
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:auto;color:#0f1330;line-height:1.55">
 <p><b>${esc(problem)}</b></p>
-<p>A visitor hit this on ${esc(when)} (India time). It may be affecting everyone.</p>
+<p>This happened on ${esc(when)} (India time) and may be affecting everyone who uses it.</p>
 <div style="border-left:3px solid #dc2626;background:#fef2f2;padding:12px 16px;margin:16px 0;white-space:pre-wrap">${esc(detail)}</div>
 <p><a href="${health}">Run the AI health check</a></p>
 <p style="font-size:12px;color:#566083">Repeats of the same problem are held back for 30 minutes.</p></div>`;

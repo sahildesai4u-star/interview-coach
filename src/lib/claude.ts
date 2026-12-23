@@ -122,7 +122,14 @@ async function structuredOnce<T>(opts: {
   }
   const text = data.content.filter((b) => b.type === "text").at(-1)?.text;
   if (!text) throw new ClaudeError(`Claude returned an empty result (${opts.name})`, "other");
-  return fit(JSON.parse(text), schema, opts.name) as T;
+  let answer: unknown;
+  try {
+    answer = JSON.parse(text);
+  } catch {
+    // The parser's own message can quote the answer, which holds candidate data, so it is not passed on.
+    throw new ClaudeError(`Claude returned unreadable JSON (${opts.name})`, "other");
+  }
+  return fit(answer, schema, opts.name) as T;
 }
 
 type StructuredOpts = Parameters<typeof structuredOnce>[0];
