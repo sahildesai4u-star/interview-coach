@@ -7,7 +7,7 @@ import { getPrices } from "@/lib/pricing";
 import { isOn } from "@/lib/switches";
 import { allow, tooMany } from "@/lib/rate-limit";
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 const FREE_TEXT_PER_DAY = 3;
 

@@ -4,7 +4,7 @@ import { loadOwnInterview } from "@/lib/interviews";
 import { evaluateInterview, evaluateForEmployer, type AnswerRecord, type Question } from "@/lib/claude";
 import { allow, tooMany } from "@/lib/rate-limit";
 
-export const maxDuration = 120;
+export const maxDuration = 300;
 
 export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

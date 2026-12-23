@@ -19,7 +19,7 @@ export default async function HealthPage() {
     <section className="card space-y-3">
       <h2 className="font-serif text-xl font-bold">AI health check</h2>
       <p className="text-sm text-muted">
-        Runs every employer AI step once on made-up sample data: drafting an 18-question bank, screening a CV (including one that tries to trick the AI), writing CV follow-up questions, drawing a candidate&apos;s questions and scoring an interview. Costs about ₹5 per run.
+        Runs the main AI steps once on made-up sample data. For candidates: practice questions, the interview report, the CV rewrite and the English score. For employers: drafting an 18-question bank, screening a CV (including one that tries to trick the AI), CV follow-up questions, drawing a candidate&apos;s questions and scoring an interview. Costs about ₹10 per run.
       </p>
       <RunCheck />
     </section>
