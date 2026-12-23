@@ -7,6 +7,7 @@ import { cvFollowUps } from "@/lib/claude";
 import { buildCandidateQuestions } from "@/lib/question-draw";
 import { BANK_DRAW, CV_FOLLOW_UPS, INTRO_QUESTION } from "@/lib/config";
 import { roleOpen } from "@/lib/role-retention";
+import { notifyTeam } from "@/lib/alerts";
 
 export const maxDuration = 60;
 
@@ -84,6 +85,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
     .single();
   if (error || !interview) {
     console.error("Create sponsored interview failed", error?.message);
+    notifyTeam(`start:${user.id}`, "Proveo: a candidate couldn't start an employer interview", [`${user.email || "A candidate"} accepted an invitation from ${org.name}, but the interview couldn't start. They can try again.`]);
     await admin.rpc("refund_org_quota", { p_org: org.id, p_kind: "interview" });
     await release();
     return NextResponse.json({ error: "Couldn't start the interview. Please try again." }, { status: 500 });

@@ -87,6 +87,13 @@ export async function POST(request: Request) {
     paid = used === true;
   }
 
+  // A failed start leaves no interview behind, so this email is the only trace the team would see.
+  const failed = () =>
+    notifyTeam(`start:${user.id}`, "Proveo: a visitor couldn't start an interview", [
+      `${profile.full_name || "A user"} (${user.email || "no email"}) tried to start ${mode === "audio" ? "an audio" : mode === "text" ? "a chat" : "a video"} interview and it failed.`,
+      "Any credit they used has been returned.",
+    ]);
+
   // Claim the interview row BEFORE the slow AI call, so parallel requests see it in the daily limits above.
   const { data, error } = await admin
     .from("interviews")
@@ -95,6 +102,8 @@ export async function POST(request: Request) {
     .single();
   if (error || !data) {
     if (paid) await admin.rpc("refund_credit", { p_user: user.id, p_mode: mode });
+    console.error("Create interview failed", error?.message);
+    failed();
     return NextResponse.json({ error: "Couldn't start the interview." }, { status: 500 });
   }
 
@@ -117,17 +126,15 @@ export async function POST(request: Request) {
   } catch (e) {
     console.error("Question generation failed", e);
     await giveBack();
-    // The failed row is deleted above, so this email is the only trace the team would see.
-    notifyTeam(`start:${user.id}`, "Proveo: a visitor couldn't start an interview", [
-      `${profile.full_name || "A user"} (${user.email || "no email"}) tried to start ${mode === "audio" ? "an audio" : `a ${mode}`} interview and it failed.`,
-      "Any credit they used has been returned.",
-    ]);
+    failed();
     return NextResponse.json({ error: "Couldn't prepare your interview. Please try again." }, { status: 502 });
   }
 
   const { error: qErr } = await admin.from("interviews").update({ questions }).eq("id", data.id);
   if (qErr) {
+    console.error("Saving questions failed", qErr.message);
     await giveBack();
+    failed();
     return NextResponse.json({ error: "Couldn't start the interview." }, { status: 500 });
   }
 

@@ -6,7 +6,7 @@ import { summarizeCv } from "@/lib/claude";
 import { namesMatch } from "@/lib/identity";
 import { MAX_CV_BYTES, MAX_CV_UPLOADS_30D } from "@/lib/config";
 import { allow, tooMany } from "@/lib/rate-limit";
-import { notifyTeam } from "@/lib/alerts";
+import { notifySignup } from "@/lib/signup-alert";
 
 const LANGUAGES = ["English", "Hinglish (Hindi + English)"];
 
@@ -132,12 +132,7 @@ export async function POST(request: Request) {
   update.onboarded = true;
   const { error } = await admin.from("profiles").update(update).eq("id", user.id);
   if (error) return NextResponse.json({ error: "Couldn't save your profile." }, { status: 500 });
-  if (!profile.onboarded) {
-    notifyTeam(`signup:${user.id}`, "Proveo: new sign-up", [
-      `${(update.full_name as string | undefined) || profile.full_name || "A new user"} (${user.email || "no email"}) has set up an account.`,
-      `Target role: ${targetRole}. Experience: ${experienceLevel}.`,
-    ]);
-  }
+  if (!profile.onboarded) notifySignup(user); // normally already reported when they registered
   if (oldCvPath) await admin.storage.from("cvs").remove([oldCvPath]).catch(() => null);
   return NextResponse.json({ ok: true });
 }

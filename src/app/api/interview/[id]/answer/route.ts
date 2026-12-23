@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getUser } from "@/lib/supabase/server";
 import { loadOwnInterview } from "@/lib/interviews";
 import { allow, tooMany } from "@/lib/rate-limit";
+import { notifyTeam } from "@/lib/alerts";
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -54,7 +55,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     p_once: sponsored,
     p_tab_switches: tabSwitches,
   });
-  if (error) return NextResponse.json({ error: "Couldn't save your answer." }, { status: 500 });
+  if (error) {
+    console.error("Saving answer failed", error.message);
+    notifyTeam(`answer:${id}`, "Proveo: a visitor's interview answer couldn't be saved", [
+      `${user.email || "A user"} is taking ${interview.mode === "audio" ? "an audio" : interview.mode === "text" ? "a chat" : "a video"} interview and an answer couldn't be saved. They were asked to try again.`,
+    ]);
+    return NextResponse.json({ error: "Couldn't save your answer." }, { status: 500 });
+  }
   if (saved !== true) return NextResponse.json({ error: sponsored ? "This answer is already saved." : "This interview is no longer open." }, { status: 409 });
   return NextResponse.json({ ok: true });
 }

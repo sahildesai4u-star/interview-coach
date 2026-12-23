@@ -36,9 +36,18 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   if (!claim) return NextResponse.json({ error: "Your interview is already being scored. Please wait a moment." }, { status: 409 });
   const release = () => admin.from("interviews").update({ scoring_at: null }).eq("id", id);
 
+  const failed = (what: string) =>
+    notifyTeam(`finish:${id}`, "Proveo: a visitor's interview couldn't be completed", [
+      `${user.email || "A user"} finished ${interview.mode === "audio" ? "an audio" : interview.mode === "text" ? "a chat" : "a video"} interview${interview.org_id ? " for an employer" : ""}, but ${what}.`,
+      "Their answers are saved, and they can open the interview again to retry.",
+    ]);
+
   if (interview.org_id) {
     const res = await finishSponsored(admin, interview, answers);
-    if (res.status >= 400) await release();
+    if (res.status >= 400) {
+      await release();
+      failed("it couldn't be submitted");
+    }
     return res;
   }
 
@@ -75,10 +84,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   } catch (e) {
     console.error("Evaluation failed", e);
     await release();
-    notifyTeam(`finish:${id}`, "Proveo: a visitor's interview couldn't be scored", [
-      `${user.email || "A user"} finished ${interview.mode === "audio" ? "an audio" : `a ${interview.mode}`} interview and the report failed.`,
-      "Their answers are saved, and they can try again from their dashboard.",
-    ]);
+    failed("the report failed");
     return NextResponse.json({ error: "Couldn't score your interview. Please try again." }, { status: 502 });
   }
 
@@ -86,14 +92,22 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     .from("interview_feedback")
     .upsert({ interview_id: id, user_id: user.id, report: { ...report, delivery_metrics: deliveryMetrics || null } });
   if (fbErr) {
+    console.error("Saving report failed", fbErr.message);
     await release();
+    failed("the report couldn't be saved");
     return NextResponse.json({ error: "Couldn't save your report." }, { status: 500 });
   }
 
-  await admin
+  const { error: doneErr } = await admin
     .from("interviews")
     .update({ status: "completed", completed_at: new Date().toISOString(), overall_score: report.overall_score })
     .eq("id", id);
+  if (doneErr) {
+    console.error("Marking interview complete failed", doneErr.message);
+    await release();
+    failed("it couldn't be marked as complete");
+    return NextResponse.json({ error: "Couldn't save your report. Please try again." }, { status: 500 });
+  }
 
   return NextResponse.json({ ok: true });
 }

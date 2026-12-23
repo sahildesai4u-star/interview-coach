@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { reportProblem } from "@/lib/client/report-problem";
 
 type Q = { id: string; type: string; question: string };
 
@@ -50,13 +51,17 @@ export default function TextInterview({
       if (isLast) {
         setFinishing(true);
         const res = await fetch(`/api/interview/${interviewId}/finish`, { method: "POST" });
+        if (res.status === 504) reportProblem(interviewId, "no_response");
         if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Couldn't finish.");
         router.push(`/results/${interviewId}`);
         return;
       }
       setIndex((i) => i + 1);
     } catch (e) {
-      setError((e as Error).message);
+      // fetch throws a TypeError when no reply came back at all.
+      const noReply = e instanceof TypeError;
+      if (noReply) reportProblem(interviewId, "no_response");
+      setError(noReply ? "We couldn't reach the site. Check your connection and try again." : (e as Error).message);
       setFinishing(false);
     }
     setBusy(false);

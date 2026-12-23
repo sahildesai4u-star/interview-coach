@@ -7,6 +7,7 @@ import { AudioAnalyzer } from "@/lib/client/audio-analyzer";
 import { LiveTranscriber, speak, speechSupported, stopSpeaking } from "@/lib/client/speech";
 import { AnswerRecorder } from "@/lib/client/recorder";
 import { VideoAnalyzer, loadVisionModels } from "@/lib/client/video-analyzer";
+import { reportProblem } from "@/lib/client/report-problem";
 import { MAX_ANSWER_SECONDS } from "@/lib/config";
 
 type Q = { id: string; type: string; question: string };
@@ -78,14 +79,17 @@ export default function VoiceInterview({
     if (video) {
       loadVisionModels()
         .then(() => setModelsReady(true))
-        .catch(() => setError("Couldn't load the camera analysis. Check your internet and refresh."));
+        .catch(() => {
+          setError("Couldn't load the camera analysis. Check your internet and refresh.");
+          reportProblem(interviewId, "camera_analysis");
+        });
     }
     return () => {
       stopSpeaking();
       streamRef.current?.getTracks().forEach((t) => t.stop());
       if (timer.current) clearInterval(timer.current);
     };
-  }, [video]);
+  }, [video, interviewId]);
 
   async function begin() {
     setError("");
@@ -102,7 +106,8 @@ export default function VoiceInterview({
         await videoRef.current.play().catch(() => {});
       }
       ask(index);
-    } catch {
+    } catch (e) {
+      reportProblem(interviewId, (e as DOMException)?.name === "NotAllowedError" ? "camera_blocked" : "camera_missing");
       setError(
         video
           ? "Please allow camera and microphone access (tap the lock icon in the address bar), then try again."
@@ -201,7 +206,10 @@ export default function VoiceInterview({
       }
       setTranscribing(false);
     }
-    if (!words) setMicHint(hintFor(t?.lastError));
+    if (!words) {
+      setMicHint(hintFor(t?.lastError));
+      if (speechSupported()) reportProblem(interviewId, "speech");
+    }
   }
 
   function hintFor(err?: string) {
@@ -220,6 +228,11 @@ export default function VoiceInterview({
       return;
     }
     setError("");
+    // No reply at all (connection dropped or the site timed out): say so instead of leaving the button looking dead.
+    const noReply = () => {
+      reportProblem(interviewId, "no_response");
+      return null;
+    };
     const res = await fetch(`/api/interview/${interviewId}/answer`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -231,7 +244,11 @@ export default function VoiceInterview({
         metrics: sponsored ? undefined : metricsRef.current,
         tabSwitches: sponsored ? tabSwitches.current : undefined,
       }),
-    });
+    }).catch(noReply);
+    if (!res) {
+      setError("We couldn't reach the site. Check your connection and try again.");
+      return;
+    }
     if (!res.ok) {
       setError((await res.json().catch(() => ({}))).error || "Couldn't save your answer.");
       return;
@@ -239,9 +256,10 @@ export default function VoiceInterview({
     if (isLast) {
       setPhase("finishing");
       streamRef.current?.getTracks().forEach((t) => t.stop());
-      const f = await fetch(`/api/interview/${interviewId}/finish`, { method: "POST" });
-      if (!f.ok) {
-        setError((await f.json().catch(() => ({}))).error || "Couldn't finish. Please try again.");
+      const f = await fetch(`/api/interview/${interviewId}/finish`, { method: "POST" }).catch(noReply);
+      if (!f?.ok) {
+        if (f?.status === 504) noReply();
+        setError((await f?.json().catch(() => ({})))?.error || "Couldn't finish. Please try again.");
         setPhase("review");
         return;
       }
