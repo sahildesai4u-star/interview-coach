@@ -181,7 +181,7 @@
     var scene = q(".xp-scene"), back = q(".xp-back"), nav = q(".xp-nav"), copy = q(".xp-copy"), cap = q(".xp-cap");
     var far = q(".xp-far"), near = q(".xp-near"), art = q(".st-art-in"), fades = [q(".xp-stamp"), q(".live-wrap"), q(".xp-note")];
     var header = document.querySelector(".site-header");
-    var g = null, cur = -1, raf = 0, last = 0, seed = Math.random() * 6.28;
+    var g = null, cur = -1, raf = 0, last = 0, flat = false, seed = Math.random() * 6.28;
     function on() { return getComputedStyle(scene).display !== "none"; }
 
     // Layout positions, without the tilt, float and entrance movements that are drawn on top of them.
@@ -230,8 +230,7 @@
       stageNow.open = p;
       box.classList.toggle("opened", p > 0.42);
       menu();
-      var flat = p > 0.25; // the tilt eases out once, by its own transition, instead of on every frame
-      if (flat !== card.flat) { card.flat = flat; card.style.setProperty("--k", flat ? "0" : "1"); }
+      if (flat !== p > 0.25) { flat = !flat; card.style.setProperty("--k", flat ? "0" : "1"); } // the tilt eases out once, by its own transition, not on every frame
       // The hero's own words fade while the edge is still coming, and are gone by the time it passes.
       fade(art, 1 - clamp((p - 0.08) / 0.36, 0, 1), -34 * clamp(p / 0.44, 0, 1));
       fades.forEach(function (el, i) { if (el) fade(el, 1 - clamp((p - 0.02 - i * 0.03) / 0.2, 0, 1)); });
