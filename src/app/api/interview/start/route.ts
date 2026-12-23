@@ -6,6 +6,7 @@ import { MODES, QUESTIONS_PER_INTERVIEW, type InterviewMode } from "@/lib/config
 import { getPrices } from "@/lib/pricing";
 import { isOn } from "@/lib/switches";
 import { allow, tooMany } from "@/lib/rate-limit";
+import { notifyTeam } from "@/lib/alerts";
 
 export const maxDuration = 120;
 
@@ -116,6 +117,11 @@ export async function POST(request: Request) {
   } catch (e) {
     console.error("Question generation failed", e);
     await giveBack();
+    // The failed row is deleted above, so this email is the only trace the team would see.
+    notifyTeam(`start:${user.id}`, "Proveo: a visitor couldn't start an interview", [
+      `${profile.full_name || "A user"} (${user.email || "no email"}) tried to start ${mode === "audio" ? "an audio" : `a ${mode}`} interview and it failed.`,
+      "Any credit they used has been returned.",
+    ]);
     return NextResponse.json({ error: "Couldn't prepare your interview. Please try again." }, { status: 502 });
   }
 

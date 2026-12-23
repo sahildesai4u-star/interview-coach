@@ -3,6 +3,7 @@ import { getUser } from "@/lib/supabase/server";
 import { loadOwnInterview } from "@/lib/interviews";
 import { evaluateInterview, evaluateForEmployer, type AnswerRecord, type Question } from "@/lib/claude";
 import { allow, tooMany } from "@/lib/rate-limit";
+import { notifyTeam } from "@/lib/alerts";
 
 export const maxDuration = 300;
 
@@ -74,6 +75,10 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   } catch (e) {
     console.error("Evaluation failed", e);
     await release();
+    notifyTeam(`finish:${id}`, "Proveo: a visitor's interview couldn't be scored", [
+      `${user.email || "A user"} finished ${interview.mode === "audio" ? "an audio" : `a ${interview.mode}`} interview and the report failed.`,
+      "Their answers are saved, and they can try again from their dashboard.",
+    ]);
     return NextResponse.json({ error: "Couldn't score your interview. Please try again." }, { status: 502 });
   }
 

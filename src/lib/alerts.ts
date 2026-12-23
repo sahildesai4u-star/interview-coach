@@ -34,3 +34,29 @@ export function alertTeam(problem: string, detail: string) {
     void send(); // not inside a request
   }
 }
+
+/**
+ * Emails the team about one visitor, with their name and address so they can be helped: a new sign-up, or an interview
+ * that failed. `key` holds back repeats of the same thing for an hour. Never put CV text or interview answers in `lines`.
+ */
+export function notifyTeam(key: string, subject: string, lines: string[]) {
+  if (process.env.VERCEL_ENV === "preview") return;
+  if (!allow(`notify:${key}`, 1, 3600)) return;
+  const when = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
+  const all = [...lines, `Time: ${when} (India time).`];
+  const send = async () => {
+    const sent = await sendEmail({
+      to: SUPPORT_INBOX,
+      subject: subject.replace(/[\r\n]+/g, " ").slice(0, 150),
+      text: all.join("\n\n"),
+      html: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:auto;color:#0f1330;line-height:1.55">${all.map((l) => `<p>${esc(l)}</p>`).join("")}</div>`,
+      headers: { [NOTIFY_HEADER]: "1" },
+    });
+    if (sent !== "sent") console.error("Team email not sent", sent, key);
+  };
+  try {
+    after(send);
+  } catch {
+    void send();
+  }
+}
