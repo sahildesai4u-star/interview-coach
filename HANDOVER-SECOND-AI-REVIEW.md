@@ -23,7 +23,7 @@ AI feedback is guidance only; hiring decisions stay with people (stated on the s
 | Web app | Next.js 15.5 App Router, React 19, TypeScript, Tailwind v4. Server components + route handlers under `src/app/api/**/route.ts`. |
 | Hosting | Vercel (Hobby plan), region `sin1`. Crons in `vercel.json`: `/api/cron/reminders` daily 04:30 UTC, `/api/cron/billing` daily 03:00 UTC. |
 | Database / auth / storage | Supabase (Postgres + RLS, Auth, Storage). Project ref `hxfiywgevfngcwyfvxwj`. Private buckets `cvs` (candidate CVs) and `org-cvs` (employer uploads). |
-| AI | Anthropic Claude via raw HTTPS in `src/lib/claude.ts` (tool-use structured output). Models from env: `CLAUDE_MODEL` (default `claude-sonnet-5-5`), `CLAUDE_FAST_MODEL` (default `claude-haiku-5-5`). |
+| AI | Anthropic Claude via raw HTTPS in `src/lib/claude.ts` (structured outputs, `output_config.format`). Models from env: `CLAUDE_MODEL` (default `claude-sonnet-5-5`), `CLAUDE_FAST_MODEL` (default `claude-haiku-5-5`). |
 | Speech | Browser speech recognition on device (`src/lib/client/speech.ts`). Optional server fallback transcription (`src/lib/transcribe.ts`, OpenAI-compatible endpoint) only when live captions caught nothing; audio is never stored. |
 | Video analysis | MediaPipe Tasks Vision in the browser (eye contact, posture). Video never leaves the device; only numeric metrics are sent. |
 | Payments | Razorpay Orders + Checkout (one-off purchases, employer plan payments), Razorpay Subscriptions for employer autopay. |
