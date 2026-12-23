@@ -262,14 +262,14 @@
     function step(now) {
       raf = 0;
       if (!g) return;
-      var to = goal(), dt = Math.min(64, now - last || 16);
+      var to = goal(), dt = last ? clamp(now - last, 0, 64) : 16; // a frame's own time can be earlier than the scroll event's
       last = now;
       cur += (to - cur) * (1 - Math.exp(-dt / 55));
       if (Math.abs(to - cur) < 0.0008) cur = to;
       draw(cur);
       if (cur !== to) raf = requestAnimationFrame(step);
     }
-    function wake() { if (g) menu(); if (g && !raf && goal() !== cur) { last = performance.now(); raf = requestAnimationFrame(step); } }
+    function wake() { if (g) menu(); if (g && !raf && goal() !== cur) { last = 0; raf = requestAnimationFrame(step); } }
     function reset() { measure(); if (g) { cur = goal(); draw(cur); } }
     window.addEventListener("scroll", wake, { passive: true });
     window.addEventListener("resize", reset);
