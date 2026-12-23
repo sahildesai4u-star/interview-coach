@@ -1,0 +1,1 @@
+try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches,d=document.documentElement,w=sessionStorage.getItem('studio-wipe'),s=sessionStorage.getItem('studio-sweep');if(!r&&w&&Date.now()-+w<4000)d.classList.add('wiping');if(!r&&s&&matchMedia('(min-width: 1024px)').matches&&Date.now()-JSON.parse(s).at<4000)d.classList.add('sweeping')}catch(e){}
