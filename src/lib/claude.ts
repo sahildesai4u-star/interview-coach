@@ -1,4 +1,5 @@
 import "server-only";
+import { alertTeam } from "@/lib/alerts";
 
 const MODEL = process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
 
@@ -126,6 +127,8 @@ async function structuredOnce<T>(opts: {
 
 type StructuredOpts = Parameters<typeof structuredOnce>[0];
 
+const alertFailure = (name: string, e: unknown) => alertTeam(`AI step failed: ${name.replace(/_/g, " ")}`, (e as Error).message);
+
 /** Structured call with one automatic retry: more room to answer, on the main model (or the backup if that one declined). */
 async function structured<T>(opts: StructuredOpts): Promise<T> {
   const first = opts.model || MODEL;
@@ -134,10 +137,18 @@ async function structured<T>(opts: StructuredOpts): Promise<T> {
   } catch (e) {
     const kind = e instanceof ClaudeError ? e.kind : "other";
     // The same request to the same model would only be rejected again.
-    if (kind === "request" && first === MODEL) throw e;
+    if (kind === "request" && first === MODEL) {
+      alertFailure(opts.name, e);
+      throw e;
+    }
     console.warn("Structured call failed, retrying once:", (e as Error).message);
     const model = kind === "refusal" && first === MODEL ? BACKUP_MODEL : MODEL;
-    return await structuredOnce<T>({ ...opts, model, maxTokens: (opts.maxTokens || 2000) * 2 });
+    try {
+      return await structuredOnce<T>({ ...opts, model, maxTokens: (opts.maxTokens || 2000) * 2 });
+    } catch (again) {
+      alertFailure(opts.name, again);
+      throw again;
+    }
   }
 }
 
@@ -435,6 +446,9 @@ ${qa}`,
       },
       required: ["overall", "summary", "answers"],
     },
+  }).catch((e) => {
+    alertFailure("guest_try_feedback", e);
+    throw e;
   });
 }
 
