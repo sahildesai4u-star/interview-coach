@@ -196,7 +196,7 @@ a:hover .arrow, button:hover .arrow { transform: translateX(4px); }
   .xp .expand .live, .xp .expand .stamp { backdrop-filter: none; -webkit-backdrop-filter: none; }
   .xp .expand.opened .holo { filter: drop-shadow(0 24px 32px rgba(7, 52, 58, .22)); }
 }
-.site-header.over { background: rgba(7, 9, 14, .92); }
+.site-header.over { background: rgba(7, 9, 14, .92); transition-duration: .12s; }
 /* Below laptop width the card is the last thing in the panel, so it can open where it stands: the live
    build comes first, then the card and its site. */
 @media (max-width: 1023px) and (min-height: 480px) {

@@ -223,11 +223,13 @@
       el.style.visibility = v <= 0 ? "hidden" : "";
       if (shift !== undefined) el.style.transform = v >= 1 ? "" : "translate3d(0," + shift.toFixed(1) + "px,0)";
     }
+    // The menu turns solid before the light page gets near it, and goes back to glass once the hero has scrolled away.
+    function menu() { header.classList.toggle("over", stageNow.open > 0.2 && box.getBoundingClientRect().bottom > 72); }
     function draw(u) {
       var p = clamp(u / 0.74, 0, 1), e = p * p * (3 - 2 * p), idle = u <= 0.001, full = p >= 1;
       stageNow.open = p;
       box.classList.toggle("opened", p > 0.42);
-      header.classList.toggle("over", p > 0.5 && u < 1.01);
+      menu();
       var flat = p > 0.25; // the tilt eases out once, by its own transition, instead of on every frame
       if (flat !== card.flat) { card.flat = flat; card.style.setProperty("--k", flat ? "0" : "1"); }
       // The hero's own words fade while the edge is still coming, and are gone by the time it passes.
@@ -267,7 +269,7 @@
       draw(cur);
       if (cur !== to) raf = requestAnimationFrame(step);
     }
-    function wake() { if (g && !raf && goal() !== cur) { last = performance.now(); raf = requestAnimationFrame(step); } }
+    function wake() { if (g) menu(); if (g && !raf && goal() !== cur) { last = performance.now(); raf = requestAnimationFrame(step); } }
     function reset() { measure(); if (g) { cur = goal(); draw(cur); } }
     window.addEventListener("scroll", wake, { passive: true });
     window.addEventListener("resize", reset);
