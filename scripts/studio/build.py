@@ -14,6 +14,8 @@ import json
 from pathlib import Path
 from urllib.parse import quote
 
+from street import STREET
+
 ROOT = Path(__file__).resolve().parents[2] / "studio"
 SITE = "https://studio.proveo.in"
 EMAIL = "support@proveo.in"
@@ -144,11 +146,13 @@ def closing(subject: str, heading: str, text: str, after_alt: bool = False) -> s
 </section>"""
 
 
-# Before the first paint: cover the page if it opens under a liquid wipe, or hide the stage content if
+# Before the first paint: make room for the hero that opens out on the home page (class xp, not for people
+# who ask for reduced motion, nor on very small phones, where the card fills the screen); cover the page if it opens under a liquid wipe, or hide the stage content if
 # the panel is about to sweep across from the last page (large screens only).
 HEAD_JS = (
     "try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches,d=document.documentElement,"
     "w=sessionStorage.getItem('studio-wipe'),s=sessionStorage.getItem('studio-sweep');"
+    "if(!r&&Math.max(screen.width,screen.height)>=660)d.classList.add('xp');"
     "if(!r&&w&&Date.now()-+w<4000)d.classList.add('wiping');"
     "if(!r&&s&&matchMedia('(min-width: 1024px)').matches&&Date.now()-JSON.parse(s).at<4000)d.classList.add('sweeping')"
     "}catch(e){}"
@@ -207,10 +211,10 @@ def page(path: str, title: str, description: str, body: str, current: str = "", 
     out.write_text(doc, encoding="utf-8")
 
 
-def stage(side: str, label: str, art: str, panel: str, note: str = "") -> str:
+def stage(side: str, label: str, art: str, panel: str, note: str = "", scene: str = "") -> str:
     """The V2 liquid stage: a green panel with a moving edge on one side, the words on the other.
     side is where the panel sits on large screens. Moving between pages whose panels sit on opposite
-    sides sweeps the panel across."""
+    sides sweeps the panel across. scene is what the panel's card opens out into (home page only)."""
     panel_lx = "117.39%" if side == "right" else "0%"
     art_lx = "0%" if side == "right" else "85.19%"
     note_html = f'<p class="panel-note fade" style="--d:1000ms">{note}</p>' if note else ""
@@ -225,7 +229,7 @@ def stage(side: str, label: str, art: str, panel: str, note: str = "") -> str:
   </div>
   <div class="st-panel" style="--lx:{panel_lx}">
     <svg class="stage-wave" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="lq-edge-back"/><path class="lq-edge-front"/></svg>
-    <div class="st-panel-in">{panel}{note_html}</div>
+    {scene}<div class="st-panel-in">{panel}{note_html}</div>
   </div>
 </section>"""
 
@@ -310,10 +314,25 @@ HOME_ART = f"""<span class="kicker fade" style="--d:0ms"><span class="dot" aria-
 {STATS_HTML}"""
 
 HOME_PANEL = f"""<div class="holo-wrap fade" style="--d:450ms">
-  <div class="float"><div class="holo" data-holo>{RATECARD}</div></div>
-  {stamp("Rates shown", "MH", "3 languages", "stamp-card")}
+  <div class="float"><div class="holo" data-holo>{RATECARD}</div><div class="xp-stamp">{stamp("Rates shown", "MH", "3 languages", "stamp-card")}</div></div>
   <div class="live-wrap">{LIVE}</div>
 </div>"""
+
+# The hero opens out as you scroll: the rate card stays where it is while the site it belongs to grows
+# out from behind it until it fills the screen. The site's words follow the card's language.
+SCENE_WORDS = [
+    ("", "Family doctor in Vashi, open six days a week", "Mon to Sat, 10 am to 1 pm and 6 pm to 9 pm", "We do not charge more than these rates."),
+    (' lang="mr"', "वाशीतील फॅमिली डॉक्टर, आठवड्याचे सहा दिवस", "सोम ते शनि, सकाळी १० ते १ आणि सायंकाळी ६ ते ९", "आम्ही या दरांपेक्षा जास्त शुल्क आकारत नाही."),
+    (' lang="hi"', "वाशी में फैमिली डॉक्टर, हफ्ते में छह दिन", "सोम से शनि, सुबह 10 से 1 और शाम 6 से 9", "हम इन दरों से अधिक शुल्क नहीं लेते।"),
+]
+SCENE = f"""<div class="xp-back" aria-hidden="true"></div>
+    <div class="xp-scene" aria-hidden="true">
+      {STREET}
+      <div class="xp-nav"><span class="rc-clinic"><i></i>Sample Family Clinic</span><span class="xp-links"><span>Rates</span><span>Timings</span><span>Your data</span><span>Contact</span></span></div>
+      <div class="xp-copy">{"".join(f'<div data-pane{lang} class="xp-lang{" on" if i == 0 else ""}"><p class="xp-h">{h}</p><p class="xp-t">{t}</p><p class="xp-p">{p}</p></div>' for i, (lang, h, t, p) in enumerate(SCENE_WORDS))}</div>
+    </div>
+    <p class="xp-cap"><span>An example site for a made-up clinic.</span> <a href="/clinics/sample">See the full page {ARROW}</a></p>
+    """
 
 FIT = f"""<section class="fit-sec" id="fit" aria-labelledby="fit-h">
   <div class="wrap">
@@ -388,7 +407,9 @@ HOW = f"""<section class="how" aria-labelledby="how-h">
   </div>
 </section>"""
 
-HOME = f"""{stage("right", "Introduction", HOME_ART, HOME_PANEL, "An example clinic page. Tap a language to switch.")}
+HOME = f"""<div class="expand" data-expand>
+{stage("right", "Introduction", HOME_ART, HOME_PANEL, '<span class="xp-note">An example clinic page. Tap a language<span class="xp-only">, or scroll to open it</span><span class="xp-not"> to switch</span>.</span>', SCENE)}
+</div>
 
 <section class="statement" id="statement" aria-label="What we do">
   <div class="wrap">

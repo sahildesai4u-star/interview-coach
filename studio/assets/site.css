@@ -162,12 +162,64 @@ a:hover .arrow, button:hover .arrow { transform: translateX(4px); }
 .js .st-art, .js .st-panel { animation: liquid-in .6s var(--ease) both; }
 @keyframes liquid-in { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: none; } }
 
+/* ---------------- The hero opens out (home page) ----------------
+   The stage sticks while the clinic site behind the rate card grows from the card's own outline to the
+   whole screen. motion.js draws the outline and sets the positions; html.xp is set before first paint,
+   and never for reduced motion. The scene is as tall as the screen with the address bar hidden (lvh), so
+   nothing jumps on phones when the bar slides away. */
+.xp-back, .xp-scene, .xp-cap, .xp-only { display: none; }
+@media (min-height: 480px) {
+  .xp .xp-only { display: inline; }
+  .xp .xp-not { display: none; }
+  .xp .expand::after { content: ""; display: block; height: 130vh; height: 130lvh; }
+  .xp .expand .stage { position: sticky; top: 0; }
+  .xp .expand .st-panel-in { z-index: 2; }
+  .xp .expand .xp-back, .xp .expand .xp-scene { display: block; visibility: hidden; position: absolute; left: 0; bottom: 0; width: 100%; height: 100vh; height: 100lvh; overflow: hidden; }
+  .xp-back { background: var(--panel-back); }
+  .xp-scene { z-index: 1; background: linear-gradient(180deg, #f4fbf8, #e2f2ec 70%); color: var(--card-ink); }
+  .xp-far, .xp-near { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; max-width: none; transform-origin: 50% 100%; will-change: transform; }
+  .xp-nav { position: absolute; left: 0; right: 0; top: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 68px; padding: 0 max(24px, calc((100% - var(--max)) / 2 + 24px)); font-size: .96rem; }
+  .xp-links { display: flex; gap: 28px; color: #3d4a5f; font-weight: 520; }
+  .xp-copy { position: absolute; }
+  .xp-lang { position: absolute; left: 0; right: 0; opacity: 0; transition: opacity .5s var(--ease), transform .5s var(--ease); transform: translateY(10px); }
+  .xp-lang.on { opacity: 1; transform: none; }
+  .xp-h { font-size: clamp(2.5rem, 4.3vw, 4.4rem); font-weight: 640; font-stretch: 112%; letter-spacing: -.045em; line-height: 1.02; color: #07343a; text-wrap: balance; }
+  .xp-lang[lang] .xp-h { letter-spacing: -.015em; line-height: 1.24; font-size: clamp(2.2rem, 3.7vw, 3.8rem); }
+  .xp-t { margin-top: 20px; font-size: 1.12rem; font-weight: 560; color: #0b5d63; }
+  .xp-p { margin-top: 4px; font-size: 1.02rem; color: #3d4a5f; }
+  .xp .expand .xp-cap { display: flex; visibility: hidden; position: absolute; z-index: 3; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 14px; padding: 10px 18px; border-radius: 14px; background: #07343a; color: #cfe6e0; font-size: .88rem; line-height: 1.4; }
+  .xp-cap a { color: #fff; font-weight: 600; text-underline-offset: 4px; padding: 6px 0; }
+  .xp-cap a:hover { color: var(--accent-2); }
+  .xp .expand .holo { transform: rotateX(calc(var(--rx, 0deg) * var(--k, 1))) rotateY(calc(var(--ry, 0deg) * var(--k, 1))); }
+  .xp .expand .holo { transition: transform .5s var(--ease), filter .5s; }
+  .xp .expand .holo.holo-live { transition: transform .08s linear, filter .5s; }
+  .xp .expand .live, .xp .expand .stamp { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .xp .expand.opened .holo { filter: drop-shadow(0 24px 32px rgba(7, 52, 58, .22)); }
+}
+.site-header.over { background: rgba(7, 9, 14, .92); }
+/* Below laptop width the card is the last thing in the panel, so it can open where it stands: the live
+   build comes first, then the card and its site. */
+@media (max-width: 1023px) and (min-height: 480px) {
+  .xp .expand .holo-wrap { display: flex; flex-direction: column; }
+  .xp .expand .live-wrap { order: -1; margin: 0 0 118px; }
+  .xp .expand .st-panel { padding-bottom: 34px; }
+  .xp .expand .panel-note { margin-top: 22px; min-height: 54px; }
+  .xp-nav { min-height: 54px; }
+  .xp-links { display: none; }
+  .xp-h { font-size: clamp(1.7rem, 7.4vw, 3rem); }
+  .xp-lang[lang] .xp-h { font-size: clamp(1.5rem, 6.4vw, 2.7rem); }
+  .xp-t { margin-top: 10px; font-size: .95rem; }
+  .xp-copy .xp-p { display: none; }
+}
+
 /* Hero words */
 .kicker { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: .76rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line-2); border-radius: 999px; padding: 7px 14px 7px 12px; background: rgba(255, 255, 255, .02); }
 .kicker .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: pulse 2.4s ease-out infinite; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(62, 230, 168, .55); } 70% { box-shadow: 0 0 0 12px rgba(62, 230, 168, 0); } 100% { box-shadow: 0 0 0 0 rgba(62, 230, 168, 0); } }
 .hero-title { margin-top: 26px; font-size: clamp(2.7rem, 8.4vw, 4rem); }
 .svc-title { font-size: clamp(2.5rem, 7.6vw, 3.8rem); }
+/* Phones: each of the three lines fits on one line, down to 320px wide */
+@media (max-width: 520px) { .hero-title { font-size: 10.4vw; } }
 @media (min-width: 1024px) {
   .hero-title { font-size: clamp(3rem, 4.5vw, 4.5rem); }
   .svc-title { font-size: clamp(2.7rem, 3.9vw, 3.9rem); }
@@ -648,7 +700,7 @@ table.compare { width: 100%; border-collapse: collapse; min-width: 620px; }
   .co-done { opacity: 0; }
   .toast-card { opacity: 1; }
 }
-@media print { .site-header, .wipe, .stage-svg, .marquee, .mcta { display: none; } body { background: #fff; color: #000; } }
+@media print { .xp .expand::after, .xp .expand .xp-back, .xp .expand .xp-scene, .xp .expand .xp-cap { display: none; } .site-header, .wipe, .stage-svg, .marquee, .mcta { display: none; } body { background: #fff; color: #000; } }
 
 /* ---------------- Enquiry page ---------------- */
 .enq { padding-top: clamp(110px, 12vw, 150px); }
