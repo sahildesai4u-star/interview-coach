@@ -55,7 +55,7 @@ export default async function OrgDetail({ params }: { params: Promise<{ id: stri
       <section className="card">
         <h3 className="mb-4 font-semibold">Billing at a glance</h3>
         <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
-          <div><dt className=" text-xs text-muted">Account email</dt><dd className="font-medium">{ownerProfile?.email || req?.email || "—"}</dd></div>
+          <div><dt className=" text-xs text-muted">Account email</dt><dd className="font-medium">{ownerProfile?.email || req?.email || "–"}</dd></div>
           <div><dt className=" text-xs text-muted">Current plan</dt><dd className="font-medium">{plan?.label}{plan && plan.priceInr > 0 && <span className="text-muted"> · ₹{(bill?.price_override_inr ?? plan.priceInr).toLocaleString("en-IN")}/{plan.period}{bill?.price_override_inr != null ? " (custom)" : ""}</span>}</dd></div>
           <div><dt className=" text-xs text-muted">{org.plan === "trial" ? "Trial ends" : "Next payment due"}</dt><dd className="font-medium">{fmtDate(org.period_end)}</dd></div>
           <div><dt className=" text-xs text-muted">Expiry (if cancelling)</dt><dd className={`font-medium ${org.cancel_at ? "text-red-600" : ""}`}>{org.cancel_at ? fmtDate(org.cancel_at) : "Not cancelling"}</dd></div>
@@ -95,14 +95,14 @@ export default async function OrgDetail({ params }: { params: Promise<{ id: stri
       <section className="card">
         <h3 className="mb-3 font-semibold">Job openings (read-only)</h3>
         {!roles?.length ? <p className="text-sm text-muted">No job openings yet.</p> : (
-          <table className="w-full text-left text-sm">
+          <div className="relative overflow-x-auto"><table className="w-full min-w-[460px] text-left text-sm">
             <thead>
               <tr className="border-b border-line text-xs text-muted">
-                <th className="py-2 font-semibold">Role</th>
-                <th className="py-2 font-semibold">CVs</th>
-                <th className="py-2 font-semibold">Invited</th>
-                <th className="py-2 font-semibold">Interviewed</th>
-                <th className="py-2 font-semibold">Shortlisted</th>
+                <th className="py-2 pr-4 font-semibold">Role</th>
+                <th className="py-2 pr-4 font-semibold">CVs</th>
+                <th className="py-2 pr-4 font-semibold">Invited</th>
+                <th className="py-2 pr-4 font-semibold">Interviewed</th>
+                <th className="py-2 pr-4 font-semibold">Shortlisted</th>
               </tr>
             </thead>
             <tbody>
@@ -119,7 +119,7 @@ export default async function OrgDetail({ params }: { params: Promise<{ id: stri
                 );
               })}
             </tbody>
-          </table>
+          </table></div>
         )}
         <p className="mt-3 text-xs text-muted">Candidate CVs and interview answers stay with the employer and aren&apos;t shown in the admin view.</p>
       </section>

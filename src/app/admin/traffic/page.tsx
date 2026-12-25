@@ -111,7 +111,7 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-[14px] border border-line bg-white shadow-sm">
+      <div className="relative overflow-x-auto rounded-[14px] border border-line bg-white shadow-sm">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead>
             <tr className="border-b border-line bg-deep/60 text-xs text-muted">

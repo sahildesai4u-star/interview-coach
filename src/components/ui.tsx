@@ -24,6 +24,11 @@ export function SectionTitle({ title, sub }: { title: string; sub?: string }) {
 }
 
 /** Circular score out of 100. */
+/* Score figures on a light background: green, amber, red. All pass AA on white and paper. */
+export function scoreColour(s: number) {
+  return s >= 75 ? "text-brand" : s >= 55 ? "text-amber-700" : "text-red-700";
+}
+
 export function ScoreRing({ value, size = 120, label, dark = false }: { value: number | null; size?: number; label?: string; dark?: boolean }) {
   const r = 44;
   const c = 2 * Math.PI * r;

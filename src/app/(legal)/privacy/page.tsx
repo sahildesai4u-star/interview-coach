@@ -52,13 +52,13 @@ export default function Privacy() {
 
       <h2>Who processes it for us</h2>
       <ul>
-        <li><b>Anthropic</b> (Claude AI) — reads your CV and answers to create questions and feedback. Anthropic does not use API data to train its models by default.</li>
-        <li><b>Supabase</b> — secure database, sign-in and file storage.</li>
-        <li><b>Vercel</b> — website hosting.</li>
-        <li><b>Razorpay</b> — payments.</li>
-        {adTags && <li><b>{process.env.NEXT_PUBLIC_META_PIXEL_ID ? "Meta" : ""}{process.env.NEXT_PUBLIC_META_PIXEL_ID && process.env.NEXT_PUBLIC_GTAG_ID ? " and " : ""}{process.env.NEXT_PUBLIC_GTAG_ID ? "Google" : ""}</b> — advertising measurement, as described above.</li>}
-        <li><b>Brevo</b> — sends our emails (sign-in links, receipts, reminders, test and interview invitations, support replies).</li>
-        <li><b>A speech-to-text provider</b> — only if your browser could not turn a spoken answer into text, that one answer&apos;s audio is sent to be transcribed and is not stored by us.</li>
+        <li><b>Anthropic</b> (Claude AI): reads your CV and answers to create questions and feedback. Anthropic does not use API data to train its models by default.</li>
+        <li><b>Supabase</b>: secure database, sign-in and file storage.</li>
+        <li><b>Vercel</b>: website hosting.</li>
+        <li><b>Razorpay</b>: payments.</li>
+        {adTags && <li><b>{process.env.NEXT_PUBLIC_META_PIXEL_ID ? "Meta" : ""}{process.env.NEXT_PUBLIC_META_PIXEL_ID && process.env.NEXT_PUBLIC_GTAG_ID ? " and " : ""}{process.env.NEXT_PUBLIC_GTAG_ID ? "Google" : ""}</b>: advertising measurement, as described above.</li>}
+        <li><b>Brevo</b>: sends our emails (sign-in links, receipts, reminders, test and interview invitations, support replies).</li>
+        <li><b>A speech-to-text provider</b>: only if your browser could not turn a spoken answer into text, that one answer&apos;s audio is sent to be transcribed and is not stored by us.</li>
       </ul>
       <p>Some of these providers may process data outside India, with appropriate safeguards.</p>
 

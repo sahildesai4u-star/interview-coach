@@ -80,9 +80,9 @@ export default function TextInterview({
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <div className="flex items-center justify-between text-sm text-muted">
+      <div className="flex items-baseline justify-between gap-4 text-sm text-muted">
         <span>Interview · {role}</span>
-        <span>
+        <span className="shrink-0">
           Question {index + 1} of {questions.length}
         </span>
       </div>

@@ -22,16 +22,16 @@ export default async function ComparePage({ params, searchParams }: { params: Pr
   const reports = new Map((reps || []).map((r) => [r.cv_screen_id, recruiterSafeReport(r.report)]));
   const areaNames = [...new Set([...(role.areas as string[]), ...[...reports.values()].flatMap((r) => r?.areas.map((a) => a.name) || [])])];
 
-  const cell = "px-4 py-3 align-top";
+  const cell = "px-3 py-3 align-top sm:px-4";
   return (
     <div className="space-y-6">
       <Link href={`/employers/roles/${id}`} className="text-sm text-muted hover:text-ink">← {role.title}</Link>
       <h1 className="text-3xl font-bold sm:text-[2.1rem]">Compare candidates</h1>
-      <div className="card overflow-x-auto !p-0">
-        <table className="w-full min-w-[640px] text-sm">
+      <div className="relative card overflow-x-auto !p-0">
+        <table className="w-full min-w-[560px] text-sm">
           <thead>
             <tr className="border-b border-line">
-              <th className="w-44" />
+              <td className="w-28 sm:w-44" />
               {list.map((s) => (
                 <th key={s.id} className={`${cell} text-left`}>
                   <Link href={`/employers/candidates/${s.id}`} className="font-serif text-lg font-bold hover:text-brand">{screenLabel(s)}</Link>

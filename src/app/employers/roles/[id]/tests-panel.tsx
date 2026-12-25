@@ -90,8 +90,8 @@ export default function TestsPanel({ roleId, candidates, tests, englishOn, aptit
           <>
             <div className="flex items-center gap-3 text-sm">
               <span className="font-medium">From this role</span>
-              <button type="button" className="text-brand" onClick={() => setPicked(new Set(eligible.map((c) => c.id)))}>Select all ({eligible.length})</button>
-              <button type="button" className="text-muted" onClick={() => setPicked(new Set())}>Clear</button>
+              <button type="button" className="py-1.5 text-brand" onClick={() => setPicked(new Set(eligible.map((c) => c.id)))}>Select all ({eligible.length})</button>
+              <button type="button" className="py-1.5 text-muted" onClick={() => setPicked(new Set())}>Clear</button>
             </div>
             <ul className="max-h-72 divide-y divide-line overflow-y-auto rounded-xl border border-line text-sm">
               {eligible.map((c) => (
@@ -127,7 +127,7 @@ export default function TestsPanel({ roleId, candidates, tests, englishOn, aptit
         )}
       </section>
 
-      <section className="card overflow-x-auto !p-0">
+      <section className="relative card overflow-x-auto !p-0">
         {!tests.length ? (
           <p className="p-5 text-sm text-muted">No tests sent yet.</p>
         ) : (
@@ -155,7 +155,7 @@ export default function TestsPanel({ roleId, candidates, tests, englishOn, aptit
                       {t.status === "completed" ? (
                         <button className="text-brand" onClick={() => setOpen(open === t.id ? "" : t.id)}>{open === t.id ? "Hide" : "Details"}</button>
                       ) : (
-                        <button className="text-muted hover:text-ink" onClick={() => copy(link)}>{copied === link ? "Copied" : "Copy link"}</button>
+                        <button className="py-1.5 text-muted hover:text-ink" onClick={() => copy(link)}>{copied === link ? "Copied" : "Copy link"}</button>
                       )}
                     </td>
                   </tr>

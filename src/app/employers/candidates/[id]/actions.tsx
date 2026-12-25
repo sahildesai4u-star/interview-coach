@@ -65,7 +65,7 @@ export default function CandidateActions({
               aria-checked={rating === n}
               aria-label={`${n} star${n === 1 ? "" : "s"}`}
               onClick={() => patch({ rating: rating === n ? null : n }, "rating")}
-              className={`text-2xl leading-none ${rating && n <= rating ? "text-accent" : "text-line hover:text-muted"}`}
+              className={`text-2xl leading-none ${rating && n <= rating ? "text-amber-600" : "text-line hover:text-muted"}`}
             >
               ★
             </button>

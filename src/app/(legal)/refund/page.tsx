@@ -16,10 +16,10 @@ export default function Refund() {
 
       <h2>When we refund</h2>
       <ul>
-        <li>You were charged but the report did not unlock — we unlock it or refund you in full.</li>
-        <li>You were charged twice for the same report or pack — we refund the duplicate.</li>
-        <li>A technical fault on our side made the report clearly unusable (for example, it failed to analyse your answers) — we refund or give you a free replacement interview, your choice.</li>
-        <li>You paid for a spoken English test attempt but it did not start or could not be scored — we give you the attempt back or refund it.</li>
+        <li>You were charged but the report did not unlock: we unlock it or refund you in full.</li>
+        <li>You were charged twice for the same report or pack: we refund the duplicate.</li>
+        <li>A technical fault on our side made the report clearly unusable (for example, it failed to analyse your answers): we refund or give you a free replacement interview, your choice.</li>
+        <li>You paid for a spoken English test attempt but it did not start or could not be scored: we give you the attempt back or refund it.</li>
         <li>Unused pack credits can be refunded within 7 days of purchase if none of the pack has been used.</li>
       </ul>
 

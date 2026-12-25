@@ -54,7 +54,7 @@ export default async function BillingPage() {
         </div>
       </section>
 
-      <section className="overflow-x-auto rounded-[14px] border border-line bg-white shadow-sm">
+      <section className="relative overflow-x-auto rounded-[14px] border border-line bg-white shadow-sm">
         <table className="w-full min-w-[680px] text-left text-sm">
           <thead>
             <tr className="border-b border-line bg-deep/60 text-xs text-muted">
@@ -76,7 +76,7 @@ export default async function BillingPage() {
                   <td className="px-3 py-3">{p.interviews || "–"}</td>
                   <td className="px-3 py-3">{p.screens ? p.screens.toLocaleString("en-IN") : "–"}</td>
                   <td className="px-3 py-3">{p.tests || "Included"}</td>
-                  <td className="px-5 py-3 text-muted">{p.overInterview ? `₹${p.overInterview}/interview · ₹${p.overScreen}/CV` : "—"}</td>
+                  <td className="px-5 py-3 text-muted">{p.overInterview ? `₹${p.overInterview}/interview · ₹${p.overScreen}/CV` : "–"}</td>
                 </tr>
               );
             })}
@@ -94,7 +94,7 @@ export default async function BillingPage() {
           <div className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
             <div><p className=" text-xs text-muted">Next payment due</p><p className="font-medium">{fmtDate(org.period_end)}</p></div>
             <div><p className=" text-xs text-muted">Payment method</p><p className="font-medium">{org.autopay ? "Autopay" : "Manual, pay on or before the due date"}</p></div>
-            <div><p className=" text-xs text-muted">Status</p><p className={`font-medium ${state === "overdue" ? "text-red-500" : state === "due" ? "text-amber-500" : ""}`}>{state === "overdue" ? "Overdue: new work paused" : state === "due" ? "Payment due" : org.payment_status === "paid" ? "Paid" : "OK"}</p></div>
+            <div><p className=" text-xs text-muted">Status</p><p className={`font-medium ${state === "overdue" ? "text-red-700" : state === "due" ? "text-amber-800" : ""}`}>{state === "overdue" ? "Overdue: new work paused" : state === "due" ? "Payment due" : org.payment_status === "paid" ? "Paid" : "OK"}</p></div>
             <div><p className=" text-xs text-muted">Amount for next month</p><p className="font-medium">₹{charge.total.toLocaleString("en-IN")} <span className="text-xs text-muted">{ORG_GST_PERCENT > 0 ? "incl. GST" : "no GST charged"}{charge.overage ? ` · includes ₹${charge.overage.toLocaleString("en-IN")} extra usage` : ""}</span></p></div>
           </div>
         )}
@@ -124,7 +124,7 @@ export default async function BillingPage() {
           canAutopay={recurring && !org.cancel_at && !org.pending_plan}
         />
         {bills && bills.length > 0 && (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <h3 className="mb-2 text-sm font-semibold">Bills</h3>
             <table className="w-full text-sm">
               <thead className="text-left text-xs text-muted"><tr><th className="py-1.5 pr-3">Charge date</th><th className="pr-3">Plan</th><th className="pr-3">Extra usage</th><th className="pr-3">Total</th><th>Status</th></tr></thead>

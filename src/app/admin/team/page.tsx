@@ -10,7 +10,7 @@ export default async function TeamPage() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-      <section className="card overflow-x-auto !p-0">
+      <section className="relative card overflow-x-auto !p-0">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-line text-xs text-muted">
@@ -22,7 +22,7 @@ export default async function TeamPage() {
           <tbody>
             {(data || []).map((p) => (
               <tr key={p.id} className="border-b border-line last:border-0">
-                <td className="px-5 py-3">{p.full_name || "—"} <span className="block text-xs text-muted">{p.email}{p.id === ctx.user.id ? " · you" : ""}</span></td>
+                <td className="px-5 py-3">{p.full_name || "–"} <span className="block text-xs text-muted">{p.email}{p.id === ctx.user.id ? " · you" : ""}</span></td>
                 <td className="px-3 py-3"><span className={`chip ${p.admin_level === "super" ? "!bg-brand-dark !text-white" : ""}`}>{p.admin_level === "super" ? "Super admin" : "Support admin"}</span></td>
                 <td className="px-5 py-3 text-right">{isSuper && p.id !== ctx.user.id && <RemoveAdmin userId={p.id} />}</td>
               </tr>

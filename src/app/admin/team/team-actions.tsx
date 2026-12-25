@@ -26,8 +26,8 @@ export function AddAdmin() {
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
-        <input type="email" className="input flex-1" placeholder="Their Proveo account email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <select className="input !w-auto" value={level} onChange={(e) => setLevel(e.target.value)}>
+        <input type="email" aria-label="Their Proveo account email" className="input min-w-52 flex-1" placeholder="Their Proveo account email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <select aria-label="Level" className="input !w-auto" value={level} onChange={(e) => setLevel(e.target.value)}>
           <option value="support">Support admin</option>
           <option value="super">Super admin</option>
         </select>
@@ -56,6 +56,6 @@ export function RemoveAdmin({ userId }: { userId: string }) {
       <button className="text-muted" onClick={() => setConfirm(false)}>Cancel</button>
     </span>
   ) : (
-    <button className="text-xs text-muted hover:text-red-600" onClick={() => setConfirm(true)}>Remove</button>
+    <button className="-my-1 rounded-lg px-2 py-1.5 text-xs text-muted hover:bg-raised hover:text-red-700" onClick={() => setConfirm(true)}>Remove</button>
   );
 }

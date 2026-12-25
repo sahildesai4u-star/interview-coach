@@ -74,12 +74,13 @@ export function BuildCvForm() {
   return (
     <div className="space-y-3">
       <div>
-        <label className="label">Job description (optional, makes it much sharper)</label>
-        <textarea className="input min-h-24" placeholder="Paste the job post you're applying to" value={jd} onChange={(e) => setJd(e.target.value)} />
+        <label className="label" htmlFor="cv-jd">Job description (optional, makes it much sharper)</label>
+        <textarea id="cv-jd" className="input min-h-24" placeholder="Paste the job post you're applying to" value={jd} onChange={(e) => setJd(e.target.value)} />
       </div>
       <div>
-        <label className="label">Anything to add? (optional)</label>
+        <label className="label" htmlFor="cv-notes">Anything to add? (optional)</label>
         <textarea
+          id="cv-notes"
           className="input min-h-20"
           placeholder="e.g. Managed 18 agents; cut AHT by 12%; promoted to TL in 2023; new certification…"
           value={notes}

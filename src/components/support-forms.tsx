@@ -43,26 +43,26 @@ export function NewTicketForm({
       <h2 className="font-semibold">Raise a new ticket</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="label">What's it about?</label>
-          <select name="category" className="input" defaultValue={defaultInterview ? "report" : "technical"}>
+          <label className="label" htmlFor="t-cat">What's it about?</label>
+          <select id="t-cat" name="category" className="input" defaultValue={defaultInterview ? "report" : "technical"}>
             {categories.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
           </select>
         </div>
         <div>
-          <label className="label">Related interview (optional)</label>
-          <select name="interviewId" className="input" defaultValue={defaultInterview || ""}>
+          <label className="label" htmlFor="t-int">Related interview (optional)</label>
+          <select id="t-int" name="interviewId" className="input" defaultValue={defaultInterview || ""}>
             <option value="">None</option>
             {interviews.map((i) => <option key={i.id} value={i.id}>{i.label}</option>)}
           </select>
         </div>
       </div>
       <div>
-        <label className="label">Subject</label>
-        <input name="subject" required maxLength={140} className="input" placeholder="e.g. Paid but report didn't unlock" />
+        <label className="label" htmlFor="t-sub">Subject</label>
+        <input id="t-sub" name="subject" required maxLength={140} className="input" placeholder="e.g. Paid but report didn't unlock" />
       </div>
       <div>
-        <label className="label">Describe the issue</label>
-        <textarea name="message" required className="input min-h-32" placeholder="What happened? For payments, include the Razorpay payment ID if you have it." />
+        <label className="label" htmlFor="t-msg">Describe the issue</label>
+        <textarea id="t-msg" name="message" required className="input min-h-32" placeholder="What happened? For payments, include the Razorpay payment ID if you have it." />
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
       <button disabled={busy} className="btn-primary">{busy ? "Sending…" : "Send ticket"}</button>
@@ -102,12 +102,12 @@ export function ReplyBox({
 
   return (
     <div className="card space-y-3">
-      <textarea className="input min-h-28" placeholder={admin ? "Reply to the customer…" : "Add a reply…"} value={text} onChange={(e) => setText(e.target.value)} />
+      <textarea aria-label="Your reply" className="input min-h-28" placeholder={admin ? "Reply to the customer…" : "Add a reply…"} value={text} onChange={(e) => setText(e.target.value)} />
       <div className="flex flex-wrap items-center gap-3">
         <button disabled={busy || !text.trim()} className="btn-primary" onClick={() => send(false)}>{busy ? "Sending…" : "Send reply"}</button>
         {admin && (
           <>
-            <select className="input !w-auto" value={status} onChange={(e) => setStatus(e.target.value)}>
+            <select aria-label="Ticket status" className="input !w-auto" value={status} onChange={(e) => setStatus(e.target.value)}>
               <option value="open">Open</option>
               <option value="in_progress">In progress</option>
               <option value="resolved">Resolved</option>

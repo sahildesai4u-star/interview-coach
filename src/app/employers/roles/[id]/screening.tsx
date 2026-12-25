@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ORG_MAX_CV_BYTES, ORG_SCREEN_BATCH, ORG_SCREEN_BATCH_BYTES } from "@/lib/config";
 import { screenLabel, type CvScreenRow } from "@/lib/employers-shared";
-import { sendRequest } from "@/lib/client/send-request";
 
 type Outcome = { name: string; status: "ok" | "duplicate" | "failed" | "quota"; message?: string };
 
@@ -104,7 +103,7 @@ export default function Screening({
       batch.forEach((f) => fd.append("files", f));
       let stop = "";
       try {
-        const res = await sendRequest("/api/employers/screen", { method: "POST", body: fd });
+        const res = await fetch("/api/employers/screen", { method: "POST", body: fd });
         const json = await res.json().catch(() => ({}));
         if (!res.ok) {
           stop = json.error || "Something went wrong. Please try again.";
@@ -170,6 +169,7 @@ export default function Screening({
               <input
                 ref={inputRef}
                 type="file"
+                aria-label="Choose CV files"
                 multiple
                 accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                 className="hidden"
@@ -247,7 +247,7 @@ export default function Screening({
         </div>
 
         {screens.length > 0 && (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-xs text-muted">

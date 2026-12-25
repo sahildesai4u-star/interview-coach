@@ -33,7 +33,7 @@ export default function InvitesList({ invites, names }: { invites: Invite[]; nam
   }
 
   return (
-    <div className="card overflow-x-auto !p-0">
+    <div className="relative card overflow-x-auto !p-0">
       <table className="w-full min-w-[720px] text-left text-sm">
         <thead>
           <tr className="border-b border-line text-xs text-muted">

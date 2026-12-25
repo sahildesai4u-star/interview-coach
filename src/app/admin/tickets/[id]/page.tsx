@@ -52,7 +52,7 @@ export default async function AdminTicket({ params }: { params: Promise<{ id: st
 
       <aside className="card h-fit space-y-3 text-sm">
         <h3 className="font-semibold">Customer</h3>
-        <p>{profile?.full_name || ticket.contact_name || "—"}{!ticket.user_id && <span className="chip ml-2">No account</span>}<br /><span className="text-muted">{ticket.email}</span></p>
+        <p>{profile?.full_name || ticket.contact_name || "–"}{!ticket.user_id && <span className="chip ml-2">No account</span>}<br /><span className="text-muted">{ticket.email}</span></p>
         <p className="text-xs">Credits: {profile?.credits_audio ?? 0} audio · {profile?.credits_video ?? 0} video{profile?.blocked && <b className="text-red-600"> · BLOCKED</b>}</p>
         <Link href={`/admin/customers?q=${encodeURIComponent(ticket.email || "")}`} className="btn-ghost w-full !py-1.5">Open customer & actions</Link>
         {org && ticket.kind && (

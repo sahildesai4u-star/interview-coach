@@ -31,7 +31,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
             <Link key={t.id} href={`/support/${t.id}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-raised">
               <div>
                 <p className="text-sm font-medium">
-                  {t.unread_by_user && <span className="mr-2 rounded-full bg-brand-dark px-2 py-0.5 text-[10px] font-bold text-white">NEW REPLY</span>}
+                  {t.unread_by_user && <span className="mr-2 rounded-full bg-brand-dark px-2 py-0.5 text-xs font-bold text-white">NEW REPLY</span>}
                   {t.subject}
                 </p>
                 <p className="text-xs text-muted">Updated {new Date(t.updated_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p>

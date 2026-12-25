@@ -10,7 +10,7 @@ type InviteResult = { screenId: string; name: string; status: string; message?: 
 
 function Stars({ n }: { n: number | null }) {
   if (!n) return null;
-  return <span className="text-xs text-accent" aria-label={`${n} of 5 stars`}>{"★".repeat(n)}<span className="text-line">{"★".repeat(5 - n)}</span></span>;
+  return <span className="text-xs text-amber-600" aria-label={`${n} of 5 stars`}>{"★".repeat(n)}<span className="text-line">{"★".repeat(5 - n)}</span></span>;
 }
 
 export default function Board({
@@ -128,7 +128,7 @@ export default function Board({
         </div>
       )}
 
-      <div className="-mx-4 overflow-x-auto px-4 pb-2">
+      <div className="relative -mx-4 overflow-x-auto px-4 pb-2">
         <div className="grid min-w-[1100px] grid-cols-6 gap-3">
           {COLUMNS.map((col) => {
             let list = byCol.get(col.id)!;
@@ -137,7 +137,7 @@ export default function Board({
             return (
               <section key={col.id} aria-label={col.label} className="flex flex-col rounded-2xl bg-deep p-2.5">
                 <div className="flex items-center justify-between px-1.5 pb-2">
-                  <h3 className="text-xs font-semibold text-muted">{col.label}</h3>
+                  <h2 className="text-xs font-semibold text-muted">{col.label}</h2>
                   <span className="chip">{byCol.get(col.id)!.length}</span>
                 </div>
                 <div className="space-y-2">

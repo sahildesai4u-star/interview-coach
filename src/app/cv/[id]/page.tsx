@@ -4,12 +4,9 @@ import { getUser } from "@/lib/supabase/server";
 import type { Resume } from "@/lib/claude";
 import PayButton from "@/components/pay-button";
 import PrintButton from "./print-button";
+import { scoreColour } from "@/components/ui";
 
 export const metadata = { title: "Your CV · Proveo" };
-
-function colour(s: number) {
-  return s >= 75 ? "text-emerald-600" : s >= 55 ? "text-accent" : "text-red-600";
-}
 
 type Preview = { name: string; headline: string; summary: string; roles: number; skills: string[]; added_keywords: string[] };
 
@@ -34,11 +31,11 @@ export default async function CvBuildPage({ params }: { params: Promise<{ id: st
       </div>
 
       <div className="card flex flex-col items-center gap-2 text-center print:hidden">
-        <p className="text-sm text-muted">ATS score for {build.target_role}</p>
+        <h1 className="text-sm font-normal text-muted">ATS score for {build.target_role}</h1>
         <p className="text-5xl font-extrabold">
-          <span className={colour(build.score_before ?? 0)}>{build.score_before}</span>
+          <span className={scoreColour(build.score_before ?? 0)}>{build.score_before}</span>
           <span className="mx-3 text-2xl text-muted">→</span>
-          <span className={colour(build.score_after ?? 0)}>{build.score_after}</span>
+          <span className={scoreColour(build.score_after ?? 0)}>{build.score_after}</span>
         </p>
         <p className="text-sm text-muted">Your current CV → your new CV</p>
         {p?.added_keywords?.length > 0 && (
@@ -89,7 +86,7 @@ export default async function CvBuildPage({ params }: { params: Promise<{ id: st
 
           <article className="card sheet space-y-4 font-serif text-[13px] leading-relaxed print:border-0 print:p-0 print:shadow-none">
             <header className="text-center">
-              <h1 className="text-2xl font-bold">{r.name}</h1>
+              <h2 className="text-2xl font-bold">{r.name}</h2>
               <p>{r.headline}</p>
               <p className="text-xs">{[r.contact.email, r.contact.phone, r.contact.location, r.contact.linkedin].filter(Boolean).join("  |  ")}</p>
             </header>

@@ -7,16 +7,12 @@ import PayButton from "@/components/pay-button";
 import { getPrices } from "@/lib/pricing";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { unlockPrice } from "@/lib/first-report";
-import { ScoreRing, Tick } from "@/components/ui";
+import { scoreColour, ScoreRing, Tick } from "@/components/ui";
 import { WEEK_PASS } from "@/lib/config";
 import ShareScore from "@/components/share-score";
 import type { PackId } from "@/lib/config";
 
 export const metadata = { title: "Interview report · Proveo" };
-
-function scoreColour(s: number) {
-  return s >= 75 ? "text-emerald-600" : s >= 55 ? "text-accent" : "text-red-600";
-}
 
 // Friendly labels and "good range" for delivery metrics.
 const METRICS: Record<string, { label: string; unit?: string; good: (v: number) => boolean; hint: string }> = {
@@ -88,7 +84,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
           <ScoreRing value={score} size={150} dark label="Overall" />
           <div className="min-w-[220px] flex-1">
             <p className="text-xs font-bold text-accent">{MODES[mode].label} · {interview.target_role}</p>
-            <p className="mt-2 font-serif text-2xl font-bold leading-snug">{report?.verdict || teaser?.verdict || "Your interview is scored."}</p>
+            <h1 className="mt-2 font-serif text-2xl font-bold leading-snug">{report?.verdict || teaser?.verdict || "Your interview is scored."}</h1>
             <p className="mt-2 text-sm text-white/70">{new Date(interview.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</p>
             {interview.overall_score !== null && interview.status === "completed" && (
               <ShareScore kind="interview" id={id} text={`I scored ${score}/100 in an AI mock interview for ${interview.target_role}.`} className="mt-4 inline-flex items-center gap-2 rounded-[10px] bg-white/15 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/25 transition hover:bg-white/25" />
@@ -117,8 +113,8 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
             </div>
           )}
 
-          <div className="relative overflow-hidden rounded-[14px] border border-line bg-white">
-            <div className="pointer-events-none select-none space-y-4 p-7 blur-[6px]" aria-hidden="true">
+          <div className="grid overflow-hidden rounded-[14px] border border-line bg-white">
+            <div className="pointer-events-none col-start-1 row-start-1 select-none space-y-4 p-7 blur-[6px]" aria-hidden="true">
               {(teaser?.skills.length ? teaser.skills : [{ name: "Answer quality", score: 0 }, { name: "Role knowledge", score: 0 }, { name: "Clarity", score: 0 }]).map((d, i) => (
                 <div key={d.name}>
                   <div className="flex justify-between text-sm"><span className="font-medium">{d.name}</span><span className="font-bold">••</span></div>
@@ -127,7 +123,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
               ))}
               <p className="text-sm">Question 2 feedback and a stronger sample answer, question 3 feedback and a stronger sample answer, your pace and filler words, and your 7-day prep plan.</p>
             </div>
-            <div className="absolute inset-0 grid place-items-center bg-white/55 p-6 backdrop-blur-[1px]">
+            <div className="relative col-start-1 row-start-1 grid place-items-center bg-white/70 px-5 py-8 backdrop-blur-[1px] sm:p-8">
               <div className="w-full max-w-md text-center">
                 <p className="hand -rotate-1 text-xl text-brand">your full report</p>
                 <h2 className="mt-1 text-2xl font-bold">See every score, every answer reviewed, and your prep plan</h2>
@@ -144,7 +140,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
                 <div className="mt-4 rounded-2xl border border-line bg-white p-3 text-left text-xs">
                   <b>Interview coming up?</b> The <b>Interview Week Pass</b> gives you {WEEK_PASS.reports} reports, a CV rewrite and an English retest for ₹{WEEK_PASS.priceInr} over {WEEK_PASS.days} days. <Link href="/pricing#pass" className="font-semibold text-brand">See the pass</Link>
                 </div>
-                <p className="mt-3 text-[11px] text-muted">UPI, cards and net banking · secure payment by Razorpay</p>
+                <p className="mt-3 text-xs text-muted">UPI, cards and net banking · secure payment by Razorpay</p>
               </div>
             </div>
           </div>
@@ -277,7 +273,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
               {(Object.keys(PACKS) as PackId[]).map((pid) => (
                 <div key={pid} className="rounded-xl border border-line bg-deep p-4">
                   <p className="font-semibold">{PACKS[pid].label}</p>
-                  <p className="text-sm"><b className="text-lg">₹{prices.packs[pid].price}</b> <span className="text-muted line-through">₹{prices.packs[pid].price + prices.packs[pid].save}</span> <span className="font-semibold text-emerald-600">Save ₹{prices.packs[pid].save}</span></p>
+                  <p className="text-sm"><b className="text-lg">₹{prices.packs[pid].price}</b> <span className="text-muted line-through">₹{prices.packs[pid].price + prices.packs[pid].save}</span> <span className="font-semibold text-brand">Save ₹{prices.packs[pid].save}</span></p>
                   <PayButton body={{ pack: pid }} label="Get pack" className="btn-primary mt-3 w-full" />
                 </div>
               ))}

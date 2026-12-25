@@ -18,7 +18,7 @@ export default async function AdminSettings() {
           </p>
         </div>
         <p className={`rounded-xl p-3 text-sm font-semibold ${prices.promo.active ? "bg-emerald-50 text-emerald-700" : "bg-paper text-muted"}`}>
-          {prices.promo.active ? `ON — ${prices.promo.pct}% off until ${formatEnds(prices.promo.endsAt)} (11:59 pm IST)` : "OFF — normal prices"}
+          {prices.promo.active ? `On: ${prices.promo.pct}% off until ${formatEnds(prices.promo.endsAt)} (11:59 pm IST)` : "Off: normal prices"}
         </p>
         <OfferForm active={prices.promo.active} />
       </div>

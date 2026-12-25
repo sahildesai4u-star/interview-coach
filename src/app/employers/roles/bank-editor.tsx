@@ -40,28 +40,28 @@ export default function BankEditor({ questions, onChange }: { questions: Questio
                 <div key={i} className="rounded-xl bg-surface p-3">
                   <div className="flex items-start gap-2">
                     <textarea
-                      className="input min-h-14 flex-1"
+                      className="input field-sizing-content min-h-14 flex-1"
                       value={q.question}
                       maxLength={500}
                       onChange={(e) => update(i, { question: e.target.value })}
                       aria-label={`${area}: question`}
                     />
                     {items.length > 1 && (
-                      <button type="button" className="mt-1 px-2 text-xs text-muted hover:text-red-600" onClick={() => remove(i)}>Remove</button>
+                      <button type="button" className="rounded-lg px-2 py-2 text-xs text-muted hover:bg-raised hover:text-red-700" onClick={() => remove(i)}>Remove</button>
                     )}
                   </div>
                   <details className="mt-2 text-sm">
-                    <summary className="cursor-pointer text-xs text-brand">What a strong answer covers (only your team sees this)</summary>
-                    <textarea className="input mt-2 min-h-14" value={q.what_good_looks_like} maxLength={800} onChange={(e) => update(i, { what_good_looks_like: e.target.value })} />
+                    <summary className="cursor-pointer py-1 text-xs text-brand">What a strong answer covers (only your team sees this)</summary>
+                    <textarea aria-label={`${area}: what a strong answer covers`} className="input field-sizing-content mt-2 min-h-14" value={q.what_good_looks_like} maxLength={800} onChange={(e) => update(i, { what_good_looks_like: e.target.value })} />
                   </details>
                 </div>
               ))}
             </div>
-            <button type="button" className="mt-2 text-xs font-semibold text-brand" onClick={() => addTo(area)}>+ Add a question to this area</button>
+            <button type="button" className="mt-1 py-1.5 text-xs font-semibold text-brand-dark" onClick={() => addTo(area)}>+ Add a question to this area</button>
           </section>
         );
       })}
-      {areas.length < 10 && <button type="button" className="text-sm font-semibold text-brand" onClick={addArea}>+ Add a skill area</button>}
+      {areas.length < 10 && <button type="button" className="py-1.5 text-sm font-semibold text-brand" onClick={addArea}>+ Add a skill area</button>}
     </div>
   );
 }

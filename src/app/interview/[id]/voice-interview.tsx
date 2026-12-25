@@ -303,9 +303,9 @@ export default function VoiceInterview({
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      <div className="flex items-center justify-between text-sm text-muted">
+      <div className="flex items-baseline justify-between gap-4 text-sm text-muted">
         <span>{video ? "Video" : "Audio"} interview · {role}{sponsored ? ` · ${sponsored.orgName}` : ""}</span>
-        <span>Question {index + 1} of {questions.length}</span>
+        <span className="shrink-0">Question {index + 1} of {questions.length}</span>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-line">
         <div className="h-full bg-brand transition-all" style={{ width: `${((index + (phase === "review" ? 1 : 0)) / questions.length) * 100}%` }} />

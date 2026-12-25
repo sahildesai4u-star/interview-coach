@@ -50,7 +50,7 @@ export default function QuestionsPanel({
         <h2 className="font-semibold">Interview settings</h2>
         <InterviewSettings questionMode={questionMode} interviewMode={interviewMode} onQuestionMode={setQuestionMode} onInterviewMode={setInterviewMode} />
         <div className="flex items-center gap-3">
-          <button className="btn-ghost" disabled={busy !== "" || (questionMode === qm && interviewMode === im)} onClick={() => patch({ questionMode, interviewMode }, "settings")}>
+          <button className="btn-ghost shrink-0" disabled={busy !== "" || (questionMode === qm && interviewMode === im)} onClick={() => patch({ questionMode, interviewMode }, "settings")}>
             {busy === "settings" ? "Saving…" : "Save settings"}
           </button>
           <p className="text-xs text-muted">Applies to invitations sent from now on.</p>
@@ -66,7 +66,7 @@ export default function QuestionsPanel({
           <div className="space-y-3">
             {areas.map((a) => (
               <section key={a} className="rounded-2xl bg-deep p-4">
-                <p className="mb-2 text-sm font-semibold text-brand">{a}</p>
+                <p className="mb-2 text-sm font-semibold text-brand-dark">{a}</p>
                 <ol className="list-decimal space-y-1.5 pl-5 text-sm">
                   {initial.filter((q) => (q.area || "General") === a).map((q) => (
                     <li key={q.id}>{q.question}{q.what_good_looks_like && <span className="block text-xs text-muted">Strong answer: {q.what_good_looks_like}</span>}</li>

@@ -1,4 +1,4 @@
-import { ScoreRing } from "@/components/ui";
+import { scoreColour, ScoreRing } from "@/components/ui";
 import { isAdminUser } from "@/lib/admin";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -9,10 +9,6 @@ import { AtsCheckForm, BuildCvForm } from "./forms";
 import { ATS_FREE_PER_MONTH, ATS_FREE_WINDOW_DAYS } from "@/lib/config";
 
 export const metadata = { title: "CV Studio · Proveo" };
-
-function colour(s: number) {
-  return s >= 75 ? "text-emerald-600" : s >= 55 ? "text-accent" : "text-red-600";
-}
 
 export default async function CvStudio() {
   const { supabase, user } = await getUser();
@@ -62,7 +58,7 @@ export default async function CvStudio() {
             <div className="space-y-2">
               {report.breakdown.map((b) => (
                 <div key={b.area}>
-                  <div className="flex justify-between text-sm"><span>{b.area}</span><span className={`font-semibold ${colour(b.score)}`}>{b.score}</span></div>
+                  <div className="flex justify-between text-sm"><span>{b.area}</span><span className={`font-semibold ${scoreColour(b.score)}`}>{b.score}</span></div>
                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full bg-brand" style={{ width: `${b.score}%` }} /></div>
                   <p className="mt-0.5 text-xs text-muted">{b.note}</p>
                 </div>
@@ -79,7 +75,7 @@ export default async function CvStudio() {
             <div>
               <p className="text-xs font-semibold uppercase text-muted">Top fixes</p>
               <ul className="mt-1 space-y-1.5 text-sm">
-                {report.fixes.map((f) => <li key={f.issue}><b>{f.issue}:</b> {f.fix}</li>)}
+                {report.fixes.map((f) => <li key={f.issue}><b>{f.issue.replace(/[.:\s]+$/, "")}:</b> {f.fix}</li>)}
               </ul>
             </div>
           </>
@@ -117,7 +113,7 @@ export default async function CvStudio() {
                 <p className="text-xs text-muted">{new Date(b.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p>
               </div>
               <span className="text-sm">
-                {b.score_before} → <b className={colour(b.score_after ?? 0)}>{b.score_after}</b> {b.paid ? "· ✓" : "· locked"}
+                {b.score_before} → <b className={scoreColour(b.score_after ?? 0)}>{b.score_after}</b> {b.paid ? "· ✓" : "· locked"}
               </span>
             </Link>
           ))}

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import TabStrip from "@/components/tab-strip";
 
 type Tab = { href: string; label: string; badge?: number };
 type Group = { id: string; label: string; tabs: Tab[] };
@@ -28,7 +29,7 @@ export default function AdminNav({ groups }: { groups: Group[] }) {
           );
         })}
       </div>
-      <nav aria-label={`${current.label} sections`} className="-mx-4 overflow-x-auto px-4">
+      <TabStrip label={`${current.label} sections`} className="-mx-4 px-4">
         <div className="flex w-fit gap-1 rounded-2xl border border-line bg-surface p-1.5">
           {current.tabs.map((t) => (
             <Link
@@ -42,7 +43,7 @@ export default function AdminNav({ groups }: { groups: Group[] }) {
             </Link>
           ))}
         </div>
-      </nav>
+      </TabStrip>
     </div>
   );
 }

@@ -13,7 +13,7 @@ export default function About() {
       <h1>About {APP_NAME}</h1>
       <p>
         {APP_NAME} helps job seekers in India walk into interviews prepared. Our AI interviewer reads your CV, asks the
-        questions a real hiring manager for your target role would ask, and gives you honest, specific feedback — on
+        questions a real hiring manager for your target role would ask, and gives you honest, specific feedback, on
         what you said, and in audio and video interviews, on how you said it.
       </p>
 
@@ -21,7 +21,7 @@ export default function About() {
       <p>
         {APP_NAME} was started by an operations manager with years of experience hiring and leading teams in BPO and
         banking operations. Interviewing candidates showed a clear pattern: many good candidates don't fail because they
-        lack ability — they fail because they've never practised answering out loud, under pressure, with someone
+        lack ability. They fail because they've never practised answering out loud, under pressure, with someone
         pointing out what to fix. Mock interviews with a coach are expensive and hard to
         find. {APP_NAME} makes that practice affordable and available any time.
       </p>

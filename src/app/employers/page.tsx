@@ -94,8 +94,8 @@ export default async function EmployersHome() {
                 const cells: [string, number][] = [["Screened", f.screened], ["Invited", f.invited], ["Interviewed", f.interviewed], ["Shortlisted", f.shortlisted]];
                 return (
                   <li key={r.id}>
-                    <Link href={`/employers/roles/${r.id}`} className="group grid gap-3 px-6 py-5 transition hover:bg-raised/50 md:grid-cols-[1.6fr_repeat(4,1fr)_90px] md:items-center md:gap-4">
-                      <span>
+                    <Link href={`/employers/roles/${r.id}`} className="group grid grid-cols-4 gap-x-2 gap-y-4 px-5 py-5 transition hover:bg-raised/50 md:px-6 md:grid-cols-[1.6fr_repeat(4,1fr)_90px] md:items-center md:gap-4">
+                      <span className="col-span-4 md:col-span-1">
                         <span className="block text-lg font-bold group-hover:underline group-hover:decoration-accent group-hover:decoration-[3px] group-hover:underline-offset-4">{r.title}</span>
                         <span className="mt-1 flex flex-wrap gap-1.5">
                           <span className="chip">{r.interview_mode === "video" ? "Video" : "Audio"} interview</span>
@@ -104,13 +104,13 @@ export default async function EmployersHome() {
                         </span>
                       </span>
                       {cells.map(([l, v]) => (
-                        <span key={l} className="flex items-center gap-2 md:block">
+                        <span key={l} className="flex flex-col-reverse md:block">
                           <span className="text-xs text-muted md:hidden">{l}</span>
                           <span className="font-serif text-xl font-bold">{v}</span>
                           <span className="mt-1 hidden h-1.5 overflow-hidden rounded-full bg-raised md:block"><span className="block h-full rounded-full bg-brand" style={{ width: `${f.screened ? Math.max(v ? 6 : 0, Math.round((v / f.screened) * 100)) : 0}%` }} /></span>
                         </span>
                       ))}
-                      <span className="md:text-right">{f.best !== null ? <span className="rounded-full bg-emerald-100 px-3 py-1 text-sm font-bold text-emerald-800">{f.best}</span> : <span className="text-sm text-muted">–</span>}</span>
+                      <span className={`col-span-4 md:col-span-1 md:block md:text-right ${f.best === null ? "hidden" : ""}`}>{f.best !== null ? <span className="rounded-full bg-emerald-100 px-3 py-1 text-sm font-bold text-emerald-800"><span className="font-semibold md:hidden">Top score </span>{f.best}</span> : <span className="text-sm text-muted">–</span>}</span>
                     </Link>
                   </li>
                 );

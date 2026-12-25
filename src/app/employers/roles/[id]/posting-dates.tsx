@@ -38,12 +38,12 @@ export default function PostingDates({ roleId, endsAt, createdAt, open, deletedA
     <div className={`flex flex-wrap items-center gap-3 rounded-2xl border p-4 text-sm ${daysLeft <= 5 ? "border-amber-200 bg-amber-50" : "border-line bg-white"}`}>
       {!editing ? (
         <>
-          <p className="flex-1">
+          <p className="min-w-56 flex-1">
             Posting ends <b>{fmt(endsAt)}</b> ({daysLeft <= 1 ? "today" : `${daysLeft} days left`}). Candidates&apos; CVs are deleted when it ends.
           </p>
-          <button className="text-sm font-semibold text-brand" onClick={() => setEditing(true)} disabled={busy}>Change date</button>
+          <button className="py-1.5 text-sm font-semibold text-brand" onClick={() => setEditing(true)} disabled={busy}>Change date</button>
           <button
-            className="text-sm text-muted hover:text-red-600"
+            className="py-1.5 text-sm text-muted hover:text-red-600"
             disabled={busy}
             onClick={() => { if (confirm("Close this posting now? All candidates' CVs for it are deleted straight away. Scores and reports stay.")) patch({ closeNow: true }); }}
           >

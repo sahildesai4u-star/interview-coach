@@ -45,22 +45,22 @@ export default function CustomerActions({
       <div className="flex flex-wrap items-end gap-2">
         {mode === "grant-only" && (
           <div className="min-w-56 flex-1">
-            <label className="label">Customer email</label>
-            <input className="input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="customer@gmail.com" />
+            <label className="label" htmlFor="g-email">Customer email</label>
+            <input id="g-email" type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="customer@gmail.com" />
           </div>
         )}
         <div>
-          <label className="label">Type</label>
-          <select className="input" value={grantMode} onChange={(e) => setGrantMode(e.target.value as "audio" | "video")}>
+          <label className="label" htmlFor="g-type">Type</label>
+          <select id="g-type" className="input" value={grantMode} onChange={(e) => setGrantMode(e.target.value as "audio" | "video")}>
             <option value="video">Video interview</option>
             <option value="audio">Audio interview</option>
           </select>
         </div>
         <div>
-          <label className="label">How many</label>
-          <div className="flex gap-1">
+          <p className="label">How many</p>
+          <div className="flex gap-1" role="group" aria-label="How many">
             {[1, 2, 3].map((n) => (
-              <button key={n} type="button" onClick={() => setCount(n)} className={count === n ? "btn-primary !px-4" : "btn-ghost !px-4"}>{n}</button>
+              <button key={n} type="button" aria-pressed={count === n} onClick={() => setCount(n)} className={count === n ? "btn-primary !px-4" : "btn-ghost !px-4"}>{n}</button>
             ))}
           </div>
         </div>

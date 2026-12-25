@@ -13,6 +13,7 @@ import DirectInvite from "./direct-invite";
 import TestsPanel from "./tests-panel";
 import PostingDates from "./posting-dates";
 import { roleOpen } from "@/lib/role-retention";
+import TabStrip from "@/components/tab-strip";
 
 export const metadata = { title: "Job posting · Proveo" };
 
@@ -113,7 +114,7 @@ export default async function RolePage({ params, searchParams }: { params: Promi
         </div>
       </div>
 
-      <nav aria-label="Role sections" className="sticky top-14 z-20 -mx-4 overflow-x-auto border-b border-line bg-paper/85 px-4 backdrop-blur-xl lg:top-0">
+      <TabStrip label="Role sections" className="sticky top-14 z-20 -mx-4 border-b border-line bg-paper/85 px-4 backdrop-blur-xl lg:top-0">
         <div className="flex w-fit gap-6">
           {TABS.map((t) => (
             <Link
@@ -126,7 +127,7 @@ export default async function RolePage({ params, searchParams }: { params: Promi
             </Link>
           ))}
         </div>
-      </nav>
+      </TabStrip>
 
       {tab === "board" && (
         <Board roleId={id} threshold={role.threshold} locked={role.questions_locked} canInvite={invitesOn && org.status === "active" && postingOpen} screens={screens} scores={scores} />

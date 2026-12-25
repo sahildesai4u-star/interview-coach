@@ -106,20 +106,20 @@ export function Members({
         {members.map((m) => (
           <li key={m.user_id} className="flex items-center justify-between gap-3 py-2">
             <span>{m.name || m.email} <span className="text-xs text-muted">· {m.email} · {m.role}</span></span>
-            <button className="text-xs text-muted hover:text-red-600" disabled={busy} onClick={() => call("DELETE", { userId: m.user_id })}>Remove</button>
+            <button className="-my-1 rounded-lg px-2 py-1.5 text-xs text-muted hover:bg-raised hover:text-red-700" disabled={busy} onClick={() => call("DELETE", { userId: m.user_id })}>Remove</button>
           </li>
         ))}
         {pending.map((p) => (
           <li key={p.id} className="flex items-center justify-between gap-3 py-2">
             <span>{p.email} <span className="text-xs text-amber-700">· invited, not signed in yet · {p.role}</span></span>
-            <button className="text-xs text-muted hover:text-red-600" disabled={busy} onClick={() => call("DELETE", { pendingId: p.id })}>Cancel</button>
+            <button className="-my-1 rounded-lg px-2 py-1.5 text-xs text-muted hover:bg-raised hover:text-red-700" disabled={busy} onClick={() => call("DELETE", { pendingId: p.id })}>Cancel</button>
           </li>
         ))}
         {!members.length && !pending.length && <li className="py-2 text-muted">No members yet.</li>}
       </ul>
       <div className="flex flex-wrap gap-2">
-        <input type="email" className="input flex-1" placeholder="name@company.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <select className="input !w-auto" value={role} onChange={(e) => setRole(e.target.value)}>
+        <input type="email" aria-label="Email of the person to add" className="input min-w-52 flex-1" placeholder="name@company.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <select aria-label="Role" className="input !w-auto" value={role} onChange={(e) => setRole(e.target.value)}>
           <option value="recruiter">Recruiter</option>
           <option value="owner">Owner</option>
         </select>
@@ -177,7 +177,7 @@ export function BillingPanel({ org, bill, isSuper }: { org: BillingOrg; bill: Bi
             <option value="now">Today</option>
             <option value="date">On a date</option>
           </select>
-          {when === "date" && <input type="date" className="input !w-auto" value={date} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setDate(e.target.value)} />}
+          {when === "date" && <input type="date" aria-label="Change on" className="input !w-auto" value={date} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setDate(e.target.value)} />}
           <button className="btn-primary" disabled={busy !== "" || plan === org.plan} onClick={() => go("plan", { planChange: { plan, effective: when === "now" ? "now" : date } }, when === "now" ? "Plan changed." : "Plan change scheduled.")}>Apply</button>
         </div>
         {org.pending_plan && <p className="text-xs text-amber-700">Queued: {ORG_PLANS[org.pending_plan as OrgPlan]?.label} from {org.pending_effective ? new Date(org.pending_effective).toLocaleDateString("en-IN") : "next billing"}. Scheduling another replaces it.</p>}
@@ -201,7 +201,7 @@ export function BillingPanel({ org, bill, isSuper }: { org: BillingOrg; bill: Bi
             <p className="text-xs text-muted">Keep the workspace working past an unpaid date. The employer is not told.</p>
             <div className="flex flex-wrap items-end gap-2">
               <input type="date" className="input !w-auto" value={until} onChange={(e) => setUntil(e.target.value)} aria-label="Override until" />
-              <input className="input flex-1" placeholder="Reason (internal)" value={reason} onChange={(e) => setReason(e.target.value)} />
+              <input aria-label="Reason (internal)" className="input min-w-40 flex-1" placeholder="Reason (internal)" value={reason} onChange={(e) => setReason(e.target.value)} />
               <button className="btn-ghost" disabled={busy !== "" || !until} onClick={() => go("ov", { override: { until: new Date(`${until}T23:59:59+05:30`).toISOString(), reason } }, "Override saved.")}>Set</button>
               {bill?.override_until && <button className="btn-ghost" disabled={busy !== ""} onClick={() => go("ovc", { override: { until: null } }, "Override cleared.")}>Clear</button>}
             </div>

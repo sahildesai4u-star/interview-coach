@@ -38,7 +38,7 @@ export default async function AdminCustomers({ searchParams }: { searchParams: P
   return (
     <div className="space-y-5">
       <form className="flex gap-2">
-        <input name="q" defaultValue={q} className="input" placeholder="Search by email or name…" />
+        <input type="search" aria-label="Search customers" name="q" defaultValue={q} className="input" placeholder="Search by email or name…" />
         <button className="btn-primary">Search</button>
       </form>
 
@@ -60,10 +60,10 @@ export default async function AdminCustomers({ searchParams }: { searchParams: P
         <div className="card space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold">{detail[0].data?.full_name || "—"}</h2>
+              <h2 className="text-lg font-bold">{detail[0].data?.full_name || "–"}</h2>
               <p className="text-sm text-muted">{selected.email}</p>
               <p className="mt-1 text-xs">
-                Locked identity: <b>{detail[0].data?.identity_name || "not set"}</b> · Target role: {detail[0].data?.target_role || "—"} · CV uploads this month: {detail[0].data?.cv_uploads_30d ?? 0}
+                Locked identity: <b>{detail[0].data?.identity_name || "not set"}</b> · Target role: {detail[0].data?.target_role || "–"} · CV uploads this month: {detail[0].data?.cv_uploads_30d ?? 0}
               </p>
               <p className="text-xs">
                 Credits: <b>{detail[0].data?.credits_audio} audio</b>, <b>{detail[0].data?.credits_video} video</b>
@@ -105,7 +105,7 @@ export default async function AdminCustomers({ searchParams }: { searchParams: P
           {list?.map((p) => (
             <Link key={p.id} href={`/admin/customers?q=${encodeURIComponent(p.email || "")}`} className="flex items-center justify-between gap-3 px-5 py-3 hover:bg-raised">
               <div>
-                <p className="text-sm font-medium">{p.full_name || "—"} {p.is_admin && <span className="text-xs text-brand">ADMIN</span>} {p.blocked && <span className="text-xs text-red-600">BLOCKED</span>}</p>
+                <p className="text-sm font-medium">{p.full_name || "–"} {p.is_admin && <span className="text-xs text-brand">ADMIN</span>} {p.blocked && <span className="text-xs text-red-600">BLOCKED</span>}</p>
                 <p className="text-xs text-muted">{p.email} · {p.target_role || "no role yet"}</p>
               </div>
               <span className="text-xs text-muted">{p.credits_audio}A / {p.credits_video}V</span>

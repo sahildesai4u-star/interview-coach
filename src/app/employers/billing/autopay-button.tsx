@@ -59,7 +59,7 @@ export default function AutopayButton() {
   return (
     <div>
       <button className="btn-ghost" onClick={start} disabled={busy}>{busy ? "Opening…" : "Set up autopay"}</button>
-      {error && <p className="mt-2 text-sm text-red-500" role="alert">{error}</p>}
+      {error && <p className="mt-2 text-sm text-red-700" role="alert">{error}</p>}
     </div>
   );
 }

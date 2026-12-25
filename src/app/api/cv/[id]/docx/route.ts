@@ -43,7 +43,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       new Paragraph({
         spacing: { before: 120, after: 20 },
         children: [
-          new TextRun({ text: `${e.title} — ${e.company}`, bold: true, size: 21, font: FONT }),
+          new TextRun({ text: `${e.title}, ${e.company}`, bold: true, size: 21, font: FONT }),
           new TextRun({ text: `${e.location ? `, ${e.location}` : ""}`, size: 21, font: FONT }),
         ],
       }),
@@ -51,7 +51,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       ...e.bullets.map(bullet),
     );
   }
-  children.push(heading("Education"), ...r.education.map((e) => body(`${e.degree} — ${e.institution}${e.year ? ` (${e.year})` : ""}`)));
+  children.push(heading("Education"), ...r.education.map((e) => body(`${e.degree}, ${e.institution}${e.year ? ` (${e.year})` : ""}`)));
   if (r.certifications.length) children.push(heading("Certifications"), ...r.certifications.map(bullet));
   for (const x of r.extras) children.push(heading(x.heading), ...x.items.map(bullet));
 

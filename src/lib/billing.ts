@@ -14,7 +14,7 @@ export type BillingFields = {
 };
 
 export const fmtDate = (d: string | Date | null | undefined) =>
-  d ? new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—";
+  d ? new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "–";
 
 export const daysUntil = (d: string | null | undefined) => (d ? Math.ceil((new Date(d).getTime() - Date.now()) / 86400000) : null);
 

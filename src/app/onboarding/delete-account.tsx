@@ -30,7 +30,7 @@ export default function DeleteAccount() {
       <p className="mt-1 text-sm text-muted">You can delete your account at any time. This permanently removes your CV, interviews, reports, test results, CV Studio work and support tickets. It can&apos;t be undone.</p>
       <p className="mt-1 text-xs text-muted">Payment records: our payment partner Razorpay keeps its own record of your payments, as Indian tax and payment rules require. We can&apos;t delete those.</p>
       {!open ? (
-        <button className="mt-3 text-sm font-semibold text-red-600" onClick={() => setOpen(true)}>Delete my account</button>
+        <button className="-ml-2 mt-2 rounded-lg p-2 text-sm font-semibold text-red-700 hover:bg-red-50" onClick={() => setOpen(true)}>Delete my account</button>
       ) : (
         <div className="mt-3 space-y-2">
           <label className="label" htmlFor="confirm-delete">Type DELETE to confirm</label>

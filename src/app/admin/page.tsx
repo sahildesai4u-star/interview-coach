@@ -65,15 +65,15 @@ export default async function AdminOverview() {
       <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
         <div className="card">
           <div className="flex items-baseline justify-between"><h2 className="font-serif text-xl font-bold">Revenue, last 14 days</h2><span className="text-sm text-muted">{inr(days.reduce((s, d) => s + d.total, 0))}</span></div>
-          <div className="mt-6 flex h-40 items-end gap-1.5">
+          <div className="mt-6 flex h-40 gap-1.5" role="img" aria-label={`Revenue per day, ${days[0].label} to ${days[13].label}`}>
             {days.map((d) => (
               <div key={d.label} className="group relative flex flex-1 flex-col items-center justify-end">
-                <span className="pointer-events-none absolute -top-6 hidden whitespace-nowrap rounded-md bg-ink px-2 py-0.5 text-[10px] text-white group-hover:block">{d.label}: {inr(d.total)}</span>
+                <span className="pointer-events-none absolute -top-6 hidden whitespace-nowrap rounded-md bg-ink px-2 py-0.5 text-xs text-white group-hover:block">{d.label}: {inr(d.total)}</span>
                 <div className="w-full rounded-t-md bg-ink" style={{ height: `${Math.max(d.total ? 6 : 2, (d.total / peak) * 100)}%`, opacity: d.total ? 1 : 0.25 }} />
               </div>
             ))}
           </div>
-          <div className="mt-2 flex justify-between text-[10px] text-muted"><span>{days[0].label}</span><span>{days[13].label}</span></div>
+          <div className="mt-2 flex justify-between text-xs text-muted"><span>{days[0].label}</span><span>{days[13].label}</span></div>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <Stat label="Week Passes sold" value={passes} tone="violet" />
