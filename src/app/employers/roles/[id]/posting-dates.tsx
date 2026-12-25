@@ -41,6 +41,7 @@ export default function PostingDates({ roleId, endsAt, createdAt, open, deletedA
           <p className="min-w-56 flex-1">
             Posting ends <b>{fmt(endsAt)}</b> ({daysLeft <= 1 ? "today" : `${daysLeft} days left`}). Candidates&apos; CVs are deleted when it ends.
           </p>
+          <div className="flex items-center gap-4">
           <button className="py-1.5 text-sm font-semibold text-brand" onClick={() => setEditing(true)} disabled={busy}>Change date</button>
           <button
             className="py-1.5 text-sm text-muted hover:text-red-600"
@@ -49,6 +50,7 @@ export default function PostingDates({ roleId, endsAt, createdAt, open, deletedA
           >
             Close now
           </button>
+          </div>
         </>
       ) : (
         <>

@@ -92,7 +92,7 @@ export default function TextInterview({
 
       <div className="card space-y-4">
         <p className="text-xs font-semibold text-brand first-letter:uppercase">{q.type.replace("_", " ")}</p>
-        <h1 id="question" className="text-xl font-semibold leading-snug" style={{ letterSpacing: "-0.01em" }}>{q.question}</h1>
+        <h1 id="question" className="text-xl font-semibold !leading-snug" style={{ letterSpacing: "-0.01em" }}>{q.question}</h1>
         <textarea
           key={q.id}
           aria-labelledby="question"

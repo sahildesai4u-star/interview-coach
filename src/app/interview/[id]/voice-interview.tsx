@@ -361,7 +361,7 @@ export default function VoiceInterview({
         ) : (
           <>
             <p className="text-xs font-semibold text-brand first-letter:uppercase">{q.type.replace("_", " ")}</p>
-            <h1 className="text-xl font-semibold leading-snug" style={{ letterSpacing: "-0.01em" }}>{q.question}</h1>
+            <h1 className="text-xl font-semibold !leading-snug" style={{ letterSpacing: "-0.01em" }}>{q.question}</h1>
 
             {(phase === "asking" || phase === "ready") && (
               <div className="flex flex-wrap gap-3">

@@ -122,7 +122,7 @@ export default function SiteFooter() {
           </div>
         </div>
 
-        <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
           {COLUMNS.map((c) => (
             <nav key={c.title} aria-label={c.title}>
               <p className="font-semibold">{c.title}</p>

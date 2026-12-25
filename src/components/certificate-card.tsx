@@ -5,14 +5,14 @@ import { ScoreRing } from "@/components/ui";
 const fmt = (d: string) => new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
 export function CertificateCard({ snap, preview = false }: { snap: CertSnapshot; preview?: boolean }) {
+  const Name = preview ? "h2" : "h1"; // on its own page the name is the page title
   return (
     <div className="relative overflow-hidden rounded-[14px] border border-line bg-white p-7 sm:p-9">
-      
       {preview && <span className="absolute right-5 top-5 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">Preview</span>}
       <div className="relative">
         <Logo />
         <p className="mt-6 text-xs font-bold text-emerald-700">Verified results</p>
-        <h3 className="mt-1 text-3xl font-bold">{snap.name}</h3>
+        <Name className="mt-1 text-3xl font-bold">{snap.name}</Name>
         {snap.role && <p className="text-sm text-muted">Preparing for {snap.role}</p>}
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <div className="flex items-center gap-4 rounded-2xl border border-line p-4">

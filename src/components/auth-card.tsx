@@ -118,12 +118,14 @@ export function AuthCard({ next: nextProp, initialTab, embedded = false }: { nex
     link: "Sign in with an email link",
   };
 
+  const Title = embedded ? "h2" : "h1"; // inside another page the page keeps its own title
+
   return (
     <div className={embedded ? "" : "mx-auto max-w-sm pt-6"}>
       <div className="card space-y-5 !p-7">
         <div>
           {!embedded && <LogoMark className="mb-4 h-11 w-11" />}
-          <h1 className="text-2xl font-bold">{titles[tab]}</h1>
+          <Title className="text-2xl font-bold">{titles[tab]}</Title>
           {tab === "signin" && (
             <p className="mt-1 text-sm text-muted">
               New here?{" "}

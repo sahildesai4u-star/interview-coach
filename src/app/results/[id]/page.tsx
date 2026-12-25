@@ -84,7 +84,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
           <ScoreRing value={score} size={150} dark label="Overall" />
           <div className="min-w-[220px] flex-1">
             <p className="text-xs font-bold text-accent">{MODES[mode].label} · {interview.target_role}</p>
-            <h1 className="mt-2 font-serif text-2xl font-bold leading-snug">{report?.verdict || teaser?.verdict || "Your interview is scored."}</h1>
+            <h1 className="mt-2 font-serif text-2xl font-bold !leading-snug">{report?.verdict || teaser?.verdict || "Your interview is scored."}</h1>
             <p className="mt-2 text-sm text-white/70">{new Date(interview.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</p>
             {interview.overall_score !== null && interview.status === "completed" && (
               <ShareScore kind="interview" id={id} text={`I scored ${score}/100 in an AI mock interview for ${interview.target_role}.`} className="mt-4 inline-flex items-center gap-2 rounded-[10px] bg-white/15 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/25 transition hover:bg-white/25" />
@@ -130,7 +130,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
                 <ul className="mx-auto mt-4 max-w-xs space-y-1 text-left text-sm">
                   <li className="flex gap-2"><Tick />All {teaser?.skills.length || "skill"} skill scores with comments</li>
                   <li className="flex gap-2"><Tick />Feedback and a stronger answer for all {questions.length} questions</li>
-                  {mode !== "text" && <li className="flex gap-2"><Tick />{mode === "video" ? "Eye contact, posture, " : ""}pace, pauses and filler words</li>}
+                  {mode !== "text" && <li className="flex gap-2"><Tick />{mode === "video" ? "Eye contact, posture, pace" : "Pace"}, pauses and filler words</li>}
                   <li className="flex gap-2"><Tick />Your personal 7-day prep plan</li>
                 </ul>
                 <div className="mt-5">

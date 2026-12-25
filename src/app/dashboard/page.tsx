@@ -157,7 +157,7 @@ export default async function Dashboard() {
               <p className="mt-2 text-sm text-white/70">Average of your last {recent.length || 3} scored interviews.</p>
               {trend.length >= 2 && (
                 <div className="mt-4 flex items-end gap-3">
-                  <Sparkline values={trend} className="h-10 w-40" />
+                  <Sparkline values={trend} className="h-10 w-40" stroke="#e8f55c" />
                   <span className={`text-sm font-bold ${delta! >= 0 ? "text-accent" : "text-red-300"}`}>{delta! >= 0 ? "▲" : "▼"} {Math.abs(delta!)} pts</span>
                 </div>
               )}

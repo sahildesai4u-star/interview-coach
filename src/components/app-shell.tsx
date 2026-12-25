@@ -226,7 +226,7 @@ export default function AppShell({ who, footer, children }: { who: Who; footer: 
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-line bg-deep/70 px-4 pb-4 pt-5 lg:flex print:hidden">
         <Link href="/" className="mb-7 px-2" aria-label="Proveo home"><Logo /></Link>
         <div className="-mx-1 flex-1 overflow-y-auto px-1 pl-3"><NavList who={who} path={path} /></div>
-        {!who.isAdmin && !who.isEmployer && (
+        {!who.isAdmin && !who.isEmployer && !path.startsWith("/tests") && (
           <Link href="/tests" className="mb-3 block overflow-hidden rounded-[12px] bg-ink p-4 text-white">
             <p className="hand -rotate-1 text-accent">first one is free</p>
             <p className="mt-1 font-semibold leading-snug">Know your spoken English band in 8 minutes</p>
