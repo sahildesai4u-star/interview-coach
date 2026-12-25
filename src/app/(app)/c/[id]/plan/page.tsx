@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { access, autopayOn } from "@/lib/billing";
-import { clock, date, mine, settings } from "@/lib/clinics";
+import { clock, date, enquiries, mine, settings } from "@/lib/clinics";
 import { addressOf, TEST, TRIAL_DAYS } from "@/lib/config";
 import { mode, testPayments } from "@/lib/pay";
 import { stateOf } from "@/lib/view";
@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Plan" };
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params, m = await mine(id);
   if (!m) redirect("/login");
-  const { c, who } = m, now = clock(c), a = access(c, now), b = c.bill, s = await settings(), on = autopayOn(b), left = c.trialEndsAt ? Math.max(0, Math.ceil((c.trialEndsAt - now) / 86_400_000)) : 0;
+  const { c, who } = m, open = c.live ? (await enquiries(c)).filter((x) => !x.done).length : 0, now = clock(c), a = access(c, now), b = c.bill, s = await settings(), on = autopayOn(b), left = c.trialEndsAt ? Math.max(0, Math.ceil((c.trialEndsAt - now) / 86_400_000)) : 0;
   const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`, price = rupees(on ? b.priceInr : s.priceInr);
   const next = b.paidUntil && b.paidUntil > now ? b.paidUntil : b.startAt ?? c.trialEndsAt;
   const [title, text] = a.why === "hidden" ? ["Your free days haven’t started", `They start when your site is approved and opens, and last ${TRIAL_DAYS} days. There is nothing to pay or set up before that.`]
@@ -26,7 +26,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     : a.why === "ending" ? ["Autopay is off", `Your site stays open until ${date(a.until!)}, then it pauses. Turn Autopay back on to keep it open.`]
     : ["Your site is paused", "Patients see only your name, address and phone number. Everything you made is kept, and the site opens again as soon as Autopay is on."];
   const canStart = Boolean(c.approvedAt) && !c.held && (!on || b.status === "pending");
-  return <Shell c={c} who={who} at="plan"><main className="narrow split plan">
+  return <Shell c={c} who={who} at="plan" open={open}><main className="narrow split plan">
     <div>
       <h1>{title}</h1><p className="lead">{text}</p>
       {canStart && <div className="price"><b>{rupees(s.priceInr)}</b><span>a month, by UPI Autopay or card{TEST && !s.priceSet ? ". Test price, not decided yet" : ""}</span></div>}
