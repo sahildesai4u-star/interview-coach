@@ -23,7 +23,7 @@ export async function bySlug(slug: string) {
   return s ? load(s.data.id) : null;
 }
 /** Shows a change on the public pages at once instead of within a minute. */
-const refresh = (slug: string) => { try { revalidatePath(`/site/${slug}`); revalidatePath(`/site/${slug}/rates`); } catch { /* outside a request */ } };
+export const refresh = (slug: string) => { try { revalidatePath(`/site/${slug}`); revalidatePath(`/site/${slug}/rates`); } catch { /* outside a request */ } };
 const photos = (c: Clinic) => [c.draft.photo, c.live?.photo].filter((p): p is string => Boolean(p));
 export async function change(id: string, edit: (c: Clinic) => Clinic | null) {
   let had: string[] = [];
