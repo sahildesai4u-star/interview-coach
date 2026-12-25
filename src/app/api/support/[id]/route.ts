@@ -10,7 +10,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { user } = await getUser();
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
   if (!allow(`supreply:${user.id}`, 10, 600)) return tooMany();
-  const { message } = (await request.json()) as { message?: string };
+  const { message } = (await request.json().catch(() => ({}))) as { message?: string };
   const text = String(message || "").trim().slice(0, 4000);
   if (!text) return NextResponse.json({ error: "Please write a message." }, { status: 400 });
 

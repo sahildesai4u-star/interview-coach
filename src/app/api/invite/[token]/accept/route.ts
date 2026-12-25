@@ -41,12 +41,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
 
   const admin = createAdminClient();
   // Claim the invite (stops a double click from starting two interviews or charging twice).
+  // A claim older than 3 minutes with no interview was cut off part-way, so it can be taken again.
+  const stale = new Date(Date.now() - 3 * 60_000).toISOString();
   const { data: claimed } = await admin
     .from("candidate_invites")
     .update({ consent_at: new Date().toISOString() })
     .eq("id", invite.id)
     .is("interview_id", null)
-    .is("consent_at", null)
+    .or(`consent_at.is.null,consent_at.lt.${stale}`)
     .select("id");
   if (!claimed?.length) return NextResponse.json({ error: "Your interview is already being prepared. Please refresh in a moment." }, { status: 409 });
   const release = () => admin.from("candidate_invites").update({ consent_at: null }).eq("id", invite.id).is("interview_id", null);

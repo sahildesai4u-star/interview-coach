@@ -38,6 +38,6 @@ export async function POST(request: Request) {
     await admin.from("organizations").delete().eq("id", org.id);
     return NextResponse.json({ error: "Couldn't create your workspace. Please try again." }, { status: 500 });
   }
-  await logAdminAction(admin, { adminId: user.id, action: "employer_self_trial", targetEmail: user.email || null, details: { org_id: org.id, company, size: body.size || null, phone: String(body.phone || "").slice(0, 20) || null, hires: body.hires || null } });
+  await logAdminAction(admin, { adminId: user.id, action: "employer_self_trial", targetEmail: user.email || null, details: { org_id: org.id, company, size: String(body.size || "").slice(0, 40) || null, phone: String(body.phone || "").slice(0, 20) || null, hires: String(body.hires || "").slice(0, 40) || null } });
   return NextResponse.json({ ok: true, redirect: "/employers" });
 }

@@ -4,13 +4,17 @@ import { emailConfigured, sendEmail } from "@/lib/email";
 
 export type MailStatus = "sent" | "link_only" | "failed";
 
+/** Company names and job titles are typed by employers and go out in our emails, so web addresses are taken out of them. */
+const noLinks = (s: string) => s.replace(/\b(?:https?:\/\/|www\.)\S+/gi, "").replace(/[\r\n]+/g, " ").replace(/\s{2,}/g, " ").trim();
+
 /**
  * Sends an invitation through Supabase Auth's "Invite user" email (our Brevo SMTP).
  * It works for people who don't have an account yet: the link signs them in and opens `path`.
  * People who already have an account can't be sent an invite email by Supabase; for them the status is
  * "link_only", they see the invitation on their dashboard, and the recruiter can copy the link.
  */
-export async function sendInviteEmail(input: { email: string; org: string; note: string; path: string; origin: string }): Promise<MailStatus> {
+export async function sendInviteEmail(raw: { email: string; org: string; note: string; path: string; origin: string }): Promise<MailStatus> {
+  const input = { ...raw, org: noLinks(raw.org) || "An employer", note: noLinks(raw.note) };
   // With a transactional email key (Brevo) the invitation reaches anyone, whether or not they already have an account:
   // the link opens the invitation and asks them to sign in or create a free account with that same address.
   if (emailConfigured()) {

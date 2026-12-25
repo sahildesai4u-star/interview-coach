@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { mailTeam } from "@/lib/alerts";
+import { cronAllowed } from "@/lib/cron";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const maxDuration = 60;
@@ -12,8 +13,7 @@ const ist = (d: string) => new Date(d).toLocaleString("en-IN", { timeZone: "Asia
 // that wasn't reported at the time (for example someone who never opened the confirmation link). No email when there is
 // nothing new. Safe to call any time: each item is claimed first, so it is only ever reported once.
 export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (secret && request.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!cronAllowed(request, 4, 30)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (process.env.VERCEL_ENV === "preview") return NextResponse.json({ skipped: "preview" }); // previews share the live database
 
   const admin = createAdminClient();

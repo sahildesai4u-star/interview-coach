@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   const ctx = await requireAdmin();
   if (!ctx) return NextResponse.json({ error: "Admins only." }, { status: 403 });
   const { admin, user } = ctx;
-  const body = (await request.json()) as Body;
+  const body = (await request.json().catch(() => ({}))) as Body;
 
   const email = String(body.email || "").trim().toLowerCase();
   if (!email) return NextResponse.json({ error: "Enter the customer's email." }, { status: 400 });

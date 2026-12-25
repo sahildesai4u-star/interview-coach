@@ -6,6 +6,12 @@ import { outstandingExtra } from "@/lib/org-bills";
 import { ORG_PLANS, TEST_PACK } from "@/lib/config";
 import { isRecurring } from "@/lib/billing";
 
+// Without a saved order a payment could never be matched to its workspace, so the payment window is not opened.
+function unsaved(reason: string) {
+  console.error("Couldn't save the employer order", reason);
+  return NextResponse.json({ error: "Couldn't start the payment. Please try again." }, { status: 500 });
+}
+
 // Owner pays for the coming month (or buys a Pay-as-you-go pack). Amount is worked out here, never taken from the browser.
 export async function POST(request: Request) {
   const g = await requireOwner();
@@ -26,7 +32,8 @@ export async function POST(request: Request) {
       body: { amount: (extra + g2) * 100, currency: "INR", receipt: `org_ex_${org.id.slice(0, 8)}_${Date.now()}`.slice(0, 40), notes: { org_id: org.id, user_id: g.user.id, purpose: "org_overage" } },
     });
     if (!res.ok || !res.data.id) return NextResponse.json({ error: "Couldn't start the payment. Please try again." }, { status: 502 });
-    await g.admin.from("org_payments").insert({ org_id: org.id, user_id: g.user.id, plan: "overage", amount_inr: extra, gst_inr: g2, provider_order_id: res.data.id, period_for: org.period_end ?? null });
+    const { error: saveError } = await g.admin.from("org_payments").insert({ org_id: org.id, user_id: g.user.id, plan: "overage", amount_inr: extra, gst_inr: g2, provider_order_id: res.data.id, period_for: org.period_end ?? null });
+    if (saveError) return unsaved(saveError.message);
     return NextResponse.json({ keyId: process.env.RAZORPAY_KEY_ID, orderId: res.data.id, amount: (extra + g2) * 100, currency: "INR", email: g.user.email, description: "Extra usage" });
   }
   if (wantsPack) {
@@ -40,7 +47,8 @@ export async function POST(request: Request) {
       body: { amount: (base + gst) * 100, currency: "INR", receipt: `org_tp_${org.id.slice(0, 8)}_${Date.now()}`.slice(0, 40), notes: { org_id: org.id, user_id: g.user.id, purpose: "org_test_pack" } },
     });
     if (!res.ok || !res.data.id) return NextResponse.json({ error: "Couldn't start the payment. Please try again." }, { status: 502 });
-    await g.admin.from("org_payments").insert({ org_id: org.id, user_id: g.user.id, plan: "test_pack", amount_inr: base, gst_inr: gst, provider_order_id: res.data.id });
+    const { error: saveError } = await g.admin.from("org_payments").insert({ org_id: org.id, user_id: g.user.id, plan: "test_pack", amount_inr: base, gst_inr: gst, provider_order_id: res.data.id });
+    if (saveError) return unsaved(saveError.message);
     return NextResponse.json({ keyId: process.env.RAZORPAY_KEY_ID, orderId: res.data.id, amount: (base + gst) * 100, currency: "INR", email: g.user.email, description: `Test pack: ${TEST_PACK.tests} tests` });
   }
   // Pay for exactly the plan the workspace is on or moving to (a plan chosen from trial or pay-as-you-go starts once paid).
@@ -66,7 +74,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: res.status === 503 ? "Payments are being set up. Please try again soon." : "Couldn't start the payment. Please try again." }, { status: 502 });
   }
 
-  await g.admin.from("org_payments").insert({
+  const { error: saveError } = await g.admin.from("org_payments").insert({
     org_id: org.id,
     user_id: g.user.id,
     plan: charge.plan,
@@ -75,6 +83,7 @@ export async function POST(request: Request) {
     provider_order_id: res.data.id,
     period_for: org.period_end ?? null,
   });
+  if (saveError) return unsaved(saveError.message);
   const label = payg ? "Pay as you go pack" : `${ORG_PLANS[charge.plan].label} plan, 1 month${charge.overage ? " + extra usage" : ""}`;
   return NextResponse.json({ keyId: process.env.RAZORPAY_KEY_ID, orderId: res.data.id, amount: charge.total * 100, currency: "INR", email: g.user.email, description: Number(process.env.ORG_GST_PERCENT ?? 0) > 0 ? `${label} (incl. GST)` : label });
 }

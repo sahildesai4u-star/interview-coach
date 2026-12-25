@@ -10,7 +10,7 @@ export async function POST(request: Request) {
   const { user } = await getUser();
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
   if (!allow(`support:${user.id}`, 5, 600)) return tooMany();
-  const body = (await request.json()) as { subject?: string; category?: string; message?: string; interviewId?: string };
+  const body = (await request.json().catch(() => ({}))) as { subject?: string; category?: string; message?: string; interviewId?: string };
 
   const subject = String(body.subject || "").trim().slice(0, 140);
   const message = String(body.message || "").trim().slice(0, 4000);

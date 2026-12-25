@@ -4,18 +4,18 @@ import { applyDuePlanChange, computeOverage, type BillingOrg } from "@/lib/org-b
 import { isRecurring } from "@/lib/billing";
 import { closeEndedRoles } from "@/lib/role-retention";
 import { issueUpcomingBills } from "@/lib/org-bills";
+import { cronAllowed } from "@/lib/cron";
 
 export const maxDuration = 60;
 
-// Daily job (see vercel.json). Protected by the same secret Vercel sends to cron routes.
+// Daily job (see vercel.json). Only the scheduler may run it (lib/cron.ts).
 //  1. Apply queued plan changes whose date has arrived.
 //  2. Mark monthly plans "due" five days before the billing date (one day after for autopay, giving the charge time to land).
 //  3. Close workspaces whose cancellation date has passed.
 //  4. Close job postings whose end date has passed and delete their CVs.
 //  5. Issue autopay bills 10 days before renewal (extra usage added to the autopay charge).
 export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (secret && request.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ error: "Not allowed." }, { status: 401 });
+  if (!cronAllowed(request, 3, 0)) return NextResponse.json({ error: "Not allowed." }, { status: 401 });
   const admin = createAdminClient();
   const now = Date.now();
   const { data: orgs } = await admin.from("organizations").select("*").neq("status", "pending");
