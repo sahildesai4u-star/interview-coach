@@ -80,7 +80,7 @@ export default async function About() {
         consistent AI interviews.
       </blockquote>
       <p>
-        <a href="/proveo-logo.png" download>Download the logo</a> (PNG, 512 by 512). For questions or a demo, write to <ContactLink />.
+        <a href="/proveo-logo.png" download>Download the logo</a> (PNG, 512 by 512). For questions or a demo, contact us through <ContactLink />.
       </p>
     </>
   );

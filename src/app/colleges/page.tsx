@@ -105,7 +105,7 @@ export default function Colleges() {
         <blockquote className="mt-6 max-w-3xl rounded-[14px] border border-line bg-surface p-6 leading-relaxed">
           Practise your interview before placement week. Proveo asks real interview questions for the job you want and shows you what to fix. Try two questions free, with no sign-up: proveo.in/try. Interview questions by role: proveo.in/interview-questions
         </blockquote>
-        <p className="mt-5 text-muted">Want a walkthrough for your placement team? Write to <ContactLink />.</p>
+        <p className="mt-5 text-muted">Want a walkthrough for your placement team? Contact us through <ContactLink />.</p>
       </section>
 
       <section className="max-w-3xl" aria-labelledby="cfaq">
