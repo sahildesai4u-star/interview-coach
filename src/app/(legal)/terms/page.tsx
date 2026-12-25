@@ -1,7 +1,8 @@
+import { seo } from "@/lib/seo";
 import { ContactLink } from "@/components/contact-link";
 import { APP_NAME, BUSINESS_ADDRESS, BUSINESS_NAME, CV_BUILD_PRICE, MODES, PACKS } from "@/lib/config";
 
-export const metadata = { title: `Terms of Service · ${APP_NAME}` };
+export const metadata = seo({ title: "Terms of service · Proveo", description: "The terms for using Proveo: what the service does, accounts, prices, payments and your responsibilities.", path: "/terms" });
 
 export default function Terms() {
   return (

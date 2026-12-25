@@ -2,7 +2,9 @@ import Link from "next/link";
 import { Tick } from "@/components/ui";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { GUIDES, guideBySlug, questionCount } from "@/lib/interview-guides";
+import { GUIDES, guideBySlug, questionCount, relatedGuides, toolForGuide } from "@/lib/interview-guides";
+import JsonLd from "@/components/json-ld";
+import { GUIDES_UPDATED, ORG_ID, SITE, breadcrumbs, graph, longDate, seo } from "@/lib/seo";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -12,9 +14,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const g = guideBySlug((await params).slug);
   if (!g) return {};
-  const title = `${g.role} interview questions and answers (${new Date().getFullYear()}) · Proveo`;
-  const description = `${questionCount(g)} common ${g.role.toLowerCase()} interview questions with tips on what interviewers look for, a sample answer and mistakes to avoid. Practise them free with an AI interviewer.`;
-  return { title, description, alternates: { canonical: `/interview-questions/${g.slug}` }, openGraph: { title, description, type: "article" } };
+  // Search results cut a title at about 60 characters, so the long role names are shortened there.
+  const role = g.role.replace(/ \(.*\)$/, "").replace(/ \/ .*$/, "");
+  return seo({
+    title: `${role} interview questions and answers`,
+    description: `${questionCount(g)} ${role} interview questions with how to answer each one, what interviewers look for, a sample answer and mistakes to avoid.`,
+    path: `/interview-questions/${g.slug}`,
+    type: "article",
+  });
 }
 
 function Cta({ role, slug, dark = false }: { role: string; slug: string; dark?: boolean }) {
@@ -40,29 +47,35 @@ function Cta({ role, slug, dark = false }: { role: string; slug: string; dark?: 
 export default async function GuidePage({ params }: { params: Promise<{ slug: string }> }) {
   const g = guideBySlug((await params).slug);
   if (!g) notFound();
-  const faq = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: g.sections.flatMap((s) => s.questions).map((q) => ({ "@type": "Question", name: q.q, acceptedAnswer: { "@type": "Answer", text: q.tip } })),
-  };
-  const crumbs = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Interview questions", item: "https://proveo.in/interview-questions" },
-      { "@type": "ListItem", position: 2, name: `${g.role} interview questions`, item: `https://proveo.in/interview-questions/${g.slug}` },
-    ],
-  };
+  const url = `${SITE}/interview-questions/${g.slug}`;
+  const org = { "@type": "Organization", "@id": ORG_ID, name: "Proveo", url: SITE, logo: { "@type": "ImageObject", url: `${SITE}/proveo-logo.png` } };
+  const data = graph(
+    {
+      "@type": "Article",
+      headline: `${g.role} interview questions and answers`,
+      description: g.intro,
+      image: `${SITE}/opengraph-image`,
+      mainEntityOfPage: url,
+      inLanguage: "en-IN",
+      dateModified: GUIDES_UPDATED,
+      author: org,
+      publisher: { "@id": ORG_ID },
+    },
+    breadcrumbs(["Interview questions", "/interview-questions"], [`${g.role} interview questions`, `/interview-questions/${g.slug}`]),
+    { "@type": "FAQPage", "@id": `${url}#questions`, mainEntity: g.sections.flatMap((s) => s.questions).map((q) => ({ "@type": "Question", name: q.q, acceptedAnswer: { "@type": "Answer", text: q.tip } })) },
+  );
+  const related = relatedGuides(g.slug);
+  const tool = toolForGuide(g.slug);
   let n = 0;
   return (
     <div className="mx-auto max-w-3xl space-y-10 pb-6">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faq).replace(/</g, "\\u003c") }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs).replace(/</g, "\\u003c") }} />
-      <nav className="text-sm text-muted"><Link href="/interview-questions" className="hover:text-ink">Interview questions</Link> / {g.short}</nav>
+      <JsonLd data={data} />
+      <nav aria-label="Breadcrumb" className="text-sm text-muted"><Link href="/" className="hover:text-ink">Home</Link> / <Link href="/interview-questions" className="hover:text-ink">Interview questions</Link> / {g.short}</nav>
       <header>
         <p className="text-sm font-semibold text-muted">{questionCount(g)} questions · sample answer · common mistakes</p>
         <h1 className="mt-3 font-serif text-4xl font-extrabold leading-tight sm:text-5xl">{g.role} interview questions and answers</h1>
         <p className="mt-4 text-lg text-muted">{g.intro}</p>
+        <p className="mt-3 text-sm text-muted">By <Link href="/about" className="underline underline-offset-4 hover:text-ink">Proveo</Link>, updated {longDate(GUIDES_UPDATED)}</p>
       </header>
 
       <section className="rounded-[14px] border border-line bg-white p-6 shadow-sm">
@@ -105,10 +118,26 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
       <Cta role={g.role} slug={g.slug} dark />
 
+      {tool && (
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-[14px] border border-line bg-white p-6 shadow-sm">
+          <div className="max-w-[46ch]">
+            <h2 className="font-serif text-xl font-bold">{tool.title}</h2>
+            <p className="mt-1 text-muted">{tool.why}</p>
+          </div>
+          <Link href={tool.href} className="btn-ghost">{tool.cta}</Link>
+        </section>
+      )}
+
       <section>
-        <h2 className="font-serif text-xl font-bold">More interview guides</h2>
+        <h2 className="font-serif text-xl font-bold">Related interview guides</h2>
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+          {related.map((x) => (
+            <li key={x.slug}><Link href={`/interview-questions/${x.slug}`} className="block rounded-[12px] border border-line bg-white px-5 py-4 font-semibold transition-colors hover:border-ink/40">{x.role} interview questions</Link></li>
+          ))}
+        </ul>
+        <h2 className="mt-8 font-serif text-xl font-bold">All roles</h2>
         <div className="mt-3 flex flex-wrap gap-2">
-          {GUIDES.filter((x) => x.slug !== g.slug).map((x) => <Link key={x.slug} href={`/interview-questions/${x.slug}`} className="chip !px-3 !py-1.5 hover:!bg-brand hover:!text-white">{x.short}</Link>)}
+          {GUIDES.filter((x) => x.slug !== g.slug && !related.includes(x)).map((x) => <Link key={x.slug} href={`/interview-questions/${x.slug}`} className="chip !px-3 !py-1.5 hover:!bg-brand hover:!text-white">{x.short}</Link>)}
         </div>
       </section>
     </div>

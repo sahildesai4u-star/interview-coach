@@ -1,0 +1,26 @@
+# Proveo
+
+> Proveo (proveo.in) is an AI interview practice platform for job seekers in India. It reads a candidate's CV, asks the questions a hiring manager for that role would ask, and marks up every answer. It also has a hiring workspace for employers. Based in Navi Mumbai, Maharashtra, India.
+
+## For job seekers
+
+- [Try 2 questions free](https://proveo.in/try): no sign-up, instant score
+- [AI mock interview](https://proveo.in/start/practice): chat, voice or video, built from the candidate's CV
+- [Spoken English test](https://proveo.in/start/english-test): about 8 minutes, score out of 100
+- [Typing test](https://proveo.in/start/typing-test): words per minute and accuracy, free
+- [CV Studio](https://proveo.in/start/cv-studio): ATS score and rewrite
+- [The Gussa Test](https://proveo.in/gussa): calm down an angry customer on a live practice call
+- [Interview questions by role](https://proveo.in/interview-questions): free guides with sample answers
+- [Prices](https://proveo.in/pricing)
+
+## For employers and colleges
+
+- [Hiring workspace](https://proveo.in/hire): CV ranking, tests by email and AI interviews
+- [Employer prices](https://proveo.in/hire/pricing)
+- [For colleges](https://proveo.in/colleges): free practice for final-year students
+
+## About
+
+- [About Proveo](https://proveo.in/about): facts, short description and logo
+- [Contact](https://proveo.in/contact)
+- [Proveo Studio](https://studio.proveo.in): websites and web apps for small businesses, by the same team

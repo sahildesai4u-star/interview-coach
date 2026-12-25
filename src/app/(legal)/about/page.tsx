@@ -1,15 +1,34 @@
+import Link from "next/link";
 import { ContactLink } from "@/components/contact-link";
-import { APP_NAME, BUSINESS_ADDRESS } from "@/lib/config";
+import JsonLd from "@/components/json-ld";
+import { APP_NAME, BUSINESS_ADDRESS, WEEK_PASS } from "@/lib/config";
+import { GUIDES } from "@/lib/interview-guides";
+import { getPrices } from "@/lib/pricing";
+import { SITE, SOCIAL, breadcrumbs, graph, organization, seo } from "@/lib/seo";
 import { serverTranscribeEnabled } from "@/lib/transcribe";
 
-export const metadata = { title: `About us · ${APP_NAME}` };
+export const metadata = seo({
+  title: "About Proveo: AI interview practice from Navi Mumbai",
+  description: "What Proveo is, who it is for, what it costs and who runs it, with a short description and logo for anyone writing about it.",
+  path: "/about",
+});
 
 export const dynamic = "force-dynamic";
 
-export default function About() {
+export default async function About() {
   const fallback = serverTranscribeEnabled();
+  const prices = await getPrices();
+  const facts: [string, React.ReactNode][] = [
+    ["What it is", <>A website for practising job interviews with an AI interviewer, and for hiring teams to run their first round</>],
+    ["For job seekers", <><Link href="/start/practice">Mock interviews</Link> by chat, voice or video, a <Link href="/start/english-test">spoken English test</Link>, a <Link href="/start/typing-test">typing test</Link>, a <Link href="/start/cv-studio">CV check</Link> and <Link href="/interview-questions">{GUIDES.length} free interview guides</Link></>],
+    ["For employers", <><Link href="/hire">CV ranking, tests by email and AI interviews</Link>, with a 14-day free trial</>],
+    ["What it costs", <>Chat interviews and your overall score are free. Full reports are ₹{prices.modes.audio.price} (voice) and ₹{prices.modes.video.price} (video), or ₹{WEEK_PASS.priceInr} for {WEEK_PASS.reports} reports in a week. <Link href="/pricing">All prices</Link></>],
+    ["Where", <>Online across India. Based in {BUSINESS_ADDRESS}</>],
+    ["Contact", <ContactLink key="c" />],
+  ];
   return (
     <>
+      <JsonLd data={graph(organization, { "@type": "AboutPage", url: `${SITE}/about`, name: "About Proveo", about: { "@id": organization["@id"] } }, breadcrumbs(["About", "/about"]))} />
       <h1>About {APP_NAME}</h1>
       <p>
         {APP_NAME} helps job seekers in India walk into interviews prepared. Our AI interviewer reads your CV, asks the
@@ -17,11 +36,21 @@ export default function About() {
         what you said, and in audio and video interviews, on how you said it.
       </p>
 
+      <h2>{APP_NAME} in short</h2>
+      <dl className="divide-y divide-line border-y border-line">
+        {facts.map(([k, v]) => (
+          <div key={k} className="grid gap-1 py-3 sm:grid-cols-[9.5rem_1fr] sm:gap-5">
+            <dt className="font-semibold">{k}</dt>
+            <dd className="text-ink/85">{v}</dd>
+          </div>
+        ))}
+      </dl>
+
       <h2>Why we built it</h2>
       <p>
         {APP_NAME} was started by an operations manager with years of experience hiring and leading teams in BPO and
-        banking operations. Interviewing candidates showed a clear pattern: many good candidates don't fail because they
-        lack ability. They fail because they've never practised answering out loud, under pressure, with someone
+        banking operations. Interviewing candidates showed a clear pattern: many good candidates don&apos;t fail because they
+        lack ability. They fail because they&apos;ve never practised answering out loud, under pressure, with someone
         pointing out what to fix. Mock interviews with a coach are expensive and hard to
         find. {APP_NAME} makes that practice affordable and available any time.
       </p>
@@ -36,7 +65,22 @@ export default function About() {
 
       <h2>Who we are</h2>
       <p>
-        {APP_NAME} is an independent business based in {BUSINESS_ADDRESS}. Reach us through <ContactLink />.
+        {APP_NAME} is an independent business based in {BUSINESS_ADDRESS}. Reach us through <ContactLink />, or follow{" "}
+        {APP_NAME} on <a href={SOCIAL.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a> and{" "}
+        <a href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>. The same team runs{" "}
+        <a href="https://studio.proveo.in">Proveo Studio</a>, which builds websites and web apps for small businesses.
+      </p>
+
+      <h2 id="press" className="scroll-mt-24">Writing about {APP_NAME}?</h2>
+      <p>You&apos;re welcome to use this description and the logo.</p>
+      <blockquote className="border-l-[3px] border-accent bg-deep/60 px-5 py-4 text-ink/85">
+        Proveo (proveo.in) is an AI interview practice platform for job seekers in India. It reads a candidate&apos;s CV, asks
+        the questions a hiring manager for that role would ask, and marks up every answer. It also has a spoken English
+        test, a typing test and a CV check, and a hiring workspace where employers can rank CVs, send tests and run
+        consistent AI interviews.
+      </blockquote>
+      <p>
+        <a href="/proveo-logo.png" download>Download the logo</a> (PNG, 512 by 512). For questions or a demo, write to <ContactLink />.
       </p>
     </>
   );

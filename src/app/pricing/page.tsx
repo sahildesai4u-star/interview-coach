@@ -4,11 +4,21 @@ import type { Metadata } from "next";
 import { ANNUAL_MONTHS_CHARGED, APP_NAME, ATS_FREE_PER_MONTH, FIRST_REPORT_PRICE, MODES, ORG_PLANS, PACKS, TEST_PACK, VERIFIED_PRICE, WEEK_PASS, type InterviewMode, type OrgPlan, type PackId } from "@/lib/config";
 import { getPrices } from "@/lib/pricing";
 import { Price } from "@/components/price";
+import JsonLd from "@/components/json-ld";
+import { breadcrumbs, graph, seo } from "@/lib/seo";
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ for?: string }> }): Promise<Metadata> {
   if ((await searchParams).for === "employers")
-    return { title: `Employer pricing · ${APP_NAME}`, description: "Monthly plans for CV screening, tests and AI interviews. Start with a free trial, no card needed.", alternates: { canonical: "/pricing?for=employers" } };
-  return { title: `Pricing · ${APP_NAME}`, description: "Simple prices for interview practice, English tests and CVs. Your interview score is always free.", alternates: { canonical: "/pricing" } };
+    return seo({
+      title: "Employer pricing: CV screening and AI interviews · Proveo",
+      description: "Monthly plans and one-off packs for CV screening, candidate tests and AI interviews, in rupees. Start with a free trial, no card needed.",
+      path: "/hire/pricing",
+    });
+  return seo({
+    title: "Mock interview and English test prices · Proveo",
+    description: "What Proveo costs: chat interviews are free, your score is always free, and full reports, English retests and CV rewrites are paid one at a time.",
+    path: "/pricing",
+  });
 }
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
@@ -18,7 +28,7 @@ function Tabs({ employers }: { employers: boolean }) {
   return (
     <nav className="flex gap-6" aria-label="Prices for">
       <Link href="/pricing" aria-current={!employers ? "page" : undefined} className={tab(!employers)}>For job seekers</Link>
-      <Link href="/pricing?for=employers" aria-current={employers ? "page" : undefined} className={tab(employers)}>For employers</Link>
+      <Link href="/hire/pricing" aria-current={employers ? "page" : undefined} className={tab(employers)}>For employers</Link>
     </nav>
   );
 }
@@ -31,6 +41,7 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
   const employers = sp.for === "employers";
   return (
     <div className="space-y-16 pb-6 pt-2">
+      <JsonLd data={graph(employers ? breadcrumbs(["For employers", "/hire"], ["Pricing", "/hire/pricing"]) : breadcrumbs(["Pricing", "/pricing"]))} />
       <div>
         <Tabs employers={employers} />
         <h1 className="mt-10 max-w-[18ch] text-[2.6rem] sm:text-[4rem]">{employers ? "Pay for hiring, not for seats." : "See your score free. Pay for the full picture."}</h1>
@@ -138,8 +149,8 @@ function EmployerPricing({ annual }: { annual: boolean }) {
       </section>
 
       <div className="flex gap-6">
-        <Link href="/pricing?for=employers" className={tab(!annual)}>Monthly</Link>
-        <Link href="/pricing?for=employers&billing=annual" className={tab(annual)}>Yearly, 2 months free</Link>
+        <Link href="/hire/pricing" className={tab(!annual)}>Monthly</Link>
+        <Link href="/hire/pricing?billing=annual" className={tab(annual)}>Yearly, 2 months free</Link>
       </div>
 
       <section aria-label="Plans" className="grid overflow-hidden rounded-[14px] border border-ink/15 bg-surface md:grid-cols-2 lg:grid-cols-4">
@@ -175,7 +186,7 @@ function EmployerPricing({ annual }: { annual: boolean }) {
         </div>
         <div className="rounded-[12px] border border-line bg-surface p-6">
           <p className="text-lg font-bold">Enterprise</p>
-          <p className="mt-1 text-muted">200 or more hires a month, custom volumes, invoicing or several teams? <Link href="/?for=employers#request" className="font-semibold text-ink underline decoration-accent decoration-[3px] underline-offset-4">Talk to us</Link>.</p>
+          <p className="mt-1 text-muted">200 or more hires a month, custom volumes, invoicing or several teams? <Link href="/hire#request" className="font-semibold text-ink underline decoration-accent decoration-[3px] underline-offset-4">Talk to us</Link>.</p>
         </div>
       </section>
       {annual && <p className="text-sm text-muted">Yearly billing is set up with you: choose your plan, then ask for yearly billing in Plan &amp; usage.</p>}

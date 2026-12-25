@@ -1,8 +1,9 @@
+import { seo } from "@/lib/seo";
 import Link from "next/link";
 import { ContactLink } from "@/components/contact-link";
 import { APP_NAME, BUSINESS_ADDRESS } from "@/lib/config";
 
-export const metadata = { title: `Contact · ${APP_NAME}` };
+export const metadata = seo({ title: "Contact Proveo: email and support", description: "How to reach Proveo in Navi Mumbai about your account, payments, refunds or hiring. Email or raise a ticket.", path: "/contact" });
 
 export default function Contact() {
   return (

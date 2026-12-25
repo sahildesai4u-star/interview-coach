@@ -55,7 +55,7 @@ export default function TrialForm() {
       </div>
       {error && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
       <button className="btn-primary w-full !py-3" disabled={busy}>{busy ? "Creating your workspace…" : "Start free trial"}</button>
-      <p className="text-center text-xs text-muted">By starting you agree to our terms. Hiring for 200+ people? <Link href="/?for=employers#request" className="font-semibold text-brand">Talk to us</Link>.</p>
+      <p className="text-center text-xs text-muted">By starting you agree to our terms. Hiring for 200+ people? <Link href="/hire#request" className="font-semibold text-brand">Talk to us</Link>.</p>
     </form>
   );
 }

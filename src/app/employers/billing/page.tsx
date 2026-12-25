@@ -43,7 +43,7 @@ export default async function BillingPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Plan & usage" title={`${current.label} plan`} sub={trial ? `Trial ends ${periodEnd.toLocaleDateString("en-IN", { day: "numeric", month: "long" })}` : `Period started ${new Date(org.period_start).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}`} actions={<Link href="/pricing?for=employers" className="btn-ghost">Compare plans</Link>} />
+      <PageHeader eyebrow="Plan & usage" title={`${current.label} plan`} sub={trial ? `Trial ends ${periodEnd.toLocaleDateString("en-IN", { day: "numeric", month: "long" })}` : `Period started ${new Date(org.period_start).toLocaleDateString("en-IN", { day: "numeric", month: "long" })}`} actions={<Link href="/hire/pricing" className="btn-ghost">Compare plans</Link>} />
 
       <section className="grid gap-4 md:grid-cols-3">
         <div className="card"><Meter label="AI interviews" used={org.used_interviews} included={org.included_interviews} note={overI > 0 ? `${overI} extra × ₹${current.overInterview} = ₹${(overI * current.overInterview).toLocaleString("en-IN")}` : undefined} /></div>

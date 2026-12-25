@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { TRY_ROLES, tryQuestions, TRY_MAX_CHARS, TRY_MIN_CHARS } from "@/lib/guest-try";
+import { seo } from "@/lib/seo";
 import TryClient from "./try-client";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = seo({
   title: "Try 2 interview questions free, no sign-up · Proveo",
   description: "Answer two real interview questions for your role and get an instant score with one fix for each answer. No account needed.",
-  alternates: { canonical: "/try" },
-};
+  path: "/try",
+});
 
 export default async function TryPage({ searchParams }: { searchParams: Promise<{ role?: string }> }) {
   const { user } = await getUser();

@@ -1,7 +1,8 @@
+import { seo } from "@/lib/seo";
 import { ContactLink } from "@/components/contact-link";
 import { APP_NAME } from "@/lib/config";
 
-export const metadata = { title: `Refund & Cancellation Policy · ${APP_NAME}` };
+export const metadata = seo({ title: "Refund and cancellation policy · Proveo", description: "When Proveo refunds a report, test, pass or plan, how to ask, and how long the money takes to reach you.", path: "/refund" });
 
 export default function Refund() {
   return (

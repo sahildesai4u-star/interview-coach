@@ -956,3 +956,30 @@ export const GUIDES: Guide[] = [
 
 export const guideBySlug = (slug: string) => GUIDES.find((g) => g.slug === slug);
 export const questionCount = (g: Guide) => g.sections.reduce((n, s) => n + s.questions.length, 0);
+
+// Which guides belong together, so each page points to the ones its reader is most likely to need next.
+const GROUPS: string[][] = [
+  ["customer-support-executive", "bpo-voice-process", "non-voice-process", "telecaller", "collections-executive", "team-leader", "operations-manager"],
+  ["kyc-analyst", "mis-executive", "data-entry-back-office", "accountant", "data-analyst-fresher", "relationship-manager-bank"],
+  ["sales-executive", "business-development-executive", "retail-sales-associate", "relationship-manager-bank", "telecaller", "digital-marketing-executive"],
+  ["fresher", "hr-round", "software-developer-fresher", "data-analyst-fresher", "non-voice-process"],
+  ["admin-executive", "front-office-receptionist", "hr-recruiter", "data-entry-back-office", "hr-round"],
+];
+
+export function relatedGuides(slug: string, count = 4): Guide[] {
+  const near = GROUPS.filter((g) => g.includes(slug)).flat();
+  const order = [...new Set([...near, "hr-round", "fresher", "customer-support-executive", "sales-executive"])].filter((s) => s !== slug);
+  return order.map(guideBySlug).filter((g): g is Guide => Boolean(g)).slice(0, count);
+}
+
+const TYPING = ["data-entry-back-office", "non-voice-process", "mis-executive", "kyc-analyst", "admin-executive"];
+const SPEAKING = ["bpo-voice-process", "telecaller", "collections-executive", "front-office-receptionist", "sales-executive", "retail-sales-associate"];
+
+/** The free tool that suits the role, if there is one beyond the mock interview. */
+export function toolForGuide(slug: string): { title: string; why: string; href: string; cta: string } | null {
+  if (slug === "customer-support-executive") return { title: "Practise the angry customer call", why: "Pick up a call from a furious customer and calm him down, in Hinglish or English. Free, no sign-up.", href: "/gussa", cta: "Take the call" };
+  if (TYPING.includes(slug)) return { title: "Check your typing speed", why: "These roles often include a typing test. See your words per minute and accuracy, free.", href: "/start/typing-test", cta: "Take the typing test" };
+  if (SPEAKING.includes(slug)) return { title: "Check your spoken English", why: "These roles are decided by how you sound. Get your score out of 100 in 8 minutes. Your first test is free.", href: "/start/english-test", cta: "Take the English test" };
+  if (slug === "hr-recruiter") return { title: "See the hiring side", why: "How a recruiter ranks CVs and sends tests on Proveo.", href: "/hire", cta: "See how it works" };
+  return null;
+}

@@ -14,6 +14,10 @@ export type StartAction = {
   paid: string[];
   youGet: string[];
   cta: string;
+  /** Title and description for search results. */
+  meta: { title: string; description: string };
+  /** Direct answers to what people ask before they start. Shown on the page and in its structured data. */
+  faq: [question: string, answer: string][];
 };
 
 export function startActions(prices: { audio: number; video: number; english: number; cv: number; ats: number }): StartAction[] {
@@ -36,6 +40,14 @@ export function startActions(prices: { audio: number; video: number; english: nu
       paid: [`Audio report ₹${prices.audio}, video report ₹${prices.video}`, `Your first paid report is just ₹${FIRST_REPORT_PRICE}`, `Interview Week Pass ₹${WEEK_PASS.priceInr}: ${WEEK_PASS.reports} reports in ${WEEK_PASS.days} days`],
       youGet: ["Scores on structure, role knowledge and clarity", "Feedback and a stronger answer for every question", ...(MODES.video ? ["On audio and video: pace, pauses, filler words; on video, eye contact and posture"] : [])],
       cta: "Create free account",
+      meta: { title: "AI mock interview online, free score · Proveo", description: "Take a mock interview with an AI interviewer that reads your CV and asks about your target job. Chat, voice or video. Your overall score is always free." },
+      faq: [
+        ["What is an AI mock interview?", "It is a practice interview run by software instead of a person. On Proveo, the interviewer reads your CV and the job you want, asks six questions, follows up when an answer is vague, and scores what you said."],
+        ["Is it really free?", `The chat interview is free, with full feedback. Voice and video interviews show your overall score free. The full report is ₹${prices.audio} for voice or ₹${prices.video} for video, and your first paid report is ₹${FIRST_REPORT_PRICE}.`],
+        ["Which jobs can I practise for?", "Any job you can describe. The questions come from your CV and the role you type in, so it works for support, sales, back office, banking, software and fresher roles alike."],
+        ["How long does an interview take?", "About 10 to 15 minutes for six questions."],
+        ["Is my video recorded?", "No. Your camera picture is analysed on your own device and is never uploaded. We keep the words of your answers and your scores."],
+      ],
     },
     {
       slug: "english-test",
@@ -54,6 +66,14 @@ export function startActions(prices: { audio: number; video: number; english: nu
       paid: [`Retests ₹${prices.english}`, "Proveo Verified certificate to share your band: optional"],
       youGet: ["Reading, repeating and speaking scores", "Grammar, vocabulary and fluency feedback", "A shareable score card"],
       cta: "Create free account",
+      meta: { title: "Spoken English test online, first one free · Proveo", description: "Check your spoken English in 8 minutes: read aloud, listen and repeat, and answer two questions. Get a score out of 100, a band and what to work on." },
+      faq: [
+        ["What does the spoken English test check?", "Three things: how clearly you read aloud, how accurately you repeat what you hear, and how well you answer in your own words. Your answers are also checked for grammar, vocabulary and fluency."],
+        ["What do the bands mean?", "Your score out of 100 falls in one of five bands: Basic (below 35), Developing (35 to 54), Good (55 to 74), Strong (75 to 89) and Excellent (90 and above)."],
+        ["Is this the Versant test?", "No. Versant is Pearson's own test, and Proveo is not connected with it. Ours is a separate practice test. It has reading, repeating and speaking tasks, so it is useful practice before any spoken English round."],
+        ["What do I need to take it?", "A quiet room, a microphone and a browser. It works on a phone or a computer."],
+        ["How much does it cost?", `Your first test is free. A retest is ₹${prices.english}. Any test an employer sends you is always free.`],
+      ],
     },
     {
       slug: "typing-test",
@@ -72,6 +92,14 @@ export function startActions(prices: { audio: number; video: number; english: nu
       paid: ["Nothing to pay for this test", "For BPO and support roles, pair it with the spoken English test"],
       youGet: ["Net words per minute and accuracy", "Your best score kept on your Tests page", "Practice for employer typing tests"],
       cta: "Create free account",
+      meta: { title: "Free typing test online: WPM and accuracy · Proveo", description: "Type a real office passage for 1, 3 or 5 minutes and see your words per minute and accuracy, the two numbers data entry and back office jobs ask for." },
+      faq: [
+        ["How is words per minute worked out?", "Five characters count as one word, which is the usual standard. Your net speed counts only the words you typed correctly, divided by the minutes you took. Accuracy is the share of your words that were correct."],
+        ["How does Proveo rate my speed?", "60 words per minute or more is Excellent, 40 to 59 is Good, and 25 to 39 is Average. These are Proveo's own bands. Each employer sets its own requirement, so check the job post."],
+        ["Is the typing test free?", "Yes. You can take up to 10 typing tests a day at no cost."],
+        ["Can I take it on a phone?", "Use a laptop or desktop keyboard. That is what an employer's typing test expects, and your phone speed would not tell you much."],
+        ["Which length should I pick?", "Start with 1 minute to warm up, then use 5 minutes. A longer test shows whether you can hold your speed and accuracy."],
+      ],
     },
     {
       slug: "cv-studio",
@@ -90,6 +118,14 @@ export function startActions(prices: { audio: number; video: number; english: nu
       paid: [`Extra ATS checks ₹${prices.ats}`, `ATS-friendly rewrite ₹${prices.cv}`],
       youGet: ["ATS score and fixes", "A rewritten CV in Word and PDF", "Keywords matched to your target role"],
       cta: "Create free account",
+      meta: { title: "ATS CV checker: free resume score online · Proveo", description: "Upload your CV and see an ATS score out of 100, with what is hurting it: format, keywords and missing sections. Get a rewrite in Word and PDF if you want it." },
+      faq: [
+        ["What is an ATS?", "An applicant tracking system is the software many companies use to store, search and sort CVs. If it cannot read your CV or find the right words in it, a recruiter may never open it."],
+        ["What does the ATS score tell me?", "How easily software can read your CV and how well it matches the job. It is Proveo's own score out of 100. No single score is used by every company, so treat it as a list of things to fix."],
+        ["Is the check free?", `You get ${ATS_FREE_PER_MONTH} free check every month. Extra checks are ₹${prices.ats}.`],
+        ["Which files can I upload?", "PDF or Word, up to 4 MB."],
+        ["Will a better score get me the interview?", "Not by itself. It helps your CV get read. The experience on it still has to fit the job."],
+      ],
     },
     {
       slug: "hiring",
@@ -108,6 +144,14 @@ export function startActions(prices: { audio: number; video: number; english: nu
       paid: [`Tests only from ₹${ORG_PLANS.tests.priceInr.toLocaleString("en-IN")}/month`, `Starter ₹${ORG_PLANS.starter.priceInr.toLocaleString("en-IN")}/month (about ₹${Math.round(ORG_PLANS.starter.priceInr / ORG_PLANS.starter.interviews)} per interview)`, "Nothing renews without you choosing a plan"],
       youGet: ["Ranked CVs with reasons and missing must-haves", "Test and interview scores by skill", "Shareable reports for hiring managers"],
       cta: "Create account and start trial",
+      meta: { title: "AI interviews and CV screening for hiring · Proveo", description: "Rank CVs against your job description, send aptitude, English and typing tests by email, and run the same AI interview for everyone. 14-day free trial." },
+      faq: [
+        ["What does Proveo do for a hiring team?", "It handles the first round. It ranks CVs against your job description, sends aptitude, spoken English and typing tests by email, runs a structured AI interview, and puts the results side by side."],
+        ["What is in the free trial?", `${t.period} with ${t.screens} CV screens, ${t.interviews} AI interviews and ${t.tests} tests. No card is needed.`],
+        ["Does the AI reject anyone?", "No. It ranks and scores with reasons. Your recruiters see every candidate and make every decision."],
+        ["Do candidates pay or need an account?", "Candidates never pay for anything you send them. Tests open from a personal link with no account. For interviews they sign in with the same email."],
+        ["How long do you keep candidates' CVs?", "Only while the job posting is open, for 45 days at most. When it closes, the CVs are deleted automatically."],
+      ],
     },
   ];
 }

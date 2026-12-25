@@ -3,6 +3,7 @@ import { Logo } from "@/components/logo";
 import { BrandIcon, type BRAND_PATHS } from "@/components/brand-icons";
 import CopyEmail from "@/components/copy-email";
 import { APP_NAME, SUPPORT_EMAIL } from "@/lib/config";
+import { SOCIAL } from "@/lib/seo";
 
 const SITE = "https://proveo.in";
 const SHARE_TEXT = "Practise real interviews with an AI interviewer and test your spoken English and typing, free to start:";
@@ -41,10 +42,10 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
     title: "Hire",
     links: [
       ["How it works", "/start/hiring"],
-      ["CV screening", "/?for=employers#screen"],
-      ["Tests by email", "/?for=employers#tests"],
-      ["Employer pricing", "/pricing?for=employers"],
-      ["Talk to us", "/?for=employers#request"],
+      ["CV screening", "/hire#screen"],
+      ["Tests by email", "/hire#tests"],
+      ["Employer pricing", "/hire/pricing"],
+      ["Talk to us", "/hire#request"],
     ],
   },
   {
@@ -53,6 +54,8 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
       ["Interview questions by role", "/interview-questions"],
       ["Customer support questions", "/interview-questions/customer-support-executive"],
       ["Fresher questions", "/interview-questions/fresher"],
+      ["HR round questions", "/interview-questions/hr-round"],
+      ["For colleges", "/colleges"],
       ["Help and support", "/support"],
     ],
   },
@@ -110,6 +113,11 @@ export default function SiteFooter() {
               </IconLink>
             ))}
           </div>
+          <p className="text-sm">
+            <span className="font-semibold">Follow Proveo</span>{" "}
+            <a href={SOCIAL.linkedin} target="_blank" rel="noopener noreferrer" className="ml-2 text-muted underline underline-offset-4 hover:text-ink">LinkedIn</a>
+            <a href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer" className="ml-4 text-muted underline underline-offset-4 hover:text-ink">Instagram</a>
+          </p>
           <div>
             <p className="text-sm font-semibold">Ask an AI assistant about Proveo</p>
             <div className="mt-3 flex flex-wrap gap-2">

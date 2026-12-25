@@ -8,6 +8,8 @@ import { isOn } from "@/lib/switches";
 import { serverTranscribeEnabled } from "@/lib/transcribe";
 import { GUIDES } from "@/lib/interview-guides";
 import Ring from "@/components/gussa/ring";
+import JsonLd from "@/components/json-ld";
+import { SITE, ORG_ID, breadcrumbs, faqPage, graph, organization, seo, website } from "@/lib/seo";
 
 /* ---------- shared pieces ---------- */
 
@@ -16,7 +18,7 @@ function Audience({ employers }: { employers: boolean }) {
   return (
     <nav className="flex gap-6" aria-label="Who is this for">
       <Link href="/" aria-current={!employers ? "page" : undefined} className={tab(!employers)}>For job seekers</Link>
-      <Link href="/?for=employers" aria-current={employers ? "page" : undefined} className={tab(employers)}>For employers</Link>
+      <Link href="/hire" aria-current={employers ? "page" : undefined} className={tab(employers)}>For employers</Link>
     </nav>
   );
 }
@@ -113,15 +115,32 @@ async function CandidatesHome() {
     { name: "CV Studio", does: "See whether your CV gets past the software that filters CVs, and get a rewrite that does.", time: "2 min", cost: `${ATS_FREE_PER_MONTH} check free a month. Rewrite ₹${prices.cvBuild.price}`, href: "/start/cv-studio", action: "Check my CV" },
   ];
 
+  const app = {
+    "@type": "WebApplication",
+    name: "Proveo",
+    url: SITE,
+    applicationCategory: "EducationalApplication",
+    operatingSystem: "Any device with a web browser",
+    description: "AI mock interviews built from your CV and the job you want, with feedback on every answer.",
+    featureList: tools.map((t) => t.name),
+    provider: { "@id": ORG_ID },
+    offers: [
+      { "@type": "Offer", name: "Chat interview", price: "0", priceCurrency: "INR" },
+      { "@type": "Offer", name: "Audio interview, full report", price: String(prices.modes.audio.price), priceCurrency: "INR" },
+      { "@type": "Offer", name: "Video interview, full report", price: String(prices.modes.video.price), priceCurrency: "INR" },
+    ],
+  };
+
   return (
     <>
+      <JsonLd data={graph(organization, website, app, faqPage(faq))} />
       {prices.promo.active && <div className="!mb-10"><PromoBanner pct={prices.promo.pct} ends={formatEnds(prices.promo.endsAt)} /></div>}
 
       <section className="grid items-center gap-x-14 gap-y-8 pt-4 lg:grid-cols-[1.08fr_1fr] lg:gap-16">
         <div>
           <h1 className="text-[2.9rem] sm:text-[4rem] lg:text-[4.35rem]">Rehearse the interview before it counts.</h1>
           <p className="mt-6 max-w-[34rem] text-[1.15rem] leading-relaxed text-muted">
-            Proveo&apos;s AI interviewer reads your CV, asks what a hiring manager for your role would ask, and marks up every answer so you know exactly what to change.
+            Proveo is an AI mock interview for job seekers in India. It reads your CV, asks what a hiring manager for your role would ask, and marks up every answer so you know exactly what to change.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link href="/try" className="btn-primary !px-6 !py-3 !text-base">Try 2 questions free</Link>
@@ -272,8 +291,19 @@ async function EmployersHome() {
     ["Is the AI making hiring decisions?", "No. It ranks, scores and summarises. Your recruiters review every candidate and make every decision."],
   ];
 
+  const service = {
+    "@type": "Service",
+    name: "CV screening, candidate tests and AI interviews",
+    serviceType: "First-round hiring software",
+    url: `${SITE}/hire`,
+    provider: { "@id": ORG_ID },
+    areaServed: { "@type": "Country", name: "India" },
+    audience: { "@type": "BusinessAudience", audienceType: "Recruiters and hiring teams" },
+  };
+
   return (
     <>
+      <JsonLd data={graph(organization, service, breadcrumbs(["For employers", "/hire"]), faqPage(faq))} />
       <section className="grid items-center gap-14 pt-4 lg:grid-cols-[1.08fr_1fr] lg:gap-16">
         <div>
           <h1 className="text-[2.9rem] sm:text-[4rem] lg:text-[4.35rem]">Meet only the candidates worth meeting.</h1>
@@ -282,7 +312,7 @@ async function EmployersHome() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link href="/start/hiring" className="btn-primary !px-6 !py-3 !text-base">Start a free trial</Link>
-            <Link href="/pricing?for=employers" className="font-semibold underline decoration-accent decoration-[3px] underline-offset-[6px] hover:decoration-ink">See employer pricing</Link>
+            <Link href="/hire/pricing" className="font-semibold underline decoration-accent decoration-[3px] underline-offset-[6px] hover:decoration-ink">See employer pricing</Link>
           </div>
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[0.95rem] text-muted">
             <li>{t.period} free</li>
@@ -339,12 +369,17 @@ async function EmployersHome() {
 }
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ for?: string }> }): Promise<Metadata> {
-  if ((await searchParams).for !== "employers") return { alternates: { canonical: "/" } };
-  return {
+  if ((await searchParams).for !== "employers")
+    return seo({
+      title: "Proveo: AI mock interview practice for jobs in India",
+      description: "Practise job interviews with an AI interviewer that reads your CV. Your score is always free. Also a spoken English test, a typing test and a CV check.",
+      path: "/",
+    });
+  return seo({
     title: "Screen, test and interview candidates fairly · Proveo",
-    description: "Rank every CV against your job description, test aptitude, spoken English and typing by email, and run consistent AI interviews. Free trial, no card needed.",
-    alternates: { canonical: "/?for=employers" },
-  };
+    description: "Rank CVs against your job description, test aptitude, spoken English and typing by email, and run consistent AI interviews. Free trial, no card needed.",
+    path: "/hire",
+  });
 }
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ for?: string }> }) {

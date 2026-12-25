@@ -6,8 +6,20 @@ import { getUser } from "@/lib/supabase/server";
 import { getPrices } from "@/lib/pricing";
 import { startActions } from "@/lib/start-actions";
 import { AuthCardBox } from "@/components/auth-card";
+import FaqList from "@/components/faq-list";
+import JsonLd from "@/components/json-ld";
+import { ORG_ID, SITE, breadcrumbs, faqPage, graph, seo } from "@/lib/seo";
 
 const SLUGS = ["practice", "english-test", "typing-test", "cv-studio", "hiring"];
+
+// The interview guides that go with each tool.
+const GUIDE_LINKS: Record<string, [label: string, href: string][]> = {
+  practice: [["HR round questions", "/interview-questions/hr-round"], ["fresher questions", "/interview-questions/fresher"], ["all roles", "/interview-questions"]],
+  "english-test": [["BPO voice process questions", "/interview-questions/bpo-voice-process"], ["telecaller questions", "/interview-questions/telecaller"]],
+  "typing-test": [["data entry and back office questions", "/interview-questions/data-entry-back-office"], ["non-voice process questions", "/interview-questions/non-voice-process"]],
+  "cv-studio": [["fresher interview questions", "/interview-questions/fresher"], ["HR round questions", "/interview-questions/hr-round"]],
+  hiring: [["employer pricing", "/hire/pricing"], ["how we keep it fair", "/hire#fair"]],
+};
 
 async function load(slug: string) {
   const p = await getPrices();
@@ -18,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ action: s
   const { action } = await params;
   if (!SLUGS.includes(action)) return {};
   const a = await load(action);
-  return { title: a ? `${a.title} · Proveo` : "Proveo", description: a?.intro };
+  return a ? seo({ ...a.meta, path: `/start/${a.slug}` }) : {};
 }
 
 export default async function StartAction({ params }: { params: Promise<{ action: string }> }) {
@@ -29,8 +41,18 @@ export default async function StartAction({ params }: { params: Promise<{ action
   const { user } = await getUser();
   if (user) redirect(a.next);
 
+  const service = {
+    "@type": "Service",
+    name: a.eyebrow === "For employers" ? "Hiring workspace" : a.eyebrow,
+    description: a.meta.description,
+    url: `${SITE}/start/${a.slug}`,
+    provider: { "@id": ORG_ID, "@type": "Organization", name: "Proveo", url: SITE },
+    areaServed: { "@type": "Country", name: "India" },
+  };
+
   return (
     <div className="grid items-start gap-12 pb-6 pt-4 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+      <JsonLd data={graph(service, breadcrumbs([a.eyebrow, `/start/${a.slug}`]), faqPage(a.faq))} />
       <div>
         <p className="font-semibold text-muted">{a.eyebrow}: how it works</p>
         <h1 className="mt-3 text-[2.5rem] sm:text-[3.4rem]">{a.title}</h1>
@@ -69,6 +91,19 @@ export default async function StartAction({ params }: { params: Promise<{ action
           <p className="text-lg font-bold">What you get</p>
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">{a.youGet.map((x) => <li key={x} className="flex gap-2.5"><Tick />{x}</li>)}</ul>
         </div>
+        <section className="mt-14" aria-labelledby="faq">
+          <h2 id="faq" className="mb-6 text-[1.8rem] font-bold leading-tight">Good to know</h2>
+          <FaqList items={a.faq} />
+        </section>
+        {GUIDE_LINKS[a.slug] && (
+          <p className="mt-8 text-muted">
+            Read next:{" "}
+            {GUIDE_LINKS[a.slug].map(([label, href], i) => (
+              <span key={href}>{i > 0 && ", "}<Link href={href} className="font-semibold text-ink underline decoration-accent decoration-[3px] underline-offset-4">{label}</Link></span>
+            ))}
+            .
+          </p>
+        )}
         <p className="mt-8 text-muted">
           {a.audience === "candidate" ? <>Hiring instead? <Link href="/start/hiring" className="font-semibold text-ink underline decoration-accent decoration-[3px] underline-offset-4">See how it works for employers</Link>.</> : <>Looking for a job? <Link href="/start/practice" className="font-semibold text-ink underline decoration-accent decoration-[3px] underline-offset-4">Practise interviews instead</Link>.</>}
         </p>

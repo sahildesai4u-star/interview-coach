@@ -3,6 +3,7 @@ import "@fontsource-variable/anek-latin/standard.css";
 import "@fontsource/kalam/latin-400.css";
 import "./globals.css";
 import { APP_NAME } from "@/lib/config";
+import { SITE } from "@/lib/seo";
 import { createClient } from "@/lib/supabase/server";
 import SiteFooter from "@/components/site-footer";
 import AppShell, { type Who } from "@/components/app-shell";
@@ -10,11 +11,10 @@ import VisitTracker from "@/components/visit-tracker";
 import AdTags from "@/components/ad-tags";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://proveo.in").replace(/\/$/, "");
 const DESC = "Practise real interviews with AI feedback and take a spoken English test, or screen, test and interview candidates fairly at scale.";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: { default: `${APP_NAME}: AI mock interviews, English test and hiring`, template: `%s` },
+  title: { default: `${APP_NAME}: AI mock interview practice for jobs in India`, template: `%s` },
   description: DESC,
   applicationName: APP_NAME,
   // "./" is the page's own address, so each page can appear in Google as itself (not as a copy of the home page).
@@ -66,7 +66,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   };
 
   return (
-    <html lang="en">
+    <html lang="en-IN">
       <body className="flex min-h-screen flex-col font-sans antialiased">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-[10px] focus:bg-ink focus:px-4 focus:py-2 focus:text-white">
           Skip to content

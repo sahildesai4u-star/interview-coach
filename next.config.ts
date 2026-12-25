@@ -46,8 +46,22 @@ const nextConfig: NextConfig = {
   // The Gussa Test's voice: a native module and its model files, needed only by its own function.
   serverExternalPackages: ["sherpa-onnx-node"],
   outputFileTracingIncludes: { "/api/gussa": ["./.voice/**/*", "./node_modules/sherpa-onnx-linux-x64/**/*"], "/p/**": ["./unlisted/**"] },
+  // Send each page's title, description and address in the first part of the page for every visitor, not only for the
+  // crawlers Next.js knows by name. Search and AI crawlers that don't run scripts miss them otherwise.
+  htmlLimitedBots: /.*/,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
+  },
+  // Clean addresses for the employer pages. The old ?for=employers ones are redirected to these in src/middleware.ts.
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/hire", destination: "/?for=employers" },
+        { source: "/hire/pricing", destination: "/pricing?for=employers" },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
 };
 

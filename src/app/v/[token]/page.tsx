@@ -27,7 +27,7 @@ export default async function PublicCertificate({ params }: { params: Promise<{ 
       <CertificateCard snap={snap} />
       <div className="rounded-2xl border border-line bg-white/70 p-5 text-sm text-muted">
         <p><b className="text-ink">About this certificate.</b> These scores come from a spoken English test and AI mock interviews the candidate took on Proveo. Proveo checks how results were produced, not identity documents.</p>
-        <p className="mt-3"><Link href="/?for=employers" className="font-semibold text-brand">Hiring? Test your own candidates with Proveo</Link></p>
+        <p className="mt-3"><Link href="/hire" className="font-semibold text-brand">Hiring? Test your own candidates with Proveo</Link></p>
       </div>
     </div>
   );

@@ -50,7 +50,7 @@ function Icon({ name, className = "h-[18px] w-[18px]" }: { name: keyof typeof IC
 }
 
 // Pages that keep the public website look (top navigation and footer), even when signed in.
-const PUBLIC = ["/", "/pricing", "/interview-questions", "/about", "/contact", "/terms", "/privacy", "/refund", "/login", "/start", "/unsubscribe", "/gussa"];
+const PUBLIC = ["/", "/pricing", "/interview-questions", "/about", "/contact", "/terms", "/privacy", "/refund", "/login", "/start", "/unsubscribe", "/gussa", "/hire", "/hire/pricing", "/colleges"];
 const PUBLIC_PREFIX = ["/interview-questions/", "/start/", "/auth", "/share/", "/test/", "/invite/", "/v/", "/gussa/"];
 // Full-screen experiences: a slim bar only, so nothing distracts from the interview.
 const FOCUS_PREFIX = ["/interview/", "/onboarding", "/employers/start"];

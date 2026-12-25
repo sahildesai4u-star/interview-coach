@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { seo } from "@/lib/seo";
 import { getUser } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: "Get started · Proveo" };
+export const metadata: Metadata = seo({
+  title: "Get started: practise, test or hire · Proveo",
+  description: "Pick what you need: a mock interview, a spoken English test, a typing test, a CV check, or a hiring workspace. See how each one works before you sign up.",
+  path: "/start",
+});
 
 const CANDIDATE = [
   { href: "/start/practice", t: "Practise an interview", d: "An AI mock interview for your role. Your score is free." },

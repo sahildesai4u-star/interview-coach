@@ -1,8 +1,9 @@
+import { seo } from "@/lib/seo";
 import { ContactLink } from "@/components/contact-link";
 import { APP_NAME, BUSINESS_ADDRESS } from "@/lib/config";
 import { serverTranscribeEnabled } from "@/lib/transcribe";
 
-export const metadata = { title: `Privacy Policy · ${APP_NAME}` };
+export const metadata = seo({ title: "Privacy policy · Proveo", description: "What Proveo collects, why, how long it is kept, and how to have it deleted. Audio and video interviews are analysed on your own device.", path: "/privacy" });
 
 export const dynamic = "force-dynamic";
 

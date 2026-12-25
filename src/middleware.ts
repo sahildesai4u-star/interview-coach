@@ -3,7 +3,18 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const PROTECTED = ["/dashboard", "/verified", "/onboarding", "/tests", "/interview", "/results", "/support", "/admin", "/cv", "/employers"] // /invite and /share are public on purpose;
 
+// The employer pages moved to addresses of their own, so each page has one address in search results.
+const MOVED: Record<string, string> = { "/": "/hire", "/pricing": "/hire/pricing" };
+
 export async function middleware(request: NextRequest) {
+  const moved = MOVED[request.nextUrl.pathname];
+  if (moved && request.nextUrl.searchParams.get("for") === "employers") {
+    const url = request.nextUrl.clone();
+    url.pathname = moved;
+    url.searchParams.delete("for");
+    return NextResponse.redirect(url, 308);
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
