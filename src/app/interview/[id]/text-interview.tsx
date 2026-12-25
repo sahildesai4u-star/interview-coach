@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { reportProblem } from "@/lib/client/report-problem";
+import FinishPanel from "./finish-panel";
 
 type Q = { id: string; type: string; question: string };
 
@@ -17,12 +17,12 @@ export default function TextInterview({
   questions: Q[];
   initialAnswers: Record<string, string>;
 }) {
-  const router = useRouter();
-  const firstUnanswered = Math.max(0, questions.findIndex((q) => !initialAnswers[q.id]));
-  const [index, setIndex] = useState(firstUnanswered);
+  const firstUnanswered = questions.findIndex((q) => !initialAnswers[q.id]);
+  const [index, setIndex] = useState(Math.max(0, firstUnanswered));
   const [answers, setAnswers] = useState<Record<string, string>>(initialAnswers);
   const [busy, setBusy] = useState(false);
-  const [finishing, setFinishing] = useState(false);
+  // "resume": every answer was already saved when the page opened, so only the scoring is left.
+  const [finishing, setFinishing] = useState<false | "now" | "resume">(firstUnanswered === -1 && questions.length > 0 ? "resume" : false);
   const [error, setError] = useState("");
   const startedAt = useRef(Date.now());
 
@@ -49,11 +49,8 @@ export default function TextInterview({
     try {
       await save();
       if (isLast) {
-        setFinishing(true);
-        const res = await fetch(`/api/interview/${interviewId}/finish`, { method: "POST" });
-        if (res.status === 504) reportProblem(interviewId, "no_response");
-        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || "Couldn't finish.");
-        router.push(`/results/${interviewId}`);
+        setFinishing("now");
+        setBusy(false);
         return;
       }
       setIndex((i) => i + 1);
@@ -62,18 +59,22 @@ export default function TextInterview({
       const noReply = e instanceof TypeError;
       if (noReply) reportProblem(interviewId, "no_response");
       setError(noReply ? "We couldn't reach the site. Check your connection and try again." : (e as Error).message);
-      setFinishing(false);
     }
     setBusy(false);
   }
 
   if (finishing) {
     return (
-      <div className="card mx-auto max-w-xl text-center">
-        <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-brand/20 border-t-brand" />
-        <h2 className="font-serif text-xl font-bold">Scoring your interview…</h2>
-        <p className="mt-1 text-sm text-muted">Your coach is reviewing every answer. This takes about 30 seconds.</p>
-      </div>
+      <FinishPanel
+        interviewId={interviewId}
+        detail="every answer"
+        autoStart={finishing === "now"}
+        onBack={() => {
+          setFinishing(false);
+          setIndex(finishing === "now" ? questions.length - 1 : 0);
+        }}
+        backLabel="Read my answers again"
+      />
     );
   }
 
@@ -90,9 +91,12 @@ export default function TextInterview({
       </div>
 
       <div className="card space-y-4">
-        <p className="text-xs font-semibold text-brand">{q.type.replace("_", " ")}</p>
-        <h2 className="text-lg font-semibold leading-snug">{q.question}</h2>
+        <p className="text-xs font-semibold text-brand first-letter:uppercase">{q.type.replace("_", " ")}</p>
+        <h1 id="question" className="text-xl font-semibold leading-snug" style={{ letterSpacing: "-0.01em" }}>{q.question}</h1>
         <textarea
+          key={q.id}
+          aria-labelledby="question"
+          maxLength={6000}
           className="input min-h-48 resize-y"
           placeholder="Type your answer as you would say it in the interview…"
           value={answers[q.id] || ""}
@@ -100,9 +104,9 @@ export default function TextInterview({
         />
         <div className="flex items-center justify-between text-xs text-muted">
           <span>{(answers[q.id] || "").trim().split(/\s+/).filter(Boolean).length} words</span>
-          <span>Tip: use Situation → Task → Action → Result</span>
+          <span>Tip: what happened, what you did, what changed</span>
         </div>
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
         <div className="flex justify-between gap-3">
           <button
             className="btn-ghost"
@@ -112,7 +116,7 @@ export default function TextInterview({
             Back
           </button>
           <button className="btn-primary" disabled={busy} onClick={next}>
-            {isLast ? "Finish & get my score" : "Next question"}
+            {busy ? "Saving…" : isLast ? "Finish and get my score" : "Next question"}
           </button>
         </div>
       </div>

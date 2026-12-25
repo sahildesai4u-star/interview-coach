@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { fireConversion } from "@/lib/analytics";
+import { sendRequest } from "@/lib/client/send-request";
 
 type RazorpayResponse = {
   razorpay_order_id: string;
@@ -48,7 +49,7 @@ export default function PayButton({
   async function pay() {
     setBusy(true);
     setError("");
-    const res = await fetch(orderUrl, {
+    const res = await sendRequest(orderUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -78,9 +79,9 @@ export default function PayButton({
       name: "Proveo",
       description: order.description,
       prefill: { email: order.email },
-      theme: { color: "#4f46e5" },
+      theme: { color: "#14213d" },
       handler: async (r: RazorpayResponse) => {
-        const v = await fetch(verifyUrl, {
+        const v = await sendRequest(verifyUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(r),

@@ -31,6 +31,7 @@
 
 html {
   color-scheme: light;
+  overflow-x: clip; /* a decorative corner must never make a phone page slide sideways */
   font-stretch: 100%;
   text-rendering: optimizeLegibility;
 }
@@ -125,7 +126,30 @@ h1, .display {
 .reveal .note { animation: ink-in 0.45s ease-out both; animation-delay: var(--d, 0s); }
 .reveal .pen-strike { animation: strike 0.3s linear both; animation-delay: var(--d, 0s); }
 .reveal .stamp { animation: stamp 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--d, 0s); }
+/* Score rings fill up once when they first appear. */
+@keyframes ring-draw {
+  from { stroke-dasharray: 0 400; }
+}
+.ring-draw { animation: ring-draw 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+
+/* Loading outline: waits a moment, so quick pages never flash it. */
+@keyframes skeleton-in {
+  from { opacity: 0; }
+}
+@keyframes skeleton-pulse {
+  50% { opacity: 0.55; }
+}
+.skeleton { animation: skeleton-in 0.3s ease-out 0.18s both, skeleton-pulse 1.8s ease-in-out 0.5s infinite; }
+
+/* Questions open and close smoothly where the browser can do it; elsewhere they simply open. */
+@supports (interpolate-size: allow-keywords) {
+  .faq { interpolate-size: allow-keywords; }
+  .faq::details-content { block-size: 0; overflow: clip; transition: block-size 0.28s ease, content-visibility 0.28s allow-discrete; }
+  .faq[open]::details-content { block-size: auto; }
+}
 @media (prefers-reduced-motion: reduce) {
+  .ring-draw, .skeleton { animation: none; }
+  .faq::details-content { transition: none; }
   .reveal .hl, .reveal .note, .reveal .pen-strike, .reveal .stamp { animation: none; }
   *, *::before, *::after { scroll-behavior: auto !important; }
 }

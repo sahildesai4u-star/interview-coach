@@ -6,6 +6,8 @@ import { ReplyBox } from "@/components/support-forms";
 import { StatusBadge } from "@/components/status-badge";
 import { TicketThread } from "@/components/ticket-thread";
 
+export const metadata = { title: "Support ticket · Proveo" };
+
 export default async function TicketPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { supabase, user } = await getUser();

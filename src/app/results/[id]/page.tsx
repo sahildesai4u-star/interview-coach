@@ -12,6 +12,8 @@ import { WEEK_PASS } from "@/lib/config";
 import ShareScore from "@/components/share-score";
 import type { PackId } from "@/lib/config";
 
+export const metadata = { title: "Interview report · Proveo" };
+
 function scoreColour(s: number) {
   return s >= 75 ? "text-emerald-600" : s >= 55 ? "text-accent" : "text-red-600";
 }

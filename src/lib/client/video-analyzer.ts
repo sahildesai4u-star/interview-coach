@@ -72,12 +72,14 @@ export class VideoAnalyzer {
   private lastWrists: (P | null)[] = [null, null];
   private t0 = 0;
   private lastTs = 0;
+  private stopped = false;
   public live = { eyeContact: true, upright: true, face: true };
 
   constructor(private video: HTMLVideoElement) {}
 
   async start() {
     const { face, pose } = await loadVisionModels();
+    if (this.stopped) return; // the files arrived after this answer was already finished
     this.t0 = performance.now();
     this.timer = setInterval(() => {
       const v = this.video;
@@ -163,8 +165,10 @@ export class VideoAnalyzer {
     if (visible) this.handFrames++;
   }
 
-  stop() {
+  stop(): Record<string, number> {
+    this.stopped = true;
     if (this.timer) clearInterval(this.timer);
+    if (this.frames < 5) return {}; // nothing was measured, so report nothing rather than zeros
     const mins = (performance.now() - this.t0) / 60000;
     const avg = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
     const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : 0);

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { sendRequest } from "@/lib/client/send-request";
 
 export default function TeamForm({ isOwner, full, members, pending, meId }: { isOwner: boolean; full: boolean; members: { user_id: string; role: string; email: string | null }[]; pending: { id: string; email: string }[]; meId: string }) {
   const router = useRouter();
@@ -14,7 +15,7 @@ export default function TeamForm({ isOwner, full, members, pending, meId }: { is
     setBusy(true);
     setError("");
     setMsg("");
-    const res = await fetch("/api/employers/team", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const res = await sendRequest("/api/employers/team", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const json = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) return setError(json.error || "That didn't work.");

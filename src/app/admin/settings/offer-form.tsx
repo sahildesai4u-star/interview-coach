@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { sendRequest } from "@/lib/client/send-request";
 
 export default function OfferForm({ active }: { active: boolean }) {
   const router = useRouter();
@@ -13,7 +14,7 @@ export default function OfferForm({ active }: { active: boolean }) {
   async function send(action: "start" | "stop") {
     setBusy(true);
     setError("");
-    const res = await fetch("/api/admin/settings", {
+    const res = await sendRequest("/api/admin/settings", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action, pct, days }),

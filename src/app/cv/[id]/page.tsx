@@ -5,6 +5,8 @@ import type { Resume } from "@/lib/claude";
 import PayButton from "@/components/pay-button";
 import PrintButton from "./print-button";
 
+export const metadata = { title: "Your CV · Proveo" };
+
 function colour(s: number) {
   return s >= 75 ? "text-emerald-600" : s >= 55 ? "text-accent" : "text-red-600";
 }
@@ -57,7 +59,7 @@ export default async function CvBuildPage({ params }: { params: Promise<{ id: st
             <p className="font-semibold">EXPERIENCE</p>
             {Array.from({ length: Math.min(3, p.roles) }).map((_, i) => (
               <div key={i} className="space-y-1">
-                <p className="text-sm font-semibold">██████████ — █████████</p>
+                <p className="text-sm font-semibold">██████████ █████████</p>
                 <p className="text-sm">• ████████████████████████████████████</p>
                 <p className="text-sm">• ███████████████████████████</p>
               </div>
@@ -103,14 +105,14 @@ export default async function CvBuildPage({ params }: { params: Promise<{ id: st
               <h2 className="border-b border-ink/60 text-sm font-bold">Experience</h2>
               {r.experience.map((e, i) => (
                 <div key={i} className="mt-2">
-                  <p><b>{e.title} — {e.company}</b>{e.location ? `, ${e.location}` : ""} <span className="float-right italic">{e.start} – {e.end}</span></p>
+                  <p><b>{e.title}, {e.company}</b>{e.location ? `, ${e.location}` : ""} <span className="float-right italic">{e.start} – {e.end}</span></p>
                   <ul className="ml-5 list-disc">{e.bullets.map((b, j) => <li key={j}>{b}</li>)}</ul>
                 </div>
               ))}
             </section>
             <section>
               <h2 className="border-b border-ink/60 text-sm font-bold">Education</h2>
-              {r.education.map((e, i) => <p key={i} className="mt-1">{e.degree} — {e.institution}{e.year ? ` (${e.year})` : ""}</p>)}
+              {r.education.map((e, i) => <p key={i} className="mt-1">{e.degree}, {e.institution}{e.year ? ` (${e.year})` : ""}</p>)}
             </section>
             {r.certifications.length > 0 && (
               <section>

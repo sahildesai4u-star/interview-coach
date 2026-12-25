@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { sendRequest } from "@/lib/client/send-request";
 
 export default function CustomerActions({
   mode,
@@ -28,7 +29,7 @@ export default function CustomerActions({
     if (confirmText && !window.confirm(confirmText)) return;
     setBusy(true);
     setMsg(null);
-    const res = await fetch("/api/admin/users", {
+    const res = await sendRequest("/api/admin/users", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, action, ...extra }),

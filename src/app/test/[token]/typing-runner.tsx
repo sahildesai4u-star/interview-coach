@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import AssessmentResult, { type AssessmentResultData } from "@/components/assessment-result";
+import { sendRequest } from "@/lib/client/send-request";
 
 // Typing test: type the passage shown. Copy and paste are blocked; the timer runs from when the test started
 // (it survives a page refresh) and the test submits itself when time is up. Scoring happens on the server.
@@ -44,7 +45,7 @@ export default function TypingRunner({ token, text, minutes, startedAt, self }: 
     sent.current = true;
     setSubmitting(true);
     setError("");
-    const res = await fetch(`/api/assessments/${token}/submit`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: { typed } }) });
+    const res = await sendRequest(`/api/assessments/${token}/submit`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: { typed } }) });
     const json = await res.json().catch(() => ({}));
     setSubmitting(false);
     if (!res.ok) {

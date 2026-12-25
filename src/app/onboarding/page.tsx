@@ -4,6 +4,8 @@ import OnboardingForm from "./form";
 import DeleteAccount from "./delete-account";
 import { isAdminUser } from "@/lib/admin";
 
+export const metadata = { title: "Your profile · Proveo" };
+
 export default async function OnboardingPage() {
   const { supabase, user } = await getUser();
   if (!user) redirect("/login");

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { sendRequest } from "@/lib/client/send-request";
 
 const SIZES = ["1–20", "21–100", "101–500", "501–2,000", "2,000+"];
 const VOLUMES = ["Under 20 a month", "20–100 a month", "100–500 a month", "500+ a month"];
@@ -15,7 +16,7 @@ export default function EmployerRequestForm() {
     setBusy(true);
     setError("");
     const body = Object.fromEntries(new FormData(e.currentTarget).entries());
-    const res = await fetch("/api/employer-requests", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const res = await sendRequest("/api/employer-requests", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const json = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) return setError(json.error || "Couldn't send your request. Please try again.");

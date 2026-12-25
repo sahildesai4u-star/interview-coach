@@ -5,6 +5,8 @@ import { ORG_PLANS, type OrgPlan } from "@/lib/config";
 import { trialEndsAt } from "@/lib/orgs";
 import { Meter, PageHeader, StatTile, SectionTitle } from "@/components/ui";
 
+export const metadata = { title: "Hiring workspace · Proveo" };
+
 export default async function EmployersHome() {
   const { supabase, user, org } = await getMyOrg();
   if (!user) redirect("/login?next=/employers");

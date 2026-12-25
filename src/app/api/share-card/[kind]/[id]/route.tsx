@@ -27,7 +27,7 @@ function Ring({ value }: { value: number }) {
 
 function Card({ eyebrow, title, sub, value }: { eyebrow: string; title: string; sub: string; value: number }) {
   return (
-    <div style={{ display: "flex", width: "100%", height: "100%", flexDirection: "column", justifyContent: "space-between", padding: 80, color: "#fff", background: "linear-gradient(140deg, #17144a 0%, #2e2a7a 55%, #4338ca 100%)" }}>
+    <div style={{ display: "flex", width: "100%", height: "100%", flexDirection: "column", justifyContent: "space-between", padding: 80, color: "#fff", background: "#14213d" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
         <svg width="64" height="64" viewBox="0 0 64 64">
           <rect width="64" height="64" rx="16" fill="#0f1330" />
@@ -39,14 +39,14 @@ function Card({ eyebrow, title, sub, value }: { eyebrow: string; title: string; 
       <div style={{ display: "flex", alignItems: "center", gap: 60 }}>
         <Ring value={value} />
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-          <div style={{ display: "flex", fontSize: 26, fontWeight: 700, color: "#34d399", letterSpacing: 3, textTransform: "uppercase" }}>{eyebrow}</div>
+          <div style={{ display: "flex", fontSize: 26, fontWeight: 700, color: "#e8f55c" }}>{eyebrow}</div>
           <div style={{ display: "flex", fontSize: 64, fontWeight: 800, lineHeight: 1.05, marginTop: 16 }}>{title}</div>
           <div style={{ display: "flex", fontSize: 30, color: "rgba(255,255,255,0.75)", marginTop: 18 }}>{sub}</div>
         </div>
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 30, color: "rgba(255,255,255,0.8)" }}>
         <div>Think you can beat it? Try free</div>
-        <div style={{ display: "flex", background: "#fff", color: "#3730a3", borderRadius: 999, padding: "14px 30px", fontWeight: 800 }}>proveo.in</div>
+        <div style={{ display: "flex", background: "#e8f55c", color: "#14213d", borderRadius: 16, padding: "14px 30px", fontWeight: 800 }}>proveo.in</div>
       </div>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { sendRequest } from "@/lib/client/send-request";
 
 export default function DirectInvite({ roleId, canInvite, blockedMessage, defaultMode }: { roleId: string; canInvite: boolean; blockedMessage: string; defaultMode: "audio" | "video" }) {
   const router = useRouter();
@@ -25,7 +26,7 @@ export default function DirectInvite({ roleId, canInvite, blockedMessage, defaul
     fd.set("email", email);
     fd.set("mode", mode);
     fd.set("file", file);
-    const res = await fetch("/api/employers/direct-invite", { method: "POST", body: fd });
+    const res = await sendRequest("/api/employers/direct-invite", { method: "POST", body: fd });
     const json = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) return setError(json.error || "Something went wrong. Please try again.");

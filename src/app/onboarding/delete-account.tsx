@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { sendRequest } from "@/lib/client/send-request";
 
 // "Delete my account": removes the account and personal data for good (after typing DELETE).
 export default function DeleteAccount() {
@@ -12,7 +13,7 @@ export default function DeleteAccount() {
   async function del() {
     setBusy(true);
     setError("");
-    const res = await fetch("/api/account/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirm: text }) });
+    const res = await sendRequest("/api/account/delete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirm: text }) });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
       setError(json.error || "Something went wrong.");

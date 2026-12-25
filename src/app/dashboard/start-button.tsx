@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { InterviewMode } from "@/lib/config";
+import { sendRequest } from "@/lib/client/send-request";
 
 export default function StartButton({ mode }: { mode: InterviewMode }) {
   const router = useRouter();
@@ -12,7 +13,7 @@ export default function StartButton({ mode }: { mode: InterviewMode }) {
   async function start() {
     setBusy(true);
     setError("");
-    const res = await fetch("/api/interview/start", {
+    const res = await sendRequest("/api/interview/start", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ mode }),

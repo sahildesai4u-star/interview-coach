@@ -13,7 +13,7 @@ export function ScoreRing({ value, label, size = 76 }: { value: number; label?: 
     <div className="flex flex-col items-center">
       <svg viewBox="0 0 76 76" width={size} height={size} role="img" aria-label={`${label || "Score"}: ${value} out of 100`}>
         <circle cx="38" cy="38" r={r} fill="none" stroke="var(--color-line)" strokeWidth="7" />
-        <circle cx="38" cy="38" r={r} fill="none" stroke="var(--color-brand)" strokeWidth="7" strokeLinecap="round" strokeDasharray={`${(value / 100) * c} ${c}`} transform="rotate(-90 38 38)" />
+        <circle cx="38" cy="38" r={r} fill="none" stroke="var(--color-brand)" className="ring-draw" strokeWidth="7" strokeLinecap="round" strokeDasharray={`${(value / 100) * c} ${c}`} transform="rotate(-90 38 38)" />
         <text x="38" y="44" textAnchor="middle" fontSize="20" fontWeight="700" fill="var(--color-ink)">{value}</text>
       </svg>
       {label && <p className="mt-1 text-xs text-muted">{label}</p>}

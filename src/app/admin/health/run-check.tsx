@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { sendRequest } from "@/lib/client/send-request";
 
 type Step = { name: string; ok: boolean; ms: number; out: unknown };
 
@@ -12,7 +13,7 @@ export default function RunCheck() {
     setBusy(true);
     setError("");
     setData(null);
-    const res = await fetch("/api/admin/health", { method: "POST" });
+    const res = await sendRequest("/api/admin/health", { method: "POST" });
     const json = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) return setError(json.error || "The check couldn't run.");

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import AssessmentResult, { type AssessmentResultData } from "@/components/assessment-result";
+import { sendRequest } from "@/lib/client/send-request";
 
 type Cand = { id: string; name: string; email: string | null };
 export type TestRow = { id: string; token: string; kind: string; cv_screen_id: string | null; email: string | null; candidate_name: string | null; status: string; score: number | null; result: unknown; created_at: string; completed_at: string | null; expires_at: string };
@@ -45,7 +46,7 @@ export default function TestsPanel({ roleId, candidates, tests, englishOn, aptit
         const m = l.match(/[^\s,<>]+@[^\s,<>]+/);
         return { email: m ? m[0] : l, name: m ? l.replace(m[0], "").replace(/[<>,]/g, " ").trim() : "" };
       });
-    const res = await fetch("/api/employers/assessments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ roleId, kind, minutes, screenIds: [...picked], people }) });
+    const res = await sendRequest("/api/employers/assessments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ roleId, kind, minutes, screenIds: [...picked], people }) });
     const json = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) return setError(json.error || "Something went wrong. Please try again.");
@@ -96,7 +97,7 @@ export default function TestsPanel({ roleId, candidates, tests, englishOn, aptit
               {eligible.map((c) => (
                 <li key={c.id}>
                   <label className="flex cursor-pointer items-center gap-3 px-3 py-2">
-                    <input type="checkbox" className="accent-[#4f46e5]" checked={picked.has(c.id)} onChange={() => toggle(c.id)} />
+                    <input type="checkbox" className="accent-ink" checked={picked.has(c.id)} onChange={() => toggle(c.id)} />
                     <span className="font-medium">{c.name}</span>
                     <span className="text-xs text-muted">{c.email}</span>
                   </label>

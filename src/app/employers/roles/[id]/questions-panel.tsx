@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Question } from "@/lib/claude";
 import BankEditor, { InterviewSettings } from "../bank-editor";
+import { sendRequest } from "@/lib/client/send-request";
 
 /** A role's question bank (editable until locked) and its interview settings (changeable any time). */
 export default function QuestionsPanel({
@@ -32,7 +33,7 @@ export default function QuestionsPanel({
     setBusy(kind);
     setError("");
     setMessage("");
-    const res = await fetch(`/api/employers/roles/${roleId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const res = await sendRequest(`/api/employers/roles/${roleId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const json = await res.json().catch(() => ({}));
     setBusy("");
     if (!res.ok) return setError(json.error || "Couldn't save.");

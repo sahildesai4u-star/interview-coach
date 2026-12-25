@@ -12,6 +12,8 @@ import { chargeTarget, nextCharge, startsOnPayment, type BillingOrg } from "@/li
 import BillingActions from "./billing-actions";
 import { outstandingExtra, BILL_DAYS_BEFORE } from "@/lib/org-bills";
 
+export const metadata = { title: "Plan and billing · Proveo" };
+
 // Behind sign-in by design: commercials are never shown on public pages.
 export default async function BillingPage() {
   const { supabase, user, org } = await getMyOrg();

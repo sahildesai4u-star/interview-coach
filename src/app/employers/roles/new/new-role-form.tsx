@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Question } from "@/lib/claude";
 import BankEditor, { InterviewSettings } from "../bank-editor";
+import { sendRequest } from "@/lib/client/send-request";
 
 export default function NewRoleForm() {
   const router = useRouter();
@@ -22,7 +23,7 @@ export default function NewRoleForm() {
   async function draft() {
     setBusy("draft");
     setError("");
-    const res = await fetch("/api/employers/roles/draft", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title, jd }) });
+    const res = await sendRequest("/api/employers/roles/draft", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title, jd }) });
     const json = await res.json().catch(() => ({}));
     setBusy("");
     if (!res.ok) return setError(json.error || "Couldn't draft questions.");
@@ -33,7 +34,7 @@ export default function NewRoleForm() {
   async function save(lock: boolean) {
     setBusy(lock ? "lock" : "save");
     setError("");
-    const res = await fetch("/api/employers/roles", {
+    const res = await sendRequest("/api/employers/roles", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ title, jd, questions, lock, questionMode, interviewMode, endsOn }),

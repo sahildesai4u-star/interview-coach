@@ -1,7 +1,7 @@
 import { ContactLink } from "@/components/contact-link";
 import { APP_NAME } from "@/lib/config";
 
-export const metadata = { title: `Refund & Cancellation Policy — ${APP_NAME}` };
+export const metadata = { title: `Refund & Cancellation Policy · ${APP_NAME}` };
 
 export default function Refund() {
   return (

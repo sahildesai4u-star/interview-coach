@@ -4,6 +4,8 @@ import { getUser } from "@/lib/supabase/server";
 import { DECISION_LABEL, recruiterSafeReport, screenLabel, type BoardScreen } from "@/lib/employers-shared";
 import { ScoreRing, scoreTone } from "@/components/report-view";
 
+export const metadata = { title: "Compare candidates · Proveo" };
+
 export default async function ComparePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ids?: string }> }) {
   const { id } = await params;
   const ids = ((await searchParams).ids || "").split(",").filter((x) => /^[0-9a-f-]{36}$/i.test(x)).slice(0, 3);

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ATS_FREE_PER_MONTH, WEEK_PASS, ORG_PLANS } from "@/lib/config";
 import { getPrices, formatEnds } from "@/lib/pricing";
@@ -27,7 +28,7 @@ function Faq({ items }: { items: [string, string][] }) {
   return (
     <div className="border-t border-ink/15">
       {items.map(([q, a]) => (
-        <details key={q} className="group border-b border-ink/15 py-5">
+        <details key={q} className="faq group border-b border-ink/15 py-5">
           <summary className="flex cursor-pointer list-none items-start justify-between gap-6 text-lg font-semibold">
             {q}
             <svg viewBox="0 0 20 20" className="mt-1 h-5 w-5 shrink-0 transition-transform group-open:rotate-45" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M10 4v12M4 10h12" /></svg>
@@ -81,10 +82,10 @@ function AnswerSheet() {
           <span><span className="text-muted">Structure</span> <b className="font-semibold">7 of 10</b></span>
         </div>
       </div>
-      <div className="stamp absolute -bottom-6 -right-3 grid h-[5.5rem] w-[5.5rem] place-items-center rounded-full border-[3px] border-brand bg-surface text-center text-brand sm:-right-7" style={{ ["--d" as string]: "2.8s", transform: "rotate(-6deg)" }}>
+      <div className="stamp absolute -bottom-6 -right-3 grid h-[5.5rem] w-[5.5rem] place-items-center rounded-full border-[3px] border-brand bg-surface text-center text-brand origin-bottom-right xl:-right-7" style={{ ["--d" as string]: "2.8s", transform: "rotate(-6deg)" }}>
         <span className="leading-none">
           <span className="block text-[1.9rem] font-bold" style={{ fontStretch: "118%" }}>74</span>
-          <span className="block text-[0.7rem] font-semibold">out of 100</span>
+          <span className="block text-xs font-semibold">out of 100</span>
         </span>
       </div>
       <figcaption className="mt-4 max-w-[68%] text-sm text-muted sm:max-w-[80%]">A sample answer as Proveo marks it. Every answer in your report gets the same treatment.</figcaption>
@@ -113,7 +114,7 @@ async function CandidatesHome() {
 
   return (
     <>
-      {prices.promo.active && <PromoBanner pct={prices.promo.pct} ends={formatEnds(prices.promo.endsAt)} />}
+      {prices.promo.active && <div className="!mb-10"><PromoBanner pct={prices.promo.pct} ends={formatEnds(prices.promo.endsAt)} /></div>}
 
       <section className="grid items-center gap-14 pt-4 lg:grid-cols-[1.08fr_1fr] lg:gap-16">
         <div>
@@ -323,6 +324,15 @@ async function EmployersHome() {
       </section>
     </>
   );
+}
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ for?: string }> }): Promise<Metadata> {
+  if ((await searchParams).for !== "employers") return { alternates: { canonical: "/" } };
+  return {
+    title: "Screen, test and interview candidates fairly · Proveo",
+    description: "Rank every CV against your job description, test aptitude, spoken English and typing by email, and run consistent AI interviews. Free trial, no card needed.",
+    alternates: { canonical: "/?for=employers" },
+  };
 }
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ for?: string }> }) {

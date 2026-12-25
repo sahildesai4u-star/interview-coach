@@ -4,7 +4,7 @@ export function Price({ price, full, className = "" }: { price: number; full: nu
   return (
     <span className={className}>
       ₹{price}
-      {price < full && <span className="ml-1.5 text-[0.6em] font-medium text-muted line-through decoration-pen decoration-2">₹{full}</span>}
+      {price < full && <span className="ml-1.5 text-[max(0.6em,0.8rem)] font-medium text-muted line-through decoration-pen decoration-2">₹{full}</span>}
     </span>
   );
 }

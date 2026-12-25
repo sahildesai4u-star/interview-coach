@@ -2,7 +2,7 @@ import { ContactLink } from "@/components/contact-link";
 import { APP_NAME, BUSINESS_ADDRESS } from "@/lib/config";
 import { serverTranscribeEnabled } from "@/lib/transcribe";
 
-export const metadata = { title: `Privacy Policy — ${APP_NAME}` };
+export const metadata = { title: `Privacy Policy · ${APP_NAME}` };
 
 export const dynamic = "force-dynamic";
 

@@ -33,12 +33,12 @@ export function ScoreRing({ value, size = 120, label, dark = false }: { value: n
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
         <circle cx="50" cy="50" r={r} fill="none" stroke={dark ? "rgba(255,255,255,0.16)" : "#dfe5ee"} strokeWidth="9" />
-        <circle cx="50" cy="50" r={r} fill="none" stroke={color} strokeWidth="9" strokeLinecap="round" strokeDasharray={`${(v / 100) * c} ${c}`} />
+        <circle cx="50" cy="50" r={r} fill="none" stroke={color} strokeWidth="9" strokeLinecap="round" strokeDasharray={`${(v / 100) * c} ${c}`} className="ring-draw" />
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">
         <div>
           <p className={`font-bold leading-none ${dark ? "text-white" : "text-ink"}`} style={{ fontSize: size * 0.28, fontStretch: "118%" }}>{value ?? "–"}</p>
-          {label && <p className={`mt-1 text-[10px] font-semibold ${dark ? "text-white/60" : "text-muted"}`}>{label}</p>}
+          {label && <p className={`mt-1 font-semibold ${size < 110 ? "text-[0.72rem]" : "text-xs"} ${dark ? "text-white/60" : "text-muted"}`}>{label}</p>}
         </div>
       </div>
     </div>

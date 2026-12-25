@@ -6,6 +6,8 @@ import { seatInfo } from "@/lib/orgs";
 import { ORG_PLANS, type OrgPlan } from "@/lib/config";
 import TeamForm from "./team-form";
 
+export const metadata = { title: "Team · Proveo" };
+
 // The people who can work in this workspace at the same time. Larger plans allow several HR logins.
 export default async function TeamPage() {
   const { supabase, user, org } = await getMyOrg();

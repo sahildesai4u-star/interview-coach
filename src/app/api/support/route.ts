@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     .eq("user_id", user.id)
     .neq("status", "resolved");
   if ((count || 0) >= 5) {
-    return NextResponse.json({ error: "You already have 5 open tickets. We'll reply soon — please add to an existing one." }, { status: 429 });
+    return NextResponse.json({ error: "You already have 5 open tickets. We'll reply soon, so please add to an existing one." }, { status: 429 });
   }
 
   let interviewId: string | null = null;

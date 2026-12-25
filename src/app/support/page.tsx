@@ -6,6 +6,8 @@ import { MODES, type InterviewMode } from "@/lib/config";
 import { NewTicketForm } from "@/components/support-forms";
 import { StatusBadge } from "@/components/status-badge";
 
+export const metadata = { title: "Help and support · Proveo" };
+
 export default async function SupportPage({ searchParams }: { searchParams: Promise<{ interview?: string }> }) {
   const { interview } = await searchParams;
   const { supabase, user } = await getUser();
@@ -20,7 +22,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="text-3xl font-bold">Help &amp; support</h1>
-        <p className="text-sm text-muted">Tell us what went wrong — we usually reply within a day. Replies appear here.</p>
+        <p className="text-sm text-muted">Tell us what went wrong. We usually reply within a day. Replies appear here.</p>
       </div>
 
       {tickets && tickets.length > 0 && (

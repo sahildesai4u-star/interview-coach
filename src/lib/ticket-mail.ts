@@ -17,8 +17,8 @@ function wrap(lines: string[], message: string | null, link: { href: string; lab
   const text = `${lines.join("\n\n")}\n${message === null ? "" : `\n----\n${message}\n----\n`}${link ? `\n${link.label}: ${link.href}\n` : ""}\n${footer}`;
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:auto;color:#0f1330;line-height:1.55">
 ${lines.map((l) => `<p>${esc(l)}</p>`).join("")}
-${message === null ? "" : `<div style="border-left:3px solid #4f46e5;background:#f5f6fc;padding:12px 16px;margin:16px 0;white-space:pre-wrap">${esc(message)}</div>`}
-${link ? `<p><a href="${link.href}" style="display:inline-block;background:#4f46e5;color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px;font-weight:bold">${esc(link.label)}</a></p>` : ""}
+${message === null ? "" : `<div style="border-left:3px solid #0d7a52;background:#eef1f5;padding:12px 16px;margin:16px 0;white-space:pre-wrap">${esc(message)}</div>`}
+${link ? `<p><a href="${link.href}" style="display:inline-block;background:#14213d;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:bold">${esc(link.label)}</a></p>` : ""}
 <p style="font-size:12px;color:#566083">${esc(footer)}</p></div>`;
   return { text, html };
 }

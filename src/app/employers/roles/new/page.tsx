@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { getMyOrg, inactiveOrgMessage } from "@/lib/employers";
 import NewRoleForm from "./new-role-form";
 
+export const metadata = { title: "New job posting · Proveo" };
+
 export default async function NewRolePage() {
   const { user, org } = await getMyOrg();
   if (!user) redirect("/login?next=/employers/roles/new");

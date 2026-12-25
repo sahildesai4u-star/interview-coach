@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { sendRequest } from "@/lib/client/send-request";
 
 export default function AcceptInvite({ token, videoMode, orgName }: { token: string; videoMode: boolean; orgName: string }) {
   const router = useRouter();
@@ -13,7 +14,7 @@ export default function AcceptInvite({ token, videoMode, orgName }: { token: str
   async function start() {
     setBusy(true);
     setError("");
-    const res = await fetch(`/api/invite/${token}/accept`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ consent, noCamera }) });
+    const res = await sendRequest(`/api/invite/${token}/accept`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ consent, noCamera }) });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
       setBusy(false);
@@ -25,12 +26,12 @@ export default function AcceptInvite({ token, videoMode, orgName }: { token: str
   return (
     <div className="card space-y-4">
       <label className="flex items-start gap-3 text-sm">
-        <input type="checkbox" className="mt-1 h-4 w-4 accent-[#4f46e5]" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+        <input type="checkbox" className="mt-1 h-4 w-4 accent-ink" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>I have read the notice above and agree that {orgName} may use AI to review my CV and my interview answers for this role.</span>
       </label>
       {videoMode && (
         <label className="flex items-start gap-3 text-sm text-muted">
-          <input type="checkbox" className="mt-1 h-4 w-4 accent-[#4f46e5]" checked={noCamera} onChange={(e) => setNoCamera(e.target.checked)} />
+          <input type="checkbox" className="mt-1 h-4 w-4 accent-ink" checked={noCamera} onChange={(e) => setNoCamera(e.target.checked)} />
           <span>I don&apos;t have a working camera. Let me answer with my microphone only (this doesn&apos;t affect your scores).</span>
         </label>
       )}

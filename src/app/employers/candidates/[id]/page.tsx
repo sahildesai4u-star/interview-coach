@@ -5,6 +5,8 @@ import { recruiterSafeReport, screenLabel, type BoardScreen } from "@/lib/employ
 import { ReportView, ScoreRing } from "@/components/report-view";
 import CandidateActions from "./actions";
 
+export const metadata = { title: "Candidate · Proveo" };
+
 export default async function CandidatePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { supabase, user } = await getUser();

@@ -6,11 +6,12 @@ import Link from "next/link";
 import PayButton from "@/components/pay-button";
 import AutopayButton from "./autopay-button";
 import { ORG_PLANS, type OrgPlan } from "@/lib/config";
+import { sendRequest } from "@/lib/client/send-request";
 
 type Plan = { key: OrgPlan; label: string; priceInr: number; period: string };
 
 async function post(url: string, method: string, body?: unknown) {
-  const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const res = await sendRequest(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
   const json = await res.json().catch(() => ({}));
   return { ok: res.ok, error: (json.error as string) || "", message: (json.message as string) || "" };
 }

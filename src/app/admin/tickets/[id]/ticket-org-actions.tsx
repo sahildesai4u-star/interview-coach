@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { sendRequest } from "@/lib/client/send-request";
 
 // Quick actions on a plan-change or cancellation ticket. The employer's request already took effect (or is queued):
 // these let an admin offer retention or undo it, and resolve the ticket.
@@ -15,7 +16,7 @@ export default function TicketOrgActions({ orgId, kind, active, hasPending, canc
     setBusy(true);
     setError("");
     setMsg("");
-    const res = await fetch(`/api/admin/orgs/${orgId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const res = await sendRequest(`/api/admin/orgs/${orgId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     setBusy(false);
     if (!res.ok) return setError(((await res.json().catch(() => ({}))).error as string) || "Failed.");
     setMsg(ok);

@@ -14,6 +14,8 @@ import TestsPanel from "./tests-panel";
 import PostingDates from "./posting-dates";
 import { roleOpen } from "@/lib/role-retention";
 
+export const metadata = { title: "Job posting · Proveo" };
+
 const TABS = [
   { id: "board", label: "Hiring board" },
   { id: "screen", label: "CVs" },

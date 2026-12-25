@@ -88,7 +88,7 @@ export function AuthCard({ next: nextProp, initialTab, embedded = false }: { nex
           router.refresh();
           return;
         }
-        setInfo(`Almost done — we sent a confirmation link to ${email}. Click it to activate your account (check Spam or Promotions if it isn't in your inbox).`);
+        setInfo(`Almost done. We sent a confirmation link to ${email}. Click it to activate your account (check Spam or Promotions if it isn't in your inbox).`);
       }
       if (tab === "forgot") {
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: callback("/auth/update-password") });
@@ -98,7 +98,7 @@ export function AuthCard({ next: nextProp, initialTab, embedded = false }: { nex
       if (tab === "link") {
         const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: callback(next) } });
         if (error) throw error;
-        setInfo(`Check your inbox — we sent a sign-in link to ${email} (it may be in Spam or Promotions).`);
+        setInfo(`Check your inbox. We sent a sign-in link to ${email}. It may be in Spam or Promotions.`);
       }
     } catch (err) {
       const msg = (err as Error).message || "";
@@ -127,13 +127,13 @@ export function AuthCard({ next: nextProp, initialTab, embedded = false }: { nex
           {tab === "signin" && (
             <p className="mt-1 text-sm text-muted">
               New here?{" "}
-              <button className="font-semibold text-brand" onClick={() => switchTab("signup")}>Create an account</button>
+              <button type="button" className="-my-1 py-1 font-semibold text-brand hover:underline" onClick={() => switchTab("signup")}>Create an account</button>
             </p>
           )}
           {tab === "signup" && (
             <p className="mt-1 text-sm text-muted">
               Already have one?{" "}
-              <button className="font-semibold text-brand" onClick={() => switchTab("signin")}>Sign in</button>
+              <button type="button" className="-my-1 py-1 font-semibold text-brand hover:underline" onClick={() => switchTab("signin")}>Sign in</button>
             </p>
           )}
         </div>
@@ -173,7 +173,7 @@ export function AuthCard({ next: nextProp, initialTab, embedded = false }: { nex
         )}
 
         {info ? (
-          <p className="rounded-xl bg-brand/10 p-3 text-sm text-brand">{info}</p>
+          <p className="rounded-xl bg-brand/10 p-3 text-sm text-brand-dark" role="status">{info}</p>
         ) : (
           <form onSubmit={submit} className="space-y-3">
             <div>
@@ -185,7 +185,7 @@ export function AuthCard({ next: nextProp, initialTab, embedded = false }: { nex
                 <div className="flex items-baseline justify-between">
                   <label className="label" htmlFor="password">Password</label>
                   {tab === "signin" && (
-                    <button type="button" className="text-xs text-brand" onClick={() => switchTab("forgot")}>Forgot password?</button>
+                    <button type="button" className="-my-1.5 py-1.5 text-sm font-medium text-brand hover:underline" onClick={() => switchTab("forgot")}>Forgot password?</button>
                   )}
                 </div>
                 <input
@@ -207,11 +207,11 @@ export function AuthCard({ next: nextProp, initialTab, embedded = false }: { nex
           </form>
         )}
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
 
-        <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-muted">
-          {tab !== "signin" && <button onClick={() => switchTab("signin")}>Sign in with password</button>}
-          {tab !== "link" && <button onClick={() => switchTab("link")}>Use an email link instead</button>}
+        <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-muted">
+          {tab !== "signin" && <button type="button" className="py-1 hover:text-ink hover:underline" onClick={() => switchTab("signin")}>Sign in with password</button>}
+          {tab !== "link" && <button type="button" className="py-1 hover:text-ink hover:underline" onClick={() => switchTab("link")}>Use an email link instead</button>}
         </div>
       </div>
     </div>

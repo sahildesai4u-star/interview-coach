@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { sendRequest } from "@/lib/client/send-request";
 
 const SIZES = ["1–20", "21–100", "101–500", "501–2,000", "2,000+"];
 const HIRES = ["Under 10 a month", "10–50 a month", "50–200 a month", "200+ a month"];
@@ -17,7 +18,7 @@ export default function TrialForm() {
     setBusy(true);
     setError("");
     const f = new FormData(e.currentTarget);
-    const res = await fetch("/api/employers/trial", {
+    const res = await sendRequest("/api/employers/trial", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ company: f.get("company"), size: f.get("size"), hires: f.get("hires"), phone: f.get("phone") }),

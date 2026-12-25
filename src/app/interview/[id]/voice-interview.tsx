@@ -2,22 +2,23 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui";
-import { useRouter } from "next/navigation";
 import { AudioAnalyzer } from "@/lib/client/audio-analyzer";
 import { LiveTranscriber, speak, speechSupported, stopSpeaking } from "@/lib/client/speech";
 import { AnswerRecorder } from "@/lib/client/recorder";
 import { VideoAnalyzer, loadVisionModels } from "@/lib/client/video-analyzer";
 import { reportProblem } from "@/lib/client/report-problem";
 import { MAX_ANSWER_SECONDS } from "@/lib/config";
+import FinishPanel from "./finish-panel";
 
 type Q = { id: string; type: string; question: string };
-type Phase = "setup" | "asking" | "ready" | "recording" | "review" | "finishing";
+type Phase = "setup" | "asking" | "ready" | "recording" | "review" | "finishing" | "resume";
+// The camera-coaching files are large. On a slow connection the interview starts without them rather than not at all.
+const COACHING_WAIT_MS = 20_000;
 
 export default function VoiceInterview({
   interviewId,
   role,
   mode,
-  language,
   questions,
   answeredIds,
   sponsored = null,
@@ -26,7 +27,6 @@ export default function VoiceInterview({
   interviewId: string;
   role: string;
   mode: "audio" | "video";
-  language: string;
   questions: Q[];
   answeredIds: string[];
   /** Employer-invited interview: no re-dos, no coaching prompts, result goes to the employer. */
@@ -34,11 +34,14 @@ export default function VoiceInterview({
   /** Server can transcribe a recording when the browser's live captions fail (off unless a provider key is set). */
   serverTranscribe?: boolean;
 }) {
-  const router = useRouter();
   const video = mode === "video";
-  const startIndex = Math.max(0, questions.findIndex((q) => !answeredIds.includes(q.id)));
-  const [index, setIndex] = useState(startIndex === -1 ? 0 : startIndex);
-  const [phase, setPhase] = useState<Phase>("setup");
+  const forEmployer = Boolean(sponsored);
+  const startIndex = questions.findIndex((q) => !answeredIds.includes(q.id));
+  const allSaved = startIndex === -1 && questions.length > 0; // every answer was saved, but the interview was never scored
+  const [index, setIndex] = useState(allSaved ? questions.length - 1 : Math.max(0, startIndex));
+  const [phase, setPhase] = useState<Phase>(allSaved ? "resume" : "setup");
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [transcript, setTranscript] = useState("");
   const [typed, setTyped] = useState("");
@@ -76,20 +79,31 @@ export default function VoiceInterview({
 
   useEffect(() => {
     setCanTranscribe(speechSupported());
+    let wait: ReturnType<typeof setTimeout> | null = null;
     if (video) {
+      const without = () => {
+        setNotice(forEmployer ? "" : "Camera tips couldn't load on this connection. You can still do the interview. Your report will cover your answers and voice.");
+        setModelsReady(true);
+      };
+      wait = setTimeout(without, COACHING_WAIT_MS);
       loadVisionModels()
-        .then(() => setModelsReady(true))
+        .then(() => {
+          setNotice("");
+          setModelsReady(true);
+        })
         .catch(() => {
-          setError("Couldn't load the camera analysis. Check your internet and refresh.");
+          without();
           reportProblem(interviewId, "camera_analysis");
-        });
+        })
+        .finally(() => wait && clearTimeout(wait));
     }
     return () => {
+      if (wait) clearTimeout(wait);
       stopSpeaking();
       streamRef.current?.getTracks().forEach((t) => t.stop());
       if (timer.current) clearInterval(timer.current);
     };
-  }, [video, interviewId]);
+  }, [video, interviewId, forEmployer]);
 
   async function begin() {
     setError("");
@@ -135,7 +149,12 @@ export default function VoiceInterview({
   }
 
   async function startAnswer() {
-    if (!streamRef.current) return;
+    // The microphone can stop between questions (a phone call, unplugged earphones). Ask for it again instead of recording nothing.
+    if (!streamRef.current?.getAudioTracks().some((t) => t.readyState === "live")) {
+      if (videoRef.current) videoRef.current.srcObject = null;
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+      return begin();
+    }
     stopSpeaking();
     stopping.current = false;
     setTranscript("");
@@ -150,7 +169,7 @@ export default function VoiceInterview({
     recorder.current = serverTranscribe ? new AnswerRecorder() : null;
     recorder.current?.start(streamRef.current);
     audioA.current = new AudioAnalyzer();
-    await audioA.current.start(streamRef.current);
+    await audioA.current.start(streamRef.current).catch(() => {}); // the level meter is a nicety; the answer still counts
     if (video && videoRef.current) {
       videoA.current = new VideoAnalyzer(videoRef.current);
       videoA.current.start().catch(() => {});
@@ -220,6 +239,7 @@ export default function VoiceInterview({
   }
 
   async function submitAnswer() {
+    if (saving) return;
     const spokenText = canTranscribe ? transcript.trim() : "";
     const useTyped = !spokenText;
     const text = useTyped ? typed.trim() : spokenText;
@@ -233,6 +253,7 @@ export default function VoiceInterview({
       reportProblem(interviewId, "no_response");
       return null;
     };
+    setSaving(true);
     const res = await fetch(`/api/interview/${interviewId}/answer`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -245,25 +266,19 @@ export default function VoiceInterview({
         tabSwitches: sponsored ? tabSwitches.current : undefined,
       }),
     }).catch(noReply);
+    setSaving(false);
     if (!res) {
       setError("We couldn't reach the site. Check your connection and try again.");
       return;
     }
-    if (!res.ok) {
+    // 409 on an employer interview: this answer reached us on an earlier try, so carry on.
+    if (!res.ok && !(sponsored && res.status === 409)) {
       setError((await res.json().catch(() => ({}))).error || "Couldn't save your answer.");
       return;
     }
     if (isLast) {
       setPhase("finishing");
       streamRef.current?.getTracks().forEach((t) => t.stop());
-      const f = await fetch(`/api/interview/${interviewId}/finish`, { method: "POST" }).catch(noReply);
-      if (!f?.ok) {
-        if (f?.status === 504) noReply();
-        setError((await f?.json().catch(() => ({})))?.error || "Couldn't finish. Please try again.");
-        setPhase("review");
-        return;
-      }
-      router.push(sponsored ? sponsored.doneUrl : `/results/${interviewId}`);
       return;
     }
     const next = index + 1;
@@ -273,15 +288,16 @@ export default function VoiceInterview({
 
   const mm = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
-  if (phase === "finishing") {
+  if (phase === "finishing" || phase === "resume") {
     return (
-      <div className="card mx-auto max-w-xl text-center">
-        <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-brand/20 border-t-brand" />
-        <h2 className="font-serif text-xl font-bold">{sponsored ? "Submitting your interview…" : "Scoring your interview…"}</h2>
-        <p className="mt-1 text-sm text-muted">
-          {sponsored ? `Sending your answers to ${sponsored.orgName}. Please keep this page open, about 30–60 seconds.` : `Reviewing your answers${video ? ", voice and body language" : " and voice"}. About 30–60 seconds.`}
-        </p>
-      </div>
+      <FinishPanel
+        interviewId={interviewId}
+        sponsored={sponsored}
+        detail={video ? "your answers, voice and body language" : "your answers and voice"}
+        autoStart={phase === "finishing"}
+        onBack={sponsored ? undefined : () => setPhase("setup")}
+        backLabel="Record the last answer again"
+      />
     );
   }
 
@@ -317,34 +333,35 @@ export default function VoiceInterview({
       <div className="card space-y-4">
         {phase === "setup" ? (
           <>
-            <h2 className="font-serif text-xl font-bold">Before you start</h2>
+            <h1 className="text-2xl font-bold">Before you start</h1>
             <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
               <li>Find a quiet place{video ? " with light on your face" : ""}.</li>
-              <li>The interviewer reads each question aloud — turn your volume up.</li>
+              <li>The interviewer reads each question aloud, so turn your volume up.</li>
               <li>Tap <b>Start answering</b>, speak naturally, then tap <b>Done</b>. Up to 3 minutes per answer.</li>
-              {video && <li>Keep your phone at eye level, about an arm's length away, with your shoulders in view.</li>}
+              {video && <li>Keep your phone at eye level, about an arm&apos;s length away, with your shoulders in view.</li>}
               {sponsored ? (
                 <>
                   <li>Once you save an answer you can&apos;t change it, just like a real interview.</li>
                   <li>Only your words are sent to {sponsored.orgName}. {video ? "Your video and voice stay" : "Your voice stays"} on this device{serverTranscribe ? ", unless live captions fail for an answer: then that one answer's audio is sent securely to be turned into text and is not kept" : ""}.</li>
                 </>
               ) : (
-                <li>{video ? "Your video and voice are" : "Your voice is"} analysed on this device — only your words and scores are saved{serverTranscribe ? ". If live captions fail for an answer, that one answer's audio is sent securely to be turned into text and is not kept" : ""}.</li>
+                <li>{video ? "Your video and voice are" : "Your voice is"} analysed on this device. Only your words and scores are saved{serverTranscribe ? ". If live captions fail for an answer, that one answer's audio is sent securely to be turned into text and is not kept" : ""}.</li>
               )}
             </ul>
             {!canTranscribe && (
               <p className="rounded-xl bg-accent/10 p-3 text-sm">
-                This browser can't turn speech into text. For the best result use <b>Chrome</b> (Android/computer) or <b>Safari</b> (iPhone). You can still continue and type what you said after each answer.
+                This browser can&apos;t turn speech into text. For the best result use <b>Chrome</b> (Android/computer) or <b>Safari</b> (iPhone). You can still continue and type what you said after each answer.
               </p>
             )}
+            {notice && <p className="rounded-xl bg-paper p-3 text-sm" role="status">{notice}</p>}
             <button className="btn-primary w-full" onClick={begin} disabled={!modelsReady}>
-              {modelsReady ? `Allow ${video ? "camera & mic" : "microphone"} and start` : "Loading camera analysis…"}
+              {modelsReady ? `Allow ${video ? "camera and microphone" : "microphone"} and start` : "Getting the camera tips ready…"}
             </button>
           </>
         ) : (
           <>
-            <p className="text-xs font-semibold text-brand">{q.type.replace("_", " ")}</p>
-            <h2 className="text-lg font-semibold leading-snug">{q.question}</h2>
+            <p className="text-xs font-semibold text-brand first-letter:uppercase">{q.type.replace("_", " ")}</p>
+            <h1 className="text-xl font-semibold leading-snug" style={{ letterSpacing: "-0.01em" }}>{q.question}</h1>
 
             {(phase === "asking" || phase === "ready") && (
               <div className="flex flex-wrap gap-3">
@@ -378,29 +395,29 @@ export default function VoiceInterview({
                   </div>
                 ) : canTranscribe && transcript.trim() ? (
                   <div>
-                    <p className="text-xs font-semibold uppercase text-muted">What we heard</p>
+                    <p className="text-xs font-semibold text-muted">What we heard</p>
                     <p className="mt-1 rounded-xl bg-paper p-3 text-sm">{transcript}</p>
                   </div>
                 ) : (
                   <div className="space-y-2">
                     {canTranscribe && <p className="rounded-xl bg-accent/10 p-3 text-sm">{micHint || hintFor()}</p>}
-                    <label className="label">Type your answer</label>
-                    <textarea className="input min-h-32" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Type what you would have said" />
+                    <label className="label" htmlFor="typed-answer">Type your answer</label>
+                    <textarea id="typed-answer" maxLength={6000} className="input min-h-32" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Type what you would have said" />
                   </div>
                 )}
                 <div className="flex flex-wrap justify-between gap-3">
                   {(!sponsored || !(canTranscribe && transcript.trim() ? transcript : typed).trim()) && (
-                    <button className="btn-ghost" onClick={() => ask(index)} disabled={transcribing}>↺ {sponsored ? "Try again" : "Re-record"}</button>
+                    <button className="btn-ghost" onClick={() => ask(index)} disabled={transcribing || saving}>{sponsored ? "Try again" : "Re-record"}</button>
                   )}
-                  <button className="btn-primary" onClick={submitAnswer} disabled={transcribing}>
-                    {isLast ? (sponsored ? "Finish & submit" : "Finish & get my score") : "Save & next question"}
+                  <button className="btn-primary" onClick={submitAnswer} disabled={transcribing || saving}>
+                    {saving ? "Saving…" : isLast ? (sponsored ? "Finish and submit" : "Finish and get my score") : "Save and next question"}
                   </button>
                 </div>
               </div>
             )}
           </>
         )}
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
       </div>
     </div>
   );

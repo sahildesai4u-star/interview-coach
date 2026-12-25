@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { boardColumn, COLUMNS, screenLabel, type BoardScreen, type Decision } from "@/lib/employers-shared";
+import { sendRequest } from "@/lib/client/send-request";
 
 type InviteResult = { screenId: string; name: string; status: string; message?: string; link?: string };
 
@@ -49,7 +50,7 @@ export default function Board({
 
   async function move(id: string, decision: Decision | null) {
     setError("");
-    const res = await fetch(`/api/employers/screens/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ decision }) });
+    const res = await sendRequest(`/api/employers/screens/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ decision }) });
     if (!res.ok) return setError((await res.json().catch(() => ({}))).error || "Couldn't move the candidate.");
     router.refresh();
   }
@@ -58,7 +59,7 @@ export default function Board({
     setBusy("invite");
     setError("");
     setInviteResults(null);
-    const res = await fetch("/api/employers/invites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ roleId, ...body }) });
+    const res = await sendRequest("/api/employers/invites", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ roleId, ...body }) });
     const json = await res.json().catch(() => ({}));
     setBusy("");
     if (!res.ok) return setError(json.error || "Couldn't send invitations.");
@@ -70,7 +71,7 @@ export default function Board({
   async function makeShare() {
     setBusy("share");
     setError("");
-    const res = await fetch("/api/employers/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ roleId, screenIds: selected }) });
+    const res = await sendRequest("/api/employers/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ roleId, screenIds: selected }) });
     const json = await res.json().catch(() => ({}));
     setBusy("");
     if (!res.ok) return setError(json.error || "Couldn't create the link.");
@@ -145,7 +146,7 @@ export default function Board({
                     return (
                       <div key={s.id} className={`rounded-xl border bg-surface p-3 transition ${sel ? "border-brand" : "border-transparent hover:border-line"}`}>
                         <div className="flex items-start gap-2">
-                          <input type="checkbox" className="mt-1 h-4 w-4 accent-[#4f46e5]" checked={sel} onChange={() => toggle(s.id)} aria-label={`Select ${screenLabel(s)}`} />
+                          <input type="checkbox" className="mt-1 h-4 w-4 accent-ink" checked={sel} onChange={() => toggle(s.id)} aria-label={`Select ${screenLabel(s)}`} />
                           <Link href={`/employers/candidates/${s.id}`} className="min-w-0 flex-1">
                             <p className="truncate text-sm font-semibold hover:text-brand">{screenLabel(s)}</p>
                             <div className="mt-1 flex flex-wrap items-center gap-1.5">

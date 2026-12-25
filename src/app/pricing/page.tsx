@@ -5,7 +5,11 @@ import { ANNUAL_MONTHS_CHARGED, APP_NAME, ATS_FREE_PER_MONTH, FIRST_REPORT_PRICE
 import { getPrices } from "@/lib/pricing";
 import { Price } from "@/components/price";
 
-export const metadata: Metadata = { title: `Pricing · ${APP_NAME}`, description: "Simple prices for candidates and employers. See your interview score free; employers start with a free trial." };
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ for?: string }> }): Promise<Metadata> {
+  if ((await searchParams).for === "employers")
+    return { title: `Employer pricing · ${APP_NAME}`, description: "Monthly plans for CV screening, tests and AI interviews. Start with a free trial, no card needed.", alternates: { canonical: "/pricing?for=employers" } };
+  return { title: `Pricing · ${APP_NAME}`, description: "Simple prices for interview practice, English tests and CVs. Your interview score is always free.", alternates: { canonical: "/pricing" } };
+}
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 

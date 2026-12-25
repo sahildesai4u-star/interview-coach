@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { sendRequest } from "@/lib/client/send-request";
 
 export default function SwitchToggle({ id, on, label, hint, disabled }: { id: string; on: boolean; label: string; hint: string; disabled: boolean }) {
   const router = useRouter();
@@ -11,7 +12,7 @@ export default function SwitchToggle({ id, on, label, hint, disabled }: { id: st
   async function flip() {
     setBusy(true);
     setError("");
-    const res = await fetch("/api/admin/switches", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, on: !value }) });
+    const res = await sendRequest("/api/admin/switches", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, on: !value }) });
     setBusy(false);
     if (!res.ok) return setError((await res.json().catch(() => ({}))).error || "Failed.");
     setValue(!value);

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { DECISION_LABEL, type Decision } from "@/lib/employers-shared";
+import { sendRequest } from "@/lib/client/send-request";
 
 /** The recruiter's own controls for one candidate: decision, rating, notes, email. Nothing here is automated. */
 export default function CandidateActions({
@@ -29,7 +30,7 @@ export default function CandidateActions({
     setSaving(what);
     setError("");
     setMsg("");
-    const res = await fetch(`/api/employers/screens/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const res = await sendRequest(`/api/employers/screens/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     setSaving("");
     if (!res.ok) return setError((await res.json().catch(() => ({}))).error || "Couldn't save.");
     setMsg("Saved.");

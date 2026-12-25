@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { LiveTranscriber, speak, speechSupported, stopSpeaking } from "@/lib/client/speech";
 import { SPEAK_SECONDS, type EnglishItem } from "@/lib/assessments/english-content";
 import AssessmentResult, { type AssessmentResultData } from "@/components/assessment-result";
+import { sendRequest } from "@/lib/client/send-request";
 
 const TITLES = { read: "Read aloud", repeat: "Listen and repeat", speak: "Speak" } as const;
 const HELP = {
@@ -93,7 +94,7 @@ export default function EnglishRunner({ token, items }: { token: string; items: 
   async function submit(a: Record<string, string>) {
     setSubmitting(true);
     setError("");
-    const res = await fetch(`/api/assessments/${token}/submit`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: a }) });
+    const res = await sendRequest(`/api/assessments/${token}/submit`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers: a }) });
     const json = await res.json().catch(() => ({}));
     setSubmitting(false);
     if (!res.ok) return setError(json.error || "Something went wrong. Please press Submit again.");

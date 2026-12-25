@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { sendRequest } from "@/lib/client/send-request";
 
 export default function BeginTest({ token, needsConsent, orgName, kind, minutes }: { token: string; needsConsent: boolean; orgName: string | null; kind: "english" | "aptitude" | "typing"; minutes: number }) {
   const router = useRouter();
@@ -12,7 +13,7 @@ export default function BeginTest({ token, needsConsent, orgName, kind, minutes 
   async function begin() {
     setBusy(true);
     setError("");
-    const res = await fetch(`/api/assessments/${token}/begin`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ consent }) });
+    const res = await sendRequest(`/api/assessments/${token}/begin`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ consent }) });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
       setBusy(false);
@@ -25,7 +26,7 @@ export default function BeginTest({ token, needsConsent, orgName, kind, minutes 
     <div className="card space-y-4">
       {needsConsent && (
         <label className="flex items-start gap-3 text-sm">
-          <input type="checkbox" className="mt-1 h-4 w-4 accent-[#4f46e5]" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+          <input type="checkbox" className="mt-1 h-4 w-4 accent-ink" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
           <span>I agree that {orgName || "the employer"} may receive my answers and score from this test, and that AI may be used to score them.</span>
         </label>
       )}

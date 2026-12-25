@@ -86,7 +86,7 @@ export async function POST(request: Request) {
       await fulfil(admin, { userId: user.id, purpose, interviewId, cvBuildId, certificateId });
       return NextResponse.json({ alreadyPaid: true, devUnlock: true });
     }
-    return NextResponse.json({ error: "Payments are being set up — please try again soon." }, { status: 503 });
+    return NextResponse.json({ error: "Payments are being set up. Please try again soon." }, { status: 503 });
   }
 
   const res = await fetch("https://api.razorpay.com/v1/orders", {

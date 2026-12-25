@@ -127,7 +127,7 @@ export default function TryClient({ roles, sets, initialRole, min, max }: { role
                   onChange={(e) => setAnswers((s) => ({ ...s, [q.id]: e.target.value }))}
                   placeholder="Type your answer here. A few sentences is enough."
                 />
-                <p className="mt-1 text-right text-xs text-muted">{v.trim().length < min ? `Write a little more (${min - v.trim().length} more characters)` : `${v.length}/${max}`}</p>
+                <p className="mt-1 text-right text-xs text-muted">{!v.trim() ? "Two or three sentences is plenty" : v.trim().length < min ? "Write a little more" : `${v.length} of ${max}`}</p>
               </div>
             );
           })}

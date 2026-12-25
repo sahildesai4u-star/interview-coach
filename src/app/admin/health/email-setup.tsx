@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { sendRequest } from "@/lib/client/send-request";
 
 export default function EmailSetup() {
   const [busy, setBusy] = useState(false);
@@ -12,7 +13,7 @@ export default function EmailSetup() {
         disabled={busy}
         onClick={async () => {
           setBusy(true);
-          const res = await fetch("/api/admin/email-setup", { method: "POST" });
+          const res = await sendRequest("/api/admin/email-setup", { method: "POST" });
           const j = await res.json().catch(() => ({}));
           setMsg(j.message || j.error || "Done.");
           setBusy(false);

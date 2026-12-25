@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { sendRequest } from "@/lib/client/send-request";
 
 // Starts a free typing test of 1, 3 or 5 minutes.
 export default function StartTyping() {
@@ -12,7 +13,7 @@ export default function StartTyping() {
   async function start(minutes: number) {
     setBusy(minutes);
     setError("");
-    const res = await fetch("/api/assessments/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "typing", minutes }) });
+    const res = await sendRequest("/api/assessments/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "typing", minutes }) });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
       setBusy(0);

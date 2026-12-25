@@ -14,12 +14,13 @@ const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://proveo.in").replace(/
 const DESC = "Practise real interviews with AI feedback and take a spoken English test, or screen, test and interview candidates fairly at scale.";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: { default: `${APP_NAME} — AI mock interviews, English test and hiring`, template: `%s` },
+  title: { default: `${APP_NAME}: AI mock interviews, English test and hiring`, template: `%s` },
   description: DESC,
   applicationName: APP_NAME,
-  alternates: { canonical: "/" },
-  openGraph: { type: "website", siteName: APP_NAME, url: SITE, title: `${APP_NAME} — Prove you're ready. Hire with proof.`, description: DESC, locale: "en_IN" },
-  twitter: { card: "summary_large_image", title: `${APP_NAME} — Prove you're ready. Hire with proof.`, description: DESC },
+  // "./" is the page's own address, so each page can appear in Google as itself (not as a copy of the home page).
+  alternates: { canonical: "./" },
+  openGraph: { type: "website", siteName: APP_NAME, url: SITE, title: `${APP_NAME}: Prove you're ready. Hire with proof.`, description: DESC, locale: "en_IN" },
+  twitter: { card: "summary_large_image", title: `${APP_NAME}: Prove you're ready. Hire with proof.`, description: DESC },
   // Google Search Console ownership check: set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION to the code Search Console gives.
   ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION.trim() } } : {}),
 };

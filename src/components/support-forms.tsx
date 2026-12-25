@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { sendRequest } from "@/lib/client/send-request";
 
 export function NewTicketForm({
   categories,
@@ -21,7 +22,7 @@ export function NewTicketForm({
     setBusy(true);
     setError("");
     const f = new FormData(e.currentTarget);
-    const res = await fetch("/api/support", {
+    const res = await sendRequest("/api/support", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -87,7 +88,7 @@ export function ReplyBox({
   async function send(statusOnly = false) {
     setBusy(true);
     setError("");
-    const res = await fetch(endpoint, {
+    const res = await sendRequest(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(admin ? { message: statusOnly ? "" : text, status } : { message: text }),

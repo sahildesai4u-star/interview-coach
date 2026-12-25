@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { sendRequest } from "@/lib/client/send-request";
 
 // Shows when the job posting ends (and that CVs are deleted then), with "change date" and "close now".
 export default function PostingDates({ roleId, endsAt, createdAt, open, deletedAt }: { roleId: string; endsAt: string; createdAt: string; open: boolean; deletedAt: string | null }) {
@@ -17,7 +18,7 @@ export default function PostingDates({ roleId, endsAt, createdAt, open, deletedA
   async function patch(body: Record<string, unknown>) {
     setBusy(true);
     setMsg("");
-    const res = await fetch(`/api/employers/roles/${roleId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const res = await sendRequest(`/api/employers/roles/${roleId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const json = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) return setMsg(json.error || "Couldn't save.");

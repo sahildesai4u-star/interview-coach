@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ORG_PLANS, type OrgPlan } from "@/lib/config";
+import { sendRequest } from "@/lib/client/send-request";
 
 type Req = {
   id: string; company: string; contact_name: string; email: string; phone: string | null; team_size: string | null;
@@ -29,7 +30,7 @@ export default function RequestCard({ r, isSuper }: { r: Req; isSuper: boolean }
     setBusy(what);
     setError("");
     setMsg("");
-    const res = await fetch(`/api/admin/requests/${r.id}`, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const res = await sendRequest(`/api/admin/requests/${r.id}`, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const json = await res.json().catch(() => ({}));
     setBusy("");
     if (!res.ok) return setError(json.error || "Failed.");

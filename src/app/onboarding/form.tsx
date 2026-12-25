@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { EXPERIENCE_LEVELS } from "@/lib/config";
+import { sendRequest } from "@/lib/client/send-request";
+
+const MAX_CV_MB = 4; // the same limit as the server
 
 type Initial = {
   full_name: string;
@@ -22,9 +25,13 @@ export default function OnboardingForm({ initial }: { initial: Initial }) {
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    const cv = data.get("cv") as File | null;
+    if (!initial.hasCv && !cv?.size) return setError("Please add your CV. Your interview questions are built from it.");
+    if (cv && cv.size > MAX_CV_MB * 1024 * 1024) return setError(`That file is over ${MAX_CV_MB} MB. Please choose a smaller PDF or Word file.`);
     setBusy(true);
     setError("");
-    const res = await fetch("/api/profile", { method: "POST", body: new FormData(e.currentTarget) });
+    const res = await sendRequest("/api/profile", { method: "POST", body: data });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
       setError(json.error || "Something went wrong.");
@@ -43,7 +50,7 @@ export default function OnboardingForm({ initial }: { initial: Initial }) {
       </div>
 
       <div>
-        <label className="label" htmlFor="target_role">Role you're interviewing for *</label>
+        <label className="label" htmlFor="target_role">Role you&apos;re interviewing for *</label>
         <input
           id="target_role"
           name="target_role"
@@ -86,23 +93,22 @@ export default function OnboardingForm({ initial }: { initial: Initial }) {
       </div>
 
       <div>
-        <label className="label">Your latest CV {initial.hasCv ? "(optional — one is on file)" : "*"}</label>
-        <label className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed border-line bg-paper p-6 text-center text-sm hover:border-brand">
-          <span className="font-semibold text-brand">{fileName || "Choose PDF or Word file"}</span>
-          <span className="text-xs text-muted">Max 4 MB · stays private to you</span>
-          <span className="text-xs text-muted">Your account is linked to the name on your CV — one person per account.</span>
+        <p className="label">Your latest CV {initial.hasCv ? "(optional, one is on file)" : "*"}</p>
+        <label className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed border-line bg-paper p-6 text-center text-sm transition-colors focus-within:border-ink focus-within:ring-4 focus-within:ring-accent/70 hover:border-brand">
+          <span className="font-semibold text-brand">{fileName || "Choose a PDF or Word file"}</span>
+          <span className="text-xs text-muted">Up to {MAX_CV_MB} MB. Only you can see it.</span>
+          <span className="text-xs text-muted">Your account is linked to the name on your CV. One person per account.</span>
           <input
             type="file"
             name="cv"
             accept=".pdf,.docx"
-            className="hidden"
-            required={!initial.hasCv}
-            onChange={(e) => setFileName(e.target.files?.[0]?.name || "")}
+            className="sr-only"
+            onChange={(e) => { setFileName(e.target.files?.[0]?.name || ""); setError(""); }}
           />
         </label>
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
 
       <button disabled={busy} className="btn-primary w-full">
         {busy ? "Reading your CV…" : "Save and continue"}

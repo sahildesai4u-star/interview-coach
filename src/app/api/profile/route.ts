@@ -55,7 +55,7 @@ export async function POST(request: Request) {
   if (fullName) {
     if (profile.identity_name && !namesMatch(fullName, profile.identity_name)) {
       return NextResponse.json(
-        { error: `This account belongs to ${profile.identity_name}. Each account is for one person — please create your own account to practise.` },
+        { error: `This account belongs to ${profile.identity_name}. Each account is for one person, so please create your own account to practise.` },
         { status: 403 },
       );
     }
@@ -106,7 +106,7 @@ export async function POST(request: Request) {
     if (profile.identity_name && !namesMatch(cvName, profile.identity_name)) {
       console.warn("Identity mismatch on CV upload", { user: user.id });
       return NextResponse.json(
-        { error: `This CV belongs to a different person (${cvName}). This account is registered to ${profile.identity_name} — each account is for one person. Ask them to create their own free account.` },
+        { error: `This CV belongs to a different person (${cvName}). This account is registered to ${profile.identity_name}, and each account is for one person. Ask them to create their own free account.` },
         { status: 403 },
       );
     }

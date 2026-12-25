@@ -8,6 +8,8 @@ import type { AtsReport } from "@/lib/claude";
 import { AtsCheckForm, BuildCvForm } from "./forms";
 import { ATS_FREE_PER_MONTH, ATS_FREE_WINDOW_DAYS } from "@/lib/config";
 
+export const metadata = { title: "CV Studio · Proveo" };
+
 function colour(s: number) {
   return s >= 75 ? "text-emerald-600" : s >= 55 ? "text-accent" : "text-red-600";
 }

@@ -38,7 +38,7 @@ function compose(kind: 1 | 2, o: { name: string | null; role: string | null; lin
   const text = `${hi}\n\n${lines.join("\n\n")}\n${o.link}\n\nGood luck with your preparation,\nTeam Proveo\n\nYou get this because you took an interview on Proveo. Unsubscribe from reminder emails: ${o.unsub}`;
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:auto;color:#1b1b1b;line-height:1.55">
 <p>${esc(hi)}</p><p>${esc(lines[0])}</p><p>${esc(lines[1])}</p>
-<p><a href="${o.link}" style="display:inline-block;background:#4f46e5;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:bold">View my feedback</a></p>
+<p><a href="${o.link}" style="display:inline-block;background:#14213d;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:bold">View my feedback</a></p>
 <p>Good luck with your preparation,<br>Team Proveo</p>
 <p style="font-size:12px;color:#777">You get this because you took an interview on Proveo. <a href="${o.unsub}" style="color:#777">Unsubscribe from reminder emails</a>.</p></div>`;
   return { subject, text, html };

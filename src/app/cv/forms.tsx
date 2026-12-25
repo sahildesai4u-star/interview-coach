@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import PayButton from "@/components/pay-button";
+import { sendRequest } from "@/lib/client/send-request";
 
 export function AtsCheckForm({ hasResult, canCheck, price, fullPrice }: { hasResult: boolean; canCheck: boolean; price: number; fullPrice: number }) {
   const router = useRouter();
@@ -14,7 +15,7 @@ export function AtsCheckForm({ hasResult, canCheck, price, fullPrice }: { hasRes
   async function run() {
     setBusy(true);
     setError("");
-    const res = await fetch("/api/cv/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jobDescription: jd }) });
+    const res = await sendRequest("/api/cv/ats", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jobDescription: jd }) });
     setBusy(false);
     if (!res.ok) {
       setError((await res.json().catch(() => ({}))).error || "Failed.");
@@ -61,7 +62,7 @@ export function BuildCvForm() {
   async function build() {
     setBusy(true);
     setError("");
-    const res = await fetch("/api/cv/build", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jobDescription: jd, notes }) });
+    const res = await sendRequest("/api/cv/build", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jobDescription: jd, notes }) });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
       setBusy(false);

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { sendRequest } from "@/lib/client/send-request";
 
 declare global {
   interface Window {
@@ -28,7 +29,7 @@ export default function AutopayButton() {
   async function start() {
     setBusy(true);
     setError("");
-    const res = await fetch("/api/employers/billing/autopay", { method: "POST" });
+    const res = await sendRequest("/api/employers/billing/autopay", { method: "POST" });
     const sub = await res.json().catch(() => ({}));
     if (!res.ok) {
       setError(sub.error || "Couldn't start autopay.");
@@ -44,9 +45,9 @@ export default function AutopayButton() {
       name: "Proveo",
       description: sub.description,
       prefill: { email: sub.email },
-      theme: { color: "#4f46e5" },
+      theme: { color: "#14213d" },
       handler: async (r: Record<string, string>) => {
-        const v = await fetch("/api/employers/billing/autopay/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(r) });
+        const v = await sendRequest("/api/employers/billing/autopay/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(r) });
         if (v.ok) router.refresh();
         else setError("Approved, but we couldn't confirm it yet. Please refresh in a minute.");
         setBusy(false);

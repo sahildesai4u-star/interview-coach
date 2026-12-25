@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ORG_PLANS, type OrgPlan } from "@/lib/config";
+import { sendRequest } from "@/lib/client/send-request";
 
 type Org = { id: string; name: string; status: string; plan: string; included_interviews: number; included_screens: number };
 
@@ -18,7 +19,7 @@ export function OrgSettings({ org, isSuper }: { org: Org; isSuper: boolean }) {
     setBusy(what);
     setError("");
     setMsg("");
-    const res = await fetch(`/api/admin/orgs/${org.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const res = await sendRequest(`/api/admin/orgs/${org.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     setBusy("");
     if (!res.ok) return setError((await res.json().catch(() => ({}))).error || "Failed.");
     setMsg("Saved.");
@@ -84,7 +85,7 @@ export function Members({
     setBusy(true);
     setError("");
     setMsg("");
-    const res = await fetch(`/api/admin/orgs/${orgId}/members`, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const res = await sendRequest(`/api/admin/orgs/${orgId}/members`, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const json = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) return setError(json.error || "Failed.");
@@ -135,7 +136,7 @@ type BillingOrg = { id: string; plan: string; status: string; cancel_at: string 
 type BillingAdmin = { override_until: string | null; override_reason: string | null; price_override_inr: number | null; seats_override: number | null } | null;
 
 async function patchOrg(id: string, body: Record<string, unknown>) {
-  const res = await fetch(`/api/admin/orgs/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const res = await sendRequest(`/api/admin/orgs/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   return { ok: res.ok, error: ((await res.json().catch(() => ({}))).error as string) || "Failed." };
 }
 

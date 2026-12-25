@@ -14,6 +14,8 @@ import { WEEK_PASS } from "@/lib/config";
 import { hasBoughtKit } from "@/lib/kit";
 import { ScoreRing, Sparkline, StatTile, PageHeader, SectionTitle, Icon, Tick, type IconName } from "@/components/ui";
 
+export const metadata = { title: "Dashboard · Proveo" };
+
 export default async function Dashboard() {
   const { supabase, user } = await getUser();
   if (!user) redirect("/login");

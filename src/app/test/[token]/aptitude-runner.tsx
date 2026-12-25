@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { sendRequest } from "@/lib/client/send-request";
 
 type Q = { id: string; section: string; q: string; options: string[] };
 
@@ -34,7 +35,7 @@ export default function AptitudeRunner({ token, questions, minutes, startedAt }:
     sent.current = true;
     setSubmitting(true);
     setError("");
-    const res = await fetch(`/api/assessments/${token}/submit`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers }) });
+    const res = await sendRequest(`/api/assessments/${token}/submit`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ answers }) });
     const json = await res.json().catch(() => ({}));
     setSubmitting(false);
     if (!res.ok) {
@@ -68,7 +69,7 @@ export default function AptitudeRunner({ token, questions, minutes, startedAt }:
       <div className="space-y-2">
         {q.options.map((o, k) => (
           <label key={k} className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm ${answers[q.id] === k ? "border-brand bg-brand/5" : "border-line"}`}>
-            <input type="radio" name={q.id} className="mt-1 accent-[#4f46e5]" checked={answers[q.id] === k} onChange={() => setAnswers({ ...answers, [q.id]: k })} />
+            <input type="radio" name={q.id} className="mt-1 accent-ink" checked={answers[q.id] === k} onChange={() => setAnswers({ ...answers, [q.id]: k })} />
             <span>{o}</span>
           </label>
         ))}

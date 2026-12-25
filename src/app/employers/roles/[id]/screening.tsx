@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ORG_MAX_CV_BYTES, ORG_SCREEN_BATCH, ORG_SCREEN_BATCH_BYTES } from "@/lib/config";
 import { screenLabel, type CvScreenRow } from "@/lib/employers-shared";
+import { sendRequest } from "@/lib/client/send-request";
 
 type Outcome = { name: string; status: "ok" | "duplicate" | "failed" | "quota"; message?: string };
 
@@ -103,7 +104,7 @@ export default function Screening({
       batch.forEach((f) => fd.append("files", f));
       let stop = "";
       try {
-        const res = await fetch("/api/employers/screen", { method: "POST", body: fd });
+        const res = await sendRequest("/api/employers/screen", { method: "POST", body: fd });
         const json = await res.json().catch(() => ({}));
         if (!res.ok) {
           stop = json.error || "Something went wrong. Please try again.";

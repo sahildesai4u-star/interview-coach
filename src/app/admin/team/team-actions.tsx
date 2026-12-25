@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { sendRequest } from "@/lib/client/send-request";
 
 export function AddAdmin() {
   const router = useRouter();
@@ -14,7 +15,7 @@ export function AddAdmin() {
     setBusy(true);
     setError("");
     setMsg("");
-    const res = await fetch("/api/admin/team", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, level }) });
+    const res = await sendRequest("/api/admin/team", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, level }) });
     const json = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) return setError(json.error || "Failed.");
@@ -43,7 +44,7 @@ export function RemoveAdmin({ userId }: { userId: string }) {
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState("");
   async function remove() {
-    const res = await fetch("/api/admin/team", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId }) });
+    const res = await sendRequest("/api/admin/team", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId }) });
     setConfirm(false);
     if (!res.ok) return setError((await res.json().catch(() => ({}))).error || "Failed.");
     router.refresh();

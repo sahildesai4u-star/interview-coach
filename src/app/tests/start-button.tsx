@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { sendRequest } from "@/lib/client/send-request";
 
 export default function StartEnglish({ label }: { label: string }) {
   const router = useRouter();
@@ -11,7 +12,7 @@ export default function StartEnglish({ label }: { label: string }) {
   async function start() {
     setBusy(true);
     setError("");
-    const res = await fetch("/api/assessments/start", { method: "POST" });
+    const res = await sendRequest("/api/assessments/start", { method: "POST" });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
       setBusy(false);

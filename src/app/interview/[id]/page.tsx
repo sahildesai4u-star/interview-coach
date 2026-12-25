@@ -6,9 +6,11 @@ import TextInterview from "./text-interview";
 import VoiceInterview from "./voice-interview";
 import { serverTranscribeEnabled } from "@/lib/transcribe";
 
+export const metadata = { title: "Interview · Proveo" };
+
 export default async function InterviewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { supabase, user } = await getUser();
+  const { user } = await getUser();
   if (!user) redirect(`/login?next=/interview/${id}`);
 
   // Loaded on the server after an ownership check (sponsored interviews are hidden from the browser client).
@@ -32,13 +34,11 @@ export default async function InterviewPage({ params }: { params: Promise<{ id: 
   const answers = interview.answers as Record<string, { text: string }>;
 
   if (interview.mode === "audio" || interview.mode === "video") {
-    const { data: profile } = await supabase.from("profiles").select("interview_language").eq("id", user.id).single();
     return (
       <VoiceInterview
         interviewId={id}
         role={interview.target_role}
         mode={interview.mode}
-        language={sponsored ? "English" : profile?.interview_language || "English"}
         questions={questions}
         answeredIds={Object.keys(answers).filter((k) => answers[k]?.text)}
         sponsored={sponsored}
