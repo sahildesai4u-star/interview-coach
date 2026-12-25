@@ -1014,7 +1014,7 @@ BILL = f"""<section class="page-hero">
 
 <section class="section white" aria-labelledby="b-faq">
   <div class="wrap">
-    <div class="head"><div><p class="eyebrow">Questions doctors ask</p><h2 id="b-faq">Straight answers</h2></div></div>
+    <div class="head"><div><p class="eyebrow">Common questions</p><h2 id="b-faq">Straight answers</h2></div></div>
     {faq_html(BILL_FAQ)}
     <div class="actions" style="margin-top:40px"><a class="btn btn-primary" href="/clinics">See our clinic pages {ARROW}</a><a class="btn btn-ghost" href="/clinics/sample">View a sample page</a></div>
   </div>
@@ -1063,7 +1063,7 @@ LOCAL = f"""<section class="page-hero">
 
 <section class="section" aria-labelledby="l-faq">
   <div class="wrap">
-    <div class="head"><div><p class="eyebrow">Questions</p><h2 id="l-faq">What owners ask us to explain</h2></div></div>
+    <div class="head"><div><p class="eyebrow">Questions</p><h2 id="l-faq">Good to know before you start</h2></div></div>
     {faq_html(LOCAL_FAQ)}
   </div>
 </section>
