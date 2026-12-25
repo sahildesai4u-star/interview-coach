@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   const ctx = await requireSuperAdmin();
   if (!ctx) return NextResponse.json({ error: "Only a super admin can change offers." }, { status: 403 });
   const { admin, user } = ctx;
-  const body = (await request.json()) as { action: "start" | "stop"; pct?: number; days?: number };
+  const body = (await request.json().catch(() => ({}))) as { action: "start" | "stop"; pct?: number; days?: number };
 
   let value: { pct: number; ends_at: string | null };
   if (body.action === "start") {

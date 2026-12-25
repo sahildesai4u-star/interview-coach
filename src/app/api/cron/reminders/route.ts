@@ -3,14 +3,14 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { sendInviteEmail, siteOrigin } from "@/lib/invite-mail";
 import { REMIND_AFTER_DAYS } from "@/lib/config";
 import { runNudges } from "@/lib/nudges";
+import { cronAllowed } from "@/lib/cron";
 
 export const maxDuration = 60;
 
 // Daily (vercel.json): one reminder to candidates who were emailed an invite REMIND_AFTER_DAYS+ days ago and haven't
 // started. Safe to call any time: it only ever sends one reminder per invite, and only to people already invited.
 export async function GET(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (secret && request.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!cronAllowed(request, 4, 30)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const admin = createAdminClient();
   const cutoff = new Date(Date.now() - REMIND_AFTER_DAYS * 86400000).toISOString();

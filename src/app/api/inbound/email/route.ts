@@ -67,6 +67,8 @@ async function handle(admin: ReturnType<typeof createAdminClient>, item: Item): 
   // Escape LIKE wildcards so an address can only ever match itself (case-insensitively).
   const fromLike = from.replace(/[\\%_]/g, (c) => `\\${c}`);
   if (header(item.Headers, NOTIFY_HEADER)) return "skipped:own-notice";
+  // Our own mailbox answers in the admin console. Its emails must never be filed as the customer's words.
+  if (from === SUPPORT_INBOX) return "skipped:own-mailbox";
   const auto = header(item.Headers, "Auto-Submitted").toLowerCase();
   const precedence = header(item.Headers, "Precedence").toLowerCase();
   if ((auto && auto !== "no") || ["bulk", "junk", "list", "auto_reply"].includes(precedence) || /^(mailer-daemon|postmaster|no-?reply)@/.test(from)) return "skipped:automatic";
@@ -89,7 +91,6 @@ async function handle(admin: ReturnType<typeof createAdminClient>, item: Item): 
   // checks and a team-only reply address.) Every inbound email is filed as the customer's own message.
   const adminProfile = null as { id: string } | null;
   const fromTeam = false as boolean;
-  void SUPPORT_INBOX;
 
   // Which ticket: the private reply address, else a known ticket number in the subject.
   const all = [...(item.Recipients || []), ...(item.To || []), ...(item.Cc || [])].map(addr);

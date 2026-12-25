@@ -28,17 +28,27 @@ export async function POST(request: Request) {
     const paymentId = event.payload?.payment?.entity?.id;
     if (!orderId || !paymentId) return NextResponse.json({ ok: true });
     const admin = createAdminClient();
-    const { data: payment } = await admin
+    const { data: payment, error } = await admin
       .from("payments")
       .update({ status: "paid", provider_payment_id: paymentId })
       .eq("provider_order_id", orderId)
       .eq("status", "created")
       .select("*")
       .maybeSingle();
+    // An error here must not look like success: Razorpay sends the message again when we answer with a failure.
+    if (error) {
+      console.error("Webhook: recording the payment failed", error.message);
+      return NextResponse.json({ error: "Try again." }, { status: 500 });
+    }
     if (payment) {
       await fulfilOrFlag(admin, payment);
     } else {
-      await deliverOrgPayment(admin, { orderId, paymentId, source: "webhook" });
+      try {
+        await deliverOrgPayment(admin, { orderId, paymentId, source: "webhook" });
+      } catch (e) {
+        console.error("Webhook: employer payment failed", (e as Error).message);
+        return NextResponse.json({ error: "Try again." }, { status: 500 });
+      }
     }
     return NextResponse.json({ ok: true });
   }
@@ -46,7 +56,8 @@ export async function POST(request: Request) {
   const subId = event.payload?.subscription?.entity?.id;
   if (!subId) return NextResponse.json({ ok: true });
   const admin = createAdminClient();
-  const { data: org } = await admin.from("organizations").select("id, plan, status, autopay_ref, period_end").eq("autopay_ref", subId).maybeSingle();
+  const { data: org, error: orgError } = await admin.from("organizations").select("id, plan, status, autopay_ref, period_end").eq("autopay_ref", subId).maybeSingle();
+  if (orgError) return NextResponse.json({ error: "Try again." }, { status: 500 });
   if (!org) return NextResponse.json({ ok: true }); // not ours (or autopay since removed)
 
   if (event.event === "subscription.charged") {
@@ -56,7 +67,11 @@ export async function POST(request: Request) {
     // Store the price and GST separately, as one-off payments do.
     const base = Math.round(total / (1 + ORG_GST_PERCENT / 100));
     const { error } = await admin.from("org_payments").insert({ org_id: org.id, plan: org.plan, amount_inr: base, gst_inr: total - base, provider_order_id: `sub_${pay.id}`, provider_payment_id: pay.id, status: "paid" });
-    if (error) return NextResponse.json({ ok: true }); // already processed: Razorpay retries webhooks
+    if (error?.code === "23505") return NextResponse.json({ ok: true }); // already processed: Razorpay retries webhooks
+    if (error) {
+      console.error("Webhook: recording the autopay charge failed", error.message);
+      return NextResponse.json({ error: "Try again." }, { status: 500 });
+    }
     if (org.status !== "active") {
       // A late charge on a closed or suspended workspace is recorded, not used to reopen it.
       await logAdminAction(admin, { adminId: null, action: "org_autopay_charge_inactive", details: { org_id: org.id, payment_id: pay.id, amount_inr: total } });

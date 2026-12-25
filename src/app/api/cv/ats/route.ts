@@ -42,7 +42,7 @@ export async function POST(request: Request) {
 
   let report;
   try {
-    report = await atsReview({ cvText: profile.cv_text, targetRole: profile.target_role || "the role in the CV", jobDescription: jobDescription?.trim() || null });
+    report = await atsReview({ cvText: profile.cv_text, targetRole: profile.target_role || "the role in the CV", jobDescription: String(jobDescription || "").trim().slice(0, 6000) || null });
   } catch (e) {
     console.error("ATS review failed", e);
     // A paid check that failed is given back.
@@ -50,11 +50,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Couldn't score your CV right now. Please try again." }, { status: 502 });
   }
 
+  // Two free checks started at the same moment both pass the test above: only the first to finish is free.
+  if (!viaCredit) {
+    const { count: now } = await admin.from("ats_checks").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("source", "check").eq("via_credit", false).gte("created_at", since);
+    if ((now || 0) >= ATS_FREE_PER_MONTH) return NextResponse.json({ error: "Your free ATS check for this month has just been used. Refresh the page to see it.", needsPayment: true }, { status: 402 });
+  }
+
   const { data, error } = await admin
     .from("ats_checks")
     .insert({ user_id: user.id, target_role: profile.target_role, score: report.score, report, source: "check", via_credit: viaCredit })
     .select("id")
     .single();
-  if (error) return NextResponse.json({ error: "Couldn't save the result." }, { status: 500 });
+  if (error) {
+    if (viaCredit) await admin.rpc("add_ats_credit", { p_user: user.id, p_n: 1 });
+    return NextResponse.json({ error: "Couldn't save the result. Please try again." }, { status: 500 });
+  }
   return NextResponse.json({ id: data.id });
 }

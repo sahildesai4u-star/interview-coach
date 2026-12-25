@@ -17,6 +17,11 @@ export async function POST(request: Request) {
   }
 
   // Only the first verification of a "created" payment for THIS organization delivers anything.
-  await deliverOrgPayment(g.admin, { orderId: String(body.razorpay_order_id || ""), paymentId: String(body.razorpay_payment_id || ""), orgId: g.org.id, source: "checkout" });
+  try {
+    await deliverOrgPayment(g.admin, { orderId: String(body.razorpay_order_id || ""), paymentId: String(body.razorpay_payment_id || ""), orgId: g.org.id, source: "checkout" });
+  } catch (e) {
+    console.error("Employer payment verification failed", (e as Error).message);
+    return NextResponse.json({ error: "Payment received. We're still confirming it, so please refresh in a minute." }, { status: 503 });
+  }
   return NextResponse.json({ ok: true });
 }

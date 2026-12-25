@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
   if (!allow(`istart:${user.id}`, 4, 60)) return tooMany();
 
-  const { mode } = (await request.json()) as { mode: InterviewMode };
+  const { mode } = (await request.json().catch(() => ({}))) as { mode: InterviewMode };
   const config = MODES[mode];
   if (!config || !config.available) {
     return NextResponse.json({ error: "This interview type is coming soon." }, { status: 400 });

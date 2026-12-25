@@ -94,18 +94,7 @@ Done:
 - Webhook backup delivery for one-off payments (`order.paid`).
 - Aptitude answer key is `server-only`; share cards are owner-only; unsubscribe links are signed; inbound email requires a secret key and per-ticket tokens.
 
-Known open items (please verify and add to):
-1. **Live RLS audit, run 3 Dec 2026:** every public table has RLS on; every policy is SELECT-only (no insert/update/delete policies, so users cannot change `profiles.is_admin`, credits or payments through the REST API even though Supabase's default column grants exist); `ats_checks`, `cv_builds` and `cv_build_results` have owner-only select (results only when paid); no public storage buckets. Migration 018 then removed the client upload/update policies on the `cvs` bucket (the server uploads with the service key) and set a 5 MB, PDF/DOCX-only limit on `cvs` and `org-cvs`. Security-definer functions executable by `anon` are only `handle_new_user` (trigger) and `rls_auto_enable` (event trigger), neither callable directly. Please re-check with `supabase/audit-018.sql`.
-2. **Cron routes fail open**: `CRON_SECRET` is not set in Vercel (checked 3 Dec), and the check is `if (secret && …)`, so anyone can call `/api/cron/billing` and `/api/cron/reminders`. Fix: set `CRON_SECRET`, then make the check fail closed.
-3. **Rate limits are per instance.** A durable limiter (Upstash Redis or a Postgres table) would make them global.
-4. **Finish-interview race:** two concurrent `/finish` calls can both run the Claude evaluation before status flips (cost, not correctness). Consider claiming the row first like assessments do.
-5. **Employer test pack** adds tests with a read-then-write (`included_tests + 30`); concurrent deliveries could lose an increment. Use an RPC with `included_tests = included_tests + n`.
-6. **Razorpay webhook** must have `order.paid` enabled in the Razorpay dashboard and `RAZORPAY_WEBHOOK_SECRET` set, or the backup delivery never runs.
-7. **CSP** is Report-Only for scripts/connections; enforce after testing checkout and video interviews.
-8. **Vercel Hobby plan** is non-commercial under Vercel's terms; plan to move to Pro once traffic justifies it.
-9. Missing migration files (see section 4) mean the repo cannot rebuild the database from scratch.
-10. Unsubscribe links are signed with an HMAC keyed on `SUPABASE_SERVICE_ROLE_KEY` (`src/lib/nudges.ts`); a dedicated secret would be cleaner.
-11. Email: Brevo domain authentication (SPF/DKIM/DMARC) and inbound parsing are deferred, so ticket emails may land in spam and inbound email does nothing yet.
+Open items are kept in a private note, not in this repository.
 
 ## 7. Recent changes worth reviewing first (3 Dec 2026)
 

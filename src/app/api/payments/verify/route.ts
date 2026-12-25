@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   const { user } = await getUser();
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
 
-  const body = (await request.json()) as {
+  const body = (await request.json().catch(() => ({}))) as {
     razorpay_order_id: string;
     razorpay_payment_id: string;
     razorpay_signature: string;
@@ -29,7 +29,7 @@ export async function POST(request: Request) {
 
   const admin = createAdminClient();
   // Mark paid only if still "created" — makes delivery happen exactly once.
-  const { data: payment } = await admin
+  const { data: payment, error } = await admin
     .from("payments")
     .update({ status: "paid", provider_payment_id: body.razorpay_payment_id })
     .eq("provider_order_id", body.razorpay_order_id)
@@ -37,6 +37,11 @@ export async function POST(request: Request) {
     .eq("status", "created")
     .select("*")
     .maybeSingle();
+  // Don't say "done" when nothing was recorded. Razorpay's own message to our webhook still delivers the purchase.
+  if (error) {
+    console.error("Recording the payment failed", error.message);
+    return NextResponse.json({ error: "Payment received. We're still confirming it, so please refresh in a minute." }, { status: 503 });
+  }
 
   if (payment) {
     const ok = await fulfilOrFlag(admin, payment);

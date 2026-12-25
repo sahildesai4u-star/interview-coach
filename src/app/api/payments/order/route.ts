@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   const { user } = await getUser();
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
 
-  const body = (await request.json()) as { interviewId?: string; pack?: PackId; cvBuildId?: string; atsCheck?: boolean; englishTest?: boolean; weekPass?: boolean; certificateId?: string; tlKit?: boolean };
+  const body = (await request.json().catch(() => ({}))) as { interviewId?: string; pack?: PackId; cvBuildId?: string; atsCheck?: boolean; englishTest?: boolean; weekPass?: boolean; certificateId?: string; tlKit?: boolean };
   const admin = createAdminClient();
 
   let amountInr: number;

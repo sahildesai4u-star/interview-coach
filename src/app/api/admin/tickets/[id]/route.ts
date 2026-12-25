@@ -9,7 +9,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!ctx) return NextResponse.json({ error: "Admins only." }, { status: 403 });
   const { admin, user } = ctx;
 
-  const body = (await request.json()) as { message?: string; status?: "open" | "in_progress" | "resolved" };
+  const body = (await request.json().catch(() => ({}))) as { message?: string; status?: "open" | "in_progress" | "resolved" };
   const text = String(body.message || "").trim().slice(0, 4000);
   const status = ["open", "in_progress", "resolved"].includes(body.status || "") ? body.status : undefined;
   if (!text && !status) return NextResponse.json({ error: "Nothing to save." }, { status: 400 });

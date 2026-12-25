@@ -20,7 +20,8 @@ type Admin = ReturnType<typeof createAdminClient>;
 export async function deliverOrgPayment(admin: Admin, opts: { orderId: string; paymentId: string; orgId?: string; source: "checkout" | "webhook" }) {
   let q = admin.from("org_payments").update({ status: "paid", provider_payment_id: opts.paymentId }).eq("provider_order_id", opts.orderId).eq("status", "created");
   if (opts.orgId) q = q.eq("org_id", opts.orgId);
-  const { data: payment } = await q.select("*").maybeSingle();
+  const { data: payment, error: payError } = await q.select("*").maybeSingle();
+  if (payError) throw new Error(`Recording the payment failed: ${payError.message}`); // the caller must not report success
   if (!payment) return false;
 
   const { org, bill } = await loadBilling(admin, payment.org_id);
