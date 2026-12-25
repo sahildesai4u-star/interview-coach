@@ -1,0 +1,142 @@
+"use client";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { send } from "@/components/api";
+import { findings, onlyFactsChanged, type Finding } from "@/lib/rules";
+import { LANGS, type Lang, type Site, type Status, type Tri } from "@/lib/types";
+import { Contact, Doctors, Hours, Look, Rates, Services, Words, type Edit } from "./fields";
+import { AskAi, FirstBuild } from "./ai-box";
+
+type Props = { id: string; first: Site; live: Site | null; status: Status; note: string; built: boolean; address: string; url: string; checks: Finding[]; factsOnly: boolean; area: string; now: number };
+const PARTS: { id: Finding["where"] | "look"; name: string; go: string }[] = [
+  { id: "words", name: "Words", go: "top" }, { id: "services", name: "Services", go: "services" }, { id: "rates", name: "Rate list", go: "rates" }, { id: "hours", name: "Hours and notice", go: "timings" },
+  { id: "doctors", name: "Doctors", go: "doctors" }, { id: "contact", name: "Phone and address", go: "find" }, { id: "look", name: "Design and photo", go: "top" },
+];
+const LNAME: Record<Lang, string> = { en: "English", mr: "मराठी", hi: "हिंदी" };
+
+export function Builder(p: Props) {
+  const [site, setSite] = useState(p.first), [live, setLive] = useState(p.live), [status, setStatus] = useState(p.status);
+  const [built, setBuilt] = useState(p.built || Boolean(p.first.tagline.en));
+  const [saved, setSaved] = useState<"saved" | "dirty" | "saving" | "error">("saved"), [err, setErr] = useState(""), [toast, setToast] = useState("");
+  const [part, setPart] = useState<string>(""), [lang, setLang] = useState<Lang>("en"), [pane, setPane] = useState<"edit" | "see">("edit"), [wide, setWide] = useState(false);
+  const [painting, setPainting] = useState<Site | null>(null), [questions, setQuestions] = useState<string[]>([]), [sending, setSending] = useState(false);
+  const frame = useRef<HTMLIFrameElement>(null), latest = useRef(site), timer = useRef<ReturnType<typeof setTimeout>>(undefined), job = useRef<Promise<boolean> | null>(null), version = useRef(0);
+  const shown = painting || site;
+  const checks = useMemo(() => findings(site), [site]), must = checks.filter((f) => f.must);
+  const post = useCallback((m: unknown) => frame.current?.contentWindow?.postMessage(m, location.origin), []);
+
+  useEffect(() => { latest.current = site; }, [site]);
+  useEffect(() => { post({ type: "site", site: shown }); }, [shown, post]);
+  useEffect(() => {
+    const on = (e: MessageEvent) => { if (e.origin === location.origin && e.source === frame.current?.contentWindow && e.data?.type === "ready") post({ type: "site", site: latest.current }); };
+    addEventListener("message", on); return () => removeEventListener("message", on);
+  }, [post]);
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(""), 6000); return () => clearTimeout(t); }, [toast]);
+
+  const save = useCallback(async (): Promise<boolean> => {
+    clearTimeout(timer.current);
+    if (job.current) await job.current;
+    const v = version.current;
+    setSaved("saving");
+    job.current = send(`/api/clinic/${p.id}`, { act: "save", site: latest.current }).then((r) => {
+      setErr(r.error || ""); setSaved(r.error ? "error" : v === version.current ? "saved" : "dirty");
+      return !r.error;
+    });
+    const ok = await job.current; job.current = null; return ok;
+  }, [p.id]);
+  const edit: Edit = useCallback((change) => {
+    setSite((s) => { const n = typeof change === "function" ? change(s) : { ...s, ...change }; latest.current = n; return n; });
+    version.current++; setSaved("dirty"); clearTimeout(timer.current);
+    // Saved a few seconds after the last key, so a long edit is one save.
+    timer.current = setTimeout(() => void save(), 5000);
+  }, [save]);
+  useEffect(() => {
+    const leave = (e: BeforeUnloadEvent) => { if (saved === "dirty" || saved === "saving") { void save(); e.preventDefault(); } };
+    const hide = () => { if (document.visibilityState === "hidden" && saved === "dirty") void save(); };
+    addEventListener("beforeunload", leave); document.addEventListener("visibilitychange", hide);
+    return () => { removeEventListener("beforeunload", leave); document.removeEventListener("visibilitychange", hide); };
+  }, [saved, save]);
+
+  /** Runs one AI step, painting the page as the answer arrives. */
+  const ai = useCallback(async (body: { mode: "build" | "edit"; text: string; pictures?: { type: string; data: string }[] }): Promise<{ error?: string; reply?: string }> => {
+    if (version.current && !(await save())) return { error: "Your last change couldn't be saved, so the AI hasn't started. Please try again." };
+    if (body.mode === "build") { setPainting(latest.current); setPane("see"); }
+    let end: { error?: string; reply?: string } = { error: "The connection dropped. Reload the page in a minute to see whether the AI finished." };
+    try {
+      const r = await fetch(`/api/clinic/${p.id}/ai`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (!r.ok || !r.body) end = { error: ((await r.json().catch(() => ({}))) as { error?: string }).error || "The AI couldn't start. Please try again." };
+      else {
+        const reader = r.body.pipeThrough(new TextDecoderStream()).getReader(); let rest = "";
+        for (;;) {
+          const { value, done } = await reader.read(); if (done) break;
+          rest += value; const lines = rest.split("\n"); rest = lines.pop()!;
+          for (const line of lines) {
+            const m = JSON.parse(line) as { t: string; site?: Site; error?: string; reply?: string; questions?: string[] };
+            if (m.t === "part" && m.site) setPainting(m.site);
+            if (m.t === "error") end = { error: m.error };
+            if (m.t === "done" && m.site) { latest.current = m.site; version.current = 0; setSite(m.site); setSaved("saved"); setBuilt(true); if (m.questions) setQuestions(m.questions); end = { reply: m.reply }; }
+          }
+        }
+      }
+    } catch { /* the message above stands */ }
+    setPainting(null);
+    if (end.error && body.mode === "build") setPane("edit");
+    return end;
+  }, [p.id, save]);
+
+  async function submit() {
+    if (must.length) { setPane("edit"); setPart(must[0].where); return; }
+    setSending(true);
+    if ((saved !== "saved" || job.current) && !(await save())) { setSending(false); return; }
+    const r = await send<{ went: string; status: Status; site: Site }>(`/api/clinic/${p.id}`, { act: "submit" });
+    setSending(false);
+    if (r.error) return setErr(r.error);
+    setStatus(r.status!); setSite(r.site!); latest.current = r.site!; version.current = 0; if (r.went === "live") setLive(r.site!);
+    setToast(r.went === "live" ? "Your changes are live." : "Sent. We'll look at it and write to you.");
+  }
+  const same = live ? JSON.stringify(live) === JSON.stringify(site) : false, quick = live ? onlyFactsChanged(live, site) : false;
+  const gaps = [site.name, site.kind, site.tagline, site.intro, site.address, site.notice, site.landmark, ...site.services.flatMap((x) => [x.title, x.line]), ...site.rates.map((x) => x.name), ...site.doctors.flatMap((x) => [x.name, x.role])].filter((t: Tri) => LANGS.some((l) => t[l]) && LANGS.some((l) => !t[l])).length;
+  const open = (id: string, go: string) => { setPart(part === id ? "" : id); if (part !== id) post({ type: "go", to: go }); };
+
+  return (
+    <div className="build" data-pane={pane}>
+      <section className="panel" aria-label="Edit">
+        {status === "review" && <p className="tell wait"><b>With Proveo for a check.</b> You can keep editing. We see your latest version.</p>}
+        {status === "changes" && p.note && <p className="tell off"><b>We need one change.</b> {p.note}</p>}
+        {status === "declined" && <p className="tell off"><b>This application was declined.</b> {p.note}</p>}
+        {!built ? <FirstBuild ai={ai} area={p.area} skip={() => setBuilt(true)} busy={Boolean(painting)} /> : <>
+          <AskAi ai={ai} questions={questions} clear={() => setQuestions([])} />
+          <div className="langbar" role="group" aria-label="Language you are editing"><span>Editing in</span>{LANGS.map((l) => <button key={l} type="button" lang={l} aria-pressed={l === lang} onClick={() => setLang(l)}>{LNAME[l]}</button>)}</div>
+          {gaps > 0 && <FillGaps n={gaps} ai={ai} />}
+          <div className="parts">{PARTS.map((x) => { const mine = checks.filter((f) => f.where === x.id), n = mine.filter((f) => f.must).length; return (
+            <section key={x.id} className={part === x.id ? "open" : ""}>
+              <h2><button type="button" aria-expanded={part === x.id} onClick={() => open(x.id, x.go)}>{x.name}{n > 0 ? <em>{n} to fix</em> : mine.length ? <em className="tip">1 tip</em> : null}</button></h2>
+              {part === x.id && <div className="fields">
+                {mine.length > 0 && <ul className="finds">{mine.map((f) => <li key={f.text} className={f.must ? "" : "tip"}>{f.text}</li>)}</ul>}
+                {x.id === "words" && <Words site={site} lang={lang} edit={edit} />}{x.id === "services" && <Services site={site} lang={lang} edit={edit} />}{x.id === "rates" && <Rates site={site} lang={lang} edit={edit} />}
+                {x.id === "hours" && <Hours site={site} lang={lang} edit={edit} />}{x.id === "doctors" && <Doctors site={site} lang={lang} edit={edit} />}{x.id === "contact" && <Contact site={site} lang={lang} edit={edit} />}
+                {x.id === "look" && <Look site={site} lang={lang} edit={edit} id={p.id} got={(s) => { setSite(s); latest.current = s; }} save={save} />}
+              </div>}
+            </section>); })}</div></>}
+      </section>
+      <section className="stage" aria-label="Preview">
+        <div className="stagebar"><b>{p.address}</b><div className="seg" role="group" aria-label="Screen size"><button type="button" aria-pressed={!wide} onClick={() => setWide(false)}>Phone</button><button type="button" aria-pressed={wide} onClick={() => setWide(true)}>Computer</button></div></div>
+        <div className={`device ${wide ? "wide" : ""} ${painting ? "painting" : ""}`}><iframe ref={frame} src={`/draft/${p.id}`} title="Preview of your site" /></div>
+        {painting && <p className="paintbar" role="status"><i /><Progress s={painting} /></p>}
+      </section>
+      <footer className="dockbar">
+        <div className="seg only-small" role="group" aria-label="View"><button type="button" aria-pressed={pane === "edit"} onClick={() => setPane("edit")}>Edit</button><button type="button" aria-pressed={pane === "see"} onClick={() => setPane("see")}>Preview</button></div>
+        <p className="savednote" role="status">{err ? <span className="err">{err}</span> : saved === "saving" ? "Saving" : saved === "dirty" ? "Not saved yet" : saved === "error" ? "Couldn't save" : "All changes saved"}{saved === "error" && <button type="button" className="link" onClick={() => void save()}>Try again</button>}</p>
+        {built && status !== "declined" && <button type="button" className="btn" disabled={sending || same || Boolean(painting) || (status === "review" && saved === "saved")} onClick={submit}>{sending ? "Sending" : status === "review" && saved === "saved" ? "Sent for approval" : same ? "Live and up to date" : must.length ? `${must.length} to fix first` : quick ? "Put changes live" : "Send for approval"}</button>}
+      </footer>
+      {toast && <p className="toast" role="status">{toast}</p>}
+    </div>);
+}
+
+function Progress({ s }: { s: Site }) {
+  const step = s.rates.length ? `Rate list, ${s.rates.length} so far` : s.services.length ? `Services, ${s.services.length} so far` : s.doctors.length ? "Doctors" : s.hours.some((h) => h.length) ? "Timings" : s.tagline.en ? "The first lines, in three languages" : "Reading what you sent";
+  return <span>{step}</span>;
+}
+function FillGaps({ n, ai }: { n: number; ai: (b: { mode: "edit"; text: string }) => Promise<{ error?: string }> }) {
+  const [busy, setBusy] = useState(false), [err, setErr] = useState("");
+  return <p className="tell"><span>{n} {n === 1 ? "text is" : "texts are"} missing in one of the languages.</span> <button type="button" className="link" disabled={busy} onClick={async () => { setBusy(true); const r = await ai({ mode: "edit", text: "Some texts are filled in one language and empty in another. Fill only the empty ones by translating the text that is there. Change nothing else." }); setBusy(false); setErr(r.error || ""); }}>{busy ? "Translating" : "Fill them with AI"}</button>{err && <span className="err" role="alert"> {err}</span>}</p>;
+}

@@ -1,0 +1,22 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { session } from "@/lib/session";
+import { clinicsOf, clock } from "@/lib/clinics";
+import { addressOf } from "@/lib/config";
+import { stateOf } from "@/lib/view";
+import { Front } from "@/components/front";
+import { Mini } from "@/components/mini";
+import { Foot, Head } from "../chrome";
+export const metadata: Metadata = { title: "My clinics" };
+export default async function My() {
+  const who = await session();
+  if (!who) redirect("/login");
+  const list = await clinicsOf(who.email);
+  return (<><Head who={who} /><main className="narrow wide"><h1>My clinics</h1>
+    {list.length ? <ul className="street">{list.map((c) => { const s = stateOf(c, clock(c)); return (
+      <li key={c.id}><Link href={`/c/${c.id}`}><Front name={c.draft.name.en || c.apply.clinic} up={s.up} plate={addressOf(c.slug)}><Mini world={c.draft.world} tone={c.draft.tone} line={c.draft.tagline.en || c.apply.kind} /></Front><span className={`state ${s.tone}`}>{s.label}</span></Link></li>); })}</ul>
+      : <p>Nothing here yet for {who.email}.</p>}
+    {list.length < 3 && <p><Link className="btn two" href="/start">Apply for {list.length ? "another clinic" : "your site"}</Link></p>}
+  </main><Foot /></>);
+}

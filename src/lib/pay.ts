@@ -1,0 +1,173 @@
+import "server-only";
+import crypto from "node:crypto";
+import { DAY, TEST } from "./config";
+import { applyEvent, autopayOn, type SubEvent } from "./billing";
+import { change, clock, date, load, settings, tell } from "./clinics";
+import { create, read } from "./store";
+import { newId, same } from "./session";
+import type { Clinic } from "./types";
+
+// Autopay through Razorpay Subscriptions: one monthly plan per price, and one subscription per clinic whose first charge
+// waits until the free days are over (start_at). Without Razorpay test keys, a test copy uses a practice bank that sends
+// the very same signed messages, so everything after the bank's answer is the real code.
+
+const KEY = (process.env.RAZORPAY_KEY_ID || "").trim(), SECRET = (process.env.RAZORPAY_KEY_SECRET || "").trim();
+const HOOK = (process.env.RAZORPAY_WEBHOOK_SECRET || "").trim();
+const LIVE_KEY = KEY.startsWith("rzp_live_");
+/** Real money needs two separate decisions: live keys, and this switch. */
+const LIVE_OK = process.env.CLINICS_REAL_PAYMENTS === "yes" && process.env.VERCEL_ENV === "production";
+export const mode = (): "razorpay" | "practice" | "off" => (KEY && SECRET && (!LIVE_KEY || LIVE_OK) ? "razorpay" : TEST ? "practice" : "off");
+export const testPayments = () => mode() !== "razorpay" || !LIVE_KEY;
+
+async function rzp<T>(path: string, body?: unknown, method = body ? "POST" : "GET"): Promise<T> {
+  const r = await fetch(`https://api.razorpay.com/v1${path}`, {
+    method, headers: { "Content-Type": "application/json", Authorization: `Basic ${Buffer.from(`${KEY}:${SECRET}`).toString("base64")}` },
+    body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(20000),
+  });
+  const data = (await r.json().catch(() => ({}))) as T & { error?: { description?: string } };
+  if (!r.ok) { console.error("Razorpay", r.status, path.replace(/sub_\w+/, "sub"), data.error?.description?.slice(0, 200)); throw new Error("Razorpay refused"); }
+  return data;
+}
+
+/** One Razorpay plan for each price, made the first time that price is used. */
+async function planFor(inr: number) {
+  const k = `plan/${KEY.slice(0, 14)}-${inr}`;
+  const had = await read<{ id: string }>(k);
+  if (had) return had.data.id;
+  const p = await rzp<{ id: string }>("/plans", { period: "monthly", interval: 1, item: { name: "Proveo clinic website", amount: inr * 100, currency: "INR" } });
+  await create(k, { id: p.id });
+  return p.id;
+}
+
+export type Start = { kind: "razorpay"; key: string; sub: string } | { kind: "practice"; url: string };
+/** Starts Autopay. During the free days nothing is charged until they end; afterwards the first charge is taken at once. */
+export async function startAutopay(c: Clinic): Promise<Start | { error: string }> {
+  const m = mode();
+  if (m === "off") return { error: "Autopay isn't switched on yet. Your site and your free days are not affected." };
+  if (!c.approvedAt || !c.trialEndsAt) return { error: "You can turn on Autopay once your site is approved." };
+  if (autopayOn(c.bill) && c.bill.status !== "pending") return { error: "Autopay is already on." };
+  const { priceInr } = await settings(), now = clock(c);
+  // Someone who stops and comes back keeps the days already paid for.
+  const from = Math.max(c.trialEndsAt, c.bill.paidUntil ?? 0);
+  const startAt = from > now + 15 * 60_000 ? from : null;
+  const b = c.bill;
+  const again = b.status === "created" && b.provider === m && b.priceInr === priceInr && b.startAt === startAt;
+  let sub = b.sub;
+  if (!again) {
+    if (m === "practice") sub = `practice_${newId()}`;
+    else {
+      try {
+        const s = await rzp<{ id: string }>("/subscriptions", { plan_id: await planFor(priceInr), total_count: 120, quantity: 1, customer_notify: 1, ...(startAt ? { start_at: Math.floor(startAt / 1000) } : {}), notes: { app: "clinics", clinic: c.id } });
+        sub = s.id;
+      } catch { return { error: "Autopay couldn't start just now. Please try again in a few minutes. Your site is not affected." }; }
+    }
+    const old = b;
+    const saved = await change(c.id, (x) => (x.bill.sub !== old.sub ? null : { ...x, bill: { ...x.bill, provider: m, sub, status: "created", priceInr, startAt, stopping: false } }));
+    if (!saved) return { error: "Your plan changed in another window. Please reload this page." };
+    // A mandate that failed is closed, so the clinic can never be charged by both.
+    if (old.provider === "razorpay" && old.sub && ["pending", "halted", "paused"].includes(old.status)) await rzp(`/subscriptions/${old.sub}/cancel`, { cancel_at_cycle_end: 0 }).catch(() => null);
+  }
+  return m === "practice" ? { kind: "practice", url: `/practice/${c.id}` } : { kind: "razorpay", key: KEY, sub };
+}
+
+/** Stops Autopay. The site stays open until the end of what is paid, or of the free days. */
+export async function stopAutopay(c: Clinic): Promise<string | null> {
+  const b = c.bill;
+  if (!["authenticated", "active", "pending", "halted", "paused"].includes(b.status)) return "Autopay is already off.";
+  if (b.provider === "razorpay") {
+    try { await rzp(`/subscriptions/${b.sub}/cancel`, { cancel_at_cycle_end: 0 }); } catch { return "Razorpay didn't answer, so Autopay is still on. Please try again."; }
+  }
+  await handle({ type: "subscription.cancelled", sub: b.sub }, c.id);
+  return null;
+}
+
+// ---------- messages from the bank ----------
+
+type Hook = { event?: string; payload?: { subscription?: { entity?: { id?: string; current_end?: number | null; notes?: { app?: string; clinic?: string } } }; payment?: { entity?: { id?: string; amount?: number } } } };
+
+/** Checks the signature, then applies the message. Returns the HTTP status for the sender: anything but 200 means "send it again". */
+export async function receive(raw: string, signature: string, eventId: string): Promise<number> {
+  const secret = HOOK || (mode() === "practice" ? practiceSecret() : "");
+  if (!secret) return 503;
+  if (!same(crypto.createHmac("sha256", secret).update(raw).digest("hex"), signature)) return 400;
+  let h: Hook;
+  try { h = JSON.parse(raw) as Hook; } catch { return 400; }
+  const s = h.payload?.subscription?.entity, p = h.payload?.payment?.entity;
+  // The same Razorpay account also takes Proveo's other payments. Only ours carry this note.
+  if (!h.event || !s?.id || s.notes?.app !== "clinics" || !s.notes.clinic) return 200;
+  if (eventId && !/^[\w-]{6,80}$/.test(eventId)) return 400;
+  const ok = await handle({ type: h.event, sub: s.id, currentEnd: s.current_end ? s.current_end * 1000 : null, ...(p?.id ? { payment: { id: p.id, inr: Math.round((p.amount || 0) / 100) } } : {}) }, s.notes.clinic);
+  return ok ? 200 : 500;
+}
+
+const SAYS: Record<string, string> = {
+  "subscription.authenticated": "Autopay turned on", "subscription.charged": "Payment received", "subscription.pending": "Payment failed, the bank will try again",
+  "subscription.halted": "Payment failed after all tries", "subscription.cancelled": "Autopay stopped", "subscription.completed": "Autopay finished", "subscription.paused": "Autopay paused in the UPI app", "subscription.resumed": "Autopay resumed",
+};
+async function handle(e: SubEvent, clinicId: string) {
+  let before: Clinic | null = null, stray = false;
+  const c = await change(clinicId, (x) => {
+    before = x;
+    // The clinic may have opened checkout twice and approved the first window: take the one that was approved.
+    const unsettled = x.bill.status === "created" || x.bill.status === "none";
+    const base = e.sub !== x.bill.sub && unsettled && ["subscription.authenticated", "subscription.charged"].includes(e.type) ? { ...x.bill, sub: e.sub } : x.bill;
+    stray = e.sub !== base.sub;
+    const bill = applyEvent(base, e, clock(x));
+    if (bill === x.bill) return null;
+    return { ...x, bill, log: [{ at: clock(x), what: `${SAYS[e.type] || "Plan updated"}${e.type === "subscription.charged" && e.payment ? `, ₹${e.payment.inr.toLocaleString("en-IN")}` : ""}` }, ...x.log].slice(0, 80) };
+  }).catch(() => undefined);
+  if (c === undefined) return false;
+  // A second mandate approved by mistake would charge the clinic twice, so it is closed.
+  if (stray && before && e.type === "subscription.authenticated" && mode() === "razorpay") await rzp(`/subscriptions/${e.sub}/cancel`, { cancel_at_cycle_end: 0 }).catch(() => console.error("A second mandate could not be closed"));
+  if (c && before) {
+    const was = before as Clinic;
+    if (e.type === "subscription.charged" && c.bill.charges.length > was.bill.charges.length) tell(c, "Payment received", `We received ₹${e.payment!.inr.toLocaleString("en-IN")} for ${c.slug}. Your site is paid for until ${date(c.bill.paidUntil!)}.`);
+    if (e.type === "subscription.authenticated" && was.bill.status !== "authenticated") tell(c, "Autopay is on", `Thank you. The first payment of ₹${c.bill.priceInr.toLocaleString("en-IN")} is due on ${date(c.bill.startAt ?? clock(c))}, and your bank will tell you a day before.\n\nYou can stop any time from your page or your UPI app.`);
+    if (e.type === "subscription.cancelled" && was.bill.status !== "cancelled") tell(c, "Autopay is off", `No more payments will be taken. Your site stays open until ${date(Math.max(c.bill.paidUntil ?? 0, c.trialEndsAt ?? 0))}, and we keep everything after that.`);
+  }
+  return true;
+}
+
+/** After Razorpay's window closes: checks its signature so the clinic doesn't have to wait for the message. */
+export async function confirm(c: Clinic, r: { payment: string; sub: string; signature: string }) {
+  if (!SECRET || r.sub !== c.bill.sub) return false;
+  if (!same(crypto.createHmac("sha256", SECRET).update(`${r.payment}|${r.sub}`).digest("hex"), r.signature)) return false;
+  return handle({ type: "subscription.authenticated", sub: r.sub }, c.id);
+}
+
+/** Asks Razorpay where a subscription stands, in case a message was lost. Run daily. */
+export async function reconcile(c: Clinic) {
+  if (c.bill.provider !== "razorpay" || mode() !== "razorpay" || !["authenticated", "active", "pending"].includes(c.bill.status)) return;
+  const s = await rzp<{ status: string; current_end: number | null }>(`/subscriptions/${c.bill.sub}`).catch(() => null);
+  if (!s) return;
+  if (["cancelled", "halted", "completed", "paused", "pending"].includes(s.status) && s.status !== c.bill.status) await handle({ type: `subscription.${s.status}`, sub: c.bill.sub }, c.id);
+  if (s.status === "active" && s.current_end && s.current_end * 1000 > (c.bill.paidUntil ?? 0) + DAY) {
+    const inv = await rzp<{ items: { payment_id?: string; amount_paid?: number; status: string }[] }>(`/invoices?subscription_id=${c.bill.sub}`).catch(() => null);
+    const paid = inv?.items.find((i) => i.status === "paid" && i.payment_id && !c.bill.charges.some((x) => x.id === i.payment_id));
+    if (paid) await handle({ type: "subscription.charged", sub: c.bill.sub, currentEnd: s.current_end * 1000, payment: { id: paid.payment_id!, inr: Math.round((paid.amount_paid || 0) / 100) } }, c.id);
+  }
+}
+
+// ---------- the practice bank (test copies only) ----------
+
+const practiceSecret = () => crypto.createHash("sha256").update(`practice:${process.env.BLOB_READ_WRITE_TOKEN || "local"}`).digest("hex");
+export async function practice(id: string, event: "authenticated" | "charged" | "pending" | "halted" | "cancelled") {
+  const c = await load(id);
+  if (!TEST || mode() !== "practice" || !c) return false;
+  const pay = event === "charged" ? { payment: { entity: { id: `pay_practice_${newId().slice(0, 12)}`, amount: c.bill.priceInr * 100 } } } : {};
+  const raw = JSON.stringify({ event: `subscription.${event}`, payload: { subscription: { entity: { id: c.bill.sub, notes: { app: "clinics", clinic: id } } }, ...pay } } satisfies Hook);
+  return (await receive(raw, crypto.createHmac("sha256", practiceSecret()).update(raw).digest("hex"), `practice-${newId()}`)) === 200;
+}
+/** Moves a test clinic's clock, and lets the practice bank take any charge that falls due on the way. */
+export async function travel(id: string, days: number) {
+  if (!TEST) return null;
+  let c = await change(id, (x) => ({ ...x, shift: Math.max(0, x.shift + days * DAY) }));
+  for (let i = 0; c && i < 14; i++) {
+    const b = c.bill, due = b.paidUntil ?? Math.max(b.startAt ?? 0, c.trialEndsAt ?? 0);
+    if (b.provider !== "practice" || !["authenticated", "active"].includes(b.status) || clock(c) < due) break;
+    if (!(await practice(id, "charged"))) break;
+    c = await load(id);
+  }
+  return c;
+}
+
