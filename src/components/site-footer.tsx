@@ -29,6 +29,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
   {
     title: "Practise",
     links: [
+      ["The Gussa Test", "/gussa"],
       ["Mock interviews", "/start/practice"],
       ["Spoken English test", "/start/english-test"],
       ["Typing test", "/start/typing-test"],

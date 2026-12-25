@@ -142,7 +142,7 @@ async function turn(ip: string, s: CallState, b: { text?: unknown; typed?: unkno
       // Hinglish comes back from the phone in Devanagari; the marked-up sheet reads better in the script people type in.
       if (heard && s.lang === "hinglish" && /[\u0900-\u097F]/.test(text) && !/[\u0900-\u097F]/.test(heard)) turns[turns.length - 1].text = heard.slice(0, MAX_REPLY_CHARS);
       let ended: Ending | null = r.ended === "no" ? null : r.ended;
-      if (ended === "settled" && temper > 45) ended = null; // he can't be settled and still angry
+      if (ended === "settled" && temper > 55) ended = null; // he can't be settled and still angry
       if (!ended && replies >= MAX_REPLIES) ended = "turns";
       const next: CallState = { ...s, ended, turns: [...turns, { who: "them", text: segs.map((x) => x.show).join(" "), temper }] };
       await voice.done();

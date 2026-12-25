@@ -267,7 +267,7 @@ opening (greeting, giving a name or company), empathy (listening, a real sorry f
 - One line says what the candidate should have said instead.
 - The second to last line is the decision: would they put this person on live calls now, after some training, or not yet. The last line is one small warm or funny human remark, never mean.
 - Say "they", "the candidate" or "this one", never he or she.${hi ? ' In Hindi avoid verbs that show gender: use forms like "candidate ne bola", "inhone sorry bola", "achha kiya", and never "bol raha tha" or "bol rahi thi" for the candidate.' : ""}
-- Never mention accent, voice, gender, age, looks, religion, region, background or how good their English is. Never mention typing, transcripts, AI or scores in numbers. Never mock.
+- Never mention accent, voice, gender, age, looks, religion, region, background or how good their English is. Never mention typing, transcripts, AI, or scores and temper as numbers. Never mock.
 - If they said almost nothing or were rude, be plain about it in a calm way and say what to try next time.
 ${hi ? `They speak natural office Hinglish. ${HINGLISH_PAIR}` : `They speak everyday Indian office English. ${ENGLISH_PAIR}`}
 

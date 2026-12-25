@@ -22,16 +22,18 @@ export type ScribbleOpts = {
   /** Changes a few times a second so the line looks redrawn by hand. */
   boil?: number;
   n?: number;
+  /** Smaller leaves room to swell when the voice is loud. */
+  size?: number;
 };
 
 /** Points of the line as [x0, y0, x1, y1, …] inside a w by h box. */
-export function scribble({ heat, seed, w, h, amp = 0, time = 0, boil = 0, n = 620 }: ScribbleOpts): Float32Array {
+export function scribble({ heat, seed, w, h, amp = 0, time = 0, boil = 0, n = 620, size = 1 }: ScribbleOpts): Float32Array {
   const out = new Float32Array(n * 2);
   const hot = Math.max(0, Math.min(1, heat));
   const loops = 4 + 17 * hot;
   const spread = smooth(0.92, 0.18, hot); // 0 = one knot, 1 = laid out along the page
   const coil = Math.pow(hot, 1.05) * (1 - 0.25 * spread);
-  const R = Math.min(w * 0.4, h * 0.43) * (0.86 + 0.14 * hot) * (1 + amp * (0.1 + 0.16 * hot));
+  const R = Math.min(w * 0.4, h * 0.43) * (0.86 + 0.14 * hot) * (1 + amp * (0.1 + 0.16 * hot)) * size;
   const shake = hot * hot * R * 0.05 * (0.5 + amp);
   for (let i = 0; i < n; i++) {
     const t = i / (n - 1);

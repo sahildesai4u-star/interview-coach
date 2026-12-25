@@ -12,13 +12,17 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
   const days = [7, 30, 90].includes(Number((await searchParams).days)) ? Number((await searchParams).days) : 30;
   const since = new Date(Date.now() - days * 86400000).toISOString();
 
-  const [{ data: views }, { data: signups }, { data: pays }, { data: tries }] = await Promise.all([
+  const [{ data: views }, { data: signups }, { data: pays }, { data: guests }] = await Promise.all([
     admin.from("page_views").select("created_at, path, landing, source, device").gte("created_at", since).order("created_at", { ascending: false }).limit(50000),
     admin.from("profiles").select("id, signup_source, created_at").gte("created_at", since).eq("is_admin", false),
     admin.from("payments").select("user_id, amount_inr").eq("status", "paid").gte("created_at", since),
-    admin.from("guest_tries").select("score, user_id").gte("created_at", since).limit(50000),
+    admin.from("guest_tries").select("role, score, user_id").gte("created_at", since).limit(50000),
   ]);
 
+  // One table holds both kinds of free try: two written questions, and Gussa Test calls ("call:<customer>:<language>").
+  const tries = (guests || []).filter((t) => !String(t.role).startsWith("call:"));
+  const calls = (guests || []).filter((t) => String(t.role).startsWith("call:"));
+  const finished = calls.filter((t) => t.score !== null);
   const pv = views || [];
   const sourceOf = new Map((signups || []).map((p) => [p.id, p.signup_source || "unknown"]));
   const rows = new Map<string, Row>();
@@ -33,9 +37,9 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
   const visits = pv.filter((v) => v.landing).length;
   const mobile = pv.filter((v) => v.landing && v.device === "mobile").length;
   const totalSignups = (signups || []).length;
-  const tryCount = (tries || []).length;
-  const triedThenSigned = (tries || []).filter((t) => t.user_id).length;
-  const avgTry = tryCount ? Math.round((tries || []).reduce((a, t) => a + (t.score || 0), 0) / tryCount) : 0;
+  const tryCount = tries.length;
+  const triedThenSigned = tries.filter((t) => t.user_id).length;
+  const avgTry = tryCount ? Math.round(tries.reduce((a, t) => a + (t.score || 0), 0) / tryCount) : 0;
 
   const landingPages = new Map<string, number>();
   for (const v of pv) if (v.landing) landingPages.set(v.path, (landingPages.get(v.path) || 0) + 1);
@@ -80,6 +84,19 @@ export default async function TrafficPage({ searchParams }: { searchParams: Prom
               <p className="text-xs font-semibold text-muted">{l}</p>
               <p className="mt-1 text-2xl font-bold">{v}</p>
               {s2 && <p className="mt-1 text-xs text-muted">{s2}</p>}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="card">
+        <h3 className="font-serif text-lg font-bold">The Gussa Test</h3>
+        <div className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+          {[["Calls picked up", calls.length, `${pct(calls.length, visits)} of visits`], ["Stayed to the score", finished.length, `${pct(finished.length, calls.length)} of calls`], ["Average score", finished.length ? Math.round(finished.reduce((a, t) => a + (t.score || 0), 0) / finished.length) : "–", "out of 100"], ["From a friend's challenge", calls.filter((t) => String(t.role).endsWith(":challenge")).length, "opened a shared link and played"]].map(([l, v, s2]) => (
+            <div key={String(l)} className="rounded-[10px] bg-surface p-4">
+              <p className="text-xs font-semibold text-muted">{l}</p>
+              <p className="mt-1 text-2xl font-bold">{v}</p>
+              <p className="mt-1 text-xs text-muted">{s2}</p>
             </div>
           ))}
         </div>

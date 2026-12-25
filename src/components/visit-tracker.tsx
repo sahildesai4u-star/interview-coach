@@ -16,14 +16,17 @@ function write(key: string, value: string, store: Storage | undefined) {
 }
 
 export default function VisitTracker({ signedIn }: { signedIn: boolean }) {
-  const path = usePathname();
+  const at = usePathname();
+  // Every challenge link has its own code, so they are counted as one page and one source.
+  const challenge = Boolean(at?.startsWith("/gussa/c/"));
+  const path = challenge ? "/gussa/c" : at;
 
   useEffect(() => {
     if (!path || path.startsWith("/admin")) return;
     const ls = typeof window !== "undefined" ? window.localStorage : undefined;
     const ss = typeof window !== "undefined" ? window.sessionStorage : undefined;
     const q = new URLSearchParams(window.location.search);
-    const utm = { utm_source: q.get("utm_source") || undefined, utm_medium: q.get("utm_medium") || undefined, utm_campaign: q.get("utm_campaign") || undefined };
+    const utm = { utm_source: q.get("utm_source") || (challenge ? "gussa-challenge" : undefined), utm_medium: q.get("utm_medium") || undefined, utm_campaign: q.get("utm_campaign") || undefined };
     const external = document.referrer && !document.referrer.startsWith(window.location.origin) ? document.referrer : "";
     const landing = !read("pv_session", ss);
     if (landing) write("pv_session", "1", ss);
@@ -36,7 +39,7 @@ export default function VisitTracker({ signedIn }: { signedIn: boolean }) {
         fetch("/api/track", { method: "POST", body, headers: { "content-type": "application/json" }, keepalive: true }).catch(() => {});
       }
     } catch { /* ignore */ }
-  }, [path]);
+  }, [path, challenge]);
 
   useEffect(() => {
     if (!signedIn) return;

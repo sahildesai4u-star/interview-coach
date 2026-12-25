@@ -138,7 +138,9 @@ export class GussaAudio {
       u.pitch = v.female ? 1.12 : 0.86;
       u.onstart = () => { this.pretend = 0.5; clearTimeout(guard); guard = setTimeout(end, reading * 2.2 + 2500); };
       u.onend = end;
-      u.onerror = end;
+      // No voice, or it broke off: keep the words up for as long as they take to read.
+      const from = Date.now();
+      u.onerror = () => { this.pretend = 0; clearTimeout(guard); guard = setTimeout(end, Math.max(0, reading - (Date.now() - from))); };
       window.speechSynthesis.cancel();
       window.speechSynthesis.speak(u);
     });
