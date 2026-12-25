@@ -1,0 +1,55 @@
+import { india, minutes, type OpenState } from "./rules.ts";
+import type { Lang, Slot } from "./types.ts";
+
+/** Every fixed word on a clinic's site, in its three languages. */
+export const SAY = {
+  timings: ["Timings", "वेळा", "समय"], services: ["What we help with", "आम्ही कशासाठी मदत करतो", "हम किन बातों में मदद करते हैं"], rates: ["Rate list", "दरपत्रक", "दर सूची"], doctors: ["Doctors", "डॉक्टर", "डॉक्टर"], doctor: ["Your doctor", "तुमचे डॉक्टर", "आपके डॉक्टर"], find: ["Find us", "पत्ता", "पता"],
+  call: ["Call", "कॉल करा", "कॉल करें"], whatsapp: ["WhatsApp", "WhatsApp", "WhatsApp"], ask: ["Ask for a time", "वेळ मागा", "समय माँगें"], map: ["Open in Google Maps", "Google Maps मध्ये उघडा", "Google Maps में खोलें"],
+  closed: ["Closed", "बंद", "बंद"], today: ["Today", "आज", "आज"], askLead: ["Pick a day and a time. The clinic will call you to confirm.", "दिवस आणि वेळ निवडा. क्लिनिक तुम्हाला फोन करून निश्चित करेल.", "दिन और समय चुनें। क्लिनिक आपको फ़ोन करके पक्का करेगा।"],
+  day: ["Day", "दिवस", "दिन"], time: ["Time", "वेळ", "समय"], yourName: ["Patient's name", "रुग्णाचे नाव", "मरीज़ का नाम"], yourPhone: ["Mobile number", "मोबाइल नंबर", "मोबाइल नंबर"], send: ["Send request", "विनंती पाठवा", "अनुरोध भेजें"], sending: ["Sending", "पाठवत आहे", "भेज रहे हैं"],
+  sentTitle: ["Your request has reached the clinic", "तुमची विनंती क्लिनिकपर्यंत पोहोचली", "आपका अनुरोध क्लिनिक तक पहुँच गया"], sentText: ["They will call you to confirm. This isn't a confirmed booking yet.", "ते फोन करून निश्चित करतील. ही अजून पक्की वेळ नाही.", "वे फ़ोन करके पक्का करेंगे। यह अभी पक्की बुकिंग नहीं है।"], another: ["Ask for another time", "दुसरी वेळ मागा", "दूसरा समय माँगें"],
+  noHealth: ["Your name and number go only to this clinic. Please tell the doctor about your health in person or on the phone, not here.", "तुमचे नाव आणि नंबर फक्त या क्लिनिकला मिळतात. आजाराबद्दल येथे लिहू नका, डॉक्टरांशी प्रत्यक्ष किंवा फोनवर बोला.", "आपका नाम और नंबर सिर्फ़ इस क्लिनिक को मिलते हैं। बीमारी के बारे में यहाँ न लिखें, डॉक्टर से मिलकर या फ़ोन पर बताएँ।"],
+  fix: ["Please enter the name and a 10-digit mobile number.", "कृपया नाव आणि 10 अंकी मोबाइल नंबर लिहा.", "कृपया नाम और 10 अंकों का मोबाइल नंबर लिखें।"], failed: ["This didn't go through. Please call the clinic instead.", "विनंती पोहोचली नाही. कृपया क्लिनिकला फोन करा.", "अनुरोध नहीं पहुँचा। कृपया क्लिनिक को फ़ोन करें।"], draftAsk: ["This is a preview, so nothing was sent.", "हे पूर्वदृश्य आहे, काहीही पाठवले नाही.", "यह पूर्वावलोकन है, कुछ भेजा नहीं गया।"],
+  bill: ["You can ask for an itemised bill.", "तुम्ही तपशीलवार बिल मागू शकता.", "आप मदवार बिल माँग सकते हैं।"], asOn: ["Rates as on", "दर दिनांक", "दरें दिनांक"], from: ["from", "पासून", "से शुरू"], search: ["Find a rate", "दर शोधा", "दर खोजें"], none: ["Nothing by that name. Please call and ask.", "या नावाने काही सापडले नाही. कृपया फोन करून विचारा.", "इस नाम से कुछ नहीं मिला। कृपया फ़ोन करके पूछें।"], print: ["Print this list", "ही यादी छापा", "यह सूची छापें"], onAsk: ["Ask us", "विचारा", "पूछें"],
+  reg: ["Reg. no.", "नोंदणी क्र.", "पंजीकरण सं."], clinicReg: ["Clinic registration", "क्लिनिक नोंदणी", "क्लिनिक पंजीकरण"], emergency: ["In an emergency, call 108 or go to the nearest hospital.", "आपत्कालीन स्थितीत 108 वर फोन करा किंवा जवळच्या रुग्णालयात जा.", "इमरजेंसी में 108 पर कॉल करें या नज़दीकी अस्पताल जाएँ।"],
+  privacy: ["Privacy", "गोपनीयता", "गोपनीयता"], privacyText: ["When you ask for a time, this clinic receives your name, mobile number, day and time, and uses them only to call you back. They are deleted after 90 days. You can ask the clinic to show, correct or delete them sooner. This site has no ads and doesn't track you.", "वेळ मागताना तुमचे नाव, मोबाइल नंबर, दिवस आणि वेळ या क्लिनिकला मिळते. त्यांचा उपयोग फक्त तुम्हाला परत फोन करण्यासाठी होतो. 90 दिवसांनी ती माहिती काढून टाकली जाते. ती पाहण्यास, दुरुस्त करण्यास किंवा लवकर काढून टाकण्यास तुम्ही क्लिनिकला सांगू शकता. या साइटवर जाहिराती नाहीत आणि तुमचा माग ठेवला जात नाही.", "समय माँगते समय आपका नाम, मोबाइल नंबर, दिन और समय इस क्लिनिक को मिलते हैं। इनका इस्तेमाल सिर्फ़ आपको वापस फ़ोन करने के लिए होता है। 90 दिन बाद इन्हें हटा दिया जाता है। आप क्लिनिक से इन्हें देखने, सुधारने या जल्दी हटाने के लिए कह सकते हैं। इस साइट पर विज्ञापन नहीं हैं और आपको ट्रैक नहीं किया जाता।"],
+  ai: ["The words here were prepared with the help of AI and checked by the clinic. They are for information and don't replace a doctor's advice.", "येथील मजकूर AI च्या मदतीने तयार केला असून क्लिनिकने तपासला आहे. तो माहितीसाठी आहे, डॉक्टरांच्या सल्ल्याला पर्याय नाही.", "यहाँ का मज़मून AI की मदद से तैयार हुआ है और क्लिनिक ने जाँचा है। यह जानकारी के लिए है, डॉक्टर की सलाह की जगह नहीं।"], report: ["Report a problem with this page", "या पानाबद्दल तक्रार करा", "इस पेज की शिकायत करें"], made: ["Made with Proveo Clinics", "Proveo Clinics वर तयार", "Proveo Clinics पर तैयार"],
+  resting: ["This clinic's website is closed for now", "या क्लिनिकची वेबसाइट सध्या बंद आहे", "इस क्लिनिक की वेबसाइट अभी बंद है"], restingText: ["The clinic itself may be open. Please call to check.", "क्लिनिक उघडे असू शकते. कृपया फोन करून विचारा.", "क्लिनिक खुला हो सकता है। कृपया फ़ोन करके पूछें।"],
+  near: ["Landmark", "खूण", "पहचान"], menu: ["Sections", "विभाग", "भाग"], lang: ["Language", "भाषा", "भाषा"], photo: ["The clinic", "क्लिनिक", "क्लिनिक"],
+} as const;
+export type Word = keyof typeof SAY;
+const I = { en: 0, mr: 1, hi: 2 } as const;
+export const say = (k: Word, l: Lang) => SAY[k][I[l]];
+
+const DAYS = [["Sunday", "रविवार", "रविवार"], ["Monday", "सोमवार", "सोमवार"], ["Tuesday", "मंगळवार", "मंगलवार"], ["Wednesday", "बुधवार", "बुधवार"], ["Thursday", "गुरुवार", "गुरुवार"], ["Friday", "शुक्रवार", "शुक्रवार"], ["Saturday", "शनिवार", "शनिवार"]];
+const SHORT = [["Sun", "रवि", "रवि"], ["Mon", "सोम", "सोम"], ["Tue", "मंगळ", "मंगल"], ["Wed", "बुध", "बुध"], ["Thu", "गुरु", "गुरु"], ["Fri", "शुक्र", "शुक्र"], ["Sat", "शनि", "शनि"]];
+export const dayName = (d: number, l: Lang, short = false) => (short ? SHORT : DAYS)[d][I[l]];
+
+/** "5:30 pm", "सायं. 5:30", "शाम 5:30". */
+export function clockText(t: string, l: Lang) {
+  const m = minutes(t), h = Math.floor(m / 60), n = `${h % 12 || 12}${m % 60 ? `:${String(m % 60).padStart(2, "0")}` : ""}`;
+  if (l === "en") return `${n} ${h < 12 ? "am" : "pm"}`;
+  const part = h < 4 ? 3 : h < 12 ? 0 : h < 16 ? 1 : h < 20 ? 2 : 3;
+  return `${(l === "mr" ? ["सकाळी", "दुपारी", "सायं.", "रात्री"] : ["सुबह", "दोपहर", "शाम", "रात"])[part]} ${n}`;
+}
+export const slotText = ([a, b]: Slot, l: Lang) => `${clockText(a, l)} ${{ en: "to", mr: "ते", hi: "से" }[l]} ${clockText(b, l)}`;
+export function openText(s: OpenState, l: Lang): string {
+  if (s.open) { const t = clockText(s.until, l); return { en: `Open now, until ${t}`, mr: `आता उघडे, ${t} पर्यंत`, hi: `अभी खुला है, ${t} तक` }[l]; }
+  if (s.day === null) return { en: "Please call for timings", mr: "वेळेसाठी फोन करा", hi: "समय के लिए फ़ोन करें" }[l];
+  const t = clockText(s.at, l), d = s.inDays === 0 ? { en: "today", mr: "आज", hi: "आज" }[l] : s.inDays === 1 ? { en: "tomorrow", mr: "उद्या", hi: "कल" }[l] : dayName(s.day, l);
+  return { en: `Opens ${d === "today" || d === "tomorrow" ? d : `on ${d}`} at ${t}`, mr: `${d} ${t} वाजता उघडेल`, hi: `${d} ${t} बजे खुलेगा` }[l];
+}
+export function dateText(iso: string, l: Lang, o: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }) {
+  const d = new Date(`${iso}T06:30:00Z`);
+  return Number.isNaN(+d) ? "" : new Intl.DateTimeFormat({ en: "en-IN", mr: "mr-IN-u-nu-latn", hi: "hi-IN-u-nu-latn" }[l], { ...o, timeZone: "Asia/Kolkata" }).format(d);
+}
+/** The next open days, with a start time every hour inside each sitting. */
+export function choices(hours: Slot[][], now: number, count = 6) {
+  const { min } = india(now), out: { iso: string; day: number; times: string[] }[] = [];
+  for (let i = 0; i < 14 && out.length < count; i++) {
+    const t = india(now + i * 86_400_000), times: string[] = [];
+    for (const [a, b] of hours[t.day] || []) for (let m = minutes(a); m < minutes(b) - 14; m += 60) if (i > 0 || m > min + 20) times.push(`${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`);
+    if (times.length) out.push({ iso: t.iso, day: t.day, times });
+  }
+  return out;
+}

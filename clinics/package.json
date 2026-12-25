@@ -1,0 +1,33 @@
+{
+  "name": "proveo-clinics",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --experimental-strip-types --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@fontsource-variable/baloo-2": "^6.0.0",
+    "@fontsource-variable/eczar": "^6.0.0",
+    "@fontsource/gotu": "^6.0.0",
+    "@fontsource/hind": "^6.0.0",
+    "@fontsource/khand": "^6.0.0",
+    "@fontsource/palanquin-dark": "^6.0.0",
+    "@fontsource/rozha-one": "^6.0.0",
+    "@fontsource/yatra-one": "^6.0.0",
+    "@vercel/blob": "^3.0.1",
+    "next": "^15.5.29",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  }
+}
