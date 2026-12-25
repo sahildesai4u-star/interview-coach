@@ -12,7 +12,7 @@ export default function Privacy() {
   return (
     <>
       <h1>Privacy Policy</h1>
-      <p className="text-muted">Last updated: 11 December 2026</p>
+      <p className="text-muted">Last updated: 25 December 2026</p>
       <p>
         This policy explains how {APP_NAME} (a sole proprietorship based in {BUSINESS_ADDRESS}) collects and uses your personal data, in line with India's Digital Personal Data Protection Act, 2023. By using the Service you consent to this processing for the purposes below.
       </p>
@@ -26,6 +26,7 @@ export default function Privacy() {
         <li><b>Test answers:</b> for the spoken English and aptitude tests, the text of your spoken answers (made by your browser's speech recognition), your multiple-choice answers and your scores. If an employer sent you the test, they receive your answers and scores.</li>
         <li><b>Visit statistics:</b> which page was viewed, the site or campaign that sent you there, whether you are on a phone or a computer, and your country. We don&apos;t use cookies for this or store your IP address. Your browser keeps a small note of where you first came from, so that if you sign up we can see which channel brought you.</li>
         <li><b>Free try without an account:</b> when you try two questions before signing up, your answers are sent to our AI provider to be scored and are not saved. We keep only the role, the score, the channel that brought you and a one-way scrambled form of your IP address (used to limit free tries).</li>
+        <li><b>The Gussa Test (the practice call with an angry customer):</b> your browser turns what you say into words. Those words are sent to our AI provider to answer you and mark the call, and are not saved. We keep only which customer you spoke to, the language, your score, the channel that brought you and the same scrambled form of your IP address. A challenge link holds the customer, the language, the score and the customer&apos;s temper, and nothing you said.</li>
         {adTags && <li><b>Advertising measurement:</b> our pages use the Meta Pixel{process.env.NEXT_PUBLIC_GTAG_ID ? " and Google tag" : ""}, which set cookies so Meta{process.env.NEXT_PUBLIC_GTAG_ID ? " and Google" : ""} can tell us whether a visit, sign-up or purchase came from one of our ads. They are not used on interview, test or employer pages, and we never share your CV, answers or scores with them.</li>}
         <li><b>Payment records:</b> order and payment IDs and amounts from Razorpay. We never receive your card, UPI PIN or bank details.</li>
       </ul>

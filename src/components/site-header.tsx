@@ -15,6 +15,7 @@ const MENUS: Menu[] = [
     id: "candidates",
     label: "Practise",
     items: [
+      { href: "/gussa", label: "The Gussa Test", sub: "An angry customer is calling. Calm him down. No sign-up" },
       { href: "/start/practice", label: "Mock interview", sub: "Chat, voice or video, built from your CV and the role" },
       { href: "/start/english-test", label: "Spoken English test", sub: "8 minutes. A score out of 100 and what to work on" },
       { href: "/start/typing-test", label: "Typing test", sub: "Free. Words per minute and accuracy" },

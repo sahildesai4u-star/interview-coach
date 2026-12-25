@@ -7,6 +7,7 @@ import EmployerRequestForm from "@/components/employer-request-form";
 import { isOn } from "@/lib/switches";
 import { serverTranscribeEnabled } from "@/lib/transcribe";
 import { GUIDES } from "@/lib/interview-guides";
+import Ring from "@/components/gussa/ring";
 
 /* ---------- shared pieces ---------- */
 
@@ -96,7 +97,7 @@ function AnswerSheet() {
 /* ---------- job seekers ---------- */
 
 async function CandidatesHome() {
-  const prices = await getPrices();
+  const [prices, gussa] = await Promise.all([getPrices(), isOn("gussa_test")]);
   const fallback = serverTranscribeEnabled();
   const faq: [string, string][] = [
     ["Is it really free to start?", "Yes. The chat interview is free, and every audio or video interview shows your overall score for free. You only pay if you want the full report with answer-by-answer feedback."],
@@ -116,7 +117,7 @@ async function CandidatesHome() {
     <>
       {prices.promo.active && <div className="!mb-10"><PromoBanner pct={prices.promo.pct} ends={formatEnds(prices.promo.endsAt)} /></div>}
 
-      <section className="grid items-center gap-14 pt-4 lg:grid-cols-[1.08fr_1fr] lg:gap-16">
+      <section className="grid items-center gap-x-14 gap-y-8 pt-4 lg:grid-cols-[1.08fr_1fr] lg:gap-16">
         <div>
           <h1 className="text-[2.9rem] sm:text-[4rem] lg:text-[4.35rem]">Rehearse the interview before it counts.</h1>
           <p className="mt-6 max-w-[34rem] text-[1.15rem] leading-relaxed text-muted">
@@ -132,8 +133,19 @@ async function CandidatesHome() {
             <li>No sign-up to try</li>
           </ul>
         </div>
-        <div className="lg:pl-4"><AnswerSheet /></div>
+        {/* The ringing phone is a strip above the headline on small screens and a full card beside it on wide ones. */}
+        <div className={gussa ? "max-lg:order-first" : "lg:pl-4"}>{gussa ? <Ring where="hero" /> : <AnswerSheet />}</div>
       </section>
+
+      {gussa && (
+        <section aria-labelledby="marked" className="grid items-center gap-x-16 gap-y-12 pb-6 lg:grid-cols-[1fr_1.15fr]">
+          <div>
+            <Heading><span id="marked">Every answer comes back marked</span></Heading>
+            <p className="mt-4 max-w-[34rem] text-[1.1rem] leading-relaxed text-muted">What to cut, what worked and what was missing, in the margin next to your own words. Your score is always free.</p>
+          </div>
+          <AnswerSheet />
+        </section>
+      )}
 
       <section aria-labelledby="tools">
         <div className="flex flex-wrap items-end justify-between gap-4">

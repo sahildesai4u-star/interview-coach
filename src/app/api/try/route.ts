@@ -40,9 +40,10 @@ export async function POST(request: Request) {
   const admin = createAdminClient();
   const ipHash = hashIp(ip);
   const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  // Gussa Test calls are kept in the same table ("call:…") and have their own limits.
   const [{ count: mine }, { count: all }] = await Promise.all([
-    admin.from("guest_tries").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("created_at", since),
-    admin.from("guest_tries").select("id", { count: "exact", head: true }).gte("created_at", since),
+    admin.from("guest_tries").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).not("role", "like", "call:%").gte("created_at", since),
+    admin.from("guest_tries").select("id", { count: "exact", head: true }).not("role", "like", "call:%").gte("created_at", since),
   ]);
   if ((mine || 0) >= PER_VISITOR_PER_DAY) {
     return NextResponse.json({ error: "You've used today's free tries. Create a free account to keep practising with a full interview on your CV.", signup: true }, { status: 429 });

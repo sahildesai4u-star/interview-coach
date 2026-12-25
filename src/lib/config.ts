@@ -139,6 +139,7 @@ export const FEATURE_SWITCHES = {
   candidate_nudges: { side: "candidate", label: "Reminder emails", hint: "Soft reminder emails to candidates who finished an interview but haven't unlocked the report." },
   english_test: { side: "candidate", label: "Spoken English test", hint: "Candidates can take the spoken English test (one free per account, more are paid)." },
   typing_test: { side: "candidate", label: "Typing test", hint: "Candidates can take the free typing speed test." },
+  gussa_test: { side: "candidate", label: "The Gussa Test", hint: "The angry customer call on the homepage and at /gussa. Free, no account. Turning it off brings the earlier homepage back." },
   kit_sales: { side: "candidate", label: "Team Leader kit sales (₹)", hint: "The buy button on /team-leader-kit. Starts off. Buyers can always download, even when this is off.", startsOff: true },
   // ---- Employer side
   employer_requests: { side: "employer", label: "Employer access requests", hint: "The public Request access form for employers." },
