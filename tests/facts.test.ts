@@ -22,3 +22,14 @@ test("half-written answers", () => {
   for (let i = 0; i <= full.length; i++) { const p = partial(full.slice(0, i)); if (p) assert.equal(typeof p, "object"); }
   assert.deepEqual(partial('{"name":{"en":"A","mr":"B"},"services":[{"t":"x"},{"t":"zz'), { name: { en: "A", mr: "B" }, services: [{ t: "x" }] });
 });
+
+test("an AI change lands only on the item it names", async () => {
+  const { pickItem } = await import("../src/lib/diff.ts");
+  const items = [{ id: "r0", name: "First visit" }, { id: "r1", name: "Repeat visit within 7 days" }, { id: "r2", name: "ECG" }, { id: "r3", name: "ECG" }];
+  assert.equal(pickItem(items, "r1", "Repeat visit within 7 days"), 1);
+  assert.equal(pickItem(items, "r0", "Repeat visit within 7 days"), 1, "a wrong id with a clear name");
+  assert.equal(pickItem(items, "r3", "ECG"), 3);
+  assert.equal(pickItem(items, "zz", "ECG"), -1, "two with that name");
+  assert.equal(pickItem(items, "r0", ""), -1);
+  assert.equal(pickItem(items, "r0", "Dressing"), -1);
+});

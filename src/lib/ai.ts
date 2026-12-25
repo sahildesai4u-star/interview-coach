@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { ICONS, WORLDS, type Clinic, type Site } from "./types";
 import { claimIn, cleanSite, slots, tri, words } from "./rules";
 import { guardRate, said, saidParts, siteFrom } from "./facts";
+import { changes, pickItem } from "./diff";
 import { partial } from "./partial";
 import { book, price } from "./spend";
 
@@ -58,9 +59,9 @@ const CHANGE = obj({
   reply: text("One or two short sentences in the language of the request: what you changed, or why you couldn't"),
   texts: list(obj({ field: pick(["name", "kind", "tagline", "intro", "address", "landmark", "notice"]), value: three("New text. Empty in all three to clear it") })),
   look: list(obj({ world: pick(WORLDS, WORLD_GUIDE), tone: { type: "integer", enum: [0, 1] } }), "At most one"),
-  services: list(obj({ action: pick(["add", "update", "remove"]), id: text("The id for update or remove, else empty"), ...F.service() })),
-  rates: list(obj({ action: pick(["add", "update", "remove"]), id: text("The id for update or remove, else empty"), ...F.rate() })),
-  doctors: list(obj({ action: pick(["add", "update", "remove"]), id: text("The id for update or remove, else empty"), ...F.doctor() })),
+  services: list(obj({ action: pick(["add", "update", "remove"]), id: text("The id for update or remove, else empty"), was: text("For update or remove: the English name this item has now, copied exactly. Else empty"), ...F.service() })),
+  rates: list(obj({ action: pick(["add", "update", "remove"]), id: text("The id for update or remove, else empty"), was: text("For update or remove: the English name this item has now, copied exactly. Else empty"), ...F.rate() })),
+  doctors: list(obj({ action: pick(["add", "update", "remove"]), id: text("The id for update or remove, else empty"), was: text("For update or remove: the English name this item has now, copied exactly. Else empty"), ...F.doctor() })),
   hours: list(obj({ days: list({ type: "integer" }, "0 is Sunday"), sittings: list(obj({ open: text("24-hour HH:MM"), close: text("24-hour HH:MM") }), "All sittings on those days. Empty means closed") })),
 });
 
@@ -109,7 +110,7 @@ function decent(s: Site): Site {
   return { ...s, tagline: t(s.tagline), intro: t(s.intro), services: s.services.map((x) => ({ ...x, line: t(x.line) })) };
 }
 
-const about = (c: Clinic) => `Clinic: ${guard(c.apply.clinic, 80)}\nDoctor: ${guard(c.apply.doctor, 80)}\nKind of clinic: ${guard(c.apply.kind, 60)}\nArea: ${guard(c.apply.area, 80)}`;
+const about = (c: Clinic) => `Clinic: ${guard(c.apply.clinic, 80)}\nDoctor: ${guard(c.apply.doctor, 80)}\nKind of clinic: ${guard(c.apply.kind, 60)}\nArea: ${guard(c.apply.area, 80)}\nPhone: already on the site, don't ask for it`;
 
 export async function build(c: Clinic, told: string, pictures: Picture[], show: (s: Site) => void) {
   const source = `${c.apply.clinic} ${c.apply.doctor} ${c.apply.kind} ${c.apply.area} ${told}`;
@@ -140,16 +141,22 @@ export async function edit(c: Clinic, ask: string, pictures: Picture[]) {
   for (const t of ops(out.texts)) { const f = String(t.field) as "tagline"; if (max[f]) n[f] = tri(t.value, max[f]); }
   const look = ops(out.look)[0];
   if (look) { n.world = look.world as Site["world"]; n.tone = look.tone === 1 ? 1 : 0; }
-  const apply = <T extends { id: string }>(items: T[], list: Op[]) => {
-    for (const { action, id, ...x } of list) {
-      if (action === "add") items.push({ ...x, id: "" } as unknown as T);
-      else { const i = items.findIndex((y) => y.id === id); if (i < 0) continue; if (action === "remove") items.splice(i, 1); else items[i] = { ...items[i], ...x, check: false } as unknown as T; }
+  // An item is changed only when its id and its present name agree, or when only one item has that name.
+  // Otherwise a price could land on the wrong row without anyone noticing.
+  let lost = 0;
+  const apply = <T extends { id: string }>(items: T[], list: Op[], nameOf: (x: T) => string) => {
+    for (const { action, id, was, ...x } of list) {
+      if (action === "add") { items.push({ ...x, id: "" } as unknown as T); continue; }
+      const i = pickItem(items.map((y) => ({ id: y.id, name: nameOf(y) })), String(id || ""), String(was || ""));
+      if (i < 0) { lost++; continue; }
+      if (action === "remove") items.splice(i, 1); else items[i] = { ...items[i], ...x, check: false } as unknown as T;
     }
   };
-  apply(n.services, ops(out.services)); apply(n.rates, ops(out.rates)); apply(n.doctors, ops(out.doctors));
+  apply(n.services, ops(out.services), (x) => x.title.en); apply(n.rates, ops(out.rates), (x) => x.name.en); apply(n.doctors, ops(out.doctors), (x) => x.name.en);
   for (const h of ops(out.hours)) for (const d of Array.isArray(h.days) ? (h.days as number[]) : []) if (d >= 0 && d <= 6) n.hours[d] = slots(ops(h.sittings).map((x) => [x.open, x.close]));
   const clean = cleanSite(n);
   clean.rates = clean.rates.map((r) => (s.rates.some((o) => o.id === r.id && o.price === r.price) ? { ...r, ...(s.rates.find((o) => o.id === r.id)!.check ? { check: true } : {}) } : guardRate(r, source, pictures.length > 0)));
   clean.doctors = clean.doctors.map((d) => ({ ...d, quals: saidParts(d.quals, source), reg: said(d.reg, source) ? d.reg : "" }));
-  return { site: decent(clean), reply: words(out.reply, 300), cost: cost() };
+  const site = decent(clean);
+  return { site, reply: lost ? `${words(out.reply, 260)} One item couldn't be matched, so please check the list below.` : words(out.reply, 300), did: changes(s, site).slice(0, 14), cost: cost() };
 }

@@ -17,3 +17,12 @@ export function changes(a: Site, b: Site): Change[] {
   for (let d = 0; d < 7; d++) add(dayName(d, "en"), h(a.hours[d]), h(b.hours[d]));
   return out;
 }
+
+/** Finds the item an AI edit means: by id when the name agrees, else by a name that only one item has. -1 when unsure. */
+export function pickItem(items: { id: string; name: string }[], id: string, was: string): number {
+  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  const byId = items.findIndex((x) => x.id === id);
+  if (byId >= 0 && same(items[byId].name, was)) return byId;
+  const named = items.map((x, i) => (was && same(x.name, was) ? i : -1)).filter((i) => i >= 0);
+  return named.length === 1 ? named[0] : -1;
+}
