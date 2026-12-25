@@ -133,6 +133,8 @@ export function findings(s: Site): Finding[] {
   const check = s.rates.filter((r) => r.check).length;
   if (check) add("rates", `Compare ${check} ${check === 1 ? "rate" : "rates"} with your own list and tick ${check === 1 ? "it" : "them"}.`);
   s.rates.forEach((r) => { if (r.price === null && !r.check) add("rates", `${r.name.en || "A rate"}: add the price.`); if (missing(r.name)) add("rates", `${r.name.en || r.name.mr || r.name.hi || "A rate"}: the name is missing in ${missing(r.name)}.`); });
+  const twice = s.rates.find((r, i) => r.name.en && s.rates.some((x, j) => j > i && x.name.en.toLowerCase() === r.name.en.toLowerCase()));
+  if (twice) add("rates", `“${twice.name.en}” is in the list twice. Rename or remove one.`);
   if (!s.rates.length) add("rates", "You have no rate list yet. Patients look for it, and the new Maharashtra bill asks for one once it is in force.", false);
   if (!s.map) add("contact", "Add your Google Maps link so patients can find the door.", false);
   const texts: [Finding["where"], Tri][] = [["words", s.name], ["words", s.kind], ["words", s.tagline], ["words", s.intro], ["words", s.notice], ...s.services.flatMap((x) => [["services", x.title], ["services", x.line]] as [Finding["where"], Tri][]), ...s.doctors.map((d) => ["doctors", d.role] as [Finding["where"], Tri]), ...s.rates.map((r) => ["rates", r.name] as [Finding["where"], Tri])];
