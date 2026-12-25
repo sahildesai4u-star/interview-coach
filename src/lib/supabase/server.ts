@@ -1,35 +1,14 @@
+// @ts-nocheck
 import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
-
-/** Supabase client acting as the signed-in user (respects Row Level Security). */
+import { cookies, headers } from "next/headers";
+import { demoFetch, session } from "@/demo";
 export async function createClient() {
-  const cookieStore = await cookies();
-  return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-        setAll(cookiesToSet) {
-          try {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options),
-            );
-          } catch {
-            // Called from a Server Component; middleware refreshes the session instead.
-          }
-        },
-      },
-    },
-  );
+  const as = (await headers()).get("x-demo-as") || (await cookies()).get("demo_as")?.value || "";
+  const value = session(as);
+  return createServerClient("http://demo.local", "anon", { global: { fetch: demoFetch(as) }, cookies: { getAll: () => (value ? [{ name: "sb-demo-auth-token", value }] : []), setAll() {} } });
 }
-
 export async function getUser() {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
   return { supabase, user };
 }

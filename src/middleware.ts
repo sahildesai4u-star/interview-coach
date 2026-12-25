@@ -1,47 +1,15 @@
-import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-
-const PROTECTED = ["/dashboard", "/verified", "/onboarding", "/tests", "/interview", "/results", "/support", "/admin", "/cv", "/employers"] // /invite and /share are public on purpose;
-
-export async function middleware(request: NextRequest) {
-  let response = NextResponse.next({ request });
-
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
-          cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options),
-          );
-        },
-      },
-    },
-  );
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+const PROTECTED = ["/dashboard", "/verified", "/onboarding", "/tests", "/interview", "/results", "/support", "/admin", "/cv", "/employers"];
+export function middleware(request: NextRequest) {
+  const q = request.nextUrl.searchParams.get("as");
+  const as = q ?? request.cookies.get("demo_as")?.value ?? "";
   const path = request.nextUrl.pathname;
-  if (!user && PROTECTED.some((p) => path === p || path.startsWith(`${p}/`))) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    // Keep the page's own query (for example ?ids= on the compare page) so the visitor lands back on the same view.
-    url.search = "";
-    url.searchParams.set("next", path + (request.nextUrl.search || ""));
-    return NextResponse.redirect(url);
+  if (!as && PROTECTED.some((p) => path === p || path.startsWith(`${p}/`))) {
+    const url = request.nextUrl.clone(); url.pathname = "/login"; url.search = ""; url.searchParams.set("next", path); return NextResponse.redirect(url);
   }
-
-  return response;
+  const headers = new Headers(request.headers); headers.set("x-demo-as", as);
+  const res = NextResponse.next({ request: { headers } });
+  if (q !== null) res.cookies.set("demo_as", q, { path: "/" });
+  return res;
 }
-
-export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/|p/|mediapipe/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
-};
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|p/|mediapipe/|demo-frames|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"] };
