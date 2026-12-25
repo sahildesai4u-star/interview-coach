@@ -36,7 +36,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       try {
         const r = b.mode === "edit" ? await edit(c, text, pictures) : await build(c, text, pictures, (site) => send({ t: "part", site }));
         const saved = await change(id, (x) => ({ ...x, draft: { ...r.site, photo: x.draft.photo, map: x.draft.map, phone: x.draft.phone, whatsapp: x.draft.whatsapp }, ai: { ...x.ai, micro: x.ai.micro + r.cost } }));
-        send({ t: "done", site: saved?.draft, ...("reply" in r ? { reply: r.reply } : { questions: r.questions }) });
+        send({ t: "done", site: saved?.draft, ...("reply" in r ? { reply: r.reply, did: r.did } : { questions: r.questions }) });
       } catch (e) {
         const busy = e instanceof AiBusy;
         if (!busy) console.error("AI step failed:", (e as Error).message.slice(0, 300));

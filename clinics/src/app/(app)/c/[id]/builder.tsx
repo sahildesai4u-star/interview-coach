@@ -1,10 +1,12 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useRouter } from "next/navigation";
 import { send } from "@/components/api";
 import { findings, onlyFactsChanged, type Finding } from "@/lib/rules";
 import { LANGS, type Lang, type Site, type Status, type Tri } from "@/lib/types";
 import { Contact, Doctors, Hours, Look, Rates, Services, Words, type Edit } from "./fields";
-import { AskAi, FirstBuild } from "./ai-box";
+import { AskAi, FirstBuild, type AiEnd } from "./ai-box";
+import type { Change } from "@/lib/diff";
 
 type Props = { id: string; first: Site; live: Site | null; status: Status; note: string; built: boolean; address: string; url: string; checks: Finding[]; factsOnly: boolean; area: string; now: number };
 const PARTS: { id: Finding["where"] | "look"; name: string; go: string }[] = [
@@ -20,6 +22,7 @@ export function Builder(p: Props) {
   const [part, setPart] = useState<string>(""), [lang, setLang] = useState<Lang>("en"), [pane, setPane] = useState<"edit" | "see">("edit"), [wide, setWide] = useState(false);
   const [painting, setPainting] = useState<Site | null>(null), [questions, setQuestions] = useState<string[]>([]), [sending, setSending] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null), latest = useRef(site), timer = useRef<ReturnType<typeof setTimeout>>(undefined), job = useRef<Promise<boolean> | null>(null), version = useRef(0);
+  const router = useRouter();
   const shown = painting || site;
   const checks = useMemo(() => findings(site), [site]), must = checks.filter((f) => f.must);
   const post = useCallback((m: unknown) => frame.current?.contentWindow?.postMessage(m, location.origin), []);
@@ -57,10 +60,10 @@ export function Builder(p: Props) {
   }, [saved, save]);
 
   /** Runs one AI step, painting the page as the answer arrives. */
-  const ai = useCallback(async (body: { mode: "build" | "edit"; text: string; pictures?: { type: string; data: string }[] }): Promise<{ error?: string; reply?: string }> => {
+  const ai = useCallback(async (body: { mode: "build" | "edit"; text: string; pictures?: { type: string; data: string }[] }): Promise<AiEnd> => {
     if (version.current && !(await save())) return { error: "Your last change couldn't be saved, so the AI hasn’t started. Please try again." };
     if (body.mode === "build") { setPainting(latest.current); setPane("see"); }
-    let end: { error?: string; reply?: string } = { error: "The connection dropped. Reload the page in a minute to see whether the AI finished." };
+    let end: AiEnd = { error: "The connection dropped. Reload the page in a minute to see whether the AI finished." };
     try {
       const r = await fetch(`/api/clinic/${p.id}/ai`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       if (!r.ok || !r.body) end = { error: ((await r.json().catch(() => ({}))) as { error?: string }).error || "The AI couldn’t start. Please try again." };
@@ -70,10 +73,10 @@ export function Builder(p: Props) {
           const { value, done } = await reader.read(); if (done) break;
           rest += value; const lines = rest.split("\n"); rest = lines.pop()!;
           for (const line of lines) {
-            const m = JSON.parse(line) as { t: string; site?: Site; error?: string; reply?: string; questions?: string[] };
+            const m = JSON.parse(line) as { t: string; site?: Site; error?: string; reply?: string; questions?: string[]; did?: Change[] };
             if (m.t === "part" && m.site) setPainting(m.site);
             if (m.t === "error") end = { error: m.error };
-            if (m.t === "done" && m.site) { latest.current = m.site; version.current = 0; setSite(m.site); setSaved("saved"); setBuilt(true); if (m.questions) setQuestions(m.questions); end = { reply: m.reply }; }
+            if (m.t === "done" && m.site) { latest.current = m.site; version.current = 0; setSite(m.site); setSaved("saved"); setBuilt(true); if (m.questions) setQuestions(m.questions); end = { reply: m.reply, did: m.did }; }
           }
         }
       }
@@ -91,6 +94,7 @@ export function Builder(p: Props) {
     setSending(false);
     if (r.error) return setErr(r.error);
     setStatus(r.status!); setSite(r.site!); latest.current = r.site!; version.current = 0; if (r.went === "live") setLive(r.site!);
+    router.refresh();
     setToast(r.went === "live" ? "Your changes are live." : "Sent. We’ll look at it and write to you.");
   }
   const same = live ? JSON.stringify(live) === JSON.stringify(site) : false, quick = live ? onlyFactsChanged(live, site) : false;
