@@ -130,7 +130,7 @@ async function turn(ip: string, s: CallState, b: { text?: unknown; typed?: unkno
           });
         },
       });
-      const heard = r.heard?.trim();
+      const heard = r.latin?.trim();
       // Hinglish comes back from the phone in Devanagari; the marked-up sheet reads better in the script people type in.
       if (heard && s.lang === "hinglish" && /[\u0900-\u097F]/.test(text) && !/[\u0900-\u097F]/.test(heard)) turns[turns.length - 1].text = heard.slice(0, MAX_REPLY_CHARS);
       let ended: Ending | null = r.ended === "no" ? null : r.ended;

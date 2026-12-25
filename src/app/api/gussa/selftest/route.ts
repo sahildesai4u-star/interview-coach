@@ -4,6 +4,8 @@ export const maxDuration = 120;
 export async function GET(req: Request) {
   if (process.env.VERCEL_ENV !== "preview") return new Response("Not found", { status: 404 });
   const q = new URL(req.url).searchParams;
+  (globalThis as unknown as { __gussa?: unknown }).__gussa = { model: q.get("m") || undefined, think: q.has("think"), effort: q.get("effort") || undefined };
+  const cpu0 = process.cpuUsage();
   const call = async (o: unknown) => {
     const t = Date.now();
     const res = await POST(new Request(req.url, { method: "POST", headers: req.headers, body: JSON.stringify(o) }));
@@ -45,6 +47,8 @@ export async function GET(req: Request) {
     else if (e.k === "marks") out.push(`  [${t}] marks ${JSON.stringify(e.marks)}`);
     else out.push(`  [${t}] ${JSON.stringify(e, null, 1)}`);
   }
+  const cpu = process.cpuUsage(cpu0);
+  out.push(`cpu seconds ${((cpu.user + cpu.system) / 1e6).toFixed(1)}`);
   out.push(`sound on the wire ${Math.round(bytes / 1000)} KB`);
   return new Response(out.join("\n"), { headers: { "content-type": "text/plain; charset=utf-8" } });
 }

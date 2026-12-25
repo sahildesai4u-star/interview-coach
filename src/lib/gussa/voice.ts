@@ -80,6 +80,9 @@ function level(x: Float32Array) {
   return x;
 }
 
+/** The Hindi voice rushes and drops short words at the English speed. */
+const HINDI = 0.89;
+
 export type Spoken = { audio: string; rate: number; seconds: number };
 
 /** Speaks one sentence. Returns null when the voice isn't available. */
@@ -88,7 +91,7 @@ export async function speakLine(text: string, o: { sid: number; speed: number; l
   const clean = text.replace(/\s+/g, " ").trim().slice(0, 320);
   if (!tts || !lib || !clean) return null;
   try {
-    const cfg = new lib.GenerationConfig({ sid: o.sid, numSteps: 5, speed: o.speed, silenceScale: 0.2, extra: { lang: o.lang } });
+    const cfg = new lib.GenerationConfig({ sid: o.sid, numSteps: 6, speed: o.lang === "hi" ? o.speed * HINDI : o.speed, silenceScale: 0.2, extra: { lang: o.lang } });
     const a = await tts.generateAsync({ text: clean, generationConfig: cfg, enableExternalBuffer: false });
     const x = level(resample(a.samples, a.sampleRate, o.rate));
     return { audio: muLaw(x).toString("base64"), rate: o.rate, seconds: x.length / o.rate };

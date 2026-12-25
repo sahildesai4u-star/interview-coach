@@ -23,7 +23,7 @@ CALLS = {
     "hi": ["हेलो, सुबह से मेरा इंटरनेट बंद पड़ा है, और चार बजे क्लाइंट के साथ कॉल है।", "राउटर तीन बार रीस्टार्ट कर चुका हूँ। तीन बार!", "प्लीज़, फिर से रीस्टार्ट करने को मत बोलिएगा।"],
     "en": ["Hello, my internet has been dead since morning, and I have a client call at four o'clock.", "I already restarted that router three times. Three times!", "Please don't tell me to restart it again."]}),
 }
-HELLO = {"hi": "हेलो? हेलो, कोई है?", "en": "Hello? Hello, is anyone there?"}
+HELLO = {"hi": "हेलो? कोई सुन रहा है?", "en": "Hello? Hello, is anyone there?"}
 THINK = {"hi": ["हम्म।", "अच्छा?", "और?"], "en": ["Hmm.", "Right.", "And?"]}
 PANEL = {
   "hi": [[(0, "चलो, दरवाज़ा बंद है। तो, क्या लगा आपको?"), (6, "हम्म। एक मिनट, मैं अभी लिख ही रहा था।")],
@@ -37,7 +37,10 @@ def model():
         vocoder=V+"vocoder.int8.onnx", tts_json=V+"tts.json", unicode_indexer=V+"unicode_indexer.bin", voice_style=V+"voice.bin")
     return sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(supertonic=m, num_threads=4, provider="cpu")))
 
+HINDI = 0.89  # the Hindi voice rushes and drops short words at the English speed
+
 def say(tts, text, sid, speed, lang):
+    speed *= HINDI if lang == "hi" else 1
     g = sherpa_onnx.GenerationConfig(); g.sid = sid; g.num_steps = 16; g.speed = speed; g.extra["lang"] = lang
     a = tts.generate(text, g); x = np.array(a.samples, dtype=np.float32)
     loud = np.where(np.abs(x) > 0.012)[0]
