@@ -8,7 +8,7 @@ import { isOn } from "@/lib/switches";
 import { CALLERS, MAX_REPLIES, MAX_REPLY_CHARS, gussaBand, isCaller, isLang, type Ending, type GussaEvent, type Mark, type Seg, type TalkLine, type Turn } from "@/lib/gussa/shared";
 import { HIDDEN, PANEL } from "@/lib/gussa/callers";
 import { challengeCode, openCall, readChallenge, sealCall, type CallState } from "@/lib/gussa/token";
-import { customerTurn, debrief, type Usage } from "@/lib/gussa/ai";
+import { customerTurn, debrief, inDevanagari, type Usage } from "@/lib/gussa/ai";
 import { speakLine, warmVoice } from "@/lib/gussa/voice";
 import { cleanSkills, nextTemper, overall, youTurns } from "@/lib/gussa/score";
 
@@ -22,7 +22,7 @@ const PER_IP_PER_DAY = 25; // phone networks in India put many people behind one
 const SITE_PER_DAY = Number(process.env.GUSSA_CALLS_PER_DAY || 200);
 // The voice runs on our own server, whose free plan has a monthly allowance. Past these, phones use their own voice.
 const VOICE_PER_DAY = Number(process.env.GUSSA_VOICE_CALLS_PER_DAY || 40);
-const VOICE_PER_MONTH = Number(process.env.GUSSA_VOICE_CALLS_PER_MONTH || 400);
+const VOICE_PER_MONTH = Number(process.env.GUSSA_VOICE_CALLS_PER_MONTH || 350);
 const CALL_MINUTES = 20;
 
 const DAY = 24 * 3600 * 1000;
@@ -54,6 +54,14 @@ function live(run: (send: (e: GussaEvent) => void) => Promise<void>) {
 function inOrder() {
   let tail: Promise<void> = Promise.resolve();
   return { add: (job: () => Promise<void>) => { tail = tail.then(job); return tail; }, done: () => tail };
+}
+
+/** Hindi needs Devanagari to sound right, so a line that came back in Latin letters is respelled first. */
+async function voiceLine(on: boolean, text: string, lang: CallState["lang"], o: { sid: number; speed: number; rate: 16000 | 24000 }) {
+  if (!on) return null;
+  const hi = lang === "hinglish";
+  const say = hi && !/[\u0900-\u097F]{2}/.test(text) ? await inDevanagari(text).catch(() => "") : text;
+  return say ? speakLine(say, { ...o, lang: hi ? "hi" : "en" }) : null;
 }
 
 const log = (what: string, usage: Usage, voice: number) => console.info(`gussa ${what}`, JSON.stringify({ ...usage, voice: Math.round(voice * 10) / 10 }));
@@ -124,7 +132,7 @@ async function turn(ip: string, s: CallState, b: { text?: unknown; typed?: unkno
           segs.push(seg);
           void voice.add(async () => {
             const heat = Math.max(0, Math.min(1, (temper - 25) / 60));
-            const v = s.voice ? await speakLine(seg.say, { sid: h.voice.sid, speed: h.voice.slow + (h.voice.fast - h.voice.slow) * heat, lang: s.lang === "hinglish" ? "hi" : "en", rate: 16000 }) : null;
+            const v = await voiceLine(s.voice, seg.say, s.lang, { sid: h.voice.sid, speed: h.voice.slow + (h.voice.fast - h.voice.slow) * heat, rate: 16000 });
             seconds += v?.seconds || 0;
             send({ k: "seg", seg, ...(v ? { audio: v.audio, rate: v.rate } : {}) });
           });
@@ -154,7 +162,7 @@ async function finish(ip: string, s: CallState) {
   const you = youTurns(s.turns);
   if (!you.length) return bad("Say at least one thing before you hang up.");
   const start = CALLERS[s.caller].start, final = s.turns.at(-1)!.temper;
-  const how = { settled: "the customer was satisfied and said bye", hungup: "the customer hung up", turns: "time ran out and the customer closed the call", you: "the candidate hung up", care: "the call was stopped" }[s.ended || "you"];
+  const how = { settled: "the customer was satisfied and said bye", hungup: "the customer hung up", turns: "time ran out and the customer closed the call", you: "the candidate ended the call", care: "the call was stopped" }[s.ended || "you"];
 
   return live(async (send) => {
     const voice = inOrder();
@@ -177,7 +185,7 @@ async function finish(ip: string, s: CallState) {
           const line: TalkLine = { who: l.who === "arvind" ? "arvind" : "meera", mark: marks[l.mark] ? l.mark : -1, seg: { say: l.say, show: l.show } };
           void voice.add(async () => {
             const p = PANEL[line.who];
-            const v = s.voice ? await speakLine(l.say, { sid: p.sid, speed: p.speed, lang: s.lang === "hinglish" ? "hi" : "en", rate: 24000 }) : null;
+            const v = await voiceLine(s.voice, l.say, s.lang, { sid: p.sid, speed: p.speed, rate: 24000 });
             seconds += v?.seconds || 0;
             send({ k: "talk", line, ...(v ? { audio: v.audio, rate: v.rate } : {}) });
           });

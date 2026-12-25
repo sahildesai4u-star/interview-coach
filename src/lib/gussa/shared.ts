@@ -62,8 +62,8 @@ export const CALLERS: Record<CallerId, PublicCaller> = {
     company: "a food delivery app",
     start: 93,
     desk: {
-      english: ["You're on the support desk of a food delivery app.", "UPI refunds take 2 to 3 days. His is late.", "You can raise it as urgent: the payments team replies in 48 hours.", "Never ask for an OTP or PIN."],
-      hinglish: ["Aap food delivery app ke support desk par ho.", "UPI refund 2 se 3 din mein aata hai. Inka late hai.", "Aap urgent request daal sakte ho: payments team 48 ghante mein reply karti hai.", "OTP ya PIN kabhi mat maango."],
+      english: ["You're on the support desk of a food delivery app.", "UPI refunds take 2 to 3 days. His is late.", "You can raise it as urgent: the payments team replies in 48 hours.", "You can offer to call him back.", "Never ask for an OTP or PIN."],
+      hinglish: ["Aap food delivery app ke support desk par ho.", "UPI refund 2 se 3 din mein aata hai. Inka late hai.", "Aap urgent request daal sakte ho: payments team 48 ghante mein reply karti hai.", "Callback offer kar sakte ho.", "OTP ya PIN kabhi mat maango."],
     },
     opening: {
       english: ["Hello? Finally! Fifteen minutes I've been holding.", "This is my third call! You cancelled my order nine days ago, and my eight hundred and forty rupees are still not back.", "Every time, someone tells me a new story. What is going on?"],
@@ -96,8 +96,8 @@ export const CALLERS: Record<CallerId, PublicCaller> = {
     company: "a broadband company",
     start: 76,
     desk: {
-      english: ["You're on the support desk of a broadband company.", "First ask: is the internet light on the router red?", "There's a known fault in Andheri East today, fixed by 6 pm.", "Not in that area? Book a technician for tomorrow."],
-      hinglish: ["Aap broadband company ke support desk par ho.", "Pehle poochho: router par internet wali light red hai kya?", "Aaj Andheri East mein fault hai, 6 baje tak theek hoga.", "Kisi aur area mein ho? Kal ka technician book karo."],
+      english: ["You're on the support desk of a broadband company.", "First ask: is the internet light on the router red?", "There's a known fault in Andheri East today, fixed by 6 pm.", "You can send him an update by message.", "Not in that area? Book a technician for tomorrow."],
+      hinglish: ["Aap broadband company ke support desk par ho.", "Pehle poochho: router par internet wali light red hai kya?", "Aaj Andheri East mein fault hai, 6 baje tak theek hoga.", "Message par update bhej sakte ho.", "Kisi aur area mein ho? Kal ka technician book karo."],
     },
     opening: {
       english: ["Hello, my internet has been dead since morning, and I have a client call at four o'clock.", "I already restarted that router three times. Three times!", "Please don't tell me to restart it again."],
