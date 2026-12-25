@@ -166,7 +166,9 @@ export function useCall(o: { caller: CallerId; lang: GussaLang; audio: GussaAudi
     if (!text || !s.alive) return;
     s.listener?.end();
     audio.session("playback");
-    const turn = ++s.turn, before = s.temper;
+    const turn = ++s.turn, before = s.temper, { cut, slow } = s;
+    s.cut = false;
+    s.slow = false;
     s.replies += 1;
     s.typed = typed; // someone who typed goes on typing until they press Speak
     const mine: Turn = { who: "you", text, temper: before, ...(typed ? { typed: true as const } : {}) };
@@ -180,7 +182,7 @@ export function useCall(o: { caller: CallerId; lang: GussaLang; audio: GussaAudi
 
     s.ready = s.ready.then(async () => {
       try {
-        const res = await post({ a: "turn", token: s.token, text, typed, cut: s.cut, slow: s.slow }, s.stop.signal);
+        const res = await post({ a: "turn", token: s.token, text, typed, cut, slow }, s.stop.signal);
         if (!res.ok) { expired = res.status === 410; failed = ((await res.json().catch(() => ({}))) as { error?: string }).error || "The line dropped. Say that again."; return; }
         await events(res, (e) => {
           if (e.k === "mood") {
