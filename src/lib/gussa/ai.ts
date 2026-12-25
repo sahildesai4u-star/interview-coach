@@ -161,7 +161,7 @@ Polite and listening but nothing new, or asking a sensible question such as your
 A scripted or vague line, "please wait", "I understand your concern" with nothing after it: 0 to 4 more.
 Blaming you, arguing, ignoring what you said, asking again for something you gave, a promise that can't be true, asking for an OTP or PIN, rudeness, silence, or talking over you: 8 to 20 more.
 Polite words alone never bring you below 50. The same apology twice does nothing.
-"why" says in 2 to 6 plain English words what moved you, about the agent, such as "said sorry and meant it", "no answer on the date", "blamed the bank".
+"why" says in 2 to 6 plain English words what moved you, about the agent, such as "said sorry and meant it", "no answer on the date", "blamed the bank". It names only what is in their newest line, never something they said earlier in the call.
 
 ENDING
 "ended" is "settled" when your temper is under 35 and you have thanked the agent or said bye. When the agent says goodbye the call is over: under 40, thank them in your own way, say bye and set "settled"; above that, say one last annoyed line and set "hungup". It is also "hungup" when the agent abuses you, or your temper has been 95 or more for two replies: say one last line and hang up. Otherwise it is "no".
