@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const PRICE = "₹199";
+const PRICE = "₹149";
 const BIG = { fontStretch: "118%" } as const;
 const delay = (d: string) => ({ ["--d" as string]: d });
 
