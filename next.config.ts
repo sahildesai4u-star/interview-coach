@@ -45,7 +45,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // The Gussa Test's voice: a native module and its model files, needed only by its own function.
   serverExternalPackages: ["sherpa-onnx-node"],
-  outputFileTracingIncludes: { "/api/gussa": ["./.voice/**/*", "./node_modules/sherpa-onnx-linux-x64/**/*"] },
+  outputFileTracingIncludes: { "/api/gussa": ["./.voice/**/*", "./node_modules/sherpa-onnx-linux-x64/**/*"], "/p/**": ["./unlisted/**"] },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -6,13 +6,13 @@ import { FEATURE_SWITCHES, type SwitchId } from "@/lib/config";
 export type Switches = Record<SwitchId, boolean>;
 
 async function load(): Promise<Switches> {
-  const all = Object.fromEntries(Object.keys(FEATURE_SWITCHES).map((k) => [k, true])) as Switches;
+  const all = Object.fromEntries(Object.entries(FEATURE_SWITCHES).map(([k, s]) => [k, !("startsOff" in s)])) as Switches;
   try {
     const { data } = await createAdminClient().from("app_settings").select("value").eq("key", "switches").maybeSingle();
     const v = (data?.value || {}) as Partial<Record<SwitchId, boolean>>;
-    for (const k of Object.keys(all) as SwitchId[]) if (v[k] === false) all[k] = false;
+    for (const k of Object.keys(all) as SwitchId[]) if (typeof v[k] === "boolean") all[k] = v[k] as boolean;
   } catch {
-    /* default: everything on */
+    /* default: everything on, except switches marked startsOff */
   }
   return all;
 }

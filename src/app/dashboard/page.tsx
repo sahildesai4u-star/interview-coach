@@ -11,6 +11,7 @@ import StartButton from "./start-button";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { englishBand } from "@/lib/assessments/english-content";
 import { WEEK_PASS } from "@/lib/config";
+import { hasBoughtKit } from "@/lib/kit";
 import { ScoreRing, Sparkline, StatTile, PageHeader, SectionTitle, Icon, Tick, type IconName } from "@/components/ui";
 
 export default async function Dashboard() {
@@ -64,6 +65,7 @@ export default async function Dashboard() {
   const cv = profile.cv_summary as CvSummary | null;
   const { data: myEnglish } = await svc.from("assessments").select("score").eq("user_id", user.id).eq("source", "self").eq("kind", "english").eq("status", "completed").order("completed_at", { ascending: false }).limit(1);
   const english = myEnglish?.[0]?.score ?? null;
+  const ownsKit = await hasBoughtKit(user.id);
 
   const done = (interviews || []).filter((i) => i.status === "completed" && i.overall_score !== null);
   const trend = [...done].reverse().map((i) => i.overall_score as number);
@@ -105,6 +107,13 @@ export default async function Dashboard() {
         <Link href="/onboarding" className="flex items-center justify-between gap-3 rounded-[12px] border border-dashed border-ink/25 px-5 py-3 text-sm transition-colors hover:border-ink">
           <span><b>Got a real interview coming up?</b> <span className="text-muted">Add the date and we&apos;ll count down with you.</span></span>
           <span className="font-semibold underline decoration-accent decoration-[3px] underline-offset-4">Add date</span>
+        </Link>
+      )}
+
+      {ownsKit && (
+        <Link href="/team-leader-kit#buy" className="flex items-center justify-between gap-3 rounded-[12px] border border-ink/15 bg-surface px-5 py-3 text-sm transition-colors hover:border-ink">
+          <span><b>Your Team Leader Interview Kit</b> <span className="text-muted">Two PDFs and the Excel test.</span></span>
+          <span className="font-semibold underline decoration-accent decoration-[3px] underline-offset-4">Download</span>
         </Link>
       )}
 
