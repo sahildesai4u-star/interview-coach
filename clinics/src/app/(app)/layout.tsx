@@ -10,7 +10,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 export const metadata: Metadata = {
   metadataBase: new URL(`https://${APP_HOST}`),
   title: { default: `${BRAND}: a website for your clinic, at its own address`, template: `%s | ${BRAND}` },
-  description: "Your clinic's rate list, timings and doctors in English, Marathi and Hindi, at your own address. AI builds it from what you tell it, a person checks it, and the first 14 days are free.",
+  description: "Your clinic’s rate list, timings and doctors in English, Marathi and Hindi, at your own address. AI builds it from what you tell it, a person checks it, and the first 14 days are free.",
   icons: { icon: "/favicon.svg" }, ...(TEST ? { robots: { index: false, follow: false } } : {}),
 };
 export default function AppLayout({ children }: { children: ReactNode }) {

@@ -20,9 +20,9 @@ export async function read<T>(key: string): Promise<Rec<T> | null> {
     const s = await fs.readFile(file(key), "utf8").catch(() => null);
     return s === null ? null : { data: JSON.parse(s) as T, rev: tag(s) };
   }
-  const r = await get(key, { access: "private", useCache: false });
+  const r = await get(key, { access: "private", useCache: false, headers: { "accept-encoding": "identity" } });
   if (!r || r.statusCode !== 200) return null;
-  return { data: (await new Response(r.stream).json()) as T, rev: r.blob.etag };
+  return { data: (await new Response(r.stream).json()) as T, rev: strong(r.blob.etag) };
 }
 
 /** On a developer's machine: one file change at a time. */
@@ -33,6 +33,9 @@ function alone<T>(f: () => Promise<T>): Promise<T> {
   local.__clinicsQueue = p.catch(() => null);
   return p;
 }
+
+/** A compressed answer carries a weak tag (W/"…"), but a write must name the strong one. */
+const strong = (etag: string) => etag.replace(/^W\//, "").replace(/-(gzip|br|zstd)"$/, '"');
 
 /** Makes a new record. False when that name is already taken. */
 export async function create<T>(key: string, data: T): Promise<boolean> {

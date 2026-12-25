@@ -17,12 +17,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { c, who } = m, now = clock(c), a = access(c, now), b = c.bill, s = await settings(), on = autopayOn(b), left = c.trialEndsAt ? Math.max(0, Math.ceil((c.trialEndsAt - now) / 86_400_000)) : 0;
   const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`, price = rupees(on ? b.priceInr : s.priceInr);
   const next = b.paidUntil && b.paidUntil > now ? b.paidUntil : b.startAt ?? c.trialEndsAt;
-  const [title, text] = a.why === "hidden" ? ["Your free days haven't started", `They start when your site is approved and opens, and last ${TRIAL_DAYS} days. There is nothing to pay or set up before that.`]
+  const [title, text] = a.why === "hidden" ? ["Your free days haven’t started", `They start when your site is approved and opens, and last ${TRIAL_DAYS} days. There is nothing to pay or set up before that.`]
     : a.why === "held" ? ["Your site is switched off by Proveo", c.reviewNote || "Please write to us."]
     : a.why === "trial" ? on ? ["Autopay is on", `Your free days run until ${date(c.trialEndsAt!)}. The first payment of ${price} is taken then.`] : [left === 1 ? "Your last free day" : `${left} free days left`, `They end on ${date(c.trialEndsAt!)}. Turn on Autopay before then and nothing changes for your patients.`]
     : a.why === "paid" ? ["Paid and open", `The next payment of ${price} is due on ${date(b.paidUntil!)}.`]
     : a.why === "waiting" ? ["Waiting for the bank", "The payment is due now. Your site stays open while the bank answers."]
-    : a.why === "grace" ? ["The last payment didn't go through", `Your site stays open until ${date(a.until!)}. ${b.status === "halted" ? "The bank has stopped trying, so please set up Autopay again." : "The bank is trying again. If your balance was low, topping it up is enough."}`]
+    : a.why === "grace" ? ["The last payment didn’t go through", `Your site stays open until ${date(a.until!)}. ${b.status === "halted" ? "The bank has stopped trying, so please set up Autopay again." : "The bank is trying again. If your balance was low, topping it up is enough."}`]
     : a.why === "ending" ? ["Autopay is off", `Your site stays open until ${date(a.until!)}, then it pauses. Turn Autopay back on to keep it open.`]
     : ["Your site is paused", "Patients see only your name, address and phone number. Everything you made is kept, and the site opens again as soon as Autopay is on."];
   const canStart = Boolean(c.approvedAt) && !c.held && (!on || b.status === "pending");

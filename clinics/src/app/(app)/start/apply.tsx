@@ -28,7 +28,7 @@ export function Apply({ root, name, kind, email }: { root: string; name: string;
   }, [slug]);
   function next() {
     if (step === 0) {
-      if (f.clinic.trim().length < 3) return setErr("Please write the clinic's name.");
+      if (f.clinic.trim().length < 3) return setErr("Please write the clinic’s name.");
       if (check.free === false) return setErr(`Please pick another address. ${check.why || ""}`);
       if (check.free === undefined) return setErr("Still checking the address. Please try again in a moment.");
     }
@@ -52,7 +52,7 @@ export function Apply({ root, name, kind, email }: { root: string; name: string;
         <ol className="where" aria-label="Steps">{["Name and address", "Doctor and phone", "Your email"].map((x, i) => <li key={x} aria-current={i === step ? "step" : undefined} className={i < step ? "done" : ""}>{x}</li>)}</ol>
         <h1 ref={top} tabIndex={-1}>{["What does your board say?", "Who runs the clinic?", "Where can we write to you?"][step]}</h1>
         {step === 0 && <form className="stack" noValidate onSubmit={(e) => { e.preventDefault(); next(); }}>
-          <label>Clinic&apos;s name<input value={f.clinic} maxLength={60} autoComplete="organization" onChange={(e) => set("clinic", e.target.value)} /></label>
+          <label>Clinic’s name<input value={f.clinic} maxLength={60} autoComplete="organization" onChange={(e) => set("clinic", e.target.value)} /></label>
           <label>Address on the internet<span className="addr"><input value={own ? f.slug : slug} maxLength={32} autoCapitalize="none" spellCheck={false} onChange={(e) => { setOwn(true); set("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-")); }} /><i>.{root}</i></span></label>
           <p className={`avail ${check.free ? "yes" : check.free === false ? "no" : ""}`} aria-live="polite">{!slug ? "Pick a name that patients can spell." : check.free ? "This address is free." : check.free === false ? check.why : "Checking."}{check.ideas?.map((x) => <button key={x} type="button" onClick={() => { setOwn(true); set("slug", x); }}>{x}</button>)}</p>
           <fieldset className="kinds"><legend>Kind of clinic</legend>{KINDS.map((x) => <label key={x.label}><input type="radio" name="kind" checked={x.label === f.kind} onChange={() => set("kind", x.label)} /><span>{x.label}</span></label>)}</fieldset>
@@ -61,12 +61,12 @@ export function Apply({ root, name, kind, email }: { root: string; name: string;
         {step === 1 && <form className="stack" noValidate onSubmit={(e) => { e.preventDefault(); next(); }}>
           <label>Doctor in charge<input value={f.doctor} maxLength={70} placeholder="Dr. " onChange={(e) => set("doctor", e.target.value)} /></label>
           <label>Area and city<input value={f.area} maxLength={70} onChange={(e) => set("area", e.target.value)} /><small>For example Nerul, Navi Mumbai</small></label>
-          <label>Clinic&apos;s phone number<input type="tel" inputMode="tel" autoComplete="tel-national" maxLength={16} value={f.phone} onChange={(e) => set("phone", e.target.value)} /><small>Patients will call this number. We call it once to confirm it is yours.</small></label>
+          <label>Clinic’s phone number<input type="tel" inputMode="tel" autoComplete="tel-national" maxLength={16} value={f.phone} onChange={(e) => set("phone", e.target.value)} /><small>Patients will call this number. We call it once to confirm it is yours.</small></label>
           <label>You are the<select value={f.role} onChange={(e) => set("role", e.target.value)}><option>Doctor</option><option>Owner</option><option>Manager</option><option>Family member helping the clinic</option></select></label>
           <label className="tick"><input type="checkbox" checked={f.allowed} onChange={(e) => set("allowed", e.target.checked)} /><span>I may apply for this clinic, and I agree to the <Link href="/terms" target="_blank">terms</Link>.</span></label>
           <div className="row"><button type="button" className="btn two" onClick={() => setStep(0)}>Back</button><button className="btn">Next</button></div>
         </form>}
-        {step === 2 && (email ? <div className="stack"><p>We&apos;ll use <b>{email}</b>, since you are signed in.</p><div className="row"><button type="button" className="btn two" onClick={() => setStep(1)}>Back</button><button type="button" className="btn" disabled={busy} onClick={finish}>{busy ? "Setting up your clinic" : "Finish and build the site"}</button></div></div>
+        {step === 2 && (email ? <div className="stack"><p>We’ll use <b>{email}</b>, since you are signed in.</p><div className="row"><button type="button" className="btn two" onClick={() => setStep(1)}>Back</button><button type="button" className="btn" disabled={busy} onClick={finish}>{busy ? "Setting up your clinic" : "Finish and build the site"}</button></div></div>
           : <><CodeForm busyText="Setting up your clinic" note="We send a code now, and later a reminder before the free days end. No newsletters." onDone={finish} /><p><button type="button" className="link" onClick={() => setStep(1)}>Back</button></p></>)}
         <p className="err" role="alert">{err}</p>
       </div>

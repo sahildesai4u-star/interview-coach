@@ -165,7 +165,7 @@
  .site .brand{font-size:20px}
  .langs button{padding:2px 9px 0;min-height:38px}
  .hero .words{padding:26px 20px 0;max-width:none}
- .hero .scene{position:relative;inset:auto;display:block;width:auto;height:min(78vw,400px);aspect-ratio:1200/700;margin-top:-6px;transform:translateX(calc(50vw - 76.5%));z-index:-1;order:2;-webkit-mask:linear-gradient(transparent,#000 16%);mask:linear-gradient(transparent,#000 16%)}
+ .hero .scene{position:relative;inset:auto;display:block;width:auto;height:min(78vw,400px);aspect-ratio:1200/700;margin-top:-6px;transform:translateX(max(50vw - 76.5%,100vw - 100%));z-index:-1;order:2;-webkit-mask:linear-gradient(transparent,#000 16%);mask:linear-gradient(transparent,#000 16%)}
  .hero{display:flex}
  .hero .bar0{order:0}.hero .words{order:1;margin:0}
  .hero .acts .btn{flex:1 1 auto}
