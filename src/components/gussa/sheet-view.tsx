@@ -76,9 +76,9 @@ export default function SheetView({ view, result: r, caller, lang, rival, audio,
             {r.fix && <div><h3 className="text-xl font-bold">Do this next time</h3><p className="mt-2 text-[1.15rem] leading-relaxed"><span className="hl">{r.fix}</span></p></div>}
             {r.better && (
               <div>
-                <h3 className="text-xl font-bold">Your weakest line, rewritten</h3>
-                <p className="mt-2 text-[1.05rem] leading-relaxed text-muted line-through decoration-pen decoration-2">{r.better.said}</p>
-                <p className="mt-2 border-l-[3px] border-brand pl-4 text-[1.15rem] leading-relaxed">{r.better.try}</p>
+                <h3 className="text-xl font-bold">This line could be stronger</h3>
+                <p className="mt-2 text-[1.05rem] leading-relaxed text-muted">&ldquo;{r.better.said}&rdquo;</p>
+                <p className="mt-3 border-l-[3px] border-brand pl-4 text-[1.15rem] leading-relaxed"><span className="hand mb-0.5 block text-[1.1rem] text-brand">try this</span>{r.better.try}</p>
               </div>
             )}
           </div>
