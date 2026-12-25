@@ -1,4 +1,4 @@
-import { type Skills, type Turn } from "./shared";
+import { type ReplyKind, type Skills, type Turn } from "./shared";
 
 const clamp = (n: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, Math.round(Number(n) || 0)));
 // Solving the problem and the customer's feelings matter most on a live floor.
@@ -17,9 +17,13 @@ export function overall(skills: Skills, start: number, final: number, replies: n
   return clamp(Math.min(raw, replies <= 1 ? 45 : replies === 2 ? 70 : 100));
 }
 
-/** One reply can only move the customer so far, so the meter reads as cause and effect. */
-export function nextTemper(now: number, wanted: number) {
-  return clamp(wanted, Math.max(4, now - 26), Math.min(100, now + 22));
+/** How far one reply can move the customer, by the kind of reply it was. */
+const MOVES: Record<ReplyKind, [number, number]> = { helped: [-26, -4], polite: [-10, 0], empty: [0, 6], wrong: [6, 22] };
+
+/** The meter reads as cause and effect: it can't fall for a reply that annoyed him, or rise for one that helped. */
+export function nextTemper(now: number, wanted: number, kind: ReplyKind) {
+  const [down, up] = MOVES[kind] || [-26, 22];
+  return clamp(clamp(wanted, now + down, now + up), 4, 100);
 }
 
 export const youTurns = (turns: Turn[]) => turns.filter((t) => t.who === "you");

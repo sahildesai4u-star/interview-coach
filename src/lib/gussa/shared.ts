@@ -133,3 +133,6 @@ export type GussaEvent =
   | { k: "talk"; line: TalkLine; audio?: string; rate?: number }
   | { k: "result"; result: GussaResult }
   | { k: "error"; message: string };
+
+/** What the agent's last reply was, for the customer. The number may only move the way the kind allows. */
+export type ReplyKind = "helped" | "polite" | "empty" | "wrong";

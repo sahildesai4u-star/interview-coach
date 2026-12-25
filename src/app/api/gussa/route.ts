@@ -126,7 +126,7 @@ async function turn(ip: string, s: CallState, b: { text?: unknown; typed?: unkno
     try {
       const r = await customerTurn({
         caller: s.caller, lang: s.lang, turns, temper: now, replies, cut: Boolean(b.cut), slow: Boolean(b.slow),
-        onMood: (t, why) => { temper = nextTemper(now, t); send({ k: "mood", temper, why: why.slice(0, 60) }); },
+        onMood: (t, why, kind) => { temper = nextTemper(now, t, kind); send({ k: "mood", temper, why: why.slice(0, 60) }); },
         onSeg: (seg) => {
           if (segs.length >= 4 || !seg.say?.trim() || !seg.show?.trim()) return;
           segs.push(seg);

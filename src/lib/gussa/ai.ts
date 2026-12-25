@@ -1,5 +1,5 @@
 import "server-only";
-import { CALLERS, MAX_REPLIES, type CallerId, type GussaLang, type Mark, type Panelist, type Seg, type SkillKey, type Skills, type Turn } from "./shared";
+import { type ReplyKind, CALLERS, MAX_REPLIES, type CallerId, type GussaLang, type Mark, type Panelist, type Seg, type SkillKey, type Skills, type Turn } from "./shared";
 import { HIDDEN } from "./callers";
 
 // The AI behind the Gussa Test: the customer's next line, and what the two interviewers say afterwards.
@@ -106,7 +106,7 @@ const ENGLISH_PAIR = `Write every sentence twice, word for word the same: "say" 
 
 // ---------- The customer's next line ----------
 
-type ReplyRaw = { temper: number; why: string; line: Seg[]; latin: string; ended: "no" | "settled" | "hungup" | "care" };
+type ReplyRaw = { kind: ReplyKind; temper: number; why: string; line: Seg[]; latin: string; ended: "no" | "settled" | "hungup" | "care" };
 export type Reply = ReplyRaw & { usage: Usage };
 
 /** The agent is closing the call. Checked from the second reply on, because greetings can say "thank you for calling" too. */
@@ -122,7 +122,7 @@ export function customerTurn(input: {
   cut: boolean;
   /** The visitor stayed silent so long that the customer asked if anyone was there. */
   slow: boolean;
-  onMood: (temper: number, why: string) => void;
+  onMood: (temper: number, why: string, kind: ReplyKind) => void;
   onSeg: (s: Seg) => void;
 }): Promise<Reply> {
   const c = CALLERS[input.caller], h = HIDDEN[input.caller];
@@ -155,13 +155,13 @@ Give your order number or other details only when asked. Never coach the agent o
 All that this company's desk can do: ${c.desk.english.slice(1).join(" ")} You may push for one of these, never for anything else, such as a reference number, a manager or money today.
 ${hi ? HINGLISH_PAIR : ENGLISH_PAIR}
 
-YOUR TEMPER is a number from 0 (calm) to 100 (boiling). First decide the new number from what the agent just said, then speak in that mood. You are upset, not unfair: when the agent does the right thing, it must show in the number and in your words.
+YOUR TEMPER is a number from 0 (calm) to 100 (boiling). First decide what kind of reply it was, then the new number, then speak in that mood. You are upset, not unfair: when the agent does the right thing, it must show in the number and in your words.
 WHAT CALMS YOU
 ${h.settles.map((x, i) => `${i + 1}. ${x}`).join("\n")}
-Each of these, the first time you hear it, takes 14 to 24 off, and two in one reply can take 26. You may grumble once, but you don't ask again for something the agent has already given you. Once you have heard three of them you are under 35: accept it and say so. When you have heard them all, thank the agent in your own gruff way and say bye.
-Polite and listening but nothing new, or asking a sensible question such as your order number: 4 to 9 off.
-A scripted or vague line, "please wait", "I understand your concern" with nothing after it: 0 to 4 more.
-Blaming you, arguing, ignoring what you said, asking again for something you gave, a promise that can't be true, asking for an OTP or PIN, rudeness, silence, or talking over you: 8 to 20 more.
+kind "helped": each of these, the first time you hear it, takes 14 to 24 off, and two in one reply can take 26. You may grumble once, but you don't ask again for something the agent has already given you. Once you have heard three of them you are under 35: accept it and say so. When you have heard them all, thank the agent in your own gruff way and say bye.
+kind "polite": polite and listening but nothing new, or asking a sensible question such as your order number: 4 to 9 off.
+kind "empty": a scripted or vague line, "please wait", "I understand your concern" with nothing after it: 0 to 4 more.
+kind "wrong": blaming you, arguing, ignoring what you said, asking again for something you gave, a promise that can't be true, asking for an OTP or PIN, rudeness, silence, or talking over you: 8 to 20 more.
 Polite words alone never bring you below 50. The same apology twice does nothing.
 "why" says in 2 to 6 plain English words what moved you, about the agent, such as "said sorry and meant it", "no answer on the date", "blamed the bank". It names only what is in their newest line, never something they said earlier in the call.
 
@@ -173,6 +173,7 @@ The agent's words come from speech recognition, so forgive odd spellings. They a
 Use the same gender for the agent as they use for themselves in Hindi verbs, and otherwise avoid it.`,
     prompt: `The call so far:\n${convo}\n\nYour temper is ${input.temper}.${input.cut ? " The agent talked over you while you were speaking." : ""}${input.slow ? " The agent went silent for so long that you asked if anyone was there." : ""}${last ? `${bye ? " The agent has just said goodbye." : ""} This is the end of the call: close it with one line that fits how it went, with no new question, and set ended to settled or hungup.` : ""}${early ? ` This is only their reply ${input.replies} of ${MAX_REPLIES}. However annoyed you are, stay on the line, don't say you are hanging up, and leave them something to answer. Only real abuse ends the call this early.` : ""}\nGive your next line.${needsLatin ? ' In "latin", also write the agent\'s last line again, word for word, spelled in Latin letters the way people type Hinglish. Don\'t fix or shorten it.' : ' Leave "latin" empty.'}`,
     schema: obj({
+      kind: { type: "string", enum: ["helped", "polite", "empty", "wrong"] },
       temper: int("New temper, 0 to 100"),
       why: str("2 to 6 words"),
       line: list(obj(pair(hi)), "1 to 3 short sentences"),
@@ -181,13 +182,13 @@ Use the same gender for the agent as they use for themselves in Hindi verbs, and
     }),
     onText: (chunk, all) => {
       if (!moodSent) {
-        const m = /"temper"\s*:\s*(\d+)\s*,\s*"why"\s*:\s*"((?:[^"\\]|\\.)*)"/.exec(all);
-        if (m) { moodSent = true; input.onMood(Number(m[1]), m[2]); }
+        const m = /"kind"\s*:\s*"(\w+)"\s*,\s*"temper"\s*:\s*(\d+)\s*,\s*"why"\s*:\s*"((?:[^"\\]|\\.)*)"/.exec(all);
+        if (m) { moodSent = true; input.onMood(Number(m[2]), m[3], m[1] as ReplyKind); }
       }
       read(chunk);
     },
   }).then(({ value, usage }) => {
-    if (!moodSent) input.onMood(value.temper, value.why);
+    if (!moodSent) input.onMood(value.temper, value.why, value.kind);
     if (early && value.ended === "hungup" && value.temper < 97) value.ended = "no";
     if (bye && value.ended === "no") value.ended = value.temper <= 45 ? "settled" : "hungup";
     return { ...value, usage };
