@@ -82,7 +82,7 @@ function AnswerSheet() {
           <span><span className="text-muted">Structure</span> <b className="font-semibold">7 of 10</b></span>
         </div>
       </div>
-      <div className="stamp absolute -bottom-6 -right-3 grid h-[5.5rem] w-[5.5rem] place-items-center rounded-full border-[3px] border-brand bg-surface text-center text-brand lg:-right-7" style={{ ["--d" as string]: "2.8s", transform: "rotate(-6deg)" }}>
+      <div className="stamp absolute -bottom-6 -right-3 grid h-[5.5rem] w-[5.5rem] place-items-center rounded-full border-[3px] border-brand bg-surface text-center text-brand origin-bottom-right xl:-right-7" style={{ ["--d" as string]: "2.8s", transform: "rotate(-6deg)" }}>
         <span className="leading-none">
           <span className="block text-[1.9rem] font-bold" style={{ fontStretch: "118%" }}>74</span>
           <span className="block text-[0.7rem] font-semibold">out of 100</span>
