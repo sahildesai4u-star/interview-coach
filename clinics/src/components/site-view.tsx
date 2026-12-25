@@ -8,21 +8,21 @@ import { Scene } from "./scenes";
 import { Icon } from "./icons";
 
 const LANG_NAMES: Record<Lang, string> = { en: "English", mr: "मराठी", hi: "हिंदी" };
-type Props = { site: Site; slug: string; now: number; draft?: boolean; photoBase?: string; base?: string };
+type Props = { site: Site; slug: string; now: number; draft?: boolean; photoBase?: string; base?: string; ahead?: number };
 
-export function SiteView({ site: s, slug, now: at, draft, photoBase = "/photo/", base = "" }: Props) {
+export function SiteView({ site: s, slug, now: at, draft, photoBase = "/photo/", base = "", ahead = 0 }: Props) {
   const [l, setL] = useState<Lang>("en");
   const [now, setNow] = useState(at);
   const shift = useRef(0);
   useEffect(() => {
-    shift.current = draft ? at - Date.now() : 0;
+    shift.current = draft ? at - Date.now() : ahead; // a cached page is older than the visitor's clock, so only a test clock moves it
     const tick = () => setNow(Date.now() + (Math.abs(shift.current) > 600_000 ? shift.current : 0));
     tick();
     const t = setInterval(tick, 30_000);
     const want = new URLSearchParams(location.search).get("lang") as Lang | null;
     if (want && LANGS.includes(want)) setL(want);
     return () => clearInterval(t);
-  }, [at, draft]);
+  }, [at, draft, ahead]);
   useEffect(() => { document.documentElement.lang = l; }, [l]);
 
   const w = (k: Word) => say(k, l);
