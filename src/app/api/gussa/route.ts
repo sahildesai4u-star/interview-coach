@@ -138,7 +138,7 @@ async function turn(ip: string, s: CallState, b: { text?: unknown; typed?: unkno
       if (!ended && replies >= MAX_REPLIES) ended = "turns";
       const next: CallState = { ...s, ended, turns: [...turns, { who: "them", text: segs.map((x) => x.show).join(" "), temper }] };
       await voice.done();
-      send({ k: "end", token: sealCall(next), ended, ...(turns.at(-1)!.text !== text ? { heard: turns.at(-1)!.text } : {}), left: MAX_REPLIES - replies });
+      send({ k: "end", token: sealCall(next), ended, ...(turns.at(-1)!.text !== text ? { heard: turns.at(-1)!.text } : {}), left: MAX_REPLIES - replies, ...(preview ? { x: { ...r.usage, voice: seconds } } : {}) });
       log("turn", r.usage, seconds);
     } catch (e) {
       console.error("Gussa turn failed:", (e as Error).message);
@@ -196,6 +196,7 @@ async function finish(ip: string, s: CallState) {
           better: r.better?.try?.trim() ? { said: said.slice(0, 220), try: r.better.try.slice(0, 320) } : null,
           code: challengeCode({ caller: s.caller, lang: s.lang, score, final, start, replies: you.length }),
         },
+        ...(preview ? { x: { ...r.usage, voice: seconds } } : {}),
       });
       log("debrief", r.usage, seconds);
       if (s.id) after(async () => { await createAdminClient().from("guest_tries").update({ score }).eq("id", s.id!).is("score", null); });

@@ -126,8 +126,8 @@ export function gussaBand(score: number) {
 export type GussaEvent =
   | { k: "mood"; temper: number; why: string }
   | { k: "seg"; seg: Seg; audio?: string; rate?: number }
-  | { k: "end"; token: string; ended: Ending | null; heard?: string; left: number }
+  | { k: "end"; token: string; ended: Ending | null; heard?: string; left: number; x?: unknown }
   | { k: "marks"; marks: Mark[]; turns: Turn[] }
   | { k: "talk"; line: TalkLine; audio?: string; rate?: number }
-  | { k: "result"; result: GussaResult }
+  | { k: "result"; result: GussaResult; x?: unknown }
   | { k: "error"; message: string };
