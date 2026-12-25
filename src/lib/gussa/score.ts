@@ -1,0 +1,25 @@
+import { type Skills, type Turn } from "./shared";
+
+const clamp = (n: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, Math.round(Number(n) || 0)));
+// Solving the problem and the customer's feelings matter most on a live floor.
+const WEIGHT: Record<keyof Skills, number> = { opening: 0.14, empathy: 0.26, solving: 0.28, clarity: 0.16, control: 0.16 };
+
+export function cleanSkills(s: Skills): Skills {
+  return { opening: clamp(s.opening), empathy: clamp(s.empathy), solving: clamp(s.solving), clarity: clamp(s.clarity), control: clamp(s.control) };
+}
+
+/** Four fifths is how the call was handled, one fifth is how far the customer actually calmed down. */
+export function overall(skills: Skills, start: number, final: number, replies: number) {
+  const handled = (Object.keys(WEIGHT) as (keyof Skills)[]).reduce((n, k) => n + skills[k] * WEIGHT[k], 0);
+  const calmed = clamp(((start - final) / Math.max(1, start - 15)) * 100);
+  const raw = handled * 0.8 + calmed * 0.2;
+  // One lucky line isn't a handled call.
+  return clamp(Math.min(raw, replies <= 1 ? 45 : replies === 2 ? 70 : 100));
+}
+
+/** One reply can only move the customer so far, so the meter reads as cause and effect. */
+export function nextTemper(now: number, wanted: number) {
+  return clamp(wanted, Math.max(4, now - 26), Math.min(100, now + 22));
+}
+
+export const youTurns = (turns: Turn[]) => turns.filter((t) => t.who === "you");
