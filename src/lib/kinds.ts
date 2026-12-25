@@ -1,8 +1,8 @@
 import type { WorldId } from "./types.ts";
 export const KINDS: { label: string; short: string; world: WorldId; line: string }[] = [
   { label: "Family doctor", short: "Family", world: "neem", line: "One doctor for the whole family" },
-  { label: "Children's clinic", short: "Children", world: "kites", line: "From newborns to teenagers" },
-  { label: "Women's health and maternity", short: "Women", world: "lotus", line: "Care before, during and after birth" },
+  { label: "Children’s clinic", short: "Children", world: "kites", line: "From newborns to teenagers" },
+  { label: "Women’s health and maternity", short: "Women", world: "lotus", line: "Care before, during and after birth" },
   { label: "Dental clinic", short: "Dental", world: "mogra", line: "Teeth and gums, for all ages" },
   { label: "Skin and hair clinic", short: "Skin", world: "mogra", line: "Skin, hair and nails" },
   { label: "Bones and physiotherapy", short: "Bones", world: "sealink", line: "Moving again after an injury" },

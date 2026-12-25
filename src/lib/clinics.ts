@@ -7,6 +7,7 @@ import { access, dueMails, emptyBill, type Mail } from "./billing";
 import { cleanSite, emptySite, findings, onlyFactsChanged, phoneNumber, slugProblem, words } from "./rules";
 import { create, keys, read, remove, update } from "./store";
 import { emailKey, newId, session, type Session } from "./session";
+import { kindOf } from "./kinds";
 import { sendMail } from "./mail";
 import type { Clinic, Enquiry, Site } from "./types";
 
@@ -68,6 +69,7 @@ export async function apply(email: string, slug: string, a: Clinic["apply"]): Pr
   if (!(await create(`slug/${slug}`, { id }))) { await drop(); return "Someone has just taken this address. Please pick another."; }
   const draft = emptySite();
   draft.name.en = words(a.clinic, 70);
+  draft.world = kindOf(a.kind).world;
   draft.phone = draft.whatsapp = phoneNumber(a.phone);
   const now = Date.now();
   const c: Clinic = {

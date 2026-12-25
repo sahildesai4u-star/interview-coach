@@ -9,7 +9,7 @@ export async function POST(req: Request) {
   if (!sameOrigin(req)) return oops("Please reload the page.", 403);
   const b = (await req.json().catch(() => ({}))) as { act?: string; id?: string; days?: number; event?: string; email?: string };
   const who = await session();
-  if (b.act === "role-proveo") { await seed(); await signIn("sahil-test@proveo.in", true); return json({ ok: true, go: "/desk" }); }
+  if (b.act === "role-proveo") { await seed(); await signIn("approver@example.com", true); return json({ ok: true, go: "/desk" }); }
   if (b.act === "role-clinic") { const id = await seed(); await signIn(DEMO_EMAIL); return json({ ok: true, go: `/c/${id}` }); }
   if (b.act === "seed") { await seed(true); return json({ ok: true }); }
   const c = await load(String(b.id));
