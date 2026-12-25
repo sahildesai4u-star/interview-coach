@@ -21,6 +21,8 @@ export function middleware(req: NextRequest) {
   if (path === "/") return to(`/site/${slug}`);
   if (path === "/rates") return to(`/site/${slug}/rates`);
   if (path === "/robots.txt" || path === "/sitemap.xml") return to(`/site/${slug}${path}`);
+  // Test copies link to the longer form of the address too.
+  if (path === `/site/${slug}` || path === `/site/${slug}/rates`) return NextResponse.next();
   if (path.startsWith("/photo/") || path === "/api/enquiry") return NextResponse.next();
   return to(`/site/${slug}/missing`);
 }

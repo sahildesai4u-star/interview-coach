@@ -161,13 +161,17 @@ export async function practice(id: string, event: "authenticated" | "charged" | 
 /** Moves a test clinic's clock, and lets the practice bank take any charge that falls due on the way. */
 export async function travel(id: string, days: number) {
   if (!TEST) return null;
-  let c = await change(id, (x) => ({ ...x, shift: Math.max(0, x.shift + days * DAY) }));
-  for (let i = 0; c && i < 14; i++) {
-    const b = c.bill, due = b.paidUntil ?? Math.max(b.startAt ?? 0, c.trialEndsAt ?? 0);
-    if (b.provider !== "practice" || !["authenticated", "active"].includes(b.status) || clock(c) < due) break;
+  const at = (to: number) => change(id, (x) => ({ ...x, shift: Math.max(0, to - Date.now()) }));
+  let c = await load(id);
+  if (!c) return null;
+  const target = clock(c) + days * DAY;
+  // Stops at each due date on the way, as a real bank would.
+  for (let i = 0; i < 14; i++) {
+    const b: Clinic["bill"] = c!.bill, due = b.paidUntil ?? Math.max(b.startAt ?? 0, c!.trialEndsAt ?? 0);
+    if (b.provider !== "practice" || !["authenticated", "active"].includes(b.status) || due > target || due < clock(c!) - DAY) break;
+    await at(due + 60_000);
     if (!(await practice(id, "charged"))) break;
     c = await load(id);
   }
-  return c;
+  return at(target);
 }
-
