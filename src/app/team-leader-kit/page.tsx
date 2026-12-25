@@ -173,7 +173,7 @@ export default async function TeamLeaderKit({ searchParams }: { searchParams: Pr
         <div>
           <Heading>{access ? "Answer out loud, then read ours" : "Practise the hard questions before the panel asks them"}</Heading>
           {access ? (
-            <p className="mt-4 max-w-[48ch] text-white/75">A panel hears you, it doesn&apos;t read you. When you&apos;ve done a few, <Link href="/start/practice" className="text-white underline underline-offset-4">try them with the AI interviewer</Link>.</p>
+            <p className="mt-4 max-w-[48ch] text-white/75">The panel will hear your answer, not read it. When you&apos;ve done a few, <Link href="/start/practice" className="text-white underline underline-offset-4">try them with the AI interviewer</Link>.</p>
           ) : (
             <p className="mt-4 max-w-[48ch] text-white/75">Not sure yet? Our <Link href="/interview-questions/team-leader" className="text-white underline underline-offset-4">free team leader guide</Link> has 11 questions with short tips. The kit gives you full answers, the tests and the Excel file.</p>
           )}
