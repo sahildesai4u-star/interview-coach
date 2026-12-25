@@ -8,7 +8,7 @@ import { isOn } from "@/lib/switches";
 import { CALLERS, MAX_REPLIES, MAX_REPLY_CHARS, gussaBand, isCaller, isLang, type Ending, type GussaEvent, type Mark, type Seg, type TalkLine, type Turn } from "@/lib/gussa/shared";
 import { HIDDEN, PANEL } from "@/lib/gussa/callers";
 import { challengeCode, openCall, readChallenge, sealCall, type CallState } from "@/lib/gussa/token";
-import { customerTurn, debrief, inDevanagari, type Usage } from "@/lib/gussa/ai";
+import { PANEL_BACKUP, customerTurn, debrief, inDevanagari, type Usage } from "@/lib/gussa/ai";
 import { speakLine, warmVoice } from "@/lib/gussa/voice";
 import { cleanSkills, nextTemper, overall, youTurns } from "@/lib/gussa/score";
 
@@ -171,8 +171,8 @@ async function finish(ip: string, s: CallState) {
     const lineAt = (n: number) => s.turns.indexOf(you[Math.max(0, Math.min(you.length - 1, n - 1))]);
     const sendMarks = () => { if (!marksSent) { marksSent = true; send({ k: "marks", marks, turns: s.turns }); } };
     try {
-      const r = await debrief({
-        caller: s.caller, lang: s.lang, turns: s.turns, ended: how,
+      const run = (model?: string) => debrief({
+        model, caller: s.caller, lang: s.lang, turns: s.turns, ended: how,
         onMark: (m) => {
           const at = lineAt(m.turn), t = s.turns[at]?.text || "";
           const found = t.toLowerCase().indexOf(String(m.quote || "").toLowerCase().trim());
@@ -190,6 +190,12 @@ async function finish(ip: string, s: CallState) {
             send({ k: "talk", line, ...(v ? { audio: v.audio, rate: v.rate } : {}) });
           });
         },
+      });
+      const r = await run().catch((e: Error) => {
+        if (marksSent) throw e; // they have already started talking
+        console.warn("Gussa debrief: using the backup model:", e.message);
+        marks.length = 0;
+        return run(PANEL_BACKUP);
       });
       sendMarks();
       await voice.done();
