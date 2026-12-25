@@ -11,6 +11,7 @@ import base64
 import hashlib
 import html
 import json
+import re
 from pathlib import Path
 from urllib.parse import quote
 
@@ -110,6 +111,13 @@ FOOTER = f"""<footer class="site-footer">
           <li><a href="/payments">Razorpay payment setup</a></li>
         </ul>
       </nav>
+      <nav aria-label="Guides">
+        <h2>Guides</h2>
+        <ul>
+          <li><a href="/clinics/maharashtra-bill">Maharashtra clinic bill explained</a></li>
+          <li><a href="/navi-mumbai">Get found on Google in Navi Mumbai</a></li>
+        </ul>
+      </nav>
       <nav aria-label="Proveo">
         <h2>Proveo</h2>
         <ul>
@@ -161,12 +169,18 @@ HEAD_SCRIPT = f"<script>{HEAD_JS}</script>"
 
 
 def page(path: str, title: str, description: str, body: str, current: str = "", extra_head: str = "",
-         jsonld: dict | list | None = None, full_title: bool = False, cta_subject: str = "Enquiry from studio.proveo.in") -> None:
+         jsonld: list | None = None, full_title: bool = False, cta_subject: str = "Enquiry from studio.proveo.in") -> None:
     url = SITE + ("" if path == "/" else path)
     t = title if full_title else f"{title} | Proveo Studio"
     assert len(t) <= 60, f"{path}: title is {len(t)} characters, search results cut it at about 60"
     assert len(description) <= 160, f"{path}: description is {len(description)} characters, keep it to 160"
-    ld = f'\n<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ""
+    # The questions on the page also go into its structured data, taken from the page itself so the two always match.
+    qa = re.findall(r"<summary>(.*?)</summary><div><p>(.*?)</p></div>", body, re.S)
+    items = list(jsonld or [])
+    if qa:
+        plain = lambda s: html.unescape(re.sub(r"<[^>]+>", "", s)).strip()
+        items.append({"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": plain(q), "acceptedAnswer": {"@type": "Answer", "text": plain(a)}} for q, a in qa]})
+    ld = '\n<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": items}, ensure_ascii=False).replace("</", "<\\/") + "</script>" if items else ""
     body_class = "home" if path == "/" else ("staged" if path in STAGE_PAGES else "inner")
     mcta = "" if path in ("/enquire", "/404") else f'<div class="mcta" inert><a class="btn btn-primary" href="{enquire(NEED_FOR.get(cta_subject, ""))}">Send an enquiry</a></div>'
     doc = f"""<!DOCTYPE html>
@@ -481,17 +495,25 @@ HOME = f"""<div class="expand" data-expand>
 
 {closing('Enquiry from studio.proveo.in', f"Tell us what you're {it('building.')}", "Tell us what your business does and what you need. We'll reply with any questions, then a written quote.")}"""
 
-HOME_LD = {
-    "@context": "https://schema.org",
+BUSINESS_LD = {
     "@type": "ProfessionalService",
+    "@id": f"{SITE}/#business",
     "name": "Proveo Studio",
     "url": SITE,
     "email": EMAIL,
+    "image": f"{SITE}/og.png",
+    "logo": f"{SITE}/logo.png",
     "description": "Clinic compliance pages, business websites, web apps and Razorpay payment setup for small businesses.",
     "areaServed": {"@type": "City", "name": "Navi Mumbai"},
     "address": {"@type": "PostalAddress", "addressLocality": "Navi Mumbai", "addressRegion": "Maharashtra", "addressCountry": "IN"},
-    "parentOrganization": {"@type": "Organization", "name": "Proveo", "url": "https://proveo.in"},
+    "parentOrganization": {"@type": "Organization", "@id": "https://proveo.in/#organization", "name": "Proveo", "url": "https://proveo.in", "sameAs": ["https://www.linkedin.com/company/proveo-in", "https://www.instagram.com/proveo.in/"]},
 }
+HOME_LD = [BUSINESS_LD, {"@type": "WebSite", "@id": f"{SITE}/#website", "name": "Proveo Studio", "url": SITE, "inLanguage": "en-IN", "publisher": {"@id": BUSINESS_LD["@id"]}}]
+
+
+def crumbs_ld(*trail: tuple[str, str]) -> dict:
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i, "name": n, "item": SITE + ("" if u == "/" else u)} for i, (n, u) in enumerate([("Home", "/"), *trail], 1)]}
 
 page("/", "Proveo Studio | Websites and web apps in Navi Mumbai",
      "Clinic compliance pages, business websites, web apps and Razorpay payment setup for small businesses in Navi Mumbai, from the team behind Proveo.",
@@ -503,12 +525,10 @@ def service_ld(path: str, name: str, description: str, area: str = "Navi Mumbai"
     """Structured data for a service page: what the service is, and where the page sits on the site."""
     kind = "State" if area == "Maharashtra" else "City"
     return [
-        {"@context": "https://schema.org", "@type": "Service", "name": name, "serviceType": name, "description": description,
+        {"@type": "Service", "name": name, "serviceType": name, "description": description,
          "url": SITE + path, "areaServed": {"@type": kind, "name": area},
-         "provider": {"@type": "ProfessionalService", "name": "Proveo Studio", "url": SITE, "email": EMAIL, "address": HOME_LD["address"]}},
-        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE},
-            {"@type": "ListItem", "position": 2, "name": name, "item": SITE + path}]},
+         "provider": BUSINESS_LD},
+        crumbs_ld((name, path)),
     ]
 
 
@@ -602,7 +622,7 @@ CLINICS = stage("left", "Introduction", service_art("01", "Clinic pages", "For c
       <div class="card" data-reveal style="--d:80ms"><span class="num">02</span><h3>Itemised bills</h3><p>Bills that list each service, with no charge above the rates you display.</p></div>
       <div class="card" data-reveal style="--d:160ms"><span class="num">03</span><h3>Registration</h3><p>Once the law starts, existing clinics have up to six months to apply for provisional registration.</p></div>
     </div>
-    <p class="callout soft" data-reveal style="margin-top:24px">The bill isn't in force yet, and details can still change before it is. Getting ready now avoids the rush when every clinic needs this at once. Read the <a href="https://prsindia.org/files/bills_acts/bills_states/maharashtra/2026/State_Brief_MH_Clinical_Establishments_Bill_2026.pdf">PRS brief on the bill</a>.</p>
+    <p class="callout soft" data-reveal style="margin-top:24px">The bill isn't in force yet, and no start date had been announced when we last checked on 25 December 2026. Details can still change before it is. Getting ready now avoids the rush when every clinic needs this at once. Read the <a href="https://prsindia.org/files/bills_acts/bills_states/maharashtra/2026/State_Brief_MH_Clinical_Establishments_Bill_2026.pdf">PRS brief on the bill</a>, or our <a href="/clinics/maharashtra-bill">plain guide for clinics</a>.</p>
   </div>
 </section>
 
@@ -736,7 +756,7 @@ WEBSITES = stage("left", "Introduction", service_art("02", "Websites", "Business
       <h2 id="wp-h" data-reveal style="--d:80ms">A written quote, before any work starts</h2>
       <p class="lead" data-reveal style="--d:140ms">The price depends on how many pages you need and whether your content is ready. Tell us about your business, and you'll get the price, what's included and the delivery date in writing.</p>
     </div>
-    <div class="callout soft" data-reveal style="--d:120ms"><b>Monthly care is optional.</b> Add it if you'd like us to make changes for you, such as new offers, timings or photos. Otherwise the site is yours to run.</div>
+    <div class="callout soft" data-reveal style="--d:120ms"><b>Want to do some of it yourself?</b> Our <a href="/navi-mumbai">checklist for getting found on Google in Navi Mumbai</a> is free to use, with or without us.<br><br><b>Monthly care is optional.</b> Add it if you'd like us to make changes for you, such as new offers, timings or photos. Otherwise the site is yours to run.</div>
   </div>
 </section>
 
@@ -931,6 +951,145 @@ ENQUIRE = f"""<section class="page-hero enq" aria-labelledby="enq-h">
 </section>"""
 page("/enquire", "Send an enquiry", "Tell Proveo Studio what you need: a clinic page, a business website, a web app or Razorpay payments. It comes straight to our inbox and we reply by email.", ENQUIRE, current="/enquire")
 
+# ================================================================ Guides
+CHECKED = "25 December 2026"
+
+
+def article_ld(path: str, headline: str, description: str) -> dict:
+    return {"@type": "Article", "headline": headline, "description": description, "image": f"{SITE}/og.png", "inLanguage": "en-IN",
+            "mainEntityOfPage": SITE + path, "datePublished": "2026-12-26", "dateModified": "2026-12-26", "author": BUSINESS_LD, "publisher": {"@id": BUSINESS_LD["@id"]}}
+
+
+def faq_html(items: list[tuple[str, str]]) -> str:
+    return '<div class="faq">' + "".join(f"<details><summary>{q}</summary><div><p>{a}</p></div></details>" for q, a in items) + "</div>"
+
+
+BILL_ROWS = [
+    ("Is it law yet?", "Not in force. The Assembly passed it on 16 December 2026, and the Council is reported to have passed it on 17 December. It starts only when the state announces a date."),
+    ("Who does it cover?", "Private clinics, hospitals, nursing and maternity homes, day care centres, labs and diagnostic centres, across allopathy, ayurveda, homoeopathy, siddha and unani."),
+    ("What must be shown?", "Your rates, in Marathi, Hindi and English, at the clinic and on your website, along with your registration certificate."),
+    ("What about bills?", "No charge above the rates you show, and an itemised bill for the patient."),
+    ("How long will clinics have?", "Existing clinics get up to six months from the start date to apply for provisional registration. It can be sooner if you hold a registration that is due to expire."),
+]
+BILL_TABLE = "".join(f'<tr><th scope="row">{a}</th><td>{b}</td></tr>' for a, b in BILL_ROWS)
+BILL_FAQ = [
+    ("Do I need a website for my clinic today?", "No rule from this bill applies yet. As passed, it asks for your rates on your website as well as at the clinic, so it is worth planning for one."),
+    ("Is a Practo or Justdial page enough?", "The bill speaks of the establishment's own website. The detailed rules are still to come, so we would not count on a listing alone."),
+    ("Does it apply to a single-doctor clinic?", "Yes. The bill covers clinics of any size in the private sector. The standards can differ by type of clinic once the state sets them."),
+    ("What happens to the 1949 nursing homes law?", "The new law would replace the Maharashtra Nursing Homes Registration Act, 1949 once it starts."),
+    ("Is this legal advice?", "No. It is a plain summary to help you plan. For a decision about your clinic, read the bill or ask a lawyer or your medical association."),
+]
+BILL = f"""<section class="page-hero">
+  <div class="aura aura-a" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="crumbs"><a href="/">Home</a> / <a href="/clinics">Clinic pages</a> / Maharashtra clinic bill</p>
+    <p class="eyebrow">Guide for clinics</p>
+    <h1 style="max-width:18ch">Maharashtra's clinic bill, {it('in plain words.')}</h1>
+    <p class="lead">The Maharashtra Clinical Establishments (Registration and Regulation) Bill, 2026 will ask private clinics to register, show their rates in three languages and give itemised bills. It is not in force yet. This is what it says and what you can get ready now.</p>
+    <p class="muted" style="margin-top:18px">Last checked {CHECKED}. We update this page when the state announces a start date or rules.</p>
+  </div>
+</section>
+
+<section class="section white" aria-labelledby="b-short">
+  <div class="wrap">
+    <div class="head"><div><p class="eyebrow">The short version</p><h2 id="b-short">Five questions, answered</h2></div></div>
+    <div class="table-wrap" role="region" aria-label="The bill in short" tabindex="0">
+      <table class="compare" style="min-width:0"><tbody>{BILL_TABLE}</tbody></table>
+    </div>
+    <p class="callout soft" style="margin-top:24px">For the detail, read the <a href="https://prsindia.org/files/bills_acts/bills_states/maharashtra/2026/State_Brief_MH_Clinical_Establishments_Bill_2026.pdf">PRS brief on the bill</a>. It covers the version introduced in July 2026. A joint committee changed parts of it before it was passed, so check the final text once it is published.</p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="b-now">
+  <div class="wrap">
+    <div class="head"><div><p class="eyebrow">What to do now</p><h2 id="b-now">Four things you can get ready</h2></div><p class="muted" style="max-width:28rem">None of these depend on the final rules, and each one helps patients today.</p></div>
+    <ol class="steps">
+      <li><h3>Write one rate list</h3><p>Every service you charge for, with one price each. Decide what is included, such as a follow-up visit.</p></li>
+      <li><h3>Put it in three languages</h3><p>Marathi, Hindi and English, with the same items in the same order, so the board and the website match.</p></li>
+      <li><h3>Fix your bill format</h3><p>One line per service, using the same names as your rate list, so a patient can compare the two.</p></li>
+      <li><h3>Collect your papers</h3><p>Current registration, doctors' qualifications and registration numbers, and proof of address, in one folder.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section white" aria-labelledby="b-faq">
+  <div class="wrap">
+    <div class="head"><div><p class="eyebrow">Questions doctors ask</p><h2 id="b-faq">Straight answers</h2></div></div>
+    {faq_html(BILL_FAQ)}
+    <div class="actions" style="margin-top:40px"><a class="btn btn-primary" href="/clinics">See our clinic pages {ARROW}</a><a class="btn btn-ghost" href="/clinics/sample">View a sample page</a></div>
+  </div>
+</section>
+
+{closing('Clinic page enquiry', f"Want your rates {it('ready early?')}", 'Send us your clinic name and area. We will reply with a written quote for a page with your rates in three languages.')}"""
+page("/clinics/maharashtra-bill", "Maharashtra Clinical Establishments Bill 2026: clinic guide",
+     "What Maharashtra's new clinic bill asks for: rates in Marathi, Hindi and English, itemised bills and registration. Not in force yet. What to get ready now.",
+     BILL, current="/clinics", cta_subject="Clinic page enquiry", full_title=True,
+     jsonld=[article_ld("/clinics/maharashtra-bill", "Maharashtra Clinical Establishments Bill 2026: a guide for clinics", "What the bill asks of private clinics, where it stands, and what to get ready."),
+             crumbs_ld(("Clinic pages", "/clinics"), ("Maharashtra clinic bill", "/clinics/maharashtra-bill"))])
+
+LOCAL_FAQ = [
+    ("Is a Google Business Profile free?", "Yes. Google does not charge for the listing. Be careful with callers who ask for money to list or verify you."),
+    ("Can I list my business if I work from home?", "Yes, if you meet customers in person, at your place or theirs. If they don't come to your home, hide the address and set the areas you serve. A business that only works online can't have a profile."),
+    ("How long until I show up on Google?", "There is no fixed time, and nobody can promise a position. A profile can show soon after Google verifies it. A new website often takes some weeks to be found and trusted."),
+    ("Should I buy reviews?", "No. Google removes fake reviews and can restrict the profile. Ask real customers instead, and reply to every review."),
+]
+LOCAL = f"""<section class="page-hero">
+  <div class="aura aura-a" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="crumbs"><a href="/">Home</a> / Get found in Navi Mumbai</p>
+    <p class="eyebrow">Free checklist</p>
+    <h1 style="max-width:16ch">Get found on Google {it('in Navi Mumbai.')}</h1>
+    <p class="lead">When someone in Vashi, Nerul, Kharghar or Panvel searches for what you do, these five things help them find you. You can do all of them yourself, free.</p>
+    <div class="actions" style="margin-top:28px"><a class="btn btn-primary" href="#steps">Start the checklist {ARROW}</a><a class="btn btn-ghost" href="/websites">See our websites</a></div>
+  </div>
+</section>
+
+<section class="section white" id="steps" aria-labelledby="l-steps">
+  <div class="wrap">
+    <div class="head"><div><p class="eyebrow">The checklist</p><h2 id="l-steps">Five steps, in this order</h2></div></div>
+    <div class="grid-2">
+      <div class="card"><span class="num">01</span><h3>Claim your Google Business Profile</h3><p>Search your business name on Google Maps. If it's there, claim it. If not, add it. Google will ask you to verify, often with a short video of your shop or work.</p>
+        <ul class="ticks"><li>Pick the one category that fits best</li><li>Add your real hours, and update them for festivals</li><li>Add photos you took yourself</li></ul></div>
+      <div class="card"><span class="num">02</span><h3>Write your name, address and phone one way</h3><p>Matching details help Google and customers see one business, not three. Choose one spelling and use it everywhere, down to "Sector 17" or "Sec-17".</p>
+        <ul class="ticks"><li>Your website, on every page</li><li>Your Google profile</li><li>Justdial, Practo, IndiaMART, Facebook and Instagram, wherever you're listed</li></ul></div>
+      <div class="card"><span class="num">03</span><h3>Ask for reviews, and answer them</h3><p>Send your review link on WhatsApp the day you finish the job, while it's fresh. Ask everyone, not only the happy ones.</p>
+        <ul class="ticks"><li>Reply to every review, good or bad</li><li>Never pay for reviews or offer a discount for them</li><li>Fix what people repeat</li></ul></div>
+      <div class="card"><span class="num">04</span><h3>Say what you do and where, on your website</h3><p>A page titled "Physics tuition in Nerul for classes 11 and 12" beats one titled "Welcome". Use the words your customers use.</p>
+        <ul class="ticks"><li>One page for each main service</li><li>Prices or a starting price, if you can</li><li>A map, your hours, and call and WhatsApp buttons</li></ul></div>
+    </div>
+    <div class="card" style="margin-top:18px"><span class="num">05</span><h3>Check that Google can see your site</h3><p>Search for <b style="color:var(--text)">site:yourwebsite.in</b> on Google. If nothing shows, set up Google Search Console, which is free, and submit your sitemap. Then open your site on your phone using mobile data. If it feels slow to you, it feels slow to your customers too.</p></div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="l-faq">
+  <div class="wrap">
+    <div class="head"><div><p class="eyebrow">Questions</p><h2 id="l-faq">What owners ask us to explain</h2></div></div>
+    {faq_html(LOCAL_FAQ)}
+  </div>
+</section>
+
+<section class="section white" aria-labelledby="l-us">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow">If you'd like help</p>
+      <h2 id="l-us">We're based in Navi Mumbai too</h2>
+      <p class="lead">Proveo Studio builds fast websites for shops, clinics, coaching classes and local services, with page titles, a sitemap and Search Console set up as part of the job.</p>
+    </div>
+    <ul class="ticks">
+      <li><a href="/websites">Business websites</a> with call, WhatsApp and directions buttons</li>
+      <li><a href="/clinics">Clinic pages</a> with rates in Marathi, Hindi and English</li>
+      <li><a href="/payments">Razorpay payments</a> for fees, deposits and orders</li>
+    </ul>
+  </div>
+</section>
+
+{closing('Website enquiry', f"Need a site {it('for step four?')}", 'Tell us your business name, your area and what you do. We will reply with any questions, then a written quote.')}"""
+page("/navi-mumbai", "Get found on Google in Navi Mumbai: free checklist",
+     "Five free steps to help customers in Navi Mumbai find your shop, clinic or class on Google: Business Profile, matching details, reviews, pages and speed.",
+     LOCAL, current="/websites", cta_subject="Website enquiry", full_title=True,
+     jsonld=[article_ld("/navi-mumbai", "Get found on Google in Navi Mumbai: a free checklist", "Five steps for local businesses, from Google Business Profile to reviews and page speed."),
+             crumbs_ld(("Get found in Navi Mumbai", "/navi-mumbai"))])
+
 # ================================================================ Privacy
 PRIVACY = f"""<section class="page-hero">
   <div class="aura aura-a" aria-hidden="true"></div>
@@ -975,10 +1134,13 @@ page("/404", "Page not found", "This page doesn't exist on Proveo Studio.", NOTF
     '<circle cx="32" cy="32" r="16" fill="none" stroke="#3ee6a8" stroke-width="7.5" stroke-linecap="round" stroke-dasharray="75 101" transform="rotate(-90 32 32)"/></svg>\n',
     encoding="utf-8",
 )
-pages = ["/", "/clinics", "/clinics/sample", "/websites", "/web-apps", "/payments", "/enquire", "/privacy"]
+# The sample clinic is left out, and asks not to be listed, because someone looking for a real doctor could find it.
+CHANGED = "2026-12-26"
+pages = {"/": CHANGED, "/clinics": CHANGED, "/clinics/maharashtra-bill": CHANGED, "/navi-mumbai": CHANGED, "/websites": CHANGED,
+         "/web-apps": CHANGED, "/payments": CHANGED, "/enquire": "2026-12-22", "/privacy": "2026-12-22"}
 (ROOT / "sitemap.xml").write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + "".join(f"  <url><loc>{SITE}{'' if p == '/' else p}</loc><lastmod>{'2026-12-23' if p == '/' else '2026-12-22'}</lastmod></url>\n" for p in pages)
+    + "".join(f"  <url><loc>{SITE}{'' if p == '/' else p}</loc><lastmod>{d}</lastmod></url>\n" for p, d in pages.items())
     + "</urlset>\n",
     encoding="utf-8",
 )

@@ -1,0 +1,11 @@
+# Proveo Studio
+
+> Proveo Studio (studio.proveo.in) builds websites, clinic pages, web apps and Razorpay payment setups for small businesses. It is a service of Proveo, based in Navi Mumbai, Maharashtra, India. Every project gets a written quote before work starts.
+
+- [Clinic pages](https://studio.proveo.in/clinics): rates in Marathi, Hindi and English, itemised bill format and privacy notice
+- [Business websites](https://studio.proveo.in/websites)
+- [Web apps and SaaS](https://studio.proveo.in/web-apps)
+- [Razorpay payment setup](https://studio.proveo.in/payments)
+- [Maharashtra clinic bill explained](https://studio.proveo.in/clinics/maharashtra-bill)
+- [Get found on Google in Navi Mumbai](https://studio.proveo.in/navi-mumbai): free checklist
+- [Send an enquiry](https://studio.proveo.in/enquire)
