@@ -13,8 +13,8 @@ const DAY = 24 * 3600 * 1000;
 export const CALL_MS = 20 * 60_000;
 const M = 1_000_000;
 const env = Number(process.env.GUSSA_DAILY_USD);
-/** The most the AI may cost in any 24 hours, about ₹350. */
-const DAILY = Math.round((env > 0 ? env : 3.75) * M);
+/** The most the AI may cost in any 24 hours, just under ₹300. */
+const DAILY = Math.round((env > 0 ? env : 3.2) * M);
 /** No new calls from here on, so that calls already on the line can finish. */
 const LAST_CALLS = DAILY - Math.min(DAILY / 4, M / 2);
 
