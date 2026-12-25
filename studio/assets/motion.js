@@ -4,7 +4,8 @@
    across (the middle of the edge leads, top and bottom follow) while the content fades back in; between
    pages on the same side, a liquid wipe. Also: a card that tilts toward the pointer with a foil sheen, a
    live check that ticks itself off, figures that count up, words that light up as they scroll in, tabs
-   with a sliding underline, and a short "which service fits" picker.
+   with a sliding underline, and a short "which service fits" picker. On the home page, the rate card's
+   own site opens out from behind it to fill the screen as you scroll.
    Everything stops for people who ask for reduced motion. No libraries. */
 (function () {
   "use strict";
@@ -136,19 +137,146 @@
       mouse.want = Math.abs(mx - (target > 0.5 ? 460 : 540)) > 220 ? 0 : 1;
     });
     stage.addEventListener("mouseleave", function () { mouse.want = 0; });
-    stageNow = { side: side };
+    stageNow = { side: side, open: 0 };
     if (reduce) { frame(t0 + 4000); wideQ.addEventListener("change", function () { frame(performance.now()); }); return; }
     new IntersectionObserver(function (es) { inView = es[0].isIntersecting; }).observe(stage);
     frame(t0);
     (function loop(now) {
       requestAnimationFrame(loop);
-      if (document.hidden) return;
+      if (document.hidden || stageNow.open >= 1) return; // nothing to draw while the open site covers the stage
       var busy = sweep || now < swellUntil || mouse.near > 0.01 || mouse.want > 0;
       if (!busy && !inView) return;
       if (!busy && now - last < 32) return;
       last = now;
       frame(now);
     })(t0);
+  }
+
+  /* ---------------- The hero opens out ----------------
+     The stage sticks. The rate card stays put, and the site it belongs to grows out from behind it, from
+     the card's outline to the whole screen, with the same two-layer liquid edge as the panel. The page
+     scrolls as normal throughout: this only reads how far it has gone. */
+  var openEnd = 0; // the scroll position where the opened hero lets go
+  function framePath(x, y, w, h, r, amp, t) {
+    // A rounded box whose sides swell outward like a drop, unevenly, between corners that stay clean.
+    function side(ax, ay, bx, by, nx, ny, ph) {
+      var pts = [], n = 6;
+      for (var i = 0; i <= n; i++) {
+        var u = i / n, s = Math.sin(Math.PI * u), d = amp * s * s * (0.55 + 0.45 * Math.sin(t + ph + u * 3.4)); // squared, so it leaves each corner without a kink
+        pts.push([ax + (bx - ax) * u + nx * d, ay + (by - ay) * u + ny * d]);
+      }
+      return curve(pts);
+    }
+    var X = x + w, Y = y + h, a = function (px, py) { return " A" + r.toFixed(1) + " " + r.toFixed(1) + " 0 0 1 " + px.toFixed(1) + " " + py.toFixed(1); };
+    return "M" + (x + r).toFixed(1) + " " + y.toFixed(1) +
+      side(x + r, y, X - r, y, 0, -1, 0) + a(X, y + r) +
+      side(X, y + r, X, Y - r, 1, 0, 1.7) + a(X - r, Y) +
+      side(X - r, Y, x + r, Y, 0, 1, 3.1) + a(x, Y - r) +
+      side(x, Y - r, x, y + r, -1, 0, 4.4) + a(x + r, y) + " Z";
+  }
+  function expandHero(box) {
+    if (!doc.classList.contains("xp")) return;
+    var q = function (s) { return box.querySelector(s); };
+    var stage = q(".stage"), panel = q(".st-panel"), inner = q(".st-panel-in"), wrap = q(".holo-wrap"), card = q(".holo"), tilt = q(".float");
+    var scene = q(".xp-scene"), back = q(".xp-back"), nav = q(".xp-nav"), copy = q(".xp-copy"), cap = q(".xp-cap");
+    var far = q(".xp-far"), near = q(".xp-near"), art = q(".st-art-in"), fades = [q(".xp-stamp"), q(".live-wrap"), q(".xp-note")];
+    var header = document.querySelector(".site-header");
+    var g = null, cur = -1, raf = 0, last = 0, flat = false, seed = Math.random() * 6.28;
+    function on() { return getComputedStyle(scene).display !== "none"; }
+
+    // Layout positions, without the tilt, float and entrance movements that are drawn on top of them.
+    function measure() {
+      if (!on()) { stage.style.top = ""; openEnd = 0; if (g) { g = null; cur = -1; clear(); } return; }
+      var wide = wideQ.matches, W = stage.clientWidth, H = scene.offsetHeight, SH = stage.offsetHeight;
+      var px = wide ? W - panel.offsetWidth : 0, py = wide ? 0 : panel.offsetTop;
+      [back, scene].forEach(function (el) { el.style.left = -px + "px"; el.style.width = W + "px"; });
+      var x = px + inner.offsetLeft + wrap.offsetLeft + tilt.offsetLeft;
+      var y = py + inner.offsetTop + wrap.offsetTop + tilt.offsetTop - (SH - H);
+      g = { W: W, H: H, x: x, y: y, w: tilt.offsetWidth, h: tilt.offsetHeight, lead: SH - H, travel: box.offsetHeight - SH };
+      stage.style.top = Math.min(0, H - SH) + "px";
+      openEnd = box.offsetTop + box.offsetHeight - H;
+      // The clinic's own words: beside the card on wide screens, above it on phones.
+      if (wide) {
+        var left = Math.max(24, (W - 1200) / 2 + 24), room = y - 150;
+        copy.style.cssText = "left:" + left + "px;width:" + Math.min(720, x - left - 56) + "px;top:" + Math.max(156, Math.min(200, 150 + room * 0.4)).toFixed(0) + "px";
+      } else {
+        copy.style.cssText = "left:" + x + "px;width:" + g.w + "px;top:0";
+        var hs = Array.prototype.map.call(copy.children, function (c) { return c.offsetHeight; }), tall = Math.max.apply(null, hs);
+        var gap = y - tall - 18 - 126;
+        copy.style.top = (126 + Math.max(0, gap) * 0.6).toFixed(0) + "px";
+        // On very short screens there is no room for the words above the card.
+        copy.style.visibility = gap < -10 ? "hidden" : "";
+      }
+      cap.style.left = (x - px) + "px";
+      cap.style.width = g.w + "px";
+      cap.style.bottom = Math.max(16, H - y - g.h - 18 - cap.offsetHeight) + "px";
+    }
+    function clear() {
+      [back, scene, nav, copy, cap, art].concat(fades).forEach(function (el) { el.style.opacity = ""; el.style.visibility = ""; el.style.transform = ""; el.style.clipPath = ""; });
+      box.classList.remove("opened"); header.classList.remove("over");
+    }
+    function goal() {
+      return clamp((-box.getBoundingClientRect().top - g.lead) / g.travel, 0, 1);
+    }
+    function fade(el, v, shift) {
+      el.style.opacity = v >= 1 ? "" : v.toFixed(3);
+      el.style.visibility = v <= 0 ? "hidden" : "";
+      if (shift !== undefined) el.style.transform = v >= 1 ? "" : "translate3d(0," + shift.toFixed(1) + "px,0)";
+    }
+    // The menu turns solid before the light page gets near it, and goes back to glass once the hero has scrolled away.
+    function menu() { header.classList.toggle("over", stageNow.open > 0.2 && box.getBoundingClientRect().bottom > 72); }
+    function draw(u) {
+      var p = clamp(u / 0.74, 0, 1), e = p * p * (3 - 2 * p), idle = u <= 0.001, full = p >= 1;
+      stageNow.open = p;
+      box.classList.toggle("opened", p > 0.42);
+      menu();
+      if (flat !== p > 0.25) { flat = !flat; card.style.setProperty("--k", flat ? "0" : "1"); } // the tilt eases out once, by its own transition, not on every frame
+      // The hero's own words fade while the edge is still coming, and are gone by the time it passes.
+      fade(art, 1 - clamp((p - 0.08) / 0.36, 0, 1), -34 * clamp(p / 0.44, 0, 1));
+      fades.forEach(function (el, i) { if (el) fade(el, 1 - clamp((p - 0.02 - i * 0.03) / 0.2, 0, 1)); });
+      scene.style.visibility = back.style.visibility = idle ? "hidden" : "visible";
+      if (idle) { cap.style.visibility = "hidden"; return; }
+      // From just inside the card to well past the screen edges.
+      function box4(k, pad, over) {
+        var l = (g.x + pad) + (-over - g.x - pad) * k, t = (g.y + pad) + (-over - g.y - pad) * k;
+        var r = (g.x + g.w - pad) + (g.W + over - g.x - g.w + pad) * k, b = (g.y + g.h - pad) + (g.H + over - g.y - g.h + pad) * k;
+        return [l, t, r - l, b - t];
+      }
+      var bend = Math.sin(Math.PI * e), amp = 54 * bend * Math.min(1, g.W / 1100), rad = 14 + 40 * bend;
+      var f = box4(e, 12, 70), k2 = clamp(e * 1.06 + 0.02 * Math.min(1, p * 12), 0, 1), d = box4(k2, 12 - 26 * bend, 90);
+      scene.style.clipPath = full ? "none" : 'path("' + framePath(f[0], f[1], f[2], f[3], rad, amp, seed + p * 4) + '")';
+      back.style.clipPath = full ? "none" : 'path("' + framePath(d[0], d[1], d[2], d[3], rad + 6, amp * 1.3, seed + p * 4 + 0.9) + '")';
+      far.style.transform = "translate3d(0," + ((1 - e) * 70).toFixed(1) + "px,0)";
+      near.style.transform = "translate3d(0," + ((1 - e) * 130).toFixed(1) + "px,0) scale(" + (1 + (1 - e) * 0.08).toFixed(4) + ")";
+      var c = easeOut(clamp((p - 0.6) / 0.36, 0, 1));
+      nav.style.opacity = clamp((p - 0.66) / 0.24, 0, 1).toFixed(3);
+      copy.style.opacity = c.toFixed(3);
+      copy.style.transform = "translate3d(0," + ((1 - c) * 46).toFixed(1) + "px,0)";
+      var m = clamp((u - 0.68) / 0.1, 0, 1);
+      cap.style.opacity = m.toFixed(3);
+      cap.style.visibility = m > 0 ? "visible" : "hidden";
+      cap.style.transform = "translate3d(0," + ((1 - m) * 14).toFixed(1) + "px,0)";
+    }
+    // Follow the scroll closely, smoothing out the steps of a mouse wheel.
+    function step(now) {
+      raf = 0;
+      if (!g) return;
+      var to = goal(), dt = last ? clamp(now - last, 0, 64) : 16; // a frame's own time can be earlier than the scroll event's
+      last = now;
+      cur += (to - cur) * (1 - Math.exp(-dt / 55));
+      if (Math.abs(to - cur) < 0.0008) cur = to;
+      draw(cur);
+      if (cur !== to) raf = requestAnimationFrame(step);
+    }
+    function wake() { if (g) menu(); if (g && !raf && goal() !== cur) { last = 0; raf = requestAnimationFrame(step); } }
+    function reset() { measure(); if (g) { cur = goal(); draw(cur); } }
+    window.addEventListener("scroll", wake, { passive: true });
+    window.addEventListener("resize", reset);
+    window.addEventListener("load", reset);
+    window.addEventListener("pageshow", function (e) { if (e.persisted) reset(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(reset);
+    if ("ResizeObserver" in window) new ResizeObserver(reset).observe(stage);
+    reset();
   }
 
   /* A wave edge on its own (the closing band). */
@@ -231,7 +359,7 @@
       e.preventDefault();
       leaving = true;
       // Panel on the other side of the next page: let that page sweep the panel across.
-      if (stageNow && to && to !== stageNow.side && wideQ.matches && window.scrollY < window.innerHeight * 0.9) {
+      if (stageNow && to && to !== stageNow.side && wideQ.matches && window.scrollY < window.innerHeight * 0.9 && stageNow.open < 0.08) {
         store(SWEEP_KEY, JSON.stringify({ side: stageNow.side, at: Date.now() }));
         var go = function () { location.href = url.href; };
         if (window.scrollY > 4) { window.scrollTo({ top: 0, behavior: "smooth" }); setTimeout(go, 360); } else go();
@@ -283,6 +411,7 @@
     function show(n) {
       i = n;
       tabs.forEach(function (t, k) { t.setAttribute("aria-selected", k === n ? "true" : "false"); });
+      document.querySelectorAll(".xp-lang").forEach(function (p, k) { p.classList.toggle("on", k === n); });
       panes.forEach(function (p, k) { p.classList.toggle("on", k === n); });
       var stamp = el.querySelector("[data-stamp]");
       if (stamp) { stamp.classList.remove("pop"); void stamp.offsetWidth; stamp.classList.add("pop"); }
@@ -617,7 +746,7 @@
       if (header) header.classList.toggle("solid", y > 24);
       if (cta) {
         var nearEnd = y + vh > document.documentElement.scrollHeight - 900;
-        var show = y > vh * 0.8 && !nearEnd;
+        var show = y > Math.max(vh * 0.8, openEnd + vh * 0.5) && !nearEnd;
         cta.classList.toggle("show", show);
         if (show) cta.removeAttribute("inert"); else cta.setAttribute("inert", "");
       }
@@ -686,6 +815,7 @@
     pageNav();
     document.querySelectorAll(".stage[data-side]").forEach(liquidStage);
     doc.classList.remove("sweeping");
+    document.querySelectorAll("[data-expand]").forEach(expandHero);
     document.querySelectorAll("[data-wave]").forEach(waveBand);
     document.querySelectorAll("[data-holo]").forEach(holo);
     document.querySelectorAll("[data-cycle]").forEach(cycle);
