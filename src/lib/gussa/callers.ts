@@ -24,10 +24,10 @@ export const HIDDEN: Record<CallerId, HiddenCaller> = {
       "a real sorry for the nine days or for having to call three times",
       "admitting plainly that the refund is late and it is the company's job to fix it",
       "an urgent request raised now with the payments team, with an answer in 48 hours (he may grumble about the old 24-hour promise once, then he accepts this)",
-      "a promise to call him back or a reference number, so he doesn't have to call a fourth time",
+      "a promise to call him back with the answer, so he doesn't have to call a fourth time",
     ],
     good:
-      "Greets and gives their name, lets him finish, says sorry for the delay and for the earlier calls, asks for the order number, admits the UPI refund is past the normal 2 to 3 days, raises an urgent request with the payments team, says they reply within 48 hours, offers to call back or give a reference, never asks for an OTP or PIN, checks he is okay and closes politely.",
+      "Greets and gives their name, lets him finish, says sorry for the delay and for the earlier calls, asks for the order number, admits the UPI refund is past the normal 2 to 3 days, raises an urgent request with the payments team, says they reply within 48 hours, offers to call him back, never asks for an OTP or PIN, checks he is okay and closes politely.",
   },
   sneha: {
     voice: { sid: 1, fast: 1.15, slow: 1.02 },
