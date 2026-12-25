@@ -22,7 +22,7 @@ export default async function Home() {
       <section className="band white"><div className="in">
         <h2>From your rate card to a live site</h2>
         <ol className="steps">
-          <li><h3>You apply</h3><p>Clinic&apos;s name, the doctor, the area and a phone number. No payment details.</p></li>
+          <li><h3>You apply</h3><p>Clinic’s name, the doctor, the area and a phone number. No payment details.</p></li>
           <li><h3>AI builds it</h3><p>Send a photo of your rate board or write a few lines. You watch the site being made, then change anything by asking or by hand.</p></li>
           <li><h3>A person checks it</h3><p>Someone at Proveo looks at every clinic and every word before patients can see it.</p></li>
           <li><h3>14 free days</h3><p>Your site opens at its own address. Turn on Autopay before the free days end to keep it open.</p></li>
@@ -47,9 +47,9 @@ export default async function Home() {
       </div></section>
 
       <section className="band"><div className="in leave">
-        <div><h2>What we leave out, and why</h2><p>India&apos;s medical council tightened its advertising rules in October 2026. A clinic may inform patients. It may not praise itself.</p></div>
+        <div><h2>What we leave out, and why</h2><p>India’s medical council tightened its advertising rules in October 2026. A clinic may inform patients. It may not praise itself.</p></div>
         <dl>
-          <div><dt>Patient reviews</dt><dd>Not allowed on a doctor&apos;s site, even with the patient&apos;s consent.</dd></div>
+          <div><dt>Patient reviews</dt><dd>Not allowed on a doctor’s site, even with the patient’s consent.</dd></div>
           <div><dt>“Best”, “No. 1” and promises of a cure</dt><dd>The builder stops these words in all three languages.</dd></div>
           <div><dt>Offers and free check-ups</dt><dd>Your normal rates are welcome. Discounts are not.</dd></div>
           <div><dt>Questions about an illness</dt><dd>Patients leave a name, a number and a time. There is no box for symptoms, so no health details are collected.</dd></div>
@@ -68,7 +68,7 @@ export default async function Home() {
         </div>
       </div></section>
 
-      <section className="band blue last"><div className="in"><h2>See your clinic&apos;s name on the board</h2><Link className="btn yellow" href="/start">Apply for your site</Link><p>Questions? Write to <a href={`mailto:${SUPPORT}`}>{SUPPORT}</a></p></div></section>
+      <section className="band blue last"><div className="in"><h2>See your clinic’s name on the board</h2><Link className="btn yellow" href="/start">Apply for your site</Link><p>Questions? Write to <a href={`mailto:${SUPPORT}`}>{SUPPORT}</a></p></div></section>
     </main>
     <Foot />
   </>);

@@ -11,6 +11,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const theirs = m.c.email === m.who.email, list = await enquiries(m.c);
   return <Shell c={m.c} who={m.who} at="requests" open={list.filter((x) => !x.done).length}><main className="narrow">
     <h1>People who asked for a time</h1>
-    {theirs ? <Requests id={id} first={list} live={Boolean(m.c.live)} ask={Boolean(m.c.live?.ask)} /> : <p>There {list.length === 1 ? "is 1 request" : `are ${list.length} requests`}. Only the clinic can see patients&apos; names and numbers.</p>}
+    {theirs ? <Requests id={id} first={list} live={Boolean(m.c.live)} ask={Boolean(m.c.live?.ask)} /> : <p>There {list.length === 1 ? "is 1 request" : `are ${list.length} requests`}. Only the clinic can see patients’ names and numbers.</p>}
   </main></Shell>;
 }

@@ -23,7 +23,7 @@ export function Shell({ c, who, at, open, children }: { c: Clinic; who: Session;
         </nav>
         {live && <a className="visit" href={siteUrl(c.slug)} target="_blank" rel="noopener">Open the live site</a>}
       </header>
-      {who.admin && who.email !== c.email && <p className="aside">You are looking at this clinic&apos;s page as Proveo. <Link href={`/desk/${c.id}`}>Back to its approval page</Link></p>}
+      {who.admin && who.email !== c.email && <p className="aside">You are looking at this clinic’s page as Proveo. <Link href={`/desk/${c.id}`}>Back to its approval page</Link></p>}
       {children}
     </div>);
 }

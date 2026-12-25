@@ -58,12 +58,12 @@ export function Builder(p: Props) {
 
   /** Runs one AI step, painting the page as the answer arrives. */
   const ai = useCallback(async (body: { mode: "build" | "edit"; text: string; pictures?: { type: string; data: string }[] }): Promise<{ error?: string; reply?: string }> => {
-    if (version.current && !(await save())) return { error: "Your last change couldn't be saved, so the AI hasn't started. Please try again." };
+    if (version.current && !(await save())) return { error: "Your last change couldn't be saved, so the AI hasn’t started. Please try again." };
     if (body.mode === "build") { setPainting(latest.current); setPane("see"); }
     let end: { error?: string; reply?: string } = { error: "The connection dropped. Reload the page in a minute to see whether the AI finished." };
     try {
       const r = await fetch(`/api/clinic/${p.id}/ai`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      if (!r.ok || !r.body) end = { error: ((await r.json().catch(() => ({}))) as { error?: string }).error || "The AI couldn't start. Please try again." };
+      if (!r.ok || !r.body) end = { error: ((await r.json().catch(() => ({}))) as { error?: string }).error || "The AI couldn’t start. Please try again." };
       else {
         const reader = r.body.pipeThrough(new TextDecoderStream()).getReader(); let rest = "";
         for (;;) {
@@ -91,7 +91,7 @@ export function Builder(p: Props) {
     setSending(false);
     if (r.error) return setErr(r.error);
     setStatus(r.status!); setSite(r.site!); latest.current = r.site!; version.current = 0; if (r.went === "live") setLive(r.site!);
-    setToast(r.went === "live" ? "Your changes are live." : "Sent. We'll look at it and write to you.");
+    setToast(r.went === "live" ? "Your changes are live." : "Sent. We’ll look at it and write to you.");
   }
   const same = live ? JSON.stringify(live) === JSON.stringify(site) : false, quick = live ? onlyFactsChanged(live, site) : false;
   const gaps = [site.name, site.kind, site.tagline, site.intro, site.address, site.notice, site.landmark, ...site.services.flatMap((x) => [x.title, x.line]), ...site.rates.map((x) => x.name), ...site.doctors.flatMap((x) => [x.name, x.role])].filter((t: Tri) => LANGS.some((l) => t[l]) && LANGS.some((l) => !t[l])).length;
@@ -125,7 +125,7 @@ export function Builder(p: Props) {
       </section>
       <footer className="dockbar">
         <div className="seg only-small" role="group" aria-label="View"><button type="button" aria-pressed={pane === "edit"} onClick={() => setPane("edit")}>Edit</button><button type="button" aria-pressed={pane === "see"} onClick={() => setPane("see")}>Preview</button></div>
-        <p className="savednote" role="status">{err ? <span className="err">{err}</span> : saved === "saving" ? "Saving" : saved === "dirty" ? "Not saved yet" : saved === "error" ? "Couldn't save" : "All changes saved"}{saved === "error" && <button type="button" className="link" onClick={() => void save()}>Try again</button>}</p>
+        <p className="savednote" role="status">{err ? <span className="err">{err}</span> : saved === "saving" ? "Saving" : saved === "dirty" ? "Not saved yet" : saved === "error" ? "Couldn’t save" : "All changes saved"}{saved === "error" && <button type="button" className="link" onClick={() => void save()}>Try again</button>}</p>
         {built && status !== "declined" && <button type="button" className="btn" disabled={sending || same || Boolean(painting) || (status === "review" && saved === "saved")} onClick={submit}>{sending ? "Sending" : status === "review" && saved === "saved" ? "Sent for approval" : same ? "Live and up to date" : must.length ? `${must.length} to fix first` : quick ? "Put changes live" : "Send for approval"}</button>}
       </footer>
       {toast && <p className="toast" role="status">{toast}</p>}

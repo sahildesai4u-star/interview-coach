@@ -31,7 +31,7 @@ function swap<T>(list: T[], i: number) { const n = [...list]; [n[i - 1], n[i]] =
 
 export function Words({ site: s, lang, edit }: P) {
   return (<>
-    <T3 label="Clinic's name" value={s.name} lang={lang} max={70} on={(name) => edit({ name })} />
+    <T3 label="Clinic’s name" value={s.name} lang={lang} max={70} on={(name) => edit({ name })} />
     <T3 label="Kind of clinic" value={s.kind} lang={lang} max={60} on={(kind) => edit({ kind })} />
     <T3 label="Headline" value={s.tagline} lang={lang} max={110} on={(tagline) => edit({ tagline })} hint="A plain sentence that helps the right patient recognise you." />
     <T3 label="Introduction" value={s.intro} lang={lang} max={420} area on={(intro) => edit({ intro })} /></>);
@@ -50,7 +50,7 @@ export function Rates({ site: s, lang, edit }: P) {
   const set = (id: string, x: Partial<Rate>) => edit((n) => ({ ...n, rates: n.rates.map((y) => (y.id === id ? { ...y, ...x } : y)) }));
   const check = s.rates.filter((r) => r.check).length;
   return (<>
-    {check > 0 && <p className="tell"><b>Compare the marked rates with your own list.</b> AI read them from a photo or couldn&apos;t match them with your words.</p>}
+    {check > 0 && <p className="tell"><b>Compare the marked rates with your own list.</b> AI read them from a photo or couldn’t match them with your words.</p>}
     <ul className="rates">{s.rates.map((r) => (
       <li key={r.id} className={r.check ? "check" : ""}>
         <input className="nm" lang={lang} aria-label={`Name in ${OTHER[lang]}`} value={r.name[lang]} placeholder={r.name.en || r.name.mr || "Name of the charge"} maxLength={90} onChange={(e) => set(r.id, { name: { ...r.name, [lang]: e.target.value } })} />
@@ -71,7 +71,7 @@ export function Hours({ site: s, lang, edit }: P) {
       {!s.hours[d].length && <i>Closed</i>}
       {s.hours[d].length < 3 && <button type="button" className="link" onClick={() => set(d, [...s.hours[d], s.hours[d].length ? ["17:30", "21:00"] : ["09:30", "13:00"]])}>{s.hours[d].length ? "Add a sitting" : "Open this day"}</button>}
     </div></li>)}</ul>
-    <button type="button" className="link" onClick={() => edit((n) => ({ ...n, hours: n.hours.map((h, i) => (i >= 2 ? n.hours[1] : h)) }))}>Use Monday&apos;s hours up to Saturday</button>
+    <button type="button" className="link" onClick={() => edit((n) => ({ ...n, hours: n.hours.map((h, i) => (i >= 2 ? n.hours[1] : h)) }))}>Use Monday’s hours up to Saturday</button>
     <T3 label="Notice line at the top (optional)" value={s.notice} lang={lang} max={160} on={(notice) => edit({ notice })} hint="For a holiday or a changed timing. Clear it when it has passed." />
     <label className="tick"><input type="checkbox" checked={s.ask} onChange={(e) => edit({ ask: e.target.checked })} /><span>Let patients ask for a time. You get a name, a number and a time, and you call back.</span></label></>);
 }
@@ -82,7 +82,7 @@ export function Doctors({ site: s, lang, edit }: P) {
       <T3 label="Name" value={x.name} lang={lang} max={70} on={(name) => set(i, { name })} />
       <T3 label="What kind of doctor" value={x.role} lang={lang} max={70} on={(role) => set(i, { role })} />
       <One label="Degrees" value={x.quals} max={120} on={(quals) => set(i, { quals })} hint="As registered with the council, for example MBBS, MD (Medicine)" />
-      <One label="Registration number" value={x.reg} max={40} on={(reg) => set(i, { reg })} hint="We check it in the council's public register before your site opens." />
+      <One label="Registration number" value={x.reg} max={40} on={(reg) => set(i, { reg })} hint="We check it in the council’s public register before your site opens." />
       <One label="Council" value={x.council} max={70} on={(council) => set(i, { council })} hint="For example Maharashtra Medical Council" />
     </Item>))}
     {s.doctors.length < 12 && <button type="button" className="btn two" onClick={() => edit((n) => ({ ...n, doctors: [...n.doctors, { id: fresh("d"), name: { ...none(), [lang]: "Dr. " }, role: none(), quals: "", reg: "", council: "" }] }))}>Add a doctor</button>}</>);
@@ -92,10 +92,10 @@ export function Contact({ site: s, lang, edit }: P) {
   const num = (v: string) => { const d = v.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, ""); return d.length === 10 ? `+91${d}` : ""; };
   return (<>
     <One label="Phone number" type="tel" value={ph} max={16} on={(v) => { setPh(v); edit({ phone: num(v) }); }} hint={ph && !num(ph) ? "This needs 10 digits." : "Patients tap this to call."} />
-    <One label="WhatsApp number (optional)" type="tel" value={wa} max={16} on={(v) => { setWa(v); edit({ whatsapp: num(v) }); }} hint={wa && !num(wa) ? "This needs 10 digits." : "Leave it empty if the clinic doesn't answer on WhatsApp."} />
+    <One label="WhatsApp number (optional)" type="tel" value={wa} max={16} on={(v) => { setWa(v); edit({ whatsapp: num(v) }); }} hint={wa && !num(wa) ? "This needs 10 digits." : "Leave it empty if the clinic doesn’t answer on WhatsApp."} />
     <T3 label="Address" value={s.address} lang={lang} max={220} area on={(address) => edit({ address })} />
     <T3 label="Landmark (optional)" value={s.landmark} lang={lang} max={120} on={(landmark) => edit({ landmark })} />
-    <One label="Google Maps link (optional)" type="url" value={map} max={500} on={(v) => { setMap(v); edit({ map: v.trim() }); }} hint={map && !/^https:\/\/(maps\.app\.goo\.gl|maps\.google\.|www\.google\.|google\.|goo\.gl\/maps)/.test(map.trim()) ? "This isn't a Google Maps link, so it won't be shown." : "Open your clinic in Google Maps, press Share and paste the link."} />
+    <One label="Google Maps link (optional)" type="url" value={map} max={500} on={(v) => { setMap(v); edit({ map: v.trim() }); }} hint={map && !/^https:\/\/(maps\.app\.goo\.gl|maps\.google\.|www\.google\.|google\.|goo\.gl\/maps)/.test(map.trim()) ? "This isn't a Google Maps link, so it won’t be shown." : "Open your clinic in Google Maps, press Share and paste the link."} />
     <One label="Clinic registration number (optional)" value={s.clinicReg} max={60} on={(clinicReg) => edit({ clinicReg })} /></>);
 }
 export function Look({ site: s, edit, id, got, save }: P & { id: string; got: (s: Site) => void; save: () => Promise<boolean> }) {
@@ -104,8 +104,8 @@ export function Look({ site: s, edit, id, got, save }: P & { id: string; got: (s
     if (!f) return;
     setBusy(true); setErr("");
     const image = await shrink(f, 1400, "image/webp", 0.8);
-    if (!image) { setBusy(false); return setErr("This photo couldn't be read here. Please try Chrome, or a JPG or PNG."); }
-    if (!(await save())) { setBusy(false); return setErr("Your last change couldn't be saved. Please try again."); }
+    if (!image) { setBusy(false); return setErr("This photo couldn’t be read here. Please try Chrome, or a JPG or PNG."); }
+    if (!(await save())) { setBusy(false); return setErr("Your last change couldn’t be saved. Please try again."); }
     const r = await send<{ site: Site }>(`/api/clinic/${id}`, { act: "photo", image });
     setBusy(false); if (r.site) got(r.site); else setErr(r.error || "");
   }

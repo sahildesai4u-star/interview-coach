@@ -15,5 +15,5 @@ export const Foot = () => (
   <footer className="foot"><div>
     <p><Link className="logo" href="/"><Mark />{BRAND}</Link></p>
     <nav aria-label="More"><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><a href={`mailto:${SUPPORT}`}>{SUPPORT}</a><a href="https://studio.proveo.in" rel="noopener">Websites for other businesses</a></nav>
-    <p className="small">Made by Proveo in Navi Mumbai. We build clinic websites. We don&apos;t give medical or legal advice.</p>
+    <p className="small">Made by Proveo in Navi Mumbai. We build clinic websites. We don’t give medical or legal advice.</p>
   </div></footer>);

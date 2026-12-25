@@ -26,10 +26,10 @@ export function Hero({ root }: { root: string }) {
   return (
     <section className="hero">
       <div className="say">
-        <h1>Put your clinic&apos;s board up on the internet</h1>
-        <p>Type your clinic&apos;s name and see it painted. AI then builds the full site from your rate list and timings, in English, Marathi and Hindi. The first 14 days are free.</p>
+        <h1>Put your clinic’s board up on the internet</h1>
+        <p>Type your clinic’s name and see it painted. AI then builds the full site from your rate list and timings, in English, Marathi and Hindi. The first 14 days are free.</p>
         <form onSubmit={go}>
-          <label htmlFor="cname">Your clinic&apos;s name</label>
+          <label htmlFor="cname">Your clinic’s name</label>
           <div className="join"><input id="cname" value={name} maxLength={40} autoComplete="organization" onChange={(e) => setName(e.target.value)} /><button className="btn">Apply for your site</button></div>
           <fieldset className="kinds"><legend>Kind of clinic</legend>{KINDS.map((x, i) => <label key={x.label}><input type="radio" name="kind" checked={i === k} onChange={() => setK(i)} /><span>{x.short}</span></label>)}</fieldset>
         </form>

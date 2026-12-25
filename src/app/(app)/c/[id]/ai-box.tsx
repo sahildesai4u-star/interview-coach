@@ -11,7 +11,7 @@ function usePics() {
     const files = [...(e.target.files || [])]; e.target.value = ""; setErr("");
     for (const f of files.slice(0, 3 - pics.length)) {
       const url = (await shrink(f, 1700, "image/jpeg", 0.8)) || "";
-      if (!url || url.length > 1_850_000) { setErr("One photo couldn't be read. Please use a JPG or PNG."); continue; }
+      if (!url || url.length > 1_850_000) { setErr("One photo couldn’t be read. Please use a JPG or PNG."); continue; }
       setPics((p) => (p.length >= 3 ? p : [...p, { type: "image/jpeg", data: url.slice(url.indexOf(",") + 1) }]));
     }
   }
@@ -39,10 +39,10 @@ export function FirstBuild({ ai, area, skip, busy }: { ai: Ai; area: string; ski
       <textarea id="told" rows={9} maxLength={7000} value={text} disabled={busy} onChange={(e) => setText(e.target.value)} />
       {!text && <button type="button" className="link" onClick={() => setText(EXAMPLE(area.split(",")[0]))}>Start from an example</button>}
       <Pics p={p} label="Add a photo of your rate board or card" />
-      <p className="small">Please don&apos;t send anything with a patient&apos;s name on it.</p>
+      <p className="small">Please don’t send anything with a patient’s name on it.</p>
       <button type="button" className="btn" disabled={busy} onClick={go}>{busy ? "Building your site" : "Build my site"}</button>
       <p className="err" role="alert">{err}</p>
-      <button type="button" className="link" disabled={busy} onClick={skip}>I&apos;d rather fill it in by hand</button>
+      <button type="button" className="link" disabled={busy} onClick={skip}>I’d rather fill it in by hand</button>
     </div>);
 }
 
