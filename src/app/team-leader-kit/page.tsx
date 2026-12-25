@@ -140,7 +140,7 @@ export default async function TeamLeaderKit({ searchParams }: { searchParams: Pr
       <section aria-labelledby="pages">
         <Heading id="pages">See inside</Heading>
         <p className="mt-3 text-muted">These are pages from the phone version. Tap one to read it full size.</p>
-        <ul className="relative -mx-5 mt-8 flex snap-x gap-5 overflow-x-auto px-5 pb-4" tabIndex={0} aria-label="Sample pages">
+        <ul className="-mx-5 mt-8 flex snap-x gap-5 overflow-x-auto px-5 pb-4" tabIndex={0} aria-label="Sample pages">
           {PAGES.map(([file, caption, alt]) => (
             <li key={file} className="w-[232px] shrink-0 snap-center">
               <a href={`/team-leader-kit/${file}.png`} target="_blank" rel="noopener" className="block border border-line transition-colors hover:border-ink">
