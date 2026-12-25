@@ -10,7 +10,7 @@ import { HIDDEN, PANEL } from "@/lib/gussa/callers";
 import { challengeCode, openCall, readChallenge, sealCall, type CallState } from "@/lib/gussa/token";
 import { PANEL_BACKUP, customerTurn, debrief, inDevanagari, type Usage } from "@/lib/gussa/ai";
 import { speakLine, warmVoice } from "@/lib/gussa/voice";
-import { cleanSkills, nextTemper, overall, youTurns } from "@/lib/gussa/score";
+import { cleanSkills, neutral, nextTemper, overall, youTurns } from "@/lib/gussa/score";
 
 // The Gussa Test: a short call with an upset AI customer, open to anyone without an account.
 // What the visitor says is sent to the AI to answer and mark, and is never saved: the call travels with the browser
@@ -207,7 +207,7 @@ async function finish(ip: string, s: CallState) {
         result: {
           score, band: gussaBand(score), skills, start, final, replies: you.length,
           verdict: String(r.verdict || "").slice(0, 260), fix: String(r.fix || "").slice(0, 200),
-          better: r.better?.try?.trim() ? { said: said.slice(0, 220), try: r.better.try.slice(0, 320) } : null,
+          better: r.better?.try?.trim() ? { said: said.slice(0, 220), try: (s.lang === "hinglish" ? neutral(r.better.try, you.map((t) => t.text).join(" ")) : r.better.try).slice(0, 320) } : null,
           code: challengeCode({ caller: s.caller, lang: s.lang, score, final, start, replies: you.length }),
         },
       });

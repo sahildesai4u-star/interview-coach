@@ -27,3 +27,16 @@ export function nextTemper(now: number, wanted: number, kind: ReplyKind) {
 }
 
 export const youTurns = (turns: Turn[]) => turns.filter((t) => t.who === "you");
+
+const SHOWS_GENDER = /\b(rah[ai]|\w+t[ai])\s+(hoon|hun|hu|hoo)\b|\w+ung[ai]\b|(रह[ाी]|त[ाी])\s*ह(ूँ|ूं)|(ूंग|ूँग|ऊंग|ऊँग)[ाी]/i;
+
+/** Hindi verbs carry the speaker's gender. If the caller never showed theirs, a line written for them uses "hum" instead of guessing. */
+export function neutral(line: string, theirWords: string) {
+  if (!SHOWS_GENDER.test(line) || SHOWS_GENDER.test(theirWords)) return line;
+  return line
+    .replace(/\brah[ai]\s+(hoon|hun|hu|hoo)\b/gi, "rahe hain")
+    .replace(/\b(\w+t)[ai]\s+(hoon|hun|hu|hoo)\b/gi, "$1e hain")
+    .replace(/(\w+?)ung[ai]\b/gi, "$1enge")
+    .replace(/\bmain?\b/g, "hum").replace(/\bMain?\b/g, "Hum")
+    .replace(/\bmaine\b/g, "humne").replace(/\bMaine\b/g, "Humne");
+}
