@@ -7,7 +7,7 @@ export default function Refund() {
   return (
     <>
       <h1>Refund &amp; Cancellation Policy</h1>
-      <p className="text-muted">Last updated: 24 November 2026</p>
+      <p className="text-muted">Last updated: 25 December 2026</p>
 
       <h2>Pay after you practise</h2>
       <p>
@@ -22,6 +22,11 @@ export default function Refund() {
         <li>You paid for a spoken English test attempt but it did not start or could not be scored — we give you the attempt back or refund it.</li>
         <li>Unused pack credits can be refunded within 7 days of purchase if none of the pack has been used.</li>
       </ul>
+
+      <h2>Downloads</h2>
+      <p>
+        You get the Team Leader Interview Kit files as soon as you pay, and you can see sample pages before you buy, so we don&apos;t refund a change of mind. If a file doesn&apos;t open, or you were charged twice, we refund you.
+      </p>
 
       <h2>How to request</h2>
       <p>

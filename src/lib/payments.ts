@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { PACKS, WEEK_PASS, type PackId } from "@/lib/config";
+import { PACKS, TL_KIT, WEEK_PASS, type PackId } from "@/lib/config";
+import { emailKitLink } from "@/lib/kit";
 
 const must = (r: { error: { message: string } | null }) => {
   if (r.error) throw new Error(`Delivery step failed: ${r.error.message}`);
@@ -37,7 +38,10 @@ export async function fulfil(
   admin: ReturnType<typeof createAdminClient>,
   { userId, purpose, interviewId, cvBuildId = null, certificateId = null }: { userId: string; purpose: string; interviewId: string | null; cvBuildId?: string | null; certificateId?: string | null },
 ) {
-  if (purpose === "week_pass") {
+  if (purpose === TL_KIT.purpose) {
+    // The paid payment is itself the right to download (see lib/kit.ts), so there is nothing to add. The email is a courtesy.
+    await emailKitLink(admin, userId);
+  } else if (purpose === "week_pass") {
     must(await admin.rpc("add_pass", { p_user: userId, p_days: WEEK_PASS.days, p_reports: WEEK_PASS.reports }));
     must(await admin.rpc("add_cv_credit", { p_user: userId, p_n: WEEK_PASS.cvRewrites }));
     must(await admin.rpc("add_english_credit", { p_user: userId, p_n: WEEK_PASS.englishTests }));

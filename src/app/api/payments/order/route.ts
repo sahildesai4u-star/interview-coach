@@ -3,9 +3,11 @@ import { NextResponse } from "next/server";
 import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { loadOwnInterview } from "@/lib/interviews";
-import { PACKS, VERIFIED_PRICE, WEEK_PASS, type PackId } from "@/lib/config";
+import { PACKS, TL_KIT, VERIFIED_PRICE, WEEK_PASS, type PackId } from "@/lib/config";
 import { fulfil } from "@/lib/payments";
 import { getPrices } from "@/lib/pricing";
+import { hasBoughtKit } from "@/lib/kit";
+import { isOn } from "@/lib/switches";
 
 // Creates a Razorpay order — either to unlock one report, or to buy a pack of interviews.
 // If Razorpay isn't configured and DEV_FREE_UNLOCK=true, the purchase completes for free (testing only).
@@ -13,7 +15,7 @@ export async function POST(request: Request) {
   const { user } = await getUser();
   if (!user) return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
 
-  const body = (await request.json()) as { interviewId?: string; pack?: PackId; cvBuildId?: string; atsCheck?: boolean; englishTest?: boolean; weekPass?: boolean; certificateId?: string };
+  const body = (await request.json()) as { interviewId?: string; pack?: PackId; cvBuildId?: string; atsCheck?: boolean; englishTest?: boolean; weekPass?: boolean; certificateId?: string; tlKit?: boolean };
   const admin = createAdminClient();
 
   let amountInr: number;
@@ -27,6 +29,12 @@ export async function POST(request: Request) {
     amountInr = WEEK_PASS.priceInr;
     purpose = "week_pass";
     description = "Interview Week Pass";
+  } else if (body.tlKit) {
+    if (await hasBoughtKit(user.id)) return NextResponse.json({ alreadyPaid: true });
+    if (!(await isOn("kit_sales"))) return NextResponse.json({ error: "The kit isn't on sale yet." }, { status: 403 });
+    amountInr = TL_KIT.priceInr;
+    purpose = TL_KIT.purpose;
+    description = "Team Leader Interview Kit";
   } else if (body.certificateId) {
     const { data: cert } = await admin.from("certificates").select("id, user_id, paid").eq("id", body.certificateId).maybeSingle();
     if (!cert || cert.user_id !== user.id) return NextResponse.json({ error: "Certificate not found." }, { status: 404 });
@@ -100,7 +108,7 @@ export async function POST(request: Request) {
   }
   const order = (await res.json()) as { id: string; amount: number };
 
-  await admin.from("payments").insert({
+  const { error: saveError } = await admin.from("payments").insert({
     user_id: user.id,
     interview_id: interviewId,
     provider_order_id: order.id,
@@ -109,6 +117,11 @@ export async function POST(request: Request) {
     cv_build_id: cvBuildId,
     certificate_id: certificateId,
   });
+  // Without this record a payment could never be matched to its buyer, so don't open the payment window.
+  if (saveError) {
+    console.error("Couldn't save the order", saveError.message);
+    return NextResponse.json({ error: "Couldn't start the payment. Please try again." }, { status: 500 });
+  }
 
   return NextResponse.json({ keyId, orderId: order.id, amount: order.amount, currency: "INR", email: user.email, description });
 }

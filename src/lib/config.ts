@@ -113,7 +113,23 @@ export const ORG_GST_PERCENT = Number(process.env.ORG_GST_PERCENT ?? 0);
 /** Days after the billing date before an unpaid workspace is paused for new work. */
 export const BILLING_GRACE_DAYS = 3;
 
-/** Feature switches an admin can turn off without a deploy (stored in app_settings as "switches"). */
+/**
+ * Team Leader interview kit: a one-off download sold at /team-leader-kit. The files sit in the private "kits"
+ * storage bucket and must never be added to this repository.
+ */
+export const TL_KIT = {
+  purpose: "tl_kit",
+  priceInr: 149,
+  bucket: "kits",
+  files: {
+    phone: { path: "team-leader-kit-phone.pdf", name: "Team Leader Interview Kit (phone).pdf", label: "Phone PDF", note: "110 small pages, made to read on a phone" },
+    print: { path: "team-leader-kit-print.pdf", name: "Team Leader Interview Kit (print).pdf", label: "Print PDF", note: "53 A4 pages" },
+    excel: { path: "team-leader-kit-excel.xlsx", name: "Excel practice test.xlsx", label: "Excel practice test", note: "Opens in Excel or Google Sheets" },
+  },
+} as const;
+export type KitFile = keyof typeof TL_KIT.files;
+
+/** Feature switches an admin can turn off without a deploy (stored in app_settings as "switches"). One marked startsOff stays off until an admin turns it on. */
 export const FEATURE_SWITCHES = {
   // ---- Candidate side
   audio_interviews: { side: "candidate", label: "Audio interviews", hint: "Candidates can start paid audio interviews." },
@@ -123,6 +139,7 @@ export const FEATURE_SWITCHES = {
   candidate_nudges: { side: "candidate", label: "Reminder emails", hint: "Soft reminder emails to candidates who finished an interview but haven't unlocked the report." },
   english_test: { side: "candidate", label: "Spoken English test", hint: "Candidates can take the spoken English test (one free per account, more are paid)." },
   typing_test: { side: "candidate", label: "Typing test", hint: "Candidates can take the free typing speed test." },
+  kit_sales: { side: "candidate", label: "Team Leader kit sales (₹)", hint: "The buy button on /team-leader-kit. Starts off. Buyers can always download, even when this is off.", startsOff: true },
   // ---- Employer side
   employer_requests: { side: "employer", label: "Employer access requests", hint: "The public Request access form for employers." },
   employer_screening: { side: "employer", label: "Employer CV screening", hint: "Employers can upload and screen CVs." },

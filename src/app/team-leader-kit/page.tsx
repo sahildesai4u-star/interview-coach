@@ -2,10 +2,16 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Tick } from "@/components/ui";
+import PayButton from "@/components/pay-button";
+import { TL_KIT, type KitFile } from "@/lib/config";
+import { isAdminUser } from "@/lib/admin";
+import { hasBoughtKit } from "@/lib/kit";
+import { getUser } from "@/lib/supabase/server";
+import { isOn } from "@/lib/switches";
 import { KitButton, Quiz } from "./quiz";
 
-// PREVIEW ONLY. Not linked from the site, not in the sitemap and hidden from search until the kit is approved for sale.
-// The kit's own files must never be committed here: deliver them from private storage after payment.
+// Not linked from the site, not in the sitemap and hidden from search until the kit goes on sale.
+// Buying waits for the "kit_sales" switch in Admin. The kit's own files live in private storage, never in this repository.
 export const metadata: Metadata = {
   title: "Team Leader Interview Kit for BPO agents · Proveo",
   description: "45 questions with full spoken answers, eight timed tests and an Excel test that marks itself. For BPO agents going for an IJP or an outside team leader job.",
@@ -13,7 +19,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const PRICE = "₹149";
+const PRICE = `₹${TL_KIT.priceInr}`;
 const BIG = { fontStretch: "118%" } as const;
 const delay = (d: string) => ({ ["--d" as string]: d });
 
@@ -39,6 +45,7 @@ const FAQ: [string, string][] = [
   ["Do I need a laptop?", "Only for the Excel test, and even that opens in Google Sheets on a phone. It's easier on a bigger screen. The phone PDF is made for a phone."],
   ["Is it for voice or non-voice?", "Both. The numbers and examples use calls. For chat, email or back office, the people questions are the same, and most of the formulas work with “cases” in place of “calls”."],
   ["Are these questions from a particular company?", "No. They're based on what candidates have reported in public and on what team leader job posts ask for. Your panel will have its own."],
+  ["Where do I find my files later?", "Sign in and come back to this page. They stay in your account, on any phone or computer."],
   ["Can I use the answers as they are?", "Use the shape and put in your own facts. Every example is made up, and a panel can check yours with one message."],
   ["Can I get a refund?", "If a file doesn't open or you were charged twice, yes. Because you get the files straight away and can see sample pages first, we don't refund a change of mind."],
 ];
@@ -47,7 +54,46 @@ function Heading({ children, id }: { children: React.ReactNode; id?: string }) {
   return <h2 id={id} className="scroll-mt-28 text-[2rem] font-bold leading-[1.05] sm:text-[2.6rem]">{children}</h2>;
 }
 
-export default function TeamLeaderKit() {
+type Access = "buyer" | "admin" | null;
+
+function BuyButton({ label, className = "", onSale, signedIn }: { label: string; className?: string; onSale: boolean; signedIn: boolean }) {
+  const look = `btn-primary !px-6 !py-3 !text-base ${className}`;
+  if (!onSale) return <KitButton label={label} className={className} />;
+  if (!signedIn) return <Link href={`/login?signup=1&next=${encodeURIComponent("/team-leader-kit#buy")}`} className={look}>{label}</Link>;
+  return <PayButton body={{ tlKit: true }} label={label} className={look} />;
+}
+
+function Downloads({ access }: { access: Access }) {
+  return (
+    <div className="rounded-[10px] bg-surface p-7 text-ink">
+      <p className="text-[1.7rem] font-bold leading-tight">Your kit is ready</p>
+      <p className="mt-2 text-muted">{access === "admin" ? "You can open the files because you're an admin. Buyers see this same box." : "It stays in your account, so you can come back for it."}</p>
+      <ul className="mt-5 divide-y divide-line border-y border-line">
+        {(Object.keys(TL_KIT.files) as KitFile[]).map((id) => (
+          <li key={id}>
+            <a href={`/api/kit/${id}`} className="group flex items-center justify-between gap-4 py-4">
+              <span>
+                <span className="block font-semibold">{TL_KIT.files[id].label}</span>
+                <span className="block text-sm text-muted">{TL_KIT.files[id].note}</span>
+              </span>
+              <span className="font-semibold underline decoration-accent decoration-[3px] underline-offset-4 group-hover:decoration-ink">Download</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-sm text-muted">A file won&apos;t open? <Link href="/support" className="underline underline-offset-4">Tell us</Link> and we&apos;ll sort it out.</p>
+    </div>
+  );
+}
+
+export default async function TeamLeaderKit({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
+  const [{ user }, onSale, { view }] = await Promise.all([getUser(), isOn("kit_sales"), searchParams]);
+  let access: Access = null;
+  if (user) access = (await hasBoughtKit(user.id)) ? "buyer" : (await isAdminUser(user.id)) ? "admin" : null;
+  // On a private preview only, ?view=bought shows the page as a buyer sees it. The downloads still check who is asking.
+  if (!access && view === "bought" && process.env.VERCEL_ENV === "preview") access = "buyer";
+  const buy = { onSale, signedIn: Boolean(user) };
+
   return (
     <div className="space-y-20 pb-8 sm:space-y-28">
       <section className="grid items-center gap-14 pt-4 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
@@ -55,7 +101,7 @@ export default function TeamLeaderKit() {
           <h1 className="text-[2.9rem] sm:text-[4rem] lg:text-[4.35rem]">From agent to team leader</h1>
           <p className="mt-6 max-w-[34rem] text-[1.15rem] leading-relaxed text-muted">45 questions with full spoken answers, eight timed tests and an Excel test that marks itself. For BPO agents going for an IJP or an outside team leader job.</p>
           <div className="mt-8 flex flex-wrap items-start gap-x-6 gap-y-4">
-            <KitButton label={`Get the kit for ${PRICE}`} />
+            {access ? <a href="#buy" className="btn-primary !px-6 !py-3 !text-base">Download your kit</a> : <BuyButton label={`Get the kit for ${PRICE}`} {...buy} />}
             <a href="#pages" className="py-3 font-semibold underline decoration-accent decoration-[3px] underline-offset-[6px] hover:decoration-ink">See sample pages</a>
           </div>
           <p className="mt-5 text-[0.95rem] text-muted">One payment. A PDF for your phone, a PDF to print, and an Excel file.</p>
@@ -128,13 +174,17 @@ export default function TeamLeaderKit() {
           <Heading>Practise the hard questions before the panel asks them</Heading>
           <p className="mt-4 max-w-[48ch] text-white/75">Not sure yet? Our <Link href="/interview-questions/team-leader" className="text-white underline underline-offset-4">free team leader guide</Link> has 11 questions with short tips. The kit gives you full answers, the tests and the Excel file.</p>
         </div>
-        <div className="rounded-[10px] bg-surface p-7 text-ink">
-          <p className="text-6xl font-bold" style={BIG}>{PRICE}</p>
-          <p className="mt-2 text-muted">One payment, no subscription</p>
-          <ul className="mt-5 space-y-2">{["Phone PDF and print PDF", "Excel practice test", "Corrections to this edition, free"].map((x) => <li key={x} className="flex gap-2.5"><Tick />{x}</li>)}</ul>
-          <KitButton label="Get the kit" className="mt-6 w-full" />
-          <p className="mt-3 text-center text-sm text-muted">UPI, card or net banking through Razorpay.</p>
-        </div>
+        {access ? (
+          <Downloads access={access} />
+        ) : (
+          <div className="rounded-[10px] bg-surface p-7 text-ink">
+            <p className="text-6xl font-bold" style={BIG}>{PRICE}</p>
+            <p className="mt-2 text-muted">One payment, no subscription</p>
+            <ul className="mt-5 space-y-2">{["Phone PDF and print PDF", "Excel practice test", "Corrections to this edition, free"].map((x) => <li key={x} className="flex gap-2.5"><Tick />{x}</li>)}</ul>
+            <div className="mt-6"><BuyButton label="Get the kit" className="w-full" {...buy} /></div>
+            <p className="mt-3 text-center text-sm text-muted">{onSale && !user ? "You'll sign in first, so the files stay in your account. " : ""}UPI, card or net banking through Razorpay.</p>
+          </div>
+        )}
       </section>
 
       <section className="mx-auto max-w-3xl" aria-labelledby="kit-faq">

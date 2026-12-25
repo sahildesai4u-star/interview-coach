@@ -36,13 +36,13 @@ export function Quiz() {
   );
 }
 
-/** Placeholder until the kit is approved for sale. It takes no money and calls no payment code. */
+/** Shown while the kit_sales switch is off. It takes no money and calls no payment code. */
 export function KitButton({ label, className = "" }: { label: string; className?: string }) {
   const [tapped, setTapped] = useState(false);
   return (
     <span className={`inline-block ${className}`}>
       <button type="button" onClick={() => setTapped(true)} className="btn-primary w-full !px-6 !py-3 !text-base">{label}</button>
-      <span role="status" className={tapped ? "mt-2 block text-sm text-muted" : "sr-only"}>{tapped ? "Not on sale yet. This is a preview." : ""}</span>
+      <span role="status" className={tapped ? "mt-2 block text-sm text-muted" : "sr-only"}>{tapped ? "Not on sale yet." : ""}</span>
     </span>
   );
 }
