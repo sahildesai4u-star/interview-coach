@@ -19,7 +19,7 @@ export const maxDuration = 60;
 
 // Each call costs a little AI and some server time for the voice, so both have ceilings.
 const PER_IP_PER_DAY = 25; // phone networks in India put many people behind one address
-const SITE_PER_DAY = Number(process.env.GUSSA_CALLS_PER_DAY || 200);
+const SITE_PER_DAY = Number(process.env.GUSSA_CALLS_PER_DAY || 150);
 // The voice runs on our own server, whose free plan has a monthly allowance. Past these, phones use their own voice.
 const VOICE_PER_DAY = Number(process.env.GUSSA_VOICE_CALLS_PER_DAY || 40);
 const VOICE_PER_MONTH = Number(process.env.GUSSA_VOICE_CALLS_PER_MONTH || 350);

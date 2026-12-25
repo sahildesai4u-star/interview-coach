@@ -11,12 +11,14 @@ function Scene({ talking, open, level }: { talking: "meera" | "arvind" | null; o
   const box = useRef<SVGSVGElement>(null);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let id = 0, amp = 0;
-    const f = () => {
+    let id = 0, amp = 0, last = 0, was = -1;
+    const f = (t: number) => {
       id = requestAnimationFrame(f);
-      const l = level();
-      amp += (l - amp) * 0.25;
-      box.current?.style.setProperty("--amp", amp.toFixed(3));
+      if (t - last < 45) return; // a shoulder moving 20 times a second is plenty
+      last = t;
+      amp += (level() - amp) * 0.4;
+      const now = Math.round(amp * 40) / 40;
+      if (now !== was) { was = now; box.current?.style.setProperty("--amp", String(now)); }
     };
     id = requestAnimationFrame(f);
     return () => cancelAnimationFrame(id);

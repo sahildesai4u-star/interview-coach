@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CALLERS, MAX_REPLY_CHARS, moodWord, type CallerId, type GussaLang } from "@/lib/gussa/shared";
+import { CALLERS, MAX_REPLY_CHARS, SEEDS, moodWord, type CallerId, type GussaLang } from "@/lib/gussa/shared";
 import type { GussaAudio } from "@/lib/client/gussa-audio";
 import { isAndroid } from "@/lib/client/gussa-listen";
 import { heatColor } from "@/lib/gussa/scribble";
@@ -115,7 +115,7 @@ export default function CallView({ call, caller, lang, audio, rival, onClose }: 
 
       <div className="gussa-body">
         <section className="flex min-h-0 flex-col">
-          <ScribbleLine temper={v.temper} level={level} seed={c.id === "verma" ? 2 : c.id === "sneha" ? 5 : 9} pen={3} className="h-[clamp(7.5rem,27dvh,19rem)] w-full" />
+          <ScribbleLine temper={v.temper} level={level} seed={SEEDS[c.id]} pen={3} className="gussa-line w-full" />
           <Ruler call={call} start={c.start} />
 
           <div className="mt-2 min-h-[8.4rem] px-1 sm:min-h-[9rem]" aria-live="polite">

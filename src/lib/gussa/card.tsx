@@ -2,14 +2,13 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
-import { CALLERS, gussaBand, type CallerId } from "./shared";
+import { CALLERS, SEEDS, gussaBand } from "./shared";
 import { heatColor, scribblePath } from "./scribble";
 import type { Challenge } from "./token";
 
 // The pictures people share: their score card, and what a chat app shows under a link. Drawn from the short code only.
 
 const INK = "#14213d", PAPER = "#eef1f5", PEN = "#d1352b", GREEN = "#0d7a52", MUTED = "#59647a", LIME = "#e8f55c";
-const SEED: Record<CallerId, number> = { verma: 2, sneha: 5, imran: 9 };
 
 let fonts: Promise<{ name: string; data: Buffer; weight: 400 | 500 | 800; style: "normal" }[]> | null = null;
 function loadFonts() {
@@ -26,7 +25,7 @@ function loadFonts() {
 function Temper({ value, seed, w, h, pen }: { value: number; seed: number; w: number; h: number; pen: number }) {
   return (
     <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
-      <path d={scribblePath({ heat: value / 100, seed, w, h, n: 520 })} fill="none" stroke={heatColor(value / 100)} strokeWidth={pen} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={scribblePath({ heat: value / 100, seed, w, h, n: 520, size: 0.93 })} fill="none" stroke={heatColor(value / 100)} strokeWidth={pen} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -42,14 +41,14 @@ export async function scoreCard(c: Challenge) {
           <div style={{ display: "flex", fontSize: 44, fontWeight: 800, letterSpacing: -1 }}>The Gussa Test</div>
           <Logo size={46} />
         </div>
-        <div style={{ display: "flex", position: "relative", marginTop: 40, height: 640, background: "#fff", border: "2px solid #c9d1dd", borderRadius: 10 }}>
-          <div style={{ display: "flex", position: "absolute", left: 20, top: 34 }}><Temper value={c.start} seed={SEED[c.caller]} w={400} h={400} pen={6} /></div>
-          <div style={{ display: "flex", position: "absolute", left: 430, top: 34 }}><Temper value={c.final} seed={SEED[c.caller]} w={490} h={400} pen={6} /></div>
-          <div style={{ display: "flex", position: "absolute", left: 20, top: 424, width: 400, justifyContent: "center", fontSize: 118, fontWeight: 800, color: heatColor(c.start / 100), letterSpacing: -4 }}>{c.start}</div>
-          <div style={{ display: "flex", position: "absolute", left: 430, top: 424, width: 490, justifyContent: "center", fontSize: 118, fontWeight: 800, color: heatColor(c.final / 100), letterSpacing: -4 }}>{c.final}</div>
+        <div style={{ display: "flex", position: "relative", marginTop: 40, height: 676, background: "#fff", border: "2px solid #c9d1dd", borderRadius: 10 }}>
+          <div style={{ display: "flex", position: "absolute", left: 20, top: 50 }}><Temper value={c.start} seed={SEEDS[c.caller]} w={400} h={400} pen={4.6} /></div>
+          <div style={{ display: "flex", position: "absolute", left: 430, top: 50 }}><Temper value={c.final} seed={SEEDS[c.caller]} w={490} h={400} pen={4.6} /></div>
+          <div style={{ display: "flex", position: "absolute", left: 20, top: 448, width: 400, justifyContent: "center", fontSize: 118, fontWeight: 800, color: heatColor(c.start / 100), letterSpacing: -4 }}>{c.start}</div>
+          <div style={{ display: "flex", position: "absolute", left: 430, top: 448, width: 490, justifyContent: "center", fontSize: 118, fontWeight: 800, color: heatColor(c.final / 100), letterSpacing: -4 }}>{c.final}</div>
           <div style={{ display: "flex", position: "absolute", left: 0, right: 0, bottom: 26, justifyContent: "center", fontSize: 34, color: MUTED }}>{`${who.name}'s temper, before and after`}</div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", marginTop: 46, gap: 46 }}>
+        <div style={{ display: "flex", alignItems: "center", marginTop: 50, gap: 46 }}>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", width: 250, height: 250, borderRadius: 250, border: `9px solid ${tone}`, background: "#fff", color: tone, transform: "rotate(-6deg)" }}>
             <div style={{ display: "flex", fontSize: 118, fontWeight: 800, lineHeight: 0.95, letterSpacing: -4 }}>{c.score}</div>
             <div style={{ display: "flex", fontSize: 28 }}>out of 100</div>
@@ -84,7 +83,7 @@ export async function linkCard(c: Challenge | null) {
           <div style={{ display: "flex" }}><div style={{ display: "flex", background: LIME, padding: "10px 24px", fontSize: 36, fontWeight: 800 }}>Pick up the phone</div></div>
         </div>
         <div style={{ display: "flex", position: "relative", flex: 1, background: "#fff", border: "2px solid #c9d1dd", borderRadius: 10, flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-          <Temper value={who.start} seed={SEED[who.id]} w={400} h={360} pen={6} />
+          <Temper value={who.start} seed={SEEDS[who.id]} w={400} h={360} pen={4.6} />
           <div style={{ display: "flex", fontSize: 54, fontWeight: 800, letterSpacing: -2 }}>{who.name}</div>
           <div style={{ display: "flex", position: "absolute", top: 18, right: 24, fontFamily: "Kalam", fontSize: 32, color: PEN, transform: "rotate(3deg)" }}>{who.waited}</div>
         </div>

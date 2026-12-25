@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { CALLERS, CALLER_IDS, SKILLS, type CallerId, type GussaLang, type GussaResult } from "@/lib/gussa/shared";
+import { CALLERS, CALLER_IDS, SEEDS, SKILLS, type CallerId, type GussaLang, type GussaResult } from "@/lib/gussa/shared";
 import type { GussaAudio } from "@/lib/client/gussa-audio";
 import { CloseIcon, Marked } from "./bits";
 import { PhoneIcon, type Rival } from "./ring";
@@ -63,9 +63,9 @@ export default function SheetView({ view, result: r, caller, lang, rival, audio,
           </div>
           <figure className="rounded-[6px] border border-ink/15 bg-surface px-4 pb-4 pt-3 sm:px-6">
             <div className="grid grid-cols-[1fr_auto_1.35fr] items-center gap-2">
-              <div><ScribbleLine temper={r.start} seed={2} pen={2} still className="h-28 w-full" /><p className="text-center text-2xl font-bold tabular-nums">{r.start}</p></div>
+              <div><ScribbleLine temper={r.start} seed={SEEDS[caller]} pen={2} still className="h-28 w-full" /><p className="text-center text-2xl font-bold tabular-nums">{r.start}</p></div>
               <span className="hand text-xl text-muted" aria-hidden="true">to</span>
-              <div><ScribbleLine temper={r.final} seed={2} pen={2} still className="h-28 w-full" /><p className="text-center text-2xl font-bold tabular-nums">{r.final}</p></div>
+              <div><ScribbleLine temper={r.final} seed={SEEDS[caller]} pen={2} still className="h-28 w-full" /><p className="text-center text-2xl font-bold tabular-nums">{r.final}</p></div>
             </div>
             <figcaption className="mt-2 text-center text-[0.98rem] text-muted">{c.name}&apos;s temper, before you and after {r.replies === 1 ? "one reply" : `${r.replies} replies`}</figcaption>
           </figure>
@@ -110,7 +110,7 @@ export default function SheetView({ view, result: r, caller, lang, rival, audio,
               {[...CALLER_IDS.filter((x) => x !== caller), caller].map((x) => (
                 <li key={x} className="border-b border-ink/10 last:border-0">
                   <button type="button" onClick={() => onAgain(x, lang)} className="group flex w-full items-center gap-3 py-3 text-left">
-                    <ScribbleLine temper={CALLERS[x].start} seed={x === "verma" ? 2 : x === "sneha" ? 5 : 9} pen={1.4} still className="h-11 w-14 shrink-0" />
+                    <ScribbleLine temper={CALLERS[x].start} seed={SEEDS[x]} pen={1.4} still className="h-11 w-14 shrink-0" />
                     <span className="min-w-0 flex-1"><b className="block text-[1.08rem]">{x === caller ? `${CALLERS[x].name} again` : CALLERS[x].name}</b><span className="block text-[0.95rem] text-muted">{CALLERS[x].reason}</span></span>
                     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand text-white transition-colors group-hover:bg-brand-dark"><PhoneIcon /></span>
                   </button>

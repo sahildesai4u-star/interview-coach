@@ -51,6 +51,20 @@ export default function CallRoom({ caller, lang, rival, audio, from, onClose, on
     return () => { cancelAnimationFrame(id); root.style.overflow = was; };
   }, [from]);
 
+  // When the keyboard comes up, the room shrinks to what is left, so the text box is never behind it.
+  useEffect(() => {
+    const vv = window.visualViewport, d = box.current;
+    if (!vv || !d) return;
+    const fit = () => {
+      const up = window.innerHeight - vv.height > 120 && vv.scale < 1.05;
+      d.style.height = up ? `${Math.round(vv.height)}px` : "";
+      d.style.top = up ? `${Math.round(vv.offsetTop)}px` : "";
+    };
+    vv.addEventListener("resize", fit);
+    vv.addEventListener("scroll", fit);
+    return () => { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); };
+  }, []);
+
   // The phone's Back button should leave the call, not the site.
   useEffect(() => {
     if (!window.history.state?.gussa) window.history.pushState({ ...window.history.state, gussa: true }, "");
@@ -58,6 +72,14 @@ export default function CallRoom({ caller, lang, rival, audio, from, onClose, on
     window.addEventListener("popstate", back);
     return () => window.removeEventListener("popstate", back);
   }, [audio, onClose]);
+
+  // Once the light has filled the screen there is no need to keep drawing the room behind it.
+  const [lit, setLit] = useState(false);
+  useEffect(() => {
+    if (stage !== "sheet") return;
+    const t = setTimeout(() => setLit(true), 1300);
+    return () => clearTimeout(t);
+  }, [stage]);
 
   const c = CALLERS[caller];
   const dark = stage === "over" || stage === "talk";
@@ -70,7 +92,7 @@ export default function CallRoom({ caller, lang, rival, audio, from, onClose, on
       aria-label={`Practice call with ${c.name}`}
       onCancel={(e) => { e.preventDefault(); if (stage === "sheet" || stage === "stopped" || stage === "care" || !call.v.turns.some((t) => t.who === "you")) close(); else if (!dark) call.hangUp(); }}
     >
-      {(dark || stage === "sheet") && <DoorView call={call} onClose={close} />}
+      {(dark || (stage === "sheet" && !lit)) && <DoorView call={call} onClose={close} />}
       {stage !== "sheet" && stage !== "talk" && <CallView call={call} caller={caller} lang={lang} audio={audio} rival={rival} onClose={close} />}
       {stage === "sheet" && call.v.result && <SheetView view={call.v} result={call.v.result} caller={caller} lang={lang} rival={rival} audio={audio} onClose={close} onAgain={onAgain} />}
     </dialog>

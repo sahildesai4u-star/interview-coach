@@ -14,17 +14,21 @@ type Props = {
   color?: string;
   /** Holds still, for small pictures. */
   still?: boolean;
+  /** Stops moving while something else covers it. */
+  paused?: boolean;
   className?: string;
 };
 
 /** The customer's temper as one pen line that never sits still. */
-export default function ScribbleLine({ temper, level, seed = 2, pen = 2.4, color, still = false, className = "" }: Props) {
+export default function ScribbleLine({ temper, level, seed = 2, pen = 2.4, color, still = false, paused = false, className = "" }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const goal = useRef(temper);
   const loud = useRef(level);
+  const rest = useRef(paused);
   const kick = useRef<() => void>(() => undefined);
   goal.current = temper;
   loud.current = level;
+  rest.current = paused;
 
   useEffect(() => { kick.current(); }, [temper]);
 
@@ -59,7 +63,7 @@ export default function ScribbleLine({ temper, level, seed = 2, pen = 2.4, color
     };
     const frame = (t: number) => {
       raf = requestAnimationFrame(frame);
-      if (!seen || t - last < 32) return; // 30 pictures a second is plenty for a hand-drawn line
+      if (!seen || rest.current || t - last < 32) return; // 30 pictures a second is plenty for a hand-drawn line
       const dt = Math.min(0.1, (t - last) / 1000);
       last = t;
       now += (goal.current - now) * Math.min(1, dt * 2.6);

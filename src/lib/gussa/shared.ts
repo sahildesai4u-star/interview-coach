@@ -105,6 +105,8 @@ export const CALLERS: Record<CallerId, PublicCaller> = {
     },
   },
 };
+/** Everyone's anger has its own handwriting. */
+export const SEEDS: Record<CallerId, number> = { verma: 2, sneha: 5, imran: 9 };
 export const CALLER_IDS = Object.keys(CALLERS) as CallerId[];
 export const isCaller = (x: unknown): x is CallerId => typeof x === "string" && x in CALLERS;
 export const isLang = (x: unknown): x is GussaLang => x === "hinglish" || x === "english";

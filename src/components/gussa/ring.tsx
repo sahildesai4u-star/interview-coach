@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ScribbleLine from "./scribble-line";
-import { CALLERS, type CallerId, type GussaLang } from "@/lib/gussa/shared";
+import { CALLERS, SEEDS, type CallerId, type GussaLang } from "@/lib/gussa/shared";
 import { GussaAudio } from "@/lib/client/gussa-audio";
 import "./gussa.css";
 
@@ -72,10 +72,10 @@ export default function Ring({ caller = "verma", lang: firstLang = "hinglish", r
       {where === "hero" && (
         <div ref={strip} className={`gussa-strip lg:hidden ${ringing ? "is-ringing" : ""}`}>
           <button type="button" onClick={() => pickUp()} className="flex w-full items-center gap-3 rounded-[14px] border border-ink/15 bg-surface p-3 text-left shadow-[0_18px_40px_-26px_rgba(20,33,61,0.6)]">
-            <ScribbleLine temper={c.start} seed={2} pen={1.7} className="h-14 w-[4.6rem] shrink-0" />
+            <ScribbleLine temper={c.start} seed={SEEDS[who]} pen={1.7} paused={Boolean(call)} className="h-14 w-[4.6rem] shrink-0" />
             <span className="min-w-0 flex-1">
               <span className="block text-lg font-bold leading-tight">{c.name} is calling</span>
-              <span className="block text-[0.95rem] leading-snug text-muted">He&apos;s furious. Can you calm him down?</span>
+              <span className="block text-[0.95rem] leading-snug text-muted">{who === "sneha" ? "She's upset. Can you calm her down?" : `He's ${c.mood.toLowerCase()}. Can you calm him down?`}</span>
             </span>
             <span className="gussa-pick grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand text-white"><PhoneIcon /></span>
             <span className="sr-only">Pick up the practice call</span>
@@ -90,18 +90,18 @@ export default function Ring({ caller = "verma", lang: firstLang = "hinglish", r
             <LangPick lang={lang} onPick={setLang} />
           </div>
           <div className="px-5 pb-6 pt-2 sm:px-7 sm:pb-7">
-            <ScribbleLine temper={missed ? 97 : c.start} seed={2} pen={2.6} className="h-[13.5rem] w-full sm:h-[15rem]" />
+            <ScribbleLine temper={missed ? 97 : c.start} seed={SEEDS[who]} pen={2.6} paused={Boolean(call)} className={`${where === "page" ? "h-40" : "h-[13.5rem]"} w-full sm:h-[15rem]`} />
             <p className="display mt-1 text-[2.5rem] leading-none sm:text-[2.9rem]">{c.name}</p>
             <p className="mt-2 text-[1.08rem] text-ink/85">{c.reason}</p>
             <div className="mt-5 flex items-center gap-6">
                 {!missed && where === "hero" && <button type="button" onClick={() => setMissed(true)} className="min-h-11 font-semibold text-muted underline decoration-ink/25 underline-offset-4 hover:text-ink">Not now</button>}
                 <button type="button" onClick={() => pickUp()} className="gussa-pick inline-flex min-h-14 flex-1 items-center justify-center gap-2.5 rounded-full bg-brand px-7 text-[1.08rem] font-semibold text-white transition-colors hover:bg-brand-dark">
-                  <PhoneIcon />{missed ? "Call him back" : "Pick up"}
+                  <PhoneIcon />{missed ? `Call ${who === "sneha" ? "her" : "him"} back` : "Pick up"}
                 </button>
             </div>
           </div>
         </div>
-        <p className="hand absolute -top-7 right-4 rotate-[2deg] text-[1.15rem] text-pen sm:right-8" aria-hidden="true">{missed ? "now he's angrier" : c.waited}</p>
+        <p className="hand absolute -top-7 right-4 rotate-[2deg] text-[1.15rem] text-pen sm:right-8" aria-hidden="true">{missed ? `now ${who === "sneha" ? "she" : "he"}'s angrier` : c.waited}</p>
       </div>
 
       {call && (

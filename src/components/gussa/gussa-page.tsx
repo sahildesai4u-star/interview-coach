@@ -13,7 +13,7 @@ export default function GussaPage({ rival }: { rival?: Challenge & { code: strin
           <p className="mt-4 max-w-[34rem] text-[1.1rem] leading-relaxed text-muted sm:mt-6 sm:text-[1.15rem]">
             {rival
               ? `Whoever sent you this took ${c.name} from ${rival.start} to ${rival.final} in ${rival.replies === 1 ? "one reply" : `${rival.replies} replies`}. You get the same angry customer.`
-              : "Calm down an angry customer, out loud, in Hinglish or English. Then two interviewers discuss you when they think you've left the room."}
+              : "Calm down an angry customer, out loud, in Hinglish or English. Then overhear what two interviewers say about you."}
           </p>
         </div>
         <Ring where="page" caller={rival?.caller} lang={rival?.lang} rival={rival ? { score: rival.score, final: rival.final, code: rival.code } : undefined} />
