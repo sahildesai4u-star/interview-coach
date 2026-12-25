@@ -189,7 +189,7 @@ Use the same gender for the agent as they use for themselves in Hindi verbs, and
     },
   }).then(({ value, usage }) => {
     if (!moodSent) input.onMood(value.temper, value.why, value.kind);
-    if (early && value.ended === "hungup" && value.temper < 97) value.ended = "no";
+    if (early && value.ended === "hungup" && value.kind !== "wrong") value.ended = "no";
     if (bye && value.ended === "no") value.ended = value.temper <= 45 ? "settled" : "hungup";
     return { ...value, usage };
   });
