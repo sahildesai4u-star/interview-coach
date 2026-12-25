@@ -93,7 +93,7 @@ export function useCall(o: { caller: CallerId; lang: GussaLang; audio: GussaAudi
   // Things that change faster than the screen, or that old callbacks must see fresh.
   const r = useRef({
     alive: true, token: "", ready: Promise.resolve() as Promise<void>, stage: "them" as Stage, temper: c.start, replies: 0, mic: "ask" as CallView["mic"], ended: null as Ending | null,
-    listener: null as TurnListener | null, turn: 0, cut: false, slow: false, asked: false, key: 0, skip: false, spoke: 0, stop: new AbortController(), draft: "",
+    listener: null as TurnListener | null, turn: 0, cut: false, slow: false, asked: false, typed: false, key: 0, skip: false, spoke: 0, stop: new AbortController(), draft: "",
   });
   const s = r.current;
   const go = useCallback((stage: Stage, more: Partial<CallView> = {}) => { s.stage = stage; set({ stage, ...more }); }, [s]);
@@ -154,7 +154,8 @@ export function useCall(o: { caller: CallerId; lang: GussaLang; audio: GussaAudi
 
   const yourTurn = useCallback(() => {
     s.cut = false; s.slow = false; s.asked = false;
-    if (s.mic === "on") listen();
+    if (s.typed) go("type", { said: "", closing: 0 });
+    else if (s.mic === "on") listen();
     else go(s.mic === "ask" ? "you" : "type", { said: "", closing: 0 });
   }, [go, listen, s]);
 
@@ -167,6 +168,7 @@ export function useCall(o: { caller: CallerId; lang: GussaLang; audio: GussaAudi
     audio.session("playback");
     const turn = ++s.turn, before = s.temper;
     s.replies += 1;
+    s.typed = typed; // someone who typed goes on typing until they press Speak
     const mine: Turn = { who: "you", text, temper: before, ...(typed ? { typed: true as const } : {}) };
     set((x) => ({ turns: [...x.turns, mine], said: text, closing: 0, notice: "" }));
     go("wait");

@@ -114,7 +114,7 @@ async function CandidatesHome() {
 
   return (
     <>
-      {prices.promo.active && <PromoBanner pct={prices.promo.pct} ends={formatEnds(prices.promo.endsAt)} />}
+      {prices.promo.active && <div className="!mb-10"><PromoBanner pct={prices.promo.pct} ends={formatEnds(prices.promo.endsAt)} /></div>}
 
       <section className="grid items-center gap-x-14 gap-y-8 pt-4 lg:grid-cols-[1.08fr_1fr] lg:gap-16">
         <div>

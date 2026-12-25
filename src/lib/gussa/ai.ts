@@ -227,7 +227,6 @@ export function debrief(input: {
 }): Promise<Debrief> {
   const c = CALLERS[input.caller], h = HIDDEN[input.caller];
   const hi = input.lang === "hinglish";
-  const T = ((globalThis as unknown as { __gussa?: { model?: string; think?: boolean; effort?: string } }).__gussa || {});
   let n = 0;
   const convo = input.turns
     .map((t) => (t.who === "them" ? `CUSTOMER (temper ${t.temper}): ${t.text}` : `CANDIDATE [line ${++n}]${t.typed ? " (typed)" : ""}: <heard>${safe(t.text) || "(silence)"}</heard>`))
@@ -238,10 +237,10 @@ export function debrief(input: {
   });
   return stream<DebriefRaw>({
     name: "gussa_debrief",
-    model: T.model || input.model || PANEL_MODEL,
+    model: input.model || PANEL_MODEL,
     maxTokens: 6000,
-    effort: (T.effort as "low") || "low",
-    think: T.think ?? false,
+    effort: "low",
+    think: false,
     system: `A candidate for a customer support job has just taken a practice call with an upset customer and left the room. Two interviewers now talk about how it went. The candidate secretly hears them, so it has to be honest, useful and kind.
 
 THE INTERVIEWERS

@@ -47,7 +47,7 @@ export default function ScribbleLine({ temper, level, seed = 2, pen = 2.4, color
     };
     const paint = (t: number) => {
       const heat = now / 100;
-      const p = scribble({ heat, seed, w, h, amp, time: calm ? 0 : t / 1000, boil: calm ? 0 : Math.floor(t / 95) % 97, n: w < 160 ? 260 : 620, size: loud.current ? 0.8 : 1 });
+      const p = scribble({ heat, seed, w, h, amp, time: calm ? 0 : t / 1000, boil: calm ? 0 : Math.floor(t / 95) % 97, n: w < 160 ? 260 : 620, size: loud.current ? 0.8 : 0.92 });
       g.clearRect(0, 0, w, h);
       g.lineJoin = "round"; g.lineCap = "round";
       g.strokeStyle = color || heatColor(heat);
