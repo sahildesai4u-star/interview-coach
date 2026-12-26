@@ -71,6 +71,6 @@ export async function middleware(request: NextRequest) {
   return response;
 }
 
-export const config = {
+export const config = { runtime: "nodejs",
   matcher: ["/((?!_next/static|_next/image|favicon.ico|api/|p/|mediapipe/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 };

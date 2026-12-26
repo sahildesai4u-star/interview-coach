@@ -9,4 +9,4 @@ export function middleware(req: NextRequest) {
   return NextResponse.next();
 }
 // Payment and mail notices for the interview site pass through untouched: see lib/moved.ts.
-export const config = { matcher: ["/((?!_next/|favicon.svg|api/webhooks/|api/inbound/).*)"] };
+export const config = { runtime: "nodejs", matcher: ["/((?!_next/|favicon.svg|api/webhooks/|api/inbound/).*)"] };
