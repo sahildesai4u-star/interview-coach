@@ -1,3 +1,6 @@
+import { FAMILIES } from "@/rich/colours";
+import { IDEAS } from "@/rich/ideas";
+import { IDEAS_FOR } from "./rich";
 import "server-only";
 import { account, turnOff } from "./account";
 import type { Interest as Leaf, Mail, Overview, SiteFull, SiteRow, SiteState } from "./admin-types";
@@ -64,7 +67,7 @@ async function overview(): Promise<Overview> {
   const mails = [...all.flatMap((c) => c.mails.map(mailOf(c))), ...list.flatMap((x) => x.mails.map((m): Mail => ({ site: "", name: x.business || x.name, at: m.at, to: m.to === "clinic" ? "owner" : "proveo", subject: m.subject, went: m.went })))];
   return {
     now: Date.now(), sites: all.map(row), interest: list.map(leaf), mails: mails.sort((a, b) => b.at - a.at).slice(0, 400),
-    trades: TRADES.map((t) => ({ id: t, label: TRADE[t].label, on: !s.kindsOff.includes(t), designs: TRADE[t].worlds.length, kinds: TRADE[t].kinds.map((k) => k.label), asks: { time: "A time", batch: "A place in a batch", table: "A table", visit: "A home visit", "": "Nothing, it shows phone and WhatsApp" }[TRADE[t].asks], checks: TRADE[t].check })),
+    trades: TRADES.map((t) => ({ id: t, label: TRADE[t].label, on: !s.kindsOff.includes(t), designs: IDEAS_FOR[t].length, kinds: TRADE[t].kinds.map((k) => k.label), asks: { time: "A time", batch: "A place in a batch", table: "A table", visit: "A home visit", "": "Nothing, it shows phone and WhatsApp" }[TRADE[t].asks], checks: TRADE[t].check })),
     settings: { priceInr: s.priceInr, priceSet: s.priceSet, accepting: s.accepting, trialDays: TRIAL_DAYS, approvalDays: APPROVAL_DAYS, graceDays: GRACE_DAYS, holidays: [...HOLIDAYS.map((day) => ({ day, name: "Public holiday", ours: false })), ...s.daysOff.map((day) => ({ day, name: s.dayNames[day] || "Day off", ours: true }))].filter((h) => h.day >= isoOf(Date.now())).sort((a, b) => a.day.localeCompare(b.day)) },
     ai: { cap: DAILY, days },
     health: { pay: mode() === "off" ? "off" : mode() === "practice" ? "practice" : testPayments() ? "test" : "live", mail: TEST ? "test" : canSend() ? "on" : "off", whatsapp: waMode() === "meta" ? "on" : waMode() === "practice" ? "practice" : "off", storage: Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID), maps: on(mapsMode()), google: on(googleMode()), ai: Boolean(process.env.ANTHROPIC_API_KEY) },
@@ -79,7 +82,7 @@ async function full(id: unknown): Promise<SiteFull> {
   const facts: SiteFull["facts"] = [
     { label: "Applied by", value: `${c.apply.doctor}, ${c.apply.role.toLowerCase()}, on ${date(c.createdAt)}` },
     { label: "Phone", value: showPhone(c.apply.phone), ...(d.phone && d.phone !== c.apply.phone ? { warn: `The site shows another number: ${showPhone(d.phone)}` } : {}) },
-    { label: "Email", value: c.email }, { label: "Area", value: c.apply.area }, { label: "What they run", value: `${T.label}: ${c.apply.kind}` }, { label: "Design", value: WORLD[d.world].name },
+    { label: "Email", value: c.email }, { label: "Area", value: c.apply.area }, { label: "What they run", value: `${T.label}: ${c.apply.kind}` }, { label: "Design", value: d.rich ? `${IDEAS[d.rich.idea].name}, in ${FAMILIES[d.rich.family].name} colours` : WORLD[d.world].name },
     ...(d.address.en ? [{ label: "Address", value: d.address.en }] : []),
     ...(c.trade === "food" ? [{ label: "FSSAI number", value: d.fssai || "Not given", ...(d.fssai ? {} : { warn: "Every food business has one" }) }] : []),
     ...(clinic && d.clinicReg ? [{ label: "Clinic registration", value: d.clinicReg }] : []),
