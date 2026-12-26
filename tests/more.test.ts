@@ -41,7 +41,7 @@ const site: Site = { ...SAMPLES.sunrise };
 const c = { id: "5a11d0000000000000000001", slug: "sunrise-family", email: "a@example.com", draft: site, live: site, apply: { clinic: "Sunrise Family Clinic", doctor: "Dr. Asha", kind: "", area: "Nerul", phone: "+910000000001", role: "Doctor" }, wa: { number: "+910000000001", on: true, lang: "en", askedAt: 1, yesAt: 1, failedAt: null }, bill: { charges: [], priceInr: 999 }, trialEndsAt: now } as unknown as Clinic;
 const e: Enquiry = { id: "e1", at: now, name: "Meera", phone: "+910000000011", day: "2026-12-29", time: "10:30", done: false, wa: true, lang: "mr", answer: "none", offer: null, picking: false, answeredAt: null, told: null };
 test("the WhatsApp exchange", () => {
-  const r = newRequest(c, e); assert.equal(r.buttons!.length, 3); assert.match(fill(r.kind, r.lang, r.vars), /Meera has asked for Tuesday, 29 December, 10:30 am/);
+  const r = newRequest(c, e); assert.equal(r.buttons!.length, 3); assert.match(fill(r.kind, r.lang, r.vars), /Meera, has asked for Tuesday, 29 December at 10:30 am/);
   const ok = clinicPressed(c, e, "ok", now)!; assert.equal(ok.e.answer, "confirmed"); const p = ok.out.find((o) => o.to === "patient")!; assert.equal(p.kind, "confirmed"); assert.equal(p.lang, "mr");
   assert.equal(clinicPressed(c, ok.e, "ok", now)!.out[0].kind, "late", "a second press changes nothing");
   const pick = clinicPressed(c, e, "other", now)!; assert.equal(pick.e.picking, true); assert.ok(pick.out[0].buttons!.length >= 1);
@@ -95,5 +95,16 @@ test("the main button can be seen on every design's sky, in every colour", () =>
     const v = vars(w, tone, { paint, letters: "" }) as Record<string, string>;
     assert.ok(Math.min(apart(v["--hbtn"], v["--sky1"]), apart(v["--hbtn"], v["--sky2"])) >= 3, `${w} ${tone} ${paint} button on sky`);
     assert.ok(apart(v["--hbtn"], v["--hbtnink"]) >= 4.5, `${w} ${tone} ${paint} words on button`);
+  }
+});
+
+test("templates keep to Meta's rules on gaps and button length", () => {
+  for (const [k, d] of Object.entries(WA)) if (d.template) {
+    for (const b of d.body) {
+      assert.ok(!/^\{\d\}|\{\d\}$/.test(b.trim()), `${k}: no gap at the start or end: ${b}`);
+      for (const between of b.split(/\{\d\}/).slice(1, -1)) assert.match(between, /[\p{L}\p{M}]/u, `${k}: a word between two gaps: ${b}`);
+      assert.equal(new Set(b.match(/\{\d\}/g)).size, d.template.example.length, `${k}: one example for each gap`);
+    }
+    for (const row of d.buttons || []) for (const t of row) assert.ok([...t].length <= 25, `${k}: ${t}`);
   }
 });
