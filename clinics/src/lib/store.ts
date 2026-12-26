@@ -1,5 +1,6 @@
 import "server-only";
 import { get, put, list, del, BlobPreconditionFailedError } from "@vercel/blob";
+import { getStore, type Store } from "@netlify/blobs";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -8,14 +9,22 @@ import crypto from "node:crypto";
 // Each write says which version it is changing, so two people saving at once can't silently undo each other.
 // On a developer's machine the same records are files in .data/.
 
+// On Netlify the same records live in its own private storage, which every function of the site can open without a key.
+const NETLIFY = process.env.HOST_NAME === "netlify";
+// Next.js keeps a second copy of every answer, and the storage library then waits for ever when it drops the body of a "not there".
+// So such an answer is handed on without a body.
+const bare = async (u: RequestInfo | URL, i?: RequestInit) => { const r = await fetch(u, { ...i, cache: "no-store" }); return r.ok ? r : new Response(null, { status: r.status, headers: r.headers }); };
+const store = (): Store => getStore({ name: "records", consistency: "strong", fetch: bare });
+
 type Rec<T> = { data: T; rev: string };
-const REMOTE = Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
+const REMOTE = !NETLIFY && Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
 const DIR = path.join(process.cwd(), ".data");
 const file = (key: string) => path.join(DIR, key.replace(/[^a-zA-Z0-9/_.-]/g, "_"));
 const tag = (s: string | Buffer) => crypto.createHash("sha1").update(s).digest("hex");
-if (!REMOTE && process.env.VERCEL) console.error("Storage is not connected: records will not be kept.");
+if (!REMOTE && !NETLIFY && process.env.VERCEL) console.error("Storage is not connected: records will not be kept.");
 
 export async function read<T>(key: string): Promise<Rec<T> | null> {
+  if (NETLIFY) { const r = await store().getWithMetadata(key, { type: "json" }); return r?.etag ? { data: r.data as T, rev: r.etag } : null; }
   if (!REMOTE) {
     const s = await fs.readFile(file(key), "utf8").catch(() => null);
     return s === null ? null : { data: JSON.parse(s) as T, rev: tag(s) };
@@ -40,6 +49,7 @@ const strong = (etag: string) => etag.replace(/^W\//, "").replace(/-(gzip|br|zst
 /** Makes a new record. False when that name is already taken. */
 export async function create<T>(key: string, data: T): Promise<boolean> {
   const body = JSON.stringify(data);
+  if (NETLIFY) return (await store().set(key, body, { onlyIfNew: true })).modified;
   if (!REMOTE) {
     await fs.mkdir(path.dirname(file(key)), { recursive: true });
     return fs.writeFile(file(key), body, { flag: "wx" }).then(() => true, () => false);
@@ -55,6 +65,7 @@ export async function create<T>(key: string, data: T): Promise<boolean> {
 
 async function swap<T>(key: string, data: T, rev: string): Promise<boolean> {
   const body = JSON.stringify(data);
+  if (NETLIFY) return (await store().set(key, body, { onlyIfMatch: rev })).modified;
   if (!REMOTE) {
     return alone(async () => {
       const now = await fs.readFile(file(key), "utf8").catch(() => null);
@@ -94,6 +105,7 @@ export async function update<T>(key: string, edit: (data: T) => T | null, first?
 }
 
 export async function keys(prefix: string): Promise<string[]> {
+  if (NETLIFY) return (await store().list({ prefix })).blobs.map((b) => b.key);
   if (!REMOTE) {
     const dir = path.join(DIR, prefix);
     const all = await fs.readdir(dir).catch(() => [] as string[]);
@@ -110,11 +122,13 @@ export async function keys(prefix: string): Promise<string[]> {
 }
 
 export async function remove(key: string) {
+  if (NETLIFY) return store().delete(key);
   if (!REMOTE) return void (await fs.rm(file(key), { force: true }));
   await del(key);
 }
 
 export async function saveFile(key: string, bytes: Buffer, type: string) {
+  if (NETLIFY) return void (await store().set(key, new Uint8Array(bytes).buffer as ArrayBuffer, { metadata: { type } }));
   if (!REMOTE) {
     await fs.mkdir(path.dirname(file(key)), { recursive: true });
     return void (await fs.writeFile(file(key), bytes));
@@ -122,6 +136,7 @@ export async function saveFile(key: string, bytes: Buffer, type: string) {
   await put(key, bytes, { access: "private", addRandomSuffix: false, contentType: type, cacheControlMaxAge: 31536000 });
 }
 export async function readFile(key: string): Promise<Buffer | null> {
+  if (NETLIFY) { const b = await store().get(key, { type: "arrayBuffer" }); return b ? Buffer.from(b) : null; }
   if (!REMOTE) return fs.readFile(file(key)).catch(() => null);
   const r = await get(key, { access: "private" });
   return r && r.statusCode === 200 ? Buffer.from(await new Response(r.stream).arrayBuffer()) : null;

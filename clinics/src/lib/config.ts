@@ -14,7 +14,7 @@ export const GRACE_DAYS = 7;
 export const DEFAULT_PRICE = 999;
 
 /** A test copy: practice payments, no emails, a clock that can be moved. Never true on the public site. */
-export const TEST = process.env.VERCEL_ENV === "preview" || (!process.env.VERCEL && process.env.NODE_ENV !== "production") || process.env.CLINICS_LOCAL_TEST === "1";
+export const TEST = (process.env.PLACE || process.env.VERCEL_ENV) === "preview" || (!process.env.VERCEL && process.env.NODE_ENV !== "production") || process.env.CLINICS_LOCAL_TEST === "1";
 
 export const DAY = 86_400_000;
 export const addressOf = (slug: string) => `${slug}.${ROOT}`;

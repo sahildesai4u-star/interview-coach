@@ -66,6 +66,6 @@ export function allow(k: string, limit: number, seconds: number) {
   if (!v || v.till < now) { seen.set(k, { n: 1, till: now + seconds * 1000 }); return true; }
   return ++v.n <= limit;
 }
-export const ip = (req: Request) => (req.headers.get("x-vercel-forwarded-for") || req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for") || "local").split(",")[0].trim();
+export const ip = (req: Request) => (req.headers.get("x-nf-client-connection-ip") || req.headers.get("x-vercel-forwarded-for") || req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for") || "local").split(",")[0].trim();
 export const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 export const oops = (error: string, status = 400, more: object = {}) => json({ error, ...more }, status);

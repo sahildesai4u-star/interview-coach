@@ -31,7 +31,8 @@ const config: NextConfig = {
   poweredByHeader: false,
   experimental: { globalNotFound: true }, // app/global-not-found.tsx, because there is more than one root layout
   // The front pages' script gets a new address whenever it changes, so browsers may keep each version for a year.
-  env: { MOTION_V: createHash("sha256").update(readFileSync("public/front/motion.js")).digest("hex").slice(0, 10) },
+  // Fixed while building (netlify.toml sets them), because a host may not repeat its settings when a page is asked for.
+  env: { MOTION_V: createHash("sha256").update(readFileSync("public/front/motion.js")).digest("hex").slice(0, 10), PLACE: process.env.PLACE || "", HOST_NAME: process.env.HOST_NAME || "" },
   // proveo.in was the interview site's address: see src/lib/moved.ts.
   async redirects() { return movedRedirects(); },
   async rewrites() { return { beforeFiles: movedPasses(), afterFiles: [], fallback: [] }; },

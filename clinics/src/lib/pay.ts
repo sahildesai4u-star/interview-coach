@@ -16,7 +16,7 @@ const KEY = (process.env.RAZORPAY_KEY_ID || "").trim(), SECRET = (process.env.RA
 const HOOK = (process.env.RAZORPAY_WEBHOOK_SECRET || "").trim();
 const LIVE_KEY = KEY.startsWith("rzp_live_");
 /** Real money needs two separate decisions: live keys, and this switch. */
-const LIVE_OK = process.env.CLINICS_REAL_PAYMENTS === "yes" && process.env.VERCEL_ENV === "production";
+const LIVE_OK = process.env.CLINICS_REAL_PAYMENTS === "yes" && (process.env.PLACE || process.env.VERCEL_ENV) === "production";
 export const mode = (): "razorpay" | "practice" | "off" => (KEY && SECRET && (!LIVE_KEY || LIVE_OK) ? "razorpay" : TEST ? "practice" : "off");
 export const testPayments = () => mode() !== "razorpay" || !LIVE_KEY;
 

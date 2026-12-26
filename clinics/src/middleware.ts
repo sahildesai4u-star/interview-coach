@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { wayFor } from "./lib/hosts";
-const ROOT = (process.env.CLINICS_ROOT || "proveo.in").toLowerCase(), APP = (process.env.CLINICS_APP_HOST || ROOT).toLowerCase(), PREVIEW = process.env.VERCEL_ENV !== "production";
+const ROOT = (process.env.CLINICS_ROOT || "proveo.in").toLowerCase(), APP = (process.env.CLINICS_APP_HOST || ROOT).toLowerCase(), PREVIEW = (process.env.PLACE || process.env.VERCEL_ENV) !== "production";
 export function middleware(req: NextRequest) {
   const way = wayFor(req.headers.get("x-forwarded-host") || req.headers.get("host") || "", req.nextUrl.pathname, req.nextUrl.search, { root: ROOT, app: APP, preview: PREVIEW });
   if (way.go === "away") return NextResponse.redirect(way.to, 308);
