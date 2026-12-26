@@ -1,8 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { PRACTICE } from "@/lib/practice/flag";
+import { practiceSession } from "@/lib/practice/engine";
 
 /** Supabase client acting as the signed-in user (respects Row Level Security). */
 export async function createClient() {
+  if (PRACTICE) return practiceSession();
   const cookieStore = await cookies();
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { mailTeam } from "@/lib/alerts";
 import { cronAllowed } from "@/lib/cron";
+import { job } from "@/lib/watch";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const maxDuration = 60;
@@ -12,7 +13,7 @@ const ist = (d: string) => new Date(d).toLocaleString("en-IN", { timeZone: "Asia
 // Daily (vercel.json): one email to the team listing interviews that were started and never finished, and any sign-up
 // that wasn't reported at the time (for example someone who never opened the confirmation link). No email when there is
 // nothing new. Safe to call any time: each item is claimed first, so it is only ever reported once.
-export async function GET(request: Request) {
+async function run(request: Request) {
   if (!cronAllowed(request, 4, 30)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (process.env.VERCEL_ENV === "preview") return NextResponse.json({ skipped: "preview" }); // previews share the live database
 
@@ -65,3 +66,5 @@ export async function GET(request: Request) {
   }
   return NextResponse.json({ unfinished: stuck.length, signups: missed.length, emailed });
 }
+
+export const GET = job("team-digest", run);

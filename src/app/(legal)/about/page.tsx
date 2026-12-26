@@ -22,7 +22,7 @@ export default async function About() {
     ["What it is", <>A website for practising job interviews with an AI interviewer, and for hiring teams to run their first round</>],
     ["For job seekers", <><Link href="/start/practice">Mock interviews</Link> by chat, voice or video, a <Link href="/start/english-test">spoken English test</Link>, a <Link href="/start/typing-test">typing test</Link>, a <Link href="/start/cv-studio">CV check</Link> and <Link href="/interview-questions">{GUIDES.length} free interview guides</Link></>],
     ["For employers", <><Link href="/hire">CV ranking, tests by email and AI interviews</Link>, with a 14-day free trial</>],
-    ["What it costs", <>Chat interviews and your overall score are free. Full reports are ₹{prices.modes.audio.price} (voice) and ₹{prices.modes.video.price} (video), or ₹{WEEK_PASS.priceInr} for {WEEK_PASS.reports} reports in a week. <Link href="/pricing">All prices</Link></>],
+    ["What it costs", <>Chat interviews and your overall score are free. Full reports are ₹{prices.modes.audio.price} (voice) and ₹{prices.modes.video.price} (video), or ₹{prices.weekPass} for {WEEK_PASS.reports} reports in a week. <Link href="/pricing">All prices</Link></>],
     ["Where", <>Online across India. Based in {BUSINESS_ADDRESS}</>],
     ["Contact", <ContactLink key="c" />],
   ];

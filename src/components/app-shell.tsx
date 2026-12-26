@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import SiteHeader from "@/components/site-header";
+import { PausedScreen, SiteNotice, type Notice, type Paused } from "@/components/site-notice";
 import { Logo, LogoMark } from "@/components/logo";
 
 export type Who = {
@@ -15,7 +16,6 @@ export type Who = {
   name: string;
   email: string;
   canChangePassword: boolean;
-  adminBadges?: { tickets: number; requests: number; orgs: number };
 };
 
 type Item = { href: string; label: string; icon: keyof typeof ICONS; badge?: number; exact?: boolean };
@@ -56,39 +56,7 @@ const PUBLIC_PREFIX = ["/interview-questions/", "/start/", "/auth", "/share/", "
 const FOCUS_PREFIX = ["/interview/", "/onboarding", "/employers/start"];
 
 function sections(who: Who): Section[] {
-  if (who.isAdmin) {
-    const b = who.adminBadges || { tickets: 0, requests: 0, orgs: 0 };
-    return [
-      { items: [{ href: "/admin", label: "Overview", icon: "chart", exact: true }, { href: "/admin/traffic", label: "Traffic", icon: "pulse" }] },
-      {
-        label: "Candidates",
-        items: [
-          { href: "/admin/customers", label: "Accounts", icon: "users" },
-          { href: "/admin/payments", label: "Payments", icon: "card" },
-          { href: "/admin/tickets", label: "Tickets", icon: "inbox", badge: b.tickets },
-          { href: "/admin/settings", label: "Offers", icon: "tag" },
-        ],
-      },
-      {
-        label: "Employers",
-        items: [
-          { href: "/admin/employers", label: "Overview", icon: "briefcase", exact: true },
-          { href: "/admin/employers/requests", label: "Access requests", icon: "bolt", badge: b.requests },
-          { href: "/admin/employers/orgs", label: "Organizations", icon: "building", badge: b.orgs },
-          { href: "/admin/employers/plans", label: "Plan guide", icon: "list" },
-        ],
-      },
-      {
-        label: "System",
-        items: [
-          { href: "/admin/team", label: "Admin team", icon: "shield" },
-          { href: "/admin/switches", label: "Feature switches", icon: "toggle" },
-          { href: "/admin/activity", label: "Activity log", icon: "list" },
-          { href: "/admin/health", label: "AI health check", icon: "pulse" },
-        ],
-      },
-    ];
-  }
+  if (who.isAdmin) return [{ items: [{ href: "/admin", label: "Back to the admin", icon: "chart" }] }];
   if (who.isEmployer) {
     return [
       {
@@ -189,10 +157,18 @@ function AccountCard({ who }: { who: Who }) {
   );
 }
 
-export default function AppShell({ who, footer, children }: { who: Who; footer: React.ReactNode; children: React.ReactNode }) {
+/** Still open while the site is paused: signing in, the legal pages, and the way to reach us. */
+const ALWAYS_OPEN = ["/login", "/auth", "/second-step", "/admin", "/terms", "/privacy", "/refund", "/contact"];
+
+export default function AppShell({ who, notice, paused, footer, children }: { who: Who; notice: Notice; paused: Paused; footer: React.ReactNode; children: React.ReactNode }) {
   const path = usePathname() || "/";
   const [drawer, setDrawer] = useState(false);
   useEffect(() => setDrawer(false), [path]);
+
+  // The admin brings its own frame (src/app/admin/layout.tsx).
+  if (path === "/admin" || path.startsWith("/admin/") || path === "/second-step") return <>{children}</>;
+  if (paused && !ALWAYS_OPEN.some((p) => path === p || path.startsWith(`${p}/`))) return <PausedScreen {...paused} />;
+  const top = <SiteNotice notice={notice} employer={who.isEmployer || path.startsWith("/hire") || path.startsWith("/employers")} />;
 
   const isPublic = !who.signedIn || PUBLIC.includes(path) || PUBLIC_PREFIX.some((p) => path.startsWith(p));
   const isFocus = who.signedIn && FOCUS_PREFIX.some((p) => path.startsWith(p));
@@ -200,6 +176,7 @@ export default function AppShell({ who, footer, children }: { who: Who; footer: 
   if (isPublic) {
     return (
       <>
+        {top}
         <SiteHeader who={who} />
         <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-5 py-8">{children}</main>
         {footer}
@@ -255,7 +232,7 @@ export default function AppShell({ who, footer, children }: { who: Who; footer: 
       )}
 
       <main id="main" className="w-full flex-1 px-4 pb-12 pt-20 sm:px-8 lg:pl-[304px] lg:pr-10 lg:pt-8">
-        <div className="mx-auto max-w-6xl">{children}</div>
+        <div className="mx-auto max-w-6xl">{top}{children}</div>
       </main>
     </div>
   );

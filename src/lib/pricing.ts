@@ -1,7 +1,8 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { ATS_CHECK_PRICE, CV_BUILD_PRICE, ENGLISH_TEST_PRICE, MODES, PACKS, type InterviewMode, type PackId } from "@/lib/config";
+import { PACKS, PRICE_LIST, type InterviewMode, type PackId, type PriceKey } from "@/lib/config";
+import { siteSettings } from "@/lib/site-settings";
 
 export type Promo = { active: boolean; pct: number; endsAt: string | null };
 export type Prices = {
@@ -11,6 +12,10 @@ export type Prices = {
   cvBuild: { price: number; full: number };
   atsCheck: { price: number; full: number };
   englishTest: { price: number; full: number };
+  firstReport: number;
+  weekPass: number;
+  verified: number;
+  kit: number;
 };
 
 /** Discounted price, rounded down so prices end nicely (₹99 → ₹49, ₹199 → ₹99). */
@@ -41,22 +46,22 @@ export async function getPromo(): Promise<Promo> {
   return p;
 }
 
-/** Current prices, including any running launch offer. Use this everywhere money is shown or charged. */
+/** Current prices, including any price the owner changed in the admin and any running launch offer. Use this everywhere money is shown or charged. */
 export async function getPrices(): Promise<Prices> {
-  const promo = await getPromo();
-  const modes = Object.fromEntries(
-    (Object.keys(MODES) as InterviewMode[]).map((m) => [m, { full: MODES[m].priceInr, price: discounted(MODES[m].priceInr, promo.pct) }]),
-  ) as Prices["modes"];
+  const [promo, own] = await Promise.all([getPromo(), siteSettings().then((s) => s.prices)]);
+  const full = (k: PriceKey) => { const n = own[k]; return Number.isInteger(n) && n >= 1 && n <= 99999 ? n : PRICE_LIST[k].start; };
+  const cut = (k: PriceKey) => ({ full: full(k), price: discounted(full(k), promo.pct) });
+  const modes = { text: { full: 0, price: 0 }, audio: cut("audio"), video: cut("video") } as Prices["modes"];
   const packs = Object.fromEntries(
     (Object.keys(PACKS) as PackId[]).map((id) => {
-      const p = PACKS[id];
-      const price = discounted(p.priceInr, promo.pct);
+      const p = PACKS[id], { full: whole, price } = cut(id);
       // "Save" compares against buying the same number of single interviews at today's price.
       const save = modes[p.mode].price * p.count - price;
-      return [id, { full: p.priceInr, price, save: Math.max(0, save) }];
+      return [id, { full: whole, price, save: Math.max(0, save) }];
     }),
   ) as Prices["packs"];
-  return { promo, modes, packs, cvBuild: { full: CV_BUILD_PRICE, price: discounted(CV_BUILD_PRICE, promo.pct) }, atsCheck: { full: ATS_CHECK_PRICE, price: discounted(ATS_CHECK_PRICE, promo.pct) }, englishTest: { full: ENGLISH_TEST_PRICE, price: discounted(ENGLISH_TEST_PRICE, promo.pct) } };
+  // The last four never take part in a launch offer.
+  return { promo, modes, packs, cvBuild: cut("cvBuild"), atsCheck: cut("atsCheck"), englishTest: cut("englishTest"), firstReport: full("firstReport"), weekPass: full("weekPass"), verified: full("verified"), kit: full("kit") };
 }
 
 export function formatEnds(endsAt: string | null) {

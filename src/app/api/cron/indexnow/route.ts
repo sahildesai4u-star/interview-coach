@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import sitemap from "@/app/sitemap";
 import { cronAllowed } from "@/lib/cron";
+import { job } from "@/lib/watch";
 import { SITE, STUDIO } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +31,7 @@ async function submit(site: string, urls: string[]) {
 }
 
 /** Once a day: sends only the pages whose sitemap date is from the last two days, so most days it sends nothing. */
-export async function GET(request: Request) {
+async function run(request: Request) {
   if (!cronAllowed(request, 5, 0)) return NextResponse.json({ error: "Not allowed" }, { status: 401 });
   if (process.env.VERCEL_ENV !== "production") return NextResponse.json({ skipped: "not the live site" });
   const since = Date.now() - RECENT_DAYS * 86400_000;
@@ -40,3 +41,5 @@ export async function GET(request: Request) {
   console.log("indexnow", JSON.stringify(report));
   return NextResponse.json({ report });
 }
+
+export const GET = job("indexnow", run);

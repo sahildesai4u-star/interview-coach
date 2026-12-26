@@ -22,6 +22,7 @@ export async function emailKitLink(admin: ReturnType<typeof createAdminClient>, 
     if (!to) return;
     const url = `${(process.env.NEXT_PUBLIC_SITE_URL || "https://proveo.in").replace(/\/$/, "")}/team-leader-kit#buy`;
     await sendEmail({
+      kind: "kit",
       to,
       subject: "Your Team Leader Interview Kit",
       text: `Thanks for buying the Team Leader Interview Kit.\n\nDownload the two PDFs and the Excel test here: ${url}\n\nSign in with this email address. The files stay in your account, so you can come back for them.\n\nIf a file doesn't open, reply through ${url.replace("/team-leader-kit#buy", "/support")} and we'll sort it out.\n\nGood luck with the interview.\nProveo`,

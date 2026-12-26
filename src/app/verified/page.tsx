@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildSnapshot } from "@/lib/certificates";
-import { VERIFIED_PRICE } from "@/lib/config";
+import { getPrices } from "@/lib/pricing";
 import PayButton from "@/components/pay-button";
 import { PageHeader, Tick } from "@/components/ui";
 import { CertificateCard } from "@/components/certificate-card";
@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Proveo Verified" };
 export const dynamic = "force-dynamic";
 
 export default async function VerifiedPage() {
-  const { user } = await getUser();
+  const [{ user }, { verified }] = await Promise.all([getUser(), getPrices()]);
   if (!user) redirect("/login?next=/verified");
   const admin = createAdminClient();
   const origin = (process.env.NEXT_PUBLIC_SITE_URL || "https://proveo.in").replace(/\/$/, "");
@@ -73,7 +73,7 @@ export default async function VerifiedPage() {
               <li className="flex gap-2"><Tick />Anyone can open it to check it&apos;s real</li>
               <li className="flex gap-2"><Tick />Practise more and issue a new one whenever your scores improve</li>
             </ul>
-            {draft && <PayButton body={{ certificateId: draft.id }} label={`Get verified · ₹${VERIFIED_PRICE}`} className="btn-primary w-full !py-3" />}
+            {draft && <PayButton body={{ certificateId: draft.id }} label={`Get verified · ₹${verified}`} className="btn-primary w-full !py-3" />}
             <p className="text-xs text-muted">Scores come from tests taken on Proveo. Proveo does not check identity documents.</p>
           </div>
         </section>

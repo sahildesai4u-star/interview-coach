@@ -119,7 +119,7 @@ async function emailBill(admin: Admin, o: BillingOrg, b: { plan_inr: number; pla
   let sent = false;
   for (const p of profiles || []) {
     if (!p.email) continue;
-    const r = await sendEmail({ to: p.email, subject: `Your Proveo bill: ${inr(b.total_inr)} on ${fmtDate(o.period_end)}`, text, html });
+    const r = await sendEmail({ to: p.email, subject: `Your Proveo bill: ${inr(b.total_inr)} on ${fmtDate(o.period_end)}`, text, html, kind: "bill" });
     if (r === "sent") sent = true;
   }
   if (sent) await admin.from("org_bills").update({ emailed_at: new Date().toISOString() }).eq("id", billId);

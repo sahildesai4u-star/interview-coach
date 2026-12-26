@@ -23,7 +23,7 @@ const GUIDE_LINKS: Record<string, [label: string, href: string][]> = {
 
 async function load(slug: string) {
   const p = await getPrices();
-  return startActions({ audio: p.modes.audio.price, video: p.modes.video.price, english: p.englishTest.price, cv: p.cvBuild.price, ats: p.atsCheck.price }).find((a) => a.slug === slug);
+  return startActions({ audio: p.modes.audio.price, video: p.modes.video.price, english: p.englishTest.price, cv: p.cvBuild.price, ats: p.atsCheck.price, first: p.firstReport, pass: p.weekPass }).find((a) => a.slug === slug);
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ action: string }> }): Promise<Metadata> {

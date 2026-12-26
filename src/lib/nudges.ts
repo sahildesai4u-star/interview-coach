@@ -3,6 +3,7 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { emailConfigured, sendEmail } from "@/lib/email";
 import { isOn } from "@/lib/switches";
+import { words } from "@/lib/wording";
 
 const DAY = 86400000;
 /** Timing: first reminder once the interview is a day old, second once it is three days old. */
@@ -27,17 +28,14 @@ export function validUnsubToken(userId: string, token: string) {
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
-function compose(kind: 1 | 2, o: { name: string | null; role: string | null; link: string; unsub: string }) {
+async function compose(kind: 1 | 2, o: { name: string | null; role: string | null; link: string; unsub: string }) {
   const hi = o.name ? `Hi ${o.name.split(" ")[0]},` : "Hi,";
   const forRole = o.role ? ` for ${o.role}` : "";
-  const subject = kind === 1 ? "Your interview feedback is ready" : "Your interview feedback is still waiting";
-  const lines =
-    kind === 1
-      ? [`You finished your practice interview${forRole} on Proveo. Your full feedback report is ready: what you did well, what to improve, and a review of each answer.`, "Open it whenever you like:"]
-      : [`A quick reminder that your feedback report${forRole} is still waiting for you. It takes a few minutes to read and shows exactly what to work on before your next real interview.`, "You can open it here:"];
+  const subject = await words(kind === 1 ? "reminder1.subject" : "reminder2.subject");
+  const lines = (await words(kind === 1 ? "reminder1.body" : "reminder2.body", { role: forRole })).split(/\n{2,}/).filter(Boolean);
   const text = `${hi}\n\n${lines.join("\n\n")}\n${o.link}\n\nGood luck with your preparation,\nTeam Proveo\n\nYou get this because you took an interview on Proveo. Unsubscribe from reminder emails: ${o.unsub}`;
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:auto;color:#1b1b1b;line-height:1.55">
-<p>${esc(hi)}</p><p>${esc(lines[0])}</p><p>${esc(lines[1])}</p>
+<p>${esc(hi)}</p>${lines.map((l) => `<p>${esc(l).replace(/\n/g, "<br>")}</p>`).join("")}
 <p><a href="${o.link}" style="display:inline-block;background:#14213d;color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:bold">View my feedback</a></p>
 <p>Good luck with your preparation,<br>Team Proveo</p>
 <p style="font-size:12px;color:#777">You get this because you took an interview on Proveo. <a href="${o.unsub}" style="color:#777">Unsubscribe from reminder emails</a>.</p></div>`;
@@ -85,8 +83,8 @@ export async function runNudges(origin: string) {
       const { data: p } = await admin.from("profiles").select("email, full_name, blocked, email_optout").eq("id", iv.user_id).maybeSingle();
       if (!p?.email || p.blocked || p.email_optout) continue;
       const unsub = `${origin}/unsubscribe?u=${iv.user_id}&t=${unsubToken(iv.user_id)}`;
-      const mail = compose(kind, { name: p.full_name, role: iv.target_role, link: `${origin}/results/${iv.id}`, unsub });
-      const res = await sendEmail({ to: p.email, ...mail, unsubscribeUrl: unsub });
+      const mail = await compose(kind, { name: p.full_name, role: iv.target_role, link: `${origin}/results/${iv.id}`, unsub });
+      const res = await sendEmail({ to: p.email, ...mail, unsubscribeUrl: unsub, kind: "reminder", ref: iv.id });
       if (res === "sent") sent += 1;
       else failed += 1;
     }

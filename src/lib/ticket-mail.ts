@@ -1,5 +1,6 @@
 import "server-only";
 import { sendEmail } from "@/lib/email";
+import { words } from "@/lib/wording";
 
 /** Where ticket notifications go (the team mailbox). */
 export const SUPPORT_INBOX = (process.env.SUPPORT_INBOX || process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@proveo.in").trim().toLowerCase();
@@ -40,6 +41,8 @@ export async function notifySupport(t: T, message: string, kind: "new" | "reply"
     text,
     html,
     replyTo: SUPPORT_INBOX,
+    kind: "team",
+    ref: t.id,
     headers: { [NOTIFY_HEADER]: t.id },
   });
 }
@@ -52,7 +55,7 @@ export async function notifyCustomer(t: T, message: string, opts: { hasAccount: 
   if (!t.email) return "not_configured" as const;
   const first = t.contact_name ? `Hi ${t.contact_name.split(" ")[0]},` : "Hi,";
   const { text, html } = wrap(
-    [first, opts.acknowledgement ? `Thanks for writing to Proveo. We've opened ticket #${ticketRef(t.id)} and will reply soon.` : `We've replied to your ticket #${ticketRef(t.id)}:`],
+    [first, await words(opts.acknowledgement ? "ticket.received" : "ticket.reply", { ticket: ticketRef(t.id) })],
     opts.acknowledgement ? null : message,
     opts.hasAccount ? { href: `${site()}/support/${t.id}`, label: "View the ticket" } : null,
     "You can reply to this email directly. Your reply goes straight to our support team.",
@@ -63,6 +66,8 @@ export async function notifyCustomer(t: T, message: string, opts: { hasAccount: 
     text,
     html,
     replyTo: replyAddress(t.email_token),
+    kind: "ticket",
+    ref: t.id,
     headers: { [NOTIFY_HEADER]: t.id },
   });
 }

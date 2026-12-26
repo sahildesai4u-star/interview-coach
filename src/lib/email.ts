@@ -1,4 +1,6 @@
 import "server-only";
+import { PRACTICE } from "@/lib/practice/flag";
+import { noteEmail } from "@/lib/watch";
 
 export type EmailResult = "sent" | "not_configured" | "failed";
 
@@ -9,7 +11,14 @@ export const emailConfigured = () => Boolean((process.env.BREVO_API_KEY || "").t
  * Sends one transactional email through Brevo's API. Used for reminder emails (login and invite emails go through
  * Supabase's own mailer). Returns "not_configured" without calling anything when the keys are missing.
  */
-export async function sendEmail(input: { to: string; subject: string; html: string; text: string; unsubscribeUrl?: string; replyTo?: string; headers?: Record<string, string> }): Promise<EmailResult> {
+export async function sendEmail(input: { to: string; subject: string; html: string; text: string; unsubscribeUrl?: string; replyTo?: string; headers?: Record<string, string>; kind?: string; ref?: string }): Promise<EmailResult> {
+  const status = await deliver(input);
+  if (status !== "not_configured") noteEmail({ kind: input.kind || "other", to: input.to, subject: input.subject, status, ref: input.ref });
+  return status;
+}
+
+async function deliver(input: { to: string; subject: string; html: string; text: string; unsubscribeUrl?: string; replyTo?: string; headers?: Record<string, string> }): Promise<EmailResult> {
+  if (PRACTICE) return "sent"; // nobody is written to from a practice copy; the email is only listed under Emails sent
   if (!emailConfigured()) return "not_configured";
   try {
     const res = await fetch("https://api.brevo.com/v3/smtp/email", {

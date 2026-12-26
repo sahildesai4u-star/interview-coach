@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PACKS, TL_KIT, WEEK_PASS, type PackId } from "@/lib/config";
 import { emailKitLink } from "@/lib/kit";
+import { noteError } from "@/lib/watch";
 
 const must = (r: { error: { message: string } | null }) => {
   if (r.error) throw new Error(`Delivery step failed: ${r.error.message}`);
@@ -78,6 +79,7 @@ export async function fulfilOrFlag(
     return true;
   } catch (e) {
     console.error("Payment delivery failed", payment.id, (e as Error).message);
+    noteError(`delivery:${payment.id}`, "A payment was taken but not delivered", `₹${payment.amount_inr} for ${payment.purpose}. ${(e as Error).message}`);
     await admin.from("admin_actions").insert({ admin_id: null, action: "payment_delivery_failed", target_user: payment.user_id, details: { payment_id: payment.id, purpose: payment.purpose, amount_inr: payment.amount_inr } }).then(() => null, () => null);
     const { data: t } = await admin
       .from("support_tickets")

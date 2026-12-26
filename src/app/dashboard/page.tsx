@@ -100,9 +100,9 @@ export default async function Dashboard() {
           </div>
           <div className="min-w-[200px] flex-1">
             <p className="font-serif text-lg font-bold">{daysToGo === 0 ? "Your interview is today. You've got this." : `Your interview is in ${daysToGo} ${daysToGo === 1 ? "day" : "days"}`}</p>
-            <p className="text-sm text-muted">{passActive ? `Your Interview Week Pass is active: ${profile.pass_reports} reports left until ${new Date(profile.pass_until).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}.` : `One interview a day until then is a good rhythm. The Interview Week Pass covers ${WEEK_PASS.reports} reports for ₹${WEEK_PASS.priceInr}.`}</p>
+            <p className="text-sm text-muted">{passActive ? `Your Interview Week Pass is active: ${profile.pass_reports} reports left until ${new Date(profile.pass_until).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}.` : `One interview a day until then is a good rhythm. The Interview Week Pass covers ${WEEK_PASS.reports} reports for ₹${prices.weekPass}.`}</p>
           </div>
-          {!passActive && <PayButton body={{ weekPass: true }} label={`Get the Week Pass · ₹${WEEK_PASS.priceInr}`} className="btn-primary" />}
+          {!passActive && <PayButton body={{ weekPass: true }} label={`Get the Week Pass · ₹${prices.weekPass}`} className="btn-primary" />}
         </section>
       )}
       {(daysToGo === null || daysToGo < 0) && (
@@ -184,7 +184,7 @@ export default async function Dashboard() {
                 {featured && <span className="hand absolute -top-4 right-5 -rotate-2 bg-accent px-2 text-base text-ink">most realistic</span>}
                 <div className="flex items-center justify-between">
                   <span className="grid h-11 w-11 place-items-center rounded-[10px] bg-raised text-ink"><Icon name={modeIcon[mode]} /></span>
-                  <Price className="text-[1.7rem] font-bold" price={prices.modes[mode].price} full={m.priceInr} />
+                  <Price className="text-[1.7rem] font-bold" price={prices.modes[mode].price} full={prices.modes[mode].full} />
                 </div>
                 <h3 className="mt-4 text-lg font-bold">{m.label}</h3>
                 <p className="mt-1 text-sm text-muted">{m.blurb}</p>
@@ -261,7 +261,7 @@ export default async function Dashboard() {
             <span className="text-ink transition-transform group-hover:translate-x-0.5" aria-hidden="true">›</span>
           </Link>
           <div className="rounded-[14px] border border-line bg-surface p-5">
-            <p className="font-semibold">Interview Week Pass · ₹{WEEK_PASS.priceInr}</p>
+            <p className="font-semibold">Interview Week Pass · ₹{prices.weekPass}</p>
             <p className="text-sm text-muted">{WEEK_PASS.reports} audio or video reports, a CV rewrite and an English retest, for {WEEK_PASS.days} days.</p>
             {!passActive && <PayButton body={{ weekPass: true }} label="Get the pass" className="btn-primary mt-3 w-full" />}
             <p className="mt-4 text-xs font-semibold text-muted">Or packs that never expire</p>

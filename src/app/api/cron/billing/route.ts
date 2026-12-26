@@ -5,6 +5,7 @@ import { isRecurring } from "@/lib/billing";
 import { closeEndedRoles } from "@/lib/role-retention";
 import { issueUpcomingBills } from "@/lib/org-bills";
 import { cronAllowed } from "@/lib/cron";
+import { job } from "@/lib/watch";
 
 export const maxDuration = 60;
 
@@ -14,7 +15,7 @@ export const maxDuration = 60;
 //  3. Close workspaces whose cancellation date has passed.
 //  4. Close job postings whose end date has passed and delete their CVs.
 //  5. Issue autopay bills 10 days before renewal (extra usage added to the autopay charge).
-export async function GET(request: Request) {
+async function run(request: Request) {
   if (!cronAllowed(request, 3, 0)) return NextResponse.json({ error: "Not allowed." }, { status: 401 });
   const admin = createAdminClient();
   const now = Date.now();
@@ -47,5 +48,9 @@ export async function GET(request: Request) {
   const postingsClosed = await closeEndedRoles(admin);
   // 5. Autopay: issue the bill (plan + extra usage so far) 10 days before each renewal.
   const billsIssued = await issueUpcomingBills(admin);
+  // 6. The admin's own old records (emails sent, job runs, AI use) don't pile up.
+  await admin.rpc("tidy_admin_records").then(() => null, () => null);
   return NextResponse.json({ ok: true, ...out, postingsClosed, billsIssued });
 }
+
+export const GET = job("billing", run);

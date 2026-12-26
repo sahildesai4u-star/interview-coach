@@ -156,6 +156,22 @@ export const FEATURE_SWITCHES = {
 } as const;
 export type SwitchId = keyof typeof FEATURE_SWITCHES;
 
+/** The prices the owner can change from the admin. The numbers here are the starting prices; a changed one is kept in app_settings under "prices". */
+export const PRICE_LIST = {
+  audio: { label: "Audio interview report", start: MODES.audio.priceInr },
+  video: { label: "Video interview report", start: MODES.video.priceInr },
+  firstReport: { label: "First paid report", start: FIRST_REPORT_PRICE },
+  pack_audio5: { label: PACKS.pack_audio5.label, start: PACKS.pack_audio5.priceInr },
+  pack_video5: { label: PACKS.pack_video5.label, start: PACKS.pack_video5.priceInr },
+  weekPass: { label: "Interview Week Pass", start: WEEK_PASS.priceInr },
+  cvBuild: { label: "CV rewrite", start: CV_BUILD_PRICE },
+  atsCheck: { label: "Extra ATS check", start: ATS_CHECK_PRICE },
+  englishTest: { label: "Extra spoken English test", start: 99 }, // the same as ENGLISH_TEST_PRICE below
+  verified: { label: "Proveo Verified certificate", start: VERIFIED_PRICE },
+  kit: { label: "Team Leader interview kit", start: TL_KIT.priceInr },
+} as const;
+export type PriceKey = keyof typeof PRICE_LIST;
+
 /** Spoken English test: one free per candidate account (in total), every extra attempt is bought one at a time. */
 export const ENGLISH_TEST_PRICE = 99;
 /** How long an employer's test link stays valid. */

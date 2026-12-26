@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { PRACTICE } from "@/lib/practice/flag";
 
 const PROTECTED = ["/dashboard", "/verified", "/onboarding", "/tests", "/interview", "/results", "/support", "/admin", "/cv", "/employers"] // /invite and /share are public on purpose;
 
@@ -16,6 +17,7 @@ export async function middleware(request: NextRequest) {
   }
 
   let response = NextResponse.next({ request });
+  if (PRACTICE) return response; // made-up people and no real sign-in, so there is no session to refresh
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

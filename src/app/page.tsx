@@ -207,7 +207,7 @@ async function CandidatesHome() {
       <section className="grid gap-8 rounded-[14px] bg-ink px-6 py-10 text-white sm:px-10 lg:grid-cols-[1.3fr_1fr] lg:items-center">
         <div>
           <p className="hand -rotate-1 text-xl text-accent">Interview coming up this week?</p>
-          <h2 className="mt-2 text-[2rem] font-bold leading-tight sm:text-[2.4rem]">The Week Pass: {WEEK_PASS.reports} full reports for ₹{WEEK_PASS.priceInr}</h2>
+          <h2 className="mt-2 text-[2rem] font-bold leading-tight sm:text-[2.4rem]">The Week Pass: {WEEK_PASS.reports} full reports for ₹{prices.weekPass}</h2>
           <p className="mt-3 max-w-[52ch] text-white/75">Practise every day for {WEEK_PASS.days} days with voice or video, plus {WEEK_PASS.cvRewrites} CV rewrite and {WEEK_PASS.englishTests} spoken English retest. Your first single report is just ₹19.</p>
         </div>
         <div className="flex flex-wrap gap-3 lg:justify-end">

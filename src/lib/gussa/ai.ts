@@ -1,4 +1,5 @@
 import "server-only";
+import { noteAi } from "@/lib/watch";
 import { type ReplyKind, CALLERS, MAX_REPLIES, type CallerId, type GussaLang, type Mark, type Panelist, type Seg, type SkillKey, type Skills, type Turn } from "./shared";
 import { HIDDEN } from "./callers";
 import { price } from "./ledger";
@@ -111,6 +112,7 @@ async function stream<T>(o: { name: string; model: string; system: string; promp
   let value: T;
   // The parser's own message can quote what the visitor said, so it is not passed on.
   try { value = JSON.parse(all) as T; } catch { throw new Error(`Claude returned unreadable JSON (${o.name})`); }
+  noteAi({ feature: "gussa_call", model: o.model, input: usage.input, output: usage.output, ms: Date.now() - t0, ok: true });
   return { value, usage: { ...usage, ms: Date.now() - t0, first } };
 }
 

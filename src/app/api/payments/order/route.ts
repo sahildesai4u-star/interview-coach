@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { loadOwnInterview } from "@/lib/interviews";
-import { PACKS, TL_KIT, VERIFIED_PRICE, WEEK_PASS, type PackId } from "@/lib/config";
+import { PACKS, TL_KIT, type PackId } from "@/lib/config";
 import { fulfil } from "@/lib/payments";
 import { getPrices } from "@/lib/pricing";
 import { hasBoughtKit } from "@/lib/kit";
@@ -26,20 +26,20 @@ export async function POST(request: Request) {
 
   let certificateId: string | null = null;
   if (body.weekPass) {
-    amountInr = WEEK_PASS.priceInr;
+    amountInr = (await getPrices()).weekPass;
     purpose = "week_pass";
     description = "Interview Week Pass";
   } else if (body.tlKit) {
     if (await hasBoughtKit(user.id)) return NextResponse.json({ alreadyPaid: true });
     if (!(await isOn("kit_sales"))) return NextResponse.json({ error: "The kit isn't on sale yet." }, { status: 403 });
-    amountInr = TL_KIT.priceInr;
+    amountInr = (await getPrices()).kit;
     purpose = TL_KIT.purpose;
     description = "Team Leader Interview Kit";
   } else if (body.certificateId) {
     const { data: cert } = await admin.from("certificates").select("id, user_id, paid").eq("id", body.certificateId).maybeSingle();
     if (!cert || cert.user_id !== user.id) return NextResponse.json({ error: "Certificate not found." }, { status: 404 });
     if (cert.paid) return NextResponse.json({ alreadyPaid: true });
-    amountInr = VERIFIED_PRICE;
+    amountInr = (await getPrices()).verified;
     purpose = "verified";
     certificateId = cert.id;
     description = "Proveo Verified certificate";
