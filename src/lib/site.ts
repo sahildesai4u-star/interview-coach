@@ -13,7 +13,7 @@ export const INTERVIEW_SITE = "https://interview.proveo.in";
 /**
  * Where Google and email links send a visitor back to after sign-in.
  * Supabase returns people only to addresses on its own list. The old address is on it, so a sign-in started at the new
- * address comes back through the old one, which hands it straight on (clinics/src/lib/moved.ts). The one-time code in the
+ * address comes back through the old one, which hands it straight on (src/middleware.ts now, clinics/src/lib/moved.ts later). The one-time code in the
  * link is useless without the cookie that was set at the address where the sign-in began.
  */
 export function authReturn(origin: string, next: string) {
