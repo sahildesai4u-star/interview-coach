@@ -18,3 +18,5 @@ export const TEST = process.env.VERCEL_ENV === "preview" || (!process.env.VERCEL
 
 export const DAY = 86_400_000;
 export const addressOf = (slug: string) => `${slug}.${ROOT}`;
+/** Proveo's one admin, for interviews and websites. It is part of the interview site; on a test copy it stands beside this app. */
+export const ADMIN = process.env.VERCEL_ENV === "production" ? `${INTERVIEW}/admin` : process.env.VERCEL ? "/admin" : "http://localhost:4020/admin";

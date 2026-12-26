@@ -1,6 +1,6 @@
 import { admit } from "@/lib/admin";
 import { all, per } from "@/lib/admin/all";
-import { DAY, dayKey, dayStart, fullDay, inr, lastDays, shortDay } from "@/lib/admin/ist";
+import { dayKey, dayStart, fullDay, inr, lastDays, shortDay } from "@/lib/admin/ist";
 import { Bars } from "@/components/admin/bars";
 import { Down, Filter, None, Num, Page, Rows, Sheet } from "@/components/admin/ui";
 

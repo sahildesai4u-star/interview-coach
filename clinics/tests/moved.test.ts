@@ -24,7 +24,7 @@ test("no page or call of this site uses an old interview address", () => {
 const theirs = join(import.meta.dirname, "../../src/app");
 test("every interview page still has a way in from its old address", { skip: !existsSync(join(theirs, "interview-questions")) }, () => {
   const shared = new Set(["", "login", "privacy", "terms", "llms.txt"]); // this site has its own
-  const inside = new Set(["api/admin", "api/cron"]); // called only by pages at the new address and by the scheduler
+  const inside = new Set(["api/admin", "api/cron", "practice-phone"]); // called only by pages at the new address, by the scheduler, or on test copies
   const heads = [...new Set(addresses(theirs).map(head))];
   assert.deepEqual(heads.filter((a) => !claimed.has(a) && !shared.has(a) && !inside.has(a)), []);
 });

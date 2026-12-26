@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { admit } from "@/lib/admin";
 import { all, sum } from "@/lib/admin/all";
-import { ago, clock, DAY, dayKey, dayStart, fullDay, inr, lastDays, shortDay } from "@/lib/admin/ist";
+import { ago, clock, dayKey, dayStart, fullDay, inr, lastDays, shortDay } from "@/lib/admin/ist";
 import { interviewWeeks } from "@/lib/admin/numbers";
 import { pulse } from "@/lib/admin/pulse";
 import { PURPOSE } from "@/lib/admin/refund";
