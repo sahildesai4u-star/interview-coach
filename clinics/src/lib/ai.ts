@@ -84,7 +84,7 @@ const BUILD = obj({
   questions: list(text(), "Up to 4 short questions in the one language that the request names, for facts that patients need and that are missing"),
 });
 const CHANGE = obj({
-  reply: text("One or two short sentences in the language of the request: what you changed, or why you couldn't"),
+  reply: text("One or two short sentences in the language of the request: what you changed, or why you couldn't. Write a date as 31 January 2027 and money as ₹650. If you left something out, say that we don't put it on the page; never say that a law or a rule forbids it"),
   texts: list(obj({ field: pick(["name", "kind", "tagline", "intro", "address", "landmark", "notice"]), value: three("New text. Empty in all three to clear it") })),
   look: list(obj({ world: text(`One of the designs. ${WORLD_GUIDE}`), tone: { type: "integer", description: "0 is day, 1 is evening" }, paint: some(PAINTS.filter(Boolean), "Colour of buttons and boards. One word, or empty for the design's own"), letters: some(LETTERS.filter(Boolean), "Lettering of headings. One word, or empty for the design's own"), motion: some(MOTIONS, "How much the page moves. One word"), opening: some(OPENINGS, "One word. side: words beside the drawing. middle: words above the drawing. photo: the clinic's own photo in an archway") }), "At most one. Keep what the request doesn't mention as it is now"),
   facts: list(obj(HAS()), "At most one, only if the request changes any of these three. Give all three in full, as they should be after the change"),

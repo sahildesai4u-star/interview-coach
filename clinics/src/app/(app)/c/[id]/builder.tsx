@@ -24,6 +24,8 @@ const LNAME: Record<Lang, string> = { en: "English", mr: "मराठी", hi: 
 
 export function Builder(p: Props) {
   const [site, setSite] = useState(p.first), [live, setLive] = useState(p.live), [status, setStatus] = useState(p.status);
+  // The page refreshes behind this card once the site is on, and the card stays to say so.
+  const [turn] = useState(p.ready);
   const [built, setBuilt] = useState(p.built || Boolean(p.first.tagline.en));
   const [saved, setSaved] = useState<"saved" | "dirty" | "saving" | "error">("saved"), [err, setErr] = useState(""), [toast, setToast] = useState("");
   const [part, setPart] = useState<string>(""), [lang, setLang] = useState<Lang>("en"), [pane, setPane] = useState<"edit" | "see">("edit"), [wide, setWide] = useState(false);
@@ -120,7 +122,7 @@ export function Builder(p: Props) {
         {status === "review" && <p className="tell wait"><b>With Proveo for a check{p.due ? `, done by ${p.due}` : ""}.</b> You can keep editing. We see your latest version.</p>}
         {status === "changes" && p.note && <p className="tell off"><b>We need one change.</b> {p.note}</p>}
         {status === "declined" && <p className="tell off"><b>This application was declined.</b> {p.note}</p>}
-        {p.ready && <TurnOn id={p.id} owner={p.owner} days={p.trialDays} address={p.address} url={p.url} />}
+        {turn && <TurnOn id={p.id} owner={p.owner} days={p.trialDays} address={p.address} url={p.url} />}
         {!built ? <FirstBuild ai={ai} area={p.area} skip={() => setBuilt(true)} busy={Boolean(painting)} id={p.id} site={site} edit={edit} /> : <>
           <AskAi ai={ai} trade={site.trade} questions={questions} clear={() => setQuestions([])} />
           <div className="langbar" role="group" aria-label="Language you are editing"><span>Editing in</span>{LANGS.map((l) => <button key={l} type="button" lang={l} aria-pressed={l === lang} onClick={() => setLang(l)}>{LNAME[l]}</button>)}</div>

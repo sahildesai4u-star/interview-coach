@@ -66,7 +66,7 @@ function Slip({ s, l, bag, set }: P & { bag: Bag; set: (b: Bag) => void }) {
       <p className="tot"><span>{w("total")}{x.mins ? <small>{lasts(x.mins, l)}</small> : null}</span><b>{x.from && l === "en" ? <small>{w("fromTotal")} </small> : null}{rs(x.inr)}{x.from && l !== "en" ? <small> {w("fromTotal")}</small> : null}</b></p>
       {counter ? <a className="btn" href={orderLink(s, l, bag)} target="_blank" rel="noopener noreferrer">{w("sendOrder")}</a> : <a className="btn" href="#ask">{w("ask")}</a>}
       {counter && <p className="fine">{w("orderNote")}</p>}<button type="button" className="clear" onClick={() => set({})}>{w("clear")}</button></>
-      : <p className="empty">{w("pickHint")}</p>}</div></aside>);
+      : <p className="empty">{counter ? (l === "en" ? "Nothing here yet. Add what you like." : l === "mr" ? "अजून काही नाही. आवडेल ते जोडा." : "अभी कुछ नहीं। जो पसंद हो, जोड़ें।") : w("pickHint")}</p>}</div></aside>);
 }
 /** On a phone the same thing sits at the foot of the screen while something is picked. */
 export function SlipBar({ s, l, bag }: P & { bag: Bag }) {
@@ -96,7 +96,7 @@ export function Batches({ s, l, now, picked, pick, children }: P & { now: number
         <ul>{s.batches.filter((x) => x.days.includes(d)).sort((x, y) => x.from.localeCompare(y.from)).map((x) => <li key={x.id}><button type="button" style={sun(x.from)} className={`${x.id === b.id ? "lit" : ""} ${x.full ? "full" : ""}`} aria-pressed={x.id === b.id} onClick={() => pick(x.id)}><span>{clockText(x.from, l)}</span><b>{t(x.name)}</b>{x.full ? <em>{w("fullNow")}</em> : open(x) && d === today.day ? <em className="live">{w("today")}</em> : null}</button></li>)}</ul></div>)}</div>
       <div className="bwrap"><div className="bcard" key={b.id} aria-live="polite"><h3>{t(b.name)}</h3>{t(b.who) && <p>{t(b.who)}</p>}
         <dl><div><dt>{w("day")}</dt><dd>{b.days.length === 7 ? w("allWeek") : [...b.days].sort((x, y) => (x || 7) - (y || 7)).map((d) => dayName(d, l, true)).join(", ")}</dd></div><div><dt>{w("time")}</dt><dd>{clockText(b.from || "00:00", l)} {{ en: "to", mr: "ते", hi: "से" }[l]} {clockText(b.to || "00:00", l)}</dd></div>
-          <div className="fee"><dt className="sr">{w("rates")}</dt><dd>{b.fee === null ? w("onAsk") : <><b>{rs(b.fee)}</b> {w(PER[b.per])}</>}</dd></div></dl>
+          <div className="fee"><dt className="sr">{l === "en" ? "Fee" : l === "mr" ? "फी" : "फ़ीस"}</dt><dd>{b.fee === null ? w("onAsk") : <><b>{rs(b.fee)}</b> {w(PER[b.per])}</>}</dd></div></dl>
         {b.full && <p className="fullnote">{w("fullNow")}</p>}</div>{children}</div>
     </div></section>);
 }

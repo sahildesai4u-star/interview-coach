@@ -8,6 +8,7 @@ import { access } from "@/lib/billing";
 import { changes } from "@/lib/diff";
 import { findings, showPhone } from "@/lib/rules";
 import { TRADE } from "@/lib/trades";
+import { dateText } from "@/lib/say";
 import { stateOf } from "@/lib/view";
 import { dayName } from "@/lib/workdays";
 import { Head } from "../../chrome";
@@ -36,7 +37,7 @@ export default async function One({ params }: { params: Promise<{ id: string }> 
         {c.status === "review" && c.dueBy && <div><dt>Answer by</dt><dd><b>{dayName(c.dueBy)}</b></dd></div>}
         {c.trade === "food" && <div><dt>FSSAI</dt><dd>{d.fssai || "Not given"}</dd></div>}
         {d.doctors.map((x) => <div key={x.id}><dt>{c.trade === "clinic" ? "Doctor" : TRADE[c.trade].staff}</dt><dd><b>{x.name.en}</b>{(c.trade === "clinic" || x.quals) && <><br />{x.quals || "No degrees given"}</>}{c.trade === "clinic" && <><br />Registration {x.reg || "not given"}{x.council && `, ${x.council}`}</>}</dd></div>)}
-        {d.offers.length > 0 && <div><dt>Offers</dt><dd>{d.offers.map((o) => <span key={o.id}>{o.text.en}, until {o.till || "no date"}<br /></span>)}</dd></div>}
+        {d.offers.length > 0 && <div><dt>Offers</dt><dd>{d.offers.map((o) => <span key={o.id}>{o.text.en}, until {o.till ? dateText(o.till, "en") : "no date"}<br /></span>)}</dd></div>}
         {d.praise.length > 0 && <div><dt>Customers’ words</dt><dd>{d.praise.map((o) => <span key={o.id}>“{o.text}” {o.by}{o.ok ? "" : " (not confirmed, not shown)"}<br /></span>)}</dd></div>}
       </dl>
       {diff && c.status === "review" && <><h2>What changed</h2>{diff.length ? <ul className="diff">{diff.map((x, i) => <li key={i}><b>{x.what}</b>{x.was && <del>{x.was}</del>}{x.now ? <ins>{x.now}</ins> : <i>Removed</i>}</li>)}</ul> : <p>Nothing differs from the live site.</p>}</>}

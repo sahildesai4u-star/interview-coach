@@ -1,4 +1,4 @@
-import { clockText, dayName } from "./say.ts";
+import { clockText, dateText, dayName } from "./say.ts";
 import { GOOD_NAME, LETTER, PAINT, PAY_NAME, SPOKEN_NAME } from "./looks.ts";
 import { WORLD } from "./worlds.ts";
 import type { Site, Slot, Tri } from "./types.ts";
@@ -31,7 +31,7 @@ export function changes(a: Site, b: Site): Change[] {
   pair(a.faq, b.faq, "Question", (x) => `${t(x.q)} ${t(x.a)}`);
   pair(a.rates, b.rates, b.trade === "clinic" ? "Rate" : "Item", (r) => `${t(r.name)}: ${r.price === null ? "no price" : `${r.from ? "from " : ""}₹${r.price}`}${[r.line && t(r.line), r.group && t(r.group), r.mins && `${r.mins} minutes`, r.mark && { veg: "veg", egg: "egg", nonveg: "non-veg" }[r.mark], r.photo && `photo ${r.photo.slice(0, 4)}`, r.out && "sold out"].filter(Boolean).map((x) => `, ${x}`).join("")}`);
   pair(a.batches, b.batches, "Batch", (x) => `${t(x.name)}${t(x.who) && `, ${t(x.who)}`}, ${x.days.map((d) => dayName(d, "en", true)).join(" ")}, ${x.from ? clockText(x.from, "en") : "?"} to ${x.to ? clockText(x.to, "en") : "?"}, ${x.fee === null ? "no fee" : `₹${x.fee} per ${x.per}`}${x.full ? ", full" : ""}`);
-  pair(a.offers, b.offers, "Offer", (x) => `${t(x.text)}, until ${x.till || "no date"}`);
+  pair(a.offers, b.offers, "Offer", (x) => `${t(x.text)}, until ${x.till ? dateText(x.till, "en") : "no date"}`);
   pair(a.praise, b.praise, "Customer’s words", (x) => `“${x.text}” ${x.by}${x.when && `, ${x.when}`}${x.ok ? "" : " (not confirmed)"}`);
   pair(a.areas, b.areas, "Area", (x) => t(x.name));
   for (let d = 0; d < 7; d++) add(dayName(d, "en"), h(a.hours[d]), h(b.hours[d]));
