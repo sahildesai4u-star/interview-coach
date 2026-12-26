@@ -1,3 +1,4 @@
+import { standing } from "./workdays.ts";
 import type { Bill, Clinic } from "./types.ts";
 
 // What a clinic's plan means for its site. No database, no clock of its own: every rule can be tested by itself.
@@ -19,6 +20,11 @@ export function addMonth(ms: number) {
 }
 
 export type Access = { open: boolean; why: "hidden" | "held" | "trial" | "paid" | "waiting" | "grace" | "ending" | "paused"; until: number | null };
+
+/** The clinic has turned its approved site on. The free days run from that moment. */
+export const isOn = (c: Pick<Clinic, "live" | "approvedAt" | "trialEndsAt">) => Boolean(c.live && c.approvedAt && c.trialEndsAt);
+/** Approved, and waiting only for the clinic to press the button. */
+export const readyToTurnOn = (c: Pick<Clinic, "live" | "approvedAt" | "trialEndsAt" | "held" | "status">) => Boolean(c.live && c.approvedAt && !c.trialEndsAt && !c.held && c.status !== "declined");
 
 /** Whether the public can see a clinic's site at this moment, and why. */
 export function access(c: Pick<Clinic, "live" | "approvedAt" | "held" | "trialEndsAt" | "bill">, now: number): Access {
@@ -94,9 +100,9 @@ export function applyEvent(bill: Bill, e: SubEvent, now: number): Bill {
   }
 }
 
-export type Mail = { key: string; kind: "trial5" | "trial1" | "paused" | "failed" };
+export type Mail = { key: string; kind: "trial5" | "trial1" | "paused" | "failed" | "ready1" | "ready2" | "dueToday" | "late" };
 /** Reminder emails that are due now and haven't gone yet. */
-export function dueMails(c: Pick<Clinic, "live" | "approvedAt" | "held" | "trialEndsAt" | "bill" | "sent">, now: number): Mail[] {
+export function dueMails(c: Pick<Clinic, "live" | "approvedAt" | "held" | "trialEndsAt" | "bill" | "sent" | "status" | "dueBy">, now: number): Mail[] {
   const a = access(c, now);
   const out: Mail[] = [];
   const add = (kind: Mail["kind"], stamp: number | null) => { const key = `${kind}:${stamp ?? 0}`; if (!c.sent[key]) out.push({ key, kind }); };
@@ -105,6 +111,13 @@ export function dueMails(c: Pick<Clinic, "live" | "approvedAt" | "held" | "trial
     if (left <= 1.5 * DAY) add("trial1", c.trialEndsAt);
     else if (left <= 5 * DAY) add("trial5", c.trialEndsAt);
   }
+  // An approved site that nobody has turned on: a reminder after 3 days and one after 10, then no more.
+  if (readyToTurnOn(c) && c.approvedAt) {
+    const days = (now - c.approvedAt) / DAY;
+    if (days >= 10) add("ready2", c.approvedAt); else if (days >= 3) add("ready1", c.approvedAt);
+  }
+  // Proveo's own promise: a nudge on the morning of the last day, and one more once it has passed.
+  if (c.status === "review" && c.dueBy) { const s = standing(c.dueBy, now); if (s === "today") add("dueToday", c.dueBy); else if (s === "late") add("late", c.dueBy); }
   if (a.why === "grace") add("failed", c.bill.failedAt);
   if (a.why === "paused") add("paused", c.bill.paidUntil ?? c.trialEndsAt);
   return out;

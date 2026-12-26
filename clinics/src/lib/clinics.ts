@@ -3,15 +3,18 @@ import crypto from "node:crypto";
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { DEFAULT_PRICE, DAY, TEST, TRIAL_DAYS, APP_HOST, SUPPORT } from "./config";
-import { access, dueMails, emptyBill, type Mail } from "./billing";
-import { cleanSite, emptySite, findings, onlyFactsChanged, lines, phoneNumber, slugProblem, words } from "./rules";
+import { access, dueMails, emptyBill, isOn, readyToTurnOn } from "./billing";
+import { cleanSite, emailOk, emptySite, findings, nameProblem, onlyFactsChanged, lines, phoneNumber, slugProblem, words } from "./rules";
+import { kindIn, leftOut, tradeOf } from "./trades";
+import { dueAfter, isoOk } from "./workdays";
+import { emailKey } from "./keys";
 import { create, keys, read, remove, update } from "./store";
 import { newId, session, type Session } from "./session";
 import { account, editAccount } from "./account";
-import { kindOf } from "./kinds";
 import { post } from "./mail";
+import { subjectOf } from "./letters";
 import { date, toClinic, toProveo } from "./notices";
-import type { Clinic, Letter, Site, WaSetup } from "./types";
+import type { Clinic, Interest, Letter, Site, TradeId, WaSetup } from "./types";
 
 const K = (id: string) => `clinic/${id}`;
 export const idOk = (id: string) => /^[a-f0-9]{24}$/.test(id);
@@ -20,7 +23,7 @@ export const clock = (c: Pick<Clinic, "shift">) => Date.now() + (TEST ? c.shift 
 
 export const noWa = (): WaSetup => ({ number: "", on: false, lang: "en", askedAt: null, yesAt: null, failedAt: null });
 /** Records made before a field existed get its empty value when they are read. */
-const whole = (c: Clinic): Clinic => ({ ...c, draft: cleanSite(c.draft), live: c.live ? cleanSite(c.live) : null, talk: c.talk ?? [], place: c.place ?? "", wa: c.wa ?? noWa(), outbox: (c.outbox ?? []).filter((x) => x.letter) });
+const whole = (c: Clinic): Clinic => ({ ...c, trade: tradeOf(c.trade), dueBy: c.dueBy ?? null, onAt: c.onAt ?? (c.trialEndsAt ? c.approvedAt : null), mails: c.mails ?? [], draft: cleanSite({ ...c.draft, trade: tradeOf(c.trade) }), live: c.live ? cleanSite({ ...c.live, trade: tradeOf(c.trade) }) : null, talk: c.talk ?? [], place: c.place ?? "", wa: c.wa ?? noWa(), outbox: (c.outbox ?? []).filter((x) => x.letter) });
 export const load = async (id: string) => { const c = idOk(id) ? (await read<Clinic>(K(id)))?.data : null; return c ? whole(c) : null; };
 export async function bySlug(slug: string) {
   if (!/^[a-z0-9-]{3,40}$/.test(slug)) return null;
@@ -29,7 +32,7 @@ export async function bySlug(slug: string) {
 }
 /** Shows a change on the public pages at once instead of within a minute. */
 export const refresh = (slug: string) => { try { revalidatePath(`/site/${slug}`); revalidatePath(`/site/${slug}/rates`); } catch { /* outside a request */ } };
-const pics = (s: Site | null) => (s ? [s.photo, s.logo, ...s.photos.map((x) => x.file), ...s.doctors.map((d) => d.photo)] : []);
+const pics = (s: Site | null) => (s ? [s.photo, s.logo, ...s.photos.map((x) => x.file), ...s.doctors.map((d) => d.photo), ...s.rates.map((x) => x.photo ?? "")] : []);
 const photos = (c: Clinic) => [...new Set([...pics(c.draft), ...pics(c.live)])].filter(Boolean);
 export async function change(id: string, edit: (c: Clinic) => Clinic | null) {
   let had: string[] = [];
@@ -64,45 +67,53 @@ export async function everyone() {
 
 export const slugFree = async (slug: string) => !slugProblem(slug) && !(await read(`slug/${slug}`));
 
-export async function apply(email: string, slug: string, a: Clinic["apply"]): Promise<Clinic | string> {
-  const bad = slugProblem(slug);
+/** Kinds we leave out and names that aren't theirs, said before anyone spends time on building. Null when all is well. */
+export function applyProblem(trade: TradeId, name: string, kind: string): string | null {
+  const n = nameProblem(name, trade), out = trade === "clinic" ? null : leftOut(kind) ?? leftOut(name);
+  return n?.stop ? n.text : out ? `We don’t open sites for ${out.what} yet, because ${out.why}. If that isn’t what you do, write to ${SUPPORT}.` : null;
+}
+export async function apply(email: string, slug: string, a: Clinic["apply"], trade: TradeId = "clinic"): Promise<Clinic | string> {
+  const bad = slugProblem(slug) ?? applyProblem(trade, a.clinic, a.kind);
   if (bad) return bad;
   if (!(await settings()).accepting) return "Applications are closed for the moment. Please try again later.";
   const id = newId();
   // Three sites for one email is plenty, and keeps one person from filling the queue.
   const acc = await editAccount(email, (x) => (x.clinics.length >= 3 ? null : { ...x, clinics: [...x.clinics, id] }));
-  if (!acc) return `This email already has 3 clinics. Write to ${SUPPORT} to add another.`;
+  if (!acc) return `This email already has 3 sites. Write to ${SUPPORT} to add another.`;
   const drop = () => editAccount(email, (x) => ({ ...x, clinics: x.clinics.filter((y) => y !== id) }));
   if (!(await create(`slug/${slug}`, { id }))) { await drop(); return "Someone has just taken this address. Please pick another."; }
-  const draft = emptySite();
+  const draft = emptySite(trade);
   draft.name.en = words(a.clinic, 70);
-  draft.world = kindOf(a.kind).world;
+  draft.world = kindIn(trade, a.kind).world;
   draft.phone = draft.whatsapp = phoneNumber(a.phone);
   const now = Date.now();
   const c: Clinic = {
-    id, slug, email, createdAt: now, apply: a, status: "building", held: false, draft, live: null, submittedAt: null, approvedAt: null, reviewNote: "", trialEndsAt: null,
-    bill: emptyBill(), ai: { steps: 0, day: "", today: 0, micro: 0 }, sent: {}, log: [{ at: now, what: "Applied" }], outbox: [], shift: 0, talk: [], place: "", wa: noWa(),
+    id, slug, email, createdAt: now, trade, apply: a, status: "building", held: false, draft, live: null, submittedAt: null, dueBy: null, approvedAt: null, reviewNote: "", onAt: null, trialEndsAt: null,
+    bill: emptyBill(), ai: { steps: 0, day: "", today: 0, micro: 0 }, sent: {}, log: [{ at: now, what: "Applied" }], outbox: [], mails: [], shift: 0, talk: [], place: "", wa: noWa(),
   };
   await create(K(id), c);
+  await cameFrom(c);
   tell(c, toClinic.received(c));
   tell(c, toProveo.applied(c));
   return c;
 }
 
-export const saveDraft = (id: string, site: unknown) => change(id, (c) => ({ ...c, draft: cleanSite(site) }));
+export const saveDraft = (id: string, site: unknown) => change(id, (c) => ({ ...c, draft: cleanSite({ ...(site as object), trade: c.trade }) }));
 
 /** Sends the draft for approval, or puts it live at once when only rates, hours or the notice changed. */
 export async function submit(id: string): Promise<{ c: Clinic; went: "live" | "review" } | { error: string }> {
   let went: "live" | "review" = "review", error = "";
+  const { daysOff } = await settings();
   const c = await change(id, (x) => {
     const must = findings(x.draft).filter((f) => f.must);
     if (must.length) { error = must[0].text; return null; }
     if (x.status === "declined") { error = `This application was declined. Write to ${SUPPORT}.`; return null; }
-    if (x.live && x.approvedAt && onlyFactsChanged(x.live, x.draft)) { went = "live"; return note({ ...x, live: x.draft }, "Rates, timings, notice or design updated"); }
+    if (x.live && x.approvedAt && onlyFactsChanged(x.live, x.draft)) { went = "live"; return note({ ...x, live: x.draft }, "Prices, timings, notice or design updated"); }
     went = "review";
-    return note({ ...x, status: "review", submittedAt: clock(x), reviewNote: "" }, x.live ? "Changes sent for approval" : "Site sent for approval");
+    // Sending it again while it waits doesn't push back the day we promised.
+    return note({ ...x, status: "review", submittedAt: clock(x), dueBy: x.status === "review" && x.dueBy ? x.dueBy : dueAfter(clock(x), daysOff), reviewNote: "" }, x.approvedAt ? "Changes sent for approval" : "Site sent for approval");
   });
-  if (!c) return { error: error || "This clinic wasn't found." };
+  if (!c) return { error: error || "This site wasn't found." };
   if (went === "review") { tell(c, toProveo.waiting(c)); tell(c, toClinic.waiting(c)); }
   return { c, went };
 }
@@ -115,16 +126,35 @@ export async function decide(id: string, what: "approve" | "changes" | "decline"
     if (what === "approve") {
       // Only the version that was looked at can be approved, not one the clinic changed a second later.
       if (x.status !== "review" || seen !== stamp(x.draft) || findings(x.draft).some((f) => f.must)) return null;
-      return note({ ...x, status: "approved", live: x.draft, reviewNote: "", approvedAt: x.approvedAt ?? now, trialEndsAt: x.trialEndsAt ?? now + TRIAL_DAYS * DAY }, x.approvedAt ? "Changes approved" : "Approved. Free days started");
+      // A first approval opens nothing. The clinic turns the site on itself, and its free days start then.
+      return note({ ...x, status: "approved", live: x.draft, dueBy: null, reviewNote: "", approvedAt: x.approvedAt ?? now }, x.approvedAt ? "Changes approved" : "Approved, ready to turn on");
     }
-    if (what === "changes") return x.status === "review" ? note({ ...x, status: "changes", reviewNote: say, talk: told }, "Asked for changes") : null;
-    if (what === "decline") return x.approvedAt ? null : note({ ...x, status: "declined", reviewNote: say, talk: told }, "Declined");
+    if (what === "changes") return x.status === "review" ? note({ ...x, status: "changes", dueBy: null, reviewNote: say, talk: told }, "Asked for changes") : null;
+    if (what === "decline") return x.approvedAt ? null : note({ ...x, status: "declined", dueBy: null, reviewNote: say, talk: told }, "Declined");
     return note({ ...x, held: what === "hold", reviewNote: what === "hold" ? say : "", talk: what === "hold" ? told : x.talk }, what === "hold" ? "Site switched off by Proveo" : "Site switched on again");
   });
   if (!c) return null;
-  const first = c.log[0]?.what.startsWith("Approved");
+  const first = c.log[0]?.what.startsWith("Approved,");
   tell(c, what === "approve" ? (first ? toClinic.approved(c) : toClinic.changesLive(c)) : what === "changes" ? toClinic.fix(c, c.reviewNote || "A few details need a second look.") : what === "decline" ? toClinic.declined(c, c.reviewNote) : what === "hold" ? toClinic.held(c, c.reviewNote) : toClinic.released(c));
   return c;
+}
+
+/** The clinic opens its approved site. This, and nothing earlier, starts the free days. It happens once. */
+export async function turnOn(id: string): Promise<{ c: Clinic } | { error: string }> {
+  let why = "Please reload the page and try again.", first = false;
+  const c = await change(id, (x) => {
+    first = false;
+    if (isOn(x)) { why = "Your site is already on."; return null; }
+    if (x.held) { why = `Proveo has switched this site off. Write to ${SUPPORT}.`; return null; }
+    if (!readyToTurnOn(x)) { why = "Your site can be turned on once we have approved it."; return null; }
+    first = true;
+    const now = clock(x);
+    return note({ ...x, onAt: now, trialEndsAt: now + TRIAL_DAYS * DAY }, "Site turned on. Free days started");
+  });
+  if (!c || !first) return { error: why };
+  tell(c, toClinic.on(c));
+  tell(c, toProveo.on(c));
+  return { c };
 }
 
 // ---------- email ----------
@@ -134,7 +164,8 @@ const later = (f: () => Promise<unknown>) => { try { after(f); } catch { void f(
 export function tell(c: Clinic, l: Letter) {
   later(async () => {
     const went = await post(l, c.email);
-    if (TEST) await update<Clinic>(K(c.id), (x) => ({ ...x, outbox: [{ at: clock(x), to: l.to === "proveo" ? SUPPORT : x.email, letter: l, went }, ...(x.outbox ?? [])].slice(0, 40) }));
+    // The list of emails keeps the subject and not the words. Only a test copy keeps the whole letter, to show it on the page.
+    await update<Clinic>(K(c.id), (x) => ({ ...x, mails: [{ at: clock(x), to: l.to, subject: l.subject, went }, ...(x.mails ?? [])].slice(0, 60), ...(TEST ? { outbox: [{ at: clock(x), to: l.to === "proveo" ? SUPPORT : x.email, letter: l, went }, ...(x.outbox ?? [])].slice(0, 40) } : {}) }));
   });
 }
 export { date };
@@ -160,18 +191,53 @@ export async function remind(c: Clinic) {
     let ours = false;
     const x = await change(c.id, (y) => { ours = !y.sent[m.key]; return ours ? { ...y, sent: { ...y.sent, [m.key]: clock(y) } } : null; });
     if (!ours || !x) continue;
+    if (m.kind === "dueToday" || m.kind === "late") { tell(x, toProveo[m.kind](x)); continue; }
     tell(x, toClinic[m.kind](x, `₹${(await settings()).priceInr.toLocaleString("en-IN")}`));
     if (m.kind === "failed") tell(x, toProveo.failing(x));
   }
 }
 
+// ---------- people who would like a site ----------
+
+const I = (contact: string) => `interest/${emailKey(contact)}`;
+export type NewInterest = Pick<Interest, "trade" | "kind" | "name" | "business" | "area" | "email" | "phone" | "when" | "note">;
+/** One record for each email or number, so writing twice brings no second email. */
+export async function addInterest(n: NewInterest): Promise<Interest | null> {
+  const id = newId(), now = Date.now(), k = I(n.email || n.phone), day = new Date(now).toISOString().slice(0, 10);
+  let full = false, first = false;
+  await update<{ n: number }>(`interestcap/${day}`, (x) => { full = x.n >= 300; return full ? null : { n: x.n + 1 }; }, () => ({ n: 0 }));
+  if (full) return null;
+  const made = await update<Interest>(k, (x) => { first = !x.at; return { ...x, ...n, at: x.at || now, done: false }; }, () => ({ id, at: 0, ...n, done: false, clinic: "", mails: [] }));
+  if (!made) return null;
+  if (first) later(async () => {
+    const letters = [toProveo.interest(made), ...(made.email ? [toClinic.interest(made)] : [])], mails: Clinic["mails"] = [];
+    for (const l of letters) mails.push({ at: Date.now(), to: l.to, subject: subjectOf(l), went: await post(l, made.email) });
+    await update<Interest>(k, (x) => ({ ...x, mails: [...mails, ...x.mails].slice(0, 20) }));
+  });
+  return made;
+}
+/** Someone who left their interest and has now applied is marked, so nobody writes to them as if they hadn't. */
+async function cameFrom(c: Clinic) { for (const x of [c.email, c.apply.phone]) if (x) await update<Interest>(I(x), (y) => ({ ...y, clinic: c.id })).catch(() => null); }
+export async function interests(): Promise<Interest[]> {
+  const ks = await keys("interest/"), out: Interest[] = [];
+  for (let i = 0; i < ks.length; i += 20) out.push(...(await Promise.all(ks.slice(i, i + 20).map((k) => read<Interest>(k)))).flatMap((x) => (x?.data.at ? [x.data] : [])));
+  return out.sort((a, b) => b.at - a.at);
+}
+const interestKey = async (id: string) => { const x = (await interests()).find((y) => y.id === id); return x ? I(x.email || x.phone) : null; };
+export async function markInterest(id: string, done: boolean) { const k = await interestKey(id); return k ? update<Interest>(k, (x) => ({ ...x, done })) : null; }
+export async function dropInterest(id: string) { const k = await interestKey(id); if (k) await remove(k); return Boolean(k); }
+/** Kept for a year, as the privacy page says. */
+export async function sweepInterest() { for (const x of await interests()) if (Date.now() - x.at > 365 * DAY) await remove(I(x.email || x.phone)); for (const k of await keys("interestcap/")) if (k.slice(12) < new Date(Date.now() - 3 * DAY).toISOString().slice(0, 10)) await remove(k); }
+export const contactOk = (v: string) => (emailOk(v.trim()) ? { email: v.trim().toLowerCase(), phone: "" } : phoneNumber(v) ? { email: "", phone: phoneNumber(v) } : null);
+
 // ---------- settings ----------
 
-export type Settings = { priceInr: number; priceSet: boolean; accepting: boolean };
+/** `daysOff` are extra days when nobody checks sites, as 2027-01-14. They count in the day we promise from then on. */
+export type Settings = { priceInr: number; priceSet: boolean; accepting: boolean; daysOff: string[] };
 export async function settings(): Promise<Settings> {
   const s = (await read<Partial<Settings>>("settings"))?.data ?? {};
-  // The real site stays closed to applications until Sahil opens it on the approvals page.
-  return { priceInr: s.priceInr ?? DEFAULT_PRICE, priceSet: s.priceSet ?? false, accepting: s.accepting ?? TEST };
+  // The real site takes interest but no applications until someone opens it on the approvals page.
+  return { priceInr: s.priceInr ?? DEFAULT_PRICE, priceSet: s.priceSet ?? false, accepting: s.accepting ?? TEST, daysOff: (s.daysOff ?? []).filter(isoOk) };
 }
 export const setSettings = (s: Partial<Settings>) => update<Partial<Settings>>("settings", (x) => ({ ...x, ...s }), () => ({}));
 
@@ -190,6 +256,6 @@ export function publicView(c: Clinic): PublicView | null {
   const a = access(c, clock(c));
   if (!c.live || a.why === "hidden" || a.why === "held") return null;
   if (a.open) return { slug: c.slug, site: c.live, open: true, why: a.why };
-  const l = c.live, bare = emptySite();
+  const l = c.live, bare = emptySite(c.trade);
   return { slug: c.slug, open: false, why: a.why, site: { ...bare, name: l.name, kind: l.kind, world: l.world, tone: l.tone, letters: l.letters, paint: l.paint, corners: l.corners, langs: l.langs, phone: l.phone, address: l.address } };
 }

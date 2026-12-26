@@ -30,7 +30,7 @@ export function siteUrl(v: string): URL | null {
 const MAX = 1_200_000;
 function get(u: URL, left = 4): Promise<{ url: URL; html: string } | null> {
   return new Promise((ok) => {
-    const req = (u.protocol === "https:" ? https : http).get(u, { lookup, timeout: 7000, headers: { "user-agent": "ProveoClinics/1.0 (reads a clinic's own site at its request)", accept: "text/html", "accept-encoding": "gzip, br", "accept-language": "en,mr,hi" } }, (r) => {
+    const req = (u.protocol === "https:" ? https : http).get(u, { lookup, timeout: 7000, headers: { "user-agent": "ProveoSites/1.0 (reads a business's own site at its request)", accept: "text/html", "accept-encoding": "gzip, br", "accept-language": "en,mr,hi" } }, (r) => {
       const to = r.headers.location;
       if (r.statusCode && r.statusCode >= 300 && r.statusCode < 400 && to) { r.resume(); let n: URL | null = null; try { n = siteUrl(new URL(to, u).toString()); } catch { /* not an address */ } return ok(n && left > 0 ? get(n, left - 1) : null); }
       if (r.statusCode !== 200 || !/text\/html|xhtml/.test(r.headers["content-type"] || "")) { r.resume(); return ok(null); }

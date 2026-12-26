@@ -11,7 +11,7 @@ export function TestTools({ id, now, days, bank, practice, outbox, live }: { id:
   const b = (k: string, body: object, text: string) => <button key={k} type="button" disabled={Boolean(busy)} onClick={go(k, body)}>{busy === k ? "Working" : text}</button>;
   const running = practice && ["authenticated", "active", "pending"].includes(bank);
   return (<section className="ttools" aria-label="Test tools"><h2>Test tools</h2>
-    <p>Today, for this clinic, is <b>{now}</b>{days ? ` (moved ${days} ${days === 1 ? "day" : "days"} ahead)` : ""}.</p>
+    <p>Today, for this site, is <b>{now}</b>{days ? ` (moved ${days} ${days === 1 ? "day" : "days"} ahead)` : ""}.</p>
     <div className="chipset">{b("1", { act: "travel", days: 1 }, "1 day later")}{b("7", { act: "travel", days: 7 }, "7 days later")}{b("30", { act: "travel", days: 30 }, "30 days later")}{days > 0 && b("0", { act: "travel", days: -days }, "Back to today")}</div>
     {running ? <><p>Let the practice bank answer:</p><div className="chipset">{b("c", { act: "bank", event: "charged" }, "Payment works")}{b("p", { act: "bank", event: "pending" }, "Payment fails")}{b("h", { act: "bank", event: "halted" }, "All tries fail")}{b("x", { act: "bank", event: "cancelled" }, "Stopped in the UPI app")}</div></> : live && <p className="small">Turn on Autopay to try a payment that works, fails or is stopped.</p>}
     {live && <p><a href={`/practice/wa/${id}`}>Open the practice WhatsApp phones</a></p>}

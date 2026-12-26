@@ -1,6 +1,7 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { f, rnd, Sky, sway } from "./scene-kit";
 import { Barsaat, Diya, Mela, Mor, Rangoli, Warli } from "./scenes-more";
+import { TRADE_SCENES } from "./scenes-trades";
 import type { WorldId } from "@/lib/types";
 
 // Places, drawn in code so they stay sharp and light on a phone. All are 1200 by 700 with the main subject around x 920,
@@ -146,7 +147,7 @@ function Jaali({ id }: { id: string }) {
   </>);
 }
 
-const SCENES: Record<WorldId, (p: { id: string }) => ReactNode> = { rangoli: Rangoli, mor: Mor, mela: Mela, warli: Warli, diya: Diya, barsaat: Barsaat, neem: Neem, kites: Kites, lotus: Lotus, mogra: Mogra, sealink: Sealink, jaali: Jaali };
+const SCENES: Record<WorldId, (p: { id: string }) => ReactNode> = { rangoli: Rangoli, mor: Mor, mela: Mela, warli: Warli, diya: Diya, barsaat: Barsaat, neem: Neem, kites: Kites, lotus: Lotus, mogra: Mogra, sealink: Sealink, jaali: Jaali, ...TRADE_SCENES };
 export function Scene({ world, className }: { world: WorldId; className?: string }) {
   const id = `w${useId().replace(/[^a-zA-Z0-9]/g, "")}`, S = SCENES[world];
   return <svg className={className} viewBox="0 0 1200 700" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false"><g className="tilt"><S id={id} /></g></svg>;

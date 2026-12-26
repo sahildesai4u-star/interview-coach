@@ -1,5 +1,6 @@
 @import "../letters.css";
 @import "../scenes.css";
+@import "./parts.css";
 
 .site{--pad:max(20px,5vw,(100vw - 1180px)/2);background:var(--bg);color:var(--ink);font:400 18px/1.55 Hind,"Noto Sans Devanagari",system-ui,sans-serif;min-height:100svh;overflow-x:clip}
 .site *,.site *::before,.site *::after{box-sizing:border-box;min-width:0}

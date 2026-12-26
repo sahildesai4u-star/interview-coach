@@ -1,10 +1,11 @@
 import crypto from "node:crypto";
-import { change, clock, erase, mine, saveDraft, submit, write } from "@/lib/clinics";
+import { change, clock, date, erase, mine, saveDraft, submit, turnOn, write } from "@/lib/clinics";
 import { changeWa, clinicAnswers, enquiries, markEnquiry, setWa } from "@/lib/requests";
 import { lookUp } from "@/lib/maps";
 import { stopAutopay } from "@/lib/pay";
 import { findings, india, phoneNumber } from "@/lib/rules";
 import type { Lang, Site } from "@/lib/types";
+import { dayName } from "@/lib/workdays";
 import { allow, json, oops, sameOrigin } from "@/lib/session";
 import { remove, saveFile } from "@/lib/store";
 
@@ -24,7 +25,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       // The list carries the date it was last put up, so patients can see how fresh it is.
       await change(id, (c) => (JSON.stringify(c.draft.rates) !== JSON.stringify(c.live?.rates ?? null) ? { ...c, draft: { ...c.draft, ratesOn: c.draft.rates.length ? day : "" } } : null));
       const r = await submit(id);
-      return "error" in r ? oops(r.error) : json({ went: r.went, status: r.c.status, site: r.c.draft });
+      return "error" in r ? oops(r.error) : json({ went: r.went, status: r.c.status, site: r.c.draft, due: r.c.status === "review" && r.c.dueBy ? dayName(r.c.dueBy) : "" });
+    }
+    case "turn-on": {
+      // The free days start here, so only the clinic itself may press it.
+      if (m.c.email !== m.who.email) return oops("Only the owner can turn the site on.", 403);
+      const r = await turnOn(id);
+      return "error" in r ? oops(r.error, 409) : json({ until: r.c.trialEndsAt, day: r.c.trialEndsAt ? date(r.c.trialEndsAt) : "" });
     }
     case "photo": {
       // The browser has already redrawn the picture as a small WebP, which also drops its location data. Anything else is refused.
@@ -33,7 +40,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       const name = crypto.randomBytes(16).toString("hex");
       await saveFile(`photo/${name}`, bytes, "image/webp");
       // Where the picture goes: the main photo, the logo, the gallery, or one doctor's portrait.
-      const to = String(b.to || "photo"), doc = /^doctor:([a-z0-9]{1,12})$/.exec(to)?.[1];
+      const to = String(b.to || "photo"), doc = /^doctor:([a-z0-9]{1,12})$/.exec(to)?.[1], item = /^rate:([a-z0-9]{1,12})$/.exec(to)?.[1];
       let ok = false;
       const c = await change(id, (x) => {
         const d: Site = structuredClone(x.draft);
@@ -41,6 +48,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         if (to === "photo") d.photo = name; else if (to === "logo") d.logo = name;
         else if (to === "gallery" && d.photos.length < 12) d.photos.push({ id: name.slice(0, 8), file: name, caption: { en: "", mr: "", hi: "" } });
         else if (doc && d.doctors.some((y) => y.id === doc)) d.doctors = d.doctors.map((y) => (y.id === doc ? { ...y, photo: name } : y));
+        else if (item && d.trade !== "clinic" && d.rates.some((y) => y.id === item)) d.rates = d.rates.map((y) => (y.id === item ? { ...y, photo: name } : y));
         else ok = false;
         return ok ? { ...x, draft: d } : null;
       });
@@ -56,16 +64,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
     case "message": { const r = await write(id, m.who.admin && m.who.email !== m.c.email ? "proveo" : "clinic", String(b.text || "")); return typeof r === "string" ? oops(r) : json({ talk: r.talk }); }
     case "wa-number": {
-      if (m.c.email !== m.who.email) return oops("Only the clinic can choose where its requests go.", 403);
+      if (m.c.email !== m.who.email) return oops("Only the owner can choose where requests go.", 403);
       const n = phoneNumber(b.number), lang = (["en", "mr", "hi"].includes(String(b.lang)) ? b.lang : "en") as Lang;
       if (!n) return oops("Please check the number. It needs 10 digits.");
       if (!allow(`wa:${id}`, 6, 3600)) return oops("Please wait an hour before trying another number.", 429);
       const e = await setWa(id, n, lang);
       return e ? oops(e) : json({ ok: true });
     }
-    case "wa-change": { if (m.c.email !== m.who.email) return oops("Only the clinic can change this.", 403); const c = await changeWa(id, { ...(typeof b.on === "boolean" ? { on: b.on } : {}), ...(["en", "mr", "hi"].includes(String(b.lang)) ? { lang: b.lang as Lang } : {}) }); return json({ wa: c?.wa }); }
+    case "wa-change": { if (m.c.email !== m.who.email) return oops("Only the owner can change this.", 403); const c = await changeWa(id, { ...(typeof b.on === "boolean" ? { on: b.on } : {}), ...(["en", "mr", "hi"].includes(String(b.lang)) ? { lang: b.lang as Lang } : {}) }); return json({ wa: c?.wa }); }
     case "answer": {
-      if (m.c.email !== m.who.email) return oops("Only the clinic can answer its patients.", 403);
+      if (m.c.email !== m.who.email) return oops("Only the owner can answer these.", 403);
       if (!/^(ok|call|other|at\.\d{4}-\d\d-\d\d\.\d{4})$/.test(String(b.what))) return oops("Unknown answer.");
       const s = await clinicAnswers(m.c, String(b.enquiry), String(b.what), true);
       return s ? json({ list: await enquiries(m.c) }) : oops("This request is no longer here.");
@@ -76,7 +84,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return json({ list: await enquiries(m.c) });
     }
     case "erase": {
-      if (m.who.admin && m.c.email !== m.who.email) return oops("Only the clinic can delete its site.", 403);
+      if (m.who.admin && m.c.email !== m.who.email) return oops("Only the owner can delete this site.", 403);
       if (String(b.name || "").trim().toLowerCase() !== m.c.slug) return oops("Type the address name exactly to delete the site.");
       if (["authenticated", "active", "pending", "halted", "paused"].includes(m.c.bill.status)) { const e = await stopAutopay(m.c); if (e) return oops(e); }
       await erase(m.c);

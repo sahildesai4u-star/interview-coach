@@ -31,4 +31,4 @@ export async function fromGoogle(q: URLSearchParams, jar: string): Promise<{ ema
   const ok = ["https://accounts.google.com", "accounts.google.com"].includes(c.iss) && c.aud === ID && c.exp * 1000 > Date.now() && c.nonce === n.nonce && c.email && c.email_verified === true;
   return ok ? { email: c.email!.toLowerCase(), next: n.next } : null;
 }
-export const safeNext = (v: string | null) => (v === "/start" ? "/start?back=1" : "");
+export const safeNext = (v: string | null) => (v === "/register" ? "/register?back=1" : "");

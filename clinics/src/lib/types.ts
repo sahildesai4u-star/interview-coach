@@ -1,15 +1,18 @@
 export type Lang = "en" | "mr" | "hi";
 export const LANGS: Lang[] = ["en", "mr", "hi"];
 export type Tri = Record<Lang, string>;
-export const WORLDS = ["rangoli", "mor", "mela", "warli", "diya", "barsaat", "neem", "kites", "lotus", "mogra", "sealink", "jaali"] as const;
+/** The kinds of business. What each one shows, asks and may say is in lib/trades.ts. */
+export const TRADES = ["clinic", "salon", "classes", "food", "gym", "shop", "home", "other"] as const;
+export type TradeId = (typeof TRADES)[number];
+export const WORLDS = ["rangoli", "mor", "mela", "warli", "diya", "barsaat", "neem", "kites", "lotus", "mogra", "sealink", "jaali", "aaina", "mehendi", "phala", "library", "chai", "bakery", "surya", "akhada", "bazaar", "saree", "gali", "toolbox"] as const;
 export type WorldId = (typeof WORLDS)[number];
-export const ICONS = ["stethoscope", "child", "tooth", "heart", "bone", "eye", "skin", "syringe", "flask", "scan", "lungs", "mother", "ear", "pill", "bandage", "mind", "bed", "drop"] as const;
+export const ICONS = ["stethoscope", "child", "tooth", "heart", "bone", "eye", "skin", "syringe", "flask", "scan", "lungs", "mother", "ear", "pill", "bandage", "mind", "bed", "drop", "scissors", "comb", "nails", "brush", "flower", "towel", "book", "pencil", "sums", "globe", "music", "laptop", "cup", "plate", "cake", "leaf", "pot", "dumbbell", "pose", "run", "clock", "bag", "shirt", "gift", "ring", "shoe", "wrench", "plug", "tap", "roller", "broom", "snow", "truck", "star"] as const;
 export type IconId = (typeof ICONS)[number];
 /** Opening and closing time, "09:30" to "13:00". */
 export type Slot = [string, string];
 
 /** The parts of the page a clinic can put in its own order. The opening and the footer always stay where they are. */
-export const SECTIONS = ["timings", "services", "rates", "doctors", "photos", "good", "faq", "find"] as const;
+export const SECTIONS = ["offers", "timings", "batches", "services", "rates", "areas", "doctors", "photos", "praise", "good", "faq", "find"] as const;
 export type SectionId = (typeof SECTIONS)[number];
 /** Parts that must stay on every site: who the doctor is, and how to reach the clinic. */
 export const ALWAYS: SectionId[] = ["doctors", "find"];
@@ -22,7 +25,7 @@ export const OPENINGS = ["side", "middle", "photo"] as const;
 export const FIRSTS = ["ask", "call", "whatsapp"] as const;
 export const PAYS = ["cash", "upi", "card", "netbank", "cashless"] as const;
 export type PayId = (typeof PAYS)[number];
-export const GOOD = ["parking", "lift", "ground", "wheelchair", "waiting", "water", "toilet", "ladydoctor", "medicine", "lab", "xray", "ambulance", "allday", "babyroom"] as const;
+export const GOOD = ["parking", "lift", "ground", "wheelchair", "waiting", "water", "toilet", "ladydoctor", "medicine", "lab", "xray", "ambulance", "allday", "babyroom", "ac", "wifi", "womenonly", "womenstaff", "kids", "trial", "online", "atyours", "delivery", "takeaway", "outdoor", "jain", "eggless", "vegonly", "bulk", "changing", "shower", "locker", "mats", "exchange", "alter", "gstbill", "warranty", "tools", "sameday", "small"] as const;
 export type GoodId = (typeof GOOD)[number];
 export const SPOKEN = ["mr", "hi", "en", "gu", "ur", "kn", "ta", "te", "ml", "bn", "pa", "kok", "sd"] as const;
 export type SpokenId = (typeof SPOKEN)[number];
@@ -32,9 +35,21 @@ export type Faq = { id: string; q: Tri; a: Tri };
 export type Service = { id: string; icon: IconId; title: Tri; line: Tri };
 export type Doctor = { id: string; name: Tri; role: Tri; quals: string; reg: string; council: string; photo: string };
 /** `check` means a person still has to compare this row with the clinic's own list. */
-export type Rate = { id: string; name: Tri; price: number | null; from?: boolean; check?: boolean };
+export type Rate = {
+  id: string; name: Tri; price: number | null; from?: boolean; check?: boolean;
+  /** Not used by clinics: the heading it stands under, a line about it, how long it takes, its food mark, a photo, and "not today". */
+  group?: Tri; line?: Tri; mins?: number; mark?: "veg" | "nonveg" | "egg"; photo?: string; out?: boolean;
+};
+/** One batch of a class: its days, hours and fee. */
+export type Batch = { id: string; name: Tri; who: Tri; days: number[]; from: string; to: string; fee: number | null; per: (typeof PERS)[number]; check?: boolean; full?: boolean };
+export const PERS = ["month", "course", "class", "year"] as const;
+/** An offer always has a last day, and leaves the page by itself after it. */
+export type Offer = { id: string; text: Tri; till: string };
+/** A customer's own words, typed in by the business. AI never writes one. */
+export type Praise = { id: string; by: string; text: string; when: string; ok: boolean };
 
 export type Site = {
+  trade: TradeId;
   name: Tri;
   kind: Tri;
   tagline: Tri;
@@ -77,6 +92,11 @@ export type Site = {
   good: GoodId[];
   spoken: SpokenId[];
   faq: Faq[];
+  batches: Batch[]; offers: Offer[]; praise: Praise[];
+  /** Places a home service goes to. */
+  areas: { id: string; name: Tri }[];
+  /** The 14 digits that every food business has. */
+  fssai: string;
   /** The clinic's page on Google, where its reviews are. The site links to it and never copies a review. */
   reviews: string;
   links: { instagram: string; facebook: string; youtube: string };
@@ -105,15 +125,22 @@ export type Clinic = {
   slug: string;
   email: string;
   createdAt: number;
+  /** `clinic` is the name of the business and `doctor` the person in charge, whatever its trade. */
+  trade: TradeId;
   apply: { clinic: string; doctor: string; kind: string; area: string; phone: string; role: string };
   status: Status;
   /** Switched off by Proveo, whatever the plan says. */
   held: boolean;
   draft: Site;
+  /** The last approved version. Patients see it once the clinic has turned the site on. */
   live: Site | null;
   submittedAt: number | null;
+  /** The end of the working day by which Proveo said it would answer. Kept, so that the promise doesn't move. */
+  dueBy: number | null;
   approvedAt: number | null;
   reviewNote: string;
+  /** The free days start when the clinic turns its approved site on, never before. Until then both of these are empty. */
+  onAt: number | null;
   trialEndsAt: number | null;
   bill: Bill;
   ai: { steps: number; day: string; today: number; micro: number };
@@ -125,6 +152,8 @@ export type Clinic = {
   /** Google's own number for this place. The only thing from Google Maps that may be kept. */
   place: string;
   wa: WaSetup;
+  /** Every email about this clinic: when, to whom and what about. Never its words. */
+  mails: { at: number; to: "clinic" | "proveo"; subject: string; went: "test" | "sent" | "failed" }[];
   /** Test copies only: emails that would have gone out, and how far the clock was moved. */
   outbox: { at: number; to: string; letter: Letter; went: "test" | "sent" | "failed" }[];
   shift: number;
@@ -142,11 +171,23 @@ export type Enquiry = {
   /** The other time the clinic offered. */
   offer?: { day: string; time: string } | null;
   /** The clinic pressed "Another time" and is about to pick one. */
-  picking?: boolean; answeredAt?: number | null; told?: "whatsapp" | "failed" | null;
+  picking?: boolean;
+  /** What it is for, in the words of the business's own list. Never typed by the visitor, and never kept for a clinic. */
+  about?: Tri;
+  /** For a class: which batch. */
+  batch?: string;
+  answeredAt?: number | null; told?: "whatsapp" | "failed" | null;
 };
 
 /** One email, as facts and words. lib/letters.ts turns it into the finished message. */
 export type Letter = {
   to: "clinic" | "proveo"; subject: string; preview: string; heading: string; paras: string[]; quote?: { by: string; text: string };
-  rows?: [string, string][]; button?: { label: string; path: string }; step?: 1 | 2 | 3 | 4; tone: "good" | "wait" | "stop" | "plain"; clinic: string; address: string; ref: string;
+  rows?: [string, string][]; button?: { label: string; path: string }; step?: 1 | 2 | 3 | 4 | 5; tone: "good" | "wait" | "stop" | "plain"; clinic: string; address: string; ref: string;
+};
+
+export const WHEN = ["now", "months", "look"] as const;
+/** Someone who told us they would like a website, before applying or signing in. */
+export type Interest = {
+  id: string; at: number; trade: TradeId; /** The kind in their own words, when it is none of ours. */ kind: string; name: string; business: string; area: string; email: string; phone: string;
+  when: (typeof WHEN)[number]; note: string; done: boolean; /** The clinic that this person later applied for. */ clinic: string; mails: Clinic["mails"]; demo?: boolean;
 };

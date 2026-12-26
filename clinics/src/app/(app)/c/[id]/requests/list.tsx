@@ -11,7 +11,7 @@ export function Requests({ id, first, live, ask }: { id: string; first: Enquiry[
   useEffect(() => setList(first), [first]);
   async function act(enquiry: string, body: object) { setBusy(enquiry); const r = await send<{ list: Enquiry[] }>(`/api/clinic/${id}`, { enquiry, ...body }); setBusy(""); setSure(""); setErr(r.error || ""); if (r.list) { setList(r.list); setPick(""); } }
   const mark = (x: string, what: string) => act(x, { act: "enquiry", what }), answer = (x: string, what: string) => act(x, { act: "answer", what });
-  if (!list.length) return <p className="empty">{live ? ask ? "Nobody has asked yet. When a patient asks for a time on your site, the request shows here and reaches you on WhatsApp or by email." : "Asking for a time is switched off. You can switch it on under Site, in Hours and notice." : "Requests show here once your site is open."}</p>;
+  if (!list.length) return <p className="empty">{live ? ask ? "Nobody has asked yet. When someone asks for a time on your site, the request shows here and reaches you on WhatsApp or by email." : "Asking for a time is switched off. You can switch it on under Site, in Hours and notice." : "Requests show here once your site is open."}</p>;
   const row = (x: Enquiry) => { const day = dateText(x.day, "en", { weekday: "long", day: "numeric", month: "long" }), a = x.answer && x.answer !== "none" ? x.answer : ""; return (
     <li key={x.id} className={x.done ? "done" : ""}>
       <div><h2>{x.name}</h2><p>{day}, {clockText(x.time, "en")}</p>{a && <p><span className={`state ${a === "confirmed" ? "on" : a === "declined" ? "off" : ""}`}>{answerText(x, "en")}</span></p>}
