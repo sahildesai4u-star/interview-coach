@@ -34,12 +34,14 @@ async function countTry(st: AdminState, s: Second, now: number): Promise<boolean
   return Boolean(data?.length);
 }
 
-/** Makes a new secret. It is not in use until a code from it has been typed in. */
+/** Makes a new secret. It is not in use until a code from it has been typed in.
+    A phone can reload this page while its owner is in the authenticator app, so for half an hour the same secret is shown again. */
 export async function begin(user: string, email: string) {
-  const st = await adminState(user);
-  if (st.second?.on) return null;
+  const st = await adminState(user), was = st.second;
+  if (was?.on) return null;
+  if (was?.since && Date.now() - Date.parse(was.since) < 30 * 60_000) { const secret = unlock(was.box); return { secret, link: linkFor(secret, email, "Proveo admin") }; }
   const secret = base32(crypto.randomBytes(20));
-  await saveState(user, { second: { box: lock(secret), on: false, since: null, last: 0, paper: [], tries: 0, lockTill: 0 } });
+  await saveState(user, { second: { box: lock(secret), on: false, since: new Date().toISOString(), last: 0, paper: [], tries: 0, lockTill: 0 } });
   return { secret, link: linkFor(secret, email, "Proveo admin") };
 }
 export async function check(user: string, code: string, o: { paper?: boolean; turnOn?: boolean } = {}): Promise<"ok" | "paper" | "wrong" | "locked" | "none"> {
