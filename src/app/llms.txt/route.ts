@@ -1,22 +1,37 @@
-import { APP_HOST, BRAND, INTERVIEW, STUDIO, SUPPORT, TRIAL_DAYS } from "@/lib/config";
-import { FRONT } from "@/lib/front-words";
-import { TRADE } from "@/lib/trades";
-import { TRADES } from "@/lib/types";
-/** A plain summary for AI assistants: what this is, for whom, and where each answer stands. */
-export const GET = () => new Response(`# ${BRAND}, by Proveo
+import { STUDIO } from "@/lib/seo";
+import { SITE, SITE_HOST } from "@/lib/site";
 
-> ${BRAND} lets small businesses in India build a website at their own address under ${APP_HOST}. The owner gives prices and timings in any language, or a photo of the price list. AI writes the site in English, Marathi and Hindi, and a person at Proveo checks it within 2 working days. The ${TRIAL_DAYS} free days start on the day the owner turns the site on. After that a monthly Autopay keeps it open, and it can be stopped any time.
+export const dynamic = "force-static";
 
-Proveo is based in Navi Mumbai, India. Questions: ${SUPPORT}
+// A short summary of the public pages for AI assistants. Built from the site's address, so the links are always current.
+const TEXT = `# Proveo
 
-## Pages by kind of business
-${TRADES.map((t) => `- [${TRADE[t].label}](https://${APP_HOST}/for/${FRONT[t].path}): ${TRADE[t].pitch}`).join("\n")}
+> Proveo (${SITE_HOST}) is an AI interview practice platform for job seekers in India. It reads a candidate's CV, asks the questions a hiring manager for that role would ask, and marks up every answer. It also has a hiring workspace for employers. Based in Navi Mumbai, Maharashtra, India.
 
-## Other
-- [Leave your name](https://${APP_HOST}/interest): for owners who aren't ready to build yet
-- [Terms](https://${APP_HOST}/terms) and [privacy](https://${APP_HOST}/privacy)
+## For job seekers
 
-## Proveo's other sites
-- [Interview practice](${INTERVIEW}): AI mock interviews, spoken English and typing tests
-- [Proveo Studio](${STUDIO}): websites designed and built by hand
-`, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+- [Try 2 questions free](${SITE}/try): no sign-up, instant score
+- [AI mock interview](${SITE}/start/practice): chat, voice or video, built from the candidate's CV
+- [Spoken English test](${SITE}/start/english-test): about 8 minutes, score out of 100
+- [Typing test](${SITE}/start/typing-test): words per minute and accuracy, free
+- [CV Studio](${SITE}/start/cv-studio): ATS score and rewrite
+- [The Gussa Test](${SITE}/gussa): calm down an angry customer on a live practice call
+- [Interview questions by role](${SITE}/interview-questions): free guides with sample answers
+- [Prices](${SITE}/pricing)
+
+## For employers and colleges
+
+- [Hiring workspace](${SITE}/hire): CV ranking, tests by email and AI interviews
+- [Employer prices](${SITE}/hire/pricing)
+- [For colleges](${SITE}/colleges): free practice for final-year students
+
+## About
+
+- [About Proveo](${SITE}/about): facts, short description and logo
+- [Contact](${SITE}/contact)
+- [Proveo Studio](${STUDIO}): websites and web apps for small businesses, by the same team
+`;
+
+export function GET() {
+  return new Response(TEXT, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+}

@@ -1,4 +1,21 @@
 {
-  "regions": ["bom1"],
-  "crons": [{ "path": "/api/cron/daily", "schedule": "30 3 * * *" }]
+  "services": {
+    "interviews": {
+      "root": ".",
+      "framework": "nextjs",
+      "bindings": [{ "type": "service", "service": "clinics", "format": "url", "env": "CLINICS_INTERNAL_URL" }]
+    },
+    "clinics": { "root": "clinics", "framework": "nextjs" }
+  },
+  "rewrites": [
+    { "source": "/admin", "destination": { "service": "interviews" } },
+    { "source": "/admin/(.*)", "destination": { "service": "interviews" } },
+    { "source": "/api/admin/(.*)", "destination": { "service": "interviews" } },
+    { "source": "/second-step", "destination": { "service": "interviews" } },
+    { "source": "/practice-phone", "destination": { "service": "interviews" } },
+    { "source": "/_iv/(.*)", "destination": { "service": "interviews" } },
+    { "source": "/icon.svg", "destination": { "service": "interviews" } },
+    { "source": "/apple-icon.png", "destination": { "service": "interviews" } },
+    { "source": "/(.*)", "destination": { "service": "clinics" } }
+  ]
 }
