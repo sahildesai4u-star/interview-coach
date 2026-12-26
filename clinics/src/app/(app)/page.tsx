@@ -12,8 +12,8 @@ export default async function Home() {
   await connection();
   const [who, s] = await Promise.all([session(), settings()]);
   return (<>
-    <Head who={who} />
-    <main className="home"><Shopfront root={ROOT} h1="Put your shop’s board up on the internet" start="salon" /><Rest trade="salon" price={{ inr: s.priceInr, set: s.priceSet }} front /></main>
+    <Head who={s.accepting ? who : who ?? undefined} />
+    <main className="home"><Shopfront root={ROOT} h1="Put your shop’s board up on the internet" start="salon" open={s.accepting} /><Rest trade="salon" open={s.accepting} price={{ inr: s.priceInr, set: s.priceSet }} front /></main>
     <Foot />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": [
       { "@type": "Organization", "@id": `https://${APP_HOST}/#organization`, name: "Proveo", url: `https://${APP_HOST}/`, email: SUPPORT, areaServed: "IN", address: { "@type": "PostalAddress", addressLocality: "Navi Mumbai", addressRegion: "Maharashtra", addressCountry: "IN" } },

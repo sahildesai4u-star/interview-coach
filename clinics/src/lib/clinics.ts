@@ -228,7 +228,7 @@ export async function addInterest(n: NewInterest): Promise<Interest | null> {
   const made = await update<Interest>(k, (x) => { first = !x.at; return { ...x, ...n, at: x.at || now, done: false }; }, () => ({ id, at: 0, ...n, done: false, clinic: "", mails: [] }));
   if (!made) return null;
   if (first) later(async () => {
-    const letters = [toProveo.interest(made), ...(made.email ? [toClinic.interest(made)] : [])], mails: Clinic["mails"] = [];
+    const letters = [toProveo.interest(made), ...(made.email ? [toClinic.interest(made, (await settings()).accepting)] : [])], mails: Clinic["mails"] = [];
     for (const l of letters) mails.push({ at: Date.now(), to: l.to, subject: subjectOf(l), went: await post(l, made.email) });
     await update<Interest>(k, (x) => ({ ...x, mails: [...mails, ...x.mails].slice(0, 20) }));
   });

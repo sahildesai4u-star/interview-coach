@@ -25,8 +25,8 @@ export default async function KindPage({ params }: P) {
   if (!t) notFound();
   const [who, s] = await Promise.all([session(), settings()]);
   return (<>
-    <Head who={who} />
-    <main className="home"><Shopfront key={t} root={ROOT} h1={FRONT[t].h1} start={t} fixed /><Rest trade={t} price={{ inr: s.priceInr, set: s.priceSet }} />
+    <Head who={s.accepting ? who : who ?? undefined} />
+    <main className="home"><Shopfront key={t} root={ROOT} h1={FRONT[t].h1} start={t} fixed open={s.accepting} /><Rest trade={t} open={s.accepting} price={{ inr: s.priceInr, set: s.priceSet }} />
       <section className="band white kindlist"><div className="in"><h2>Something else?</h2><ul>{TRADES.filter((x) => x !== t).map((x) => <li key={x}><Link href={`/for/${FRONT[x].path}`}>{TRADE[x].label}</Link></li>)}</ul></div></section></main>
     <Foot />
   </>);
