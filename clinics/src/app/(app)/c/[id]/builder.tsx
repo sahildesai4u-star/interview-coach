@@ -7,19 +7,21 @@ import { LANGS, type Lang, type Site, type Status, type Tri } from "@/lib/types"
 import { TRADE } from "@/lib/trades";
 import { Contact, Doctors, Good, Hours, Kind, Look, Page, partName, Photos, Rates, Services, uploader, Words, type Edit } from "./fields";
 import { AreaList, BatchList, OfferList, PraiseList } from "./fields-trades";
+import { HeadsEdit, RichLook, ToolsEdit } from "./fields-rich";
+import { richFor } from "@/lib/rich";
 import { TurnOn } from "./turn-on";
 import { MapsBox } from "./maps-box";
 import { AskAi, FirstBuild, type AiEnd } from "./ai-box";
 import type { Change } from "@/lib/diff";
 
 type Props = { id: string; first: Site; live: Site | null; status: Status; note: string; built: boolean; address: string; url: string; checks: Finding[]; factsOnly: boolean; area: string; now: number; ready: boolean; owner: boolean; due: string; working: boolean; trialDays: number };
-const PARTS: { id: Finding["where"] | "look" | "page"; name: string; go: string }[] = [
+const PARTS: { id: Finding["where"] | "look" | "page" | "heads" | "tools"; name: string; go: string }[] = [
   { id: "words", name: "Words", go: "top" }, { id: "batches", name: "Batches", go: "batches" }, { id: "rates", name: "Rate list", go: "rates" }, { id: "services", name: "Services", go: "services" }, { id: "areas", name: "Where you go", go: "areas" }, { id: "hours", name: "Hours and notice", go: "timings" },
   { id: "doctors", name: "Doctors", go: "doctors" }, { id: "contact", name: "Phone, address and links", go: "find" }, { id: "photos", name: "Photos and logo", go: "photos" }, { id: "offers", name: "Offers", go: "offers" }, { id: "praise", name: "Customers’ words", go: "praise" }, { id: "good", name: "Good to know", go: "good" },
-  { id: "look", name: "Design, colours and lettering", go: "top" }, { id: "page", name: "Order, buttons and languages", go: "top" },
+  { id: "look", name: "Drawing, colours and lettering", go: "top" }, { id: "heads", name: "Headings", go: "top" }, { id: "tools", name: "Tools for your visitors", go: "finder" }, { id: "page", name: "Order, buttons and languages", go: "top" },
 ];
 /** The parts that this kind of business has, by the names it uses. */
-const partsOf = (s: Site) => { const T = TRADE[s.trade], has = (x: string) => !["batches", "rates", "services", "areas", "doctors", "photos", "offers", "praise"].includes(x) || T.sections.includes(x as "rates"); return PARTS.filter((x) => has(x.id)).map((x) => (["rates", "doctors", "batches"].includes(x.id) ? { ...x, name: partName(s.trade, x.id as "rates") } : x)); };
+const partsOf = (s: Site) => { const T = TRADE[s.trade], has = (x: string) => (["heads", "tools"].includes(x) ? Boolean(s.rich) : !["batches", "rates", "services", "areas", "doctors", "photos", "offers", "praise"].includes(x) || T.sections.includes(x as "rates")); return PARTS.filter((x) => has(x.id)).map((x) => (["rates", "doctors", "batches"].includes(x.id) ? { ...x, name: partName(s.trade, x.id as "rates") } : x)); };
 const LNAME: Record<Lang, string> = { en: "English", mr: "मराठी", hi: "हिंदी" };
 
 export function Builder(p: Props) {
@@ -29,7 +31,7 @@ export function Builder(p: Props) {
   const [built, setBuilt] = useState(p.built || Boolean(p.first.tagline.en));
   const [saved, setSaved] = useState<"saved" | "dirty" | "saving" | "error">("saved"), [err, setErr] = useState(""), [toast, setToast] = useState("");
   const [part, setPart] = useState<string>(""), [lang, setLang] = useState<Lang>("en"), [pane, setPane] = useState<"edit" | "see">("edit"), [wide, setWide] = useState(false);
-  const [painting, setPainting] = useState<Site | null>(null), [questions, setQuestions] = useState<string[]>([]), [sending, setSending] = useState(false);
+  const [painting, setPainting] = useState<Site | null>(null), [questions, setQuestions] = useState<string[]>([]), [sending, setSending] = useState(false), [why, setWhy] = useState(""), [drawing, setDrawing] = useState(false);
   const panel = useRef<HTMLElement>(null), frame = useRef<HTMLIFrameElement>(null), latest = useRef(site), timer = useRef<ReturnType<typeof setTimeout>>(undefined), job = useRef<Promise<boolean> | null>(null), version = useRef(0);
   const router = useRouter();
   const shown = painting || site;
@@ -72,7 +74,7 @@ export function Builder(p: Props) {
   /** Runs one AI step, painting the page as the answer arrives. */
   const ai = useCallback(async (body: { mode: "build" | "edit"; text: string; pictures?: { type: string; data: string }[]; website?: string; own?: boolean }): Promise<AiEnd> => {
     if (version.current && !(await save())) return { error: "Your last change couldn't be saved, so the AI hasn’t started. Please try again." };
-    if (body.mode === "build") { setPainting(latest.current); setPane("see"); }
+    if (body.mode === "build") { setDrawing(false); setPainting(latest.current); setPane("see"); }
     let end: AiEnd = { error: "The connection dropped. Reload the page in a minute to see whether the AI finished." };
     try {
       const r = await fetch(`/api/clinic/${p.id}/ai`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -83,10 +85,10 @@ export function Builder(p: Props) {
           const { value, done } = await reader.read(); if (done) break;
           rest += value; const lines = rest.split("\n"); rest = lines.pop()!;
           for (const line of lines) {
-            const m = JSON.parse(line) as { t: string; site?: Site; error?: string; reply?: string; questions?: string[]; did?: Change[]; read?: string };
-            if (m.t === "part" && m.site) setPainting(m.site);
+            const m = JSON.parse(line) as { t: string; why?: string; draw?: boolean; site?: Site; error?: string; reply?: string; questions?: string[]; did?: Change[]; read?: string };
+            if (m.t === "part" && m.site) { setPainting(m.site); if (m.draw) setDrawing(true); }
             if (m.t === "error") end = { error: m.error };
-            if (m.t === "done" && m.site) { latest.current = m.site; version.current = 0; setSite(m.site); setSaved("saved"); setBuilt(true); if (m.questions) setQuestions(m.questions); if (m.read) setToast(`AI read ${m.read}. Compare the marked lines before you go on.`); end = { reply: m.reply, did: m.did }; }
+            if (m.t === "done" && m.site) { latest.current = m.site; version.current = 0; setSite(m.site); setSaved("saved"); setBuilt(true); if (m.questions) setQuestions(m.questions); if (m.why) setWhy(m.why); if (m.read) setToast(`AI read ${m.read}. Compare the marked lines before you go on.`); end = { reply: m.reply, did: m.did }; }
           }
         }
       }
@@ -126,6 +128,7 @@ export function Builder(p: Props) {
         {!built ? <FirstBuild ai={ai} area={p.area} skip={() => setBuilt(true)} busy={Boolean(painting)} id={p.id} site={site} edit={edit} /> : <>
           <AskAi ai={ai} trade={site.trade} questions={questions} clear={() => setQuestions([])} />
           <div className="langbar" role="group" aria-label="Language you are editing"><span>Editing in</span>{LANGS.map((l) => <button key={l} type="button" lang={l} aria-pressed={l === lang} onClick={() => setLang(l)}>{LNAME[l]}</button>)}</div>
+          {why && <p className="tell"><b>Your drawing.</b> {why} <button type="button" className="link" onClick={() => { setWhy(""); open("look", "top"); }}>Change it</button></p>}
           {gaps > 0 && <FillGaps n={gaps} ai={ai} />}
           <div className="parts">{partsOf(site).map((x) => { const mine = checks.filter((f) => f.where === x.id), n = mine.filter((f) => f.must).length; return (
             <section key={x.id} id={`part-${x.id}`} className={part === x.id ? "open" : ""}>
@@ -135,14 +138,14 @@ export function Builder(p: Props) {
                 {x.id === "words" && <Words site={site} lang={lang} edit={edit} />}{x.id === "services" && <Services site={site} lang={lang} edit={edit} />}{x.id === "rates" && <Rates site={site} lang={lang} edit={edit} up={up} />}{x.id === "batches" && <BatchList site={site} lang={lang} edit={edit} />}{x.id === "offers" && <OfferList site={site} lang={lang} edit={edit} />}{x.id === "praise" && <PraiseList site={site} lang={lang} edit={edit} />}{x.id === "areas" && <AreaList site={site} lang={lang} edit={edit} />}
                 {x.id === "hours" && <Hours site={site} lang={lang} edit={edit} />}{x.id === "doctors" && <Doctors site={site} lang={lang} edit={edit} up={up} />}{x.id === "contact" && <><MapsBox id={p.id} site={site} edit={edit} seen={() => setPart("")} /><Contact site={site} lang={lang} edit={edit} /></>}
                 {x.id === "photos" && <Photos site={site} lang={lang} edit={edit} up={up} />}{x.id === "good" && <Good site={site} lang={lang} edit={edit} />}{x.id === "page" && <Page site={site} lang={lang} edit={edit} />}
-                {x.id === "look" && <Look site={site} lang={lang} edit={edit} />}
+                {x.id === "look" && (site.rich ? <RichLook site={site} lang={lang} edit={edit} /> : <><div className="f"><b>New: a drawing of your own</b><small>A large moving scene, with your sections and tools built around it. Your words, prices and photos stay as they are.</small><button type="button" className="btn two" onClick={() => edit({ rich: richFor(site.trade, p.id) })}>See my page that way</button></div><Look site={site} lang={lang} edit={edit} /></>)}{x.id === "heads" && <HeadsEdit site={site} lang={lang} edit={edit} />}{x.id === "tools" && <ToolsEdit site={site} lang={lang} edit={edit} />}
               </div>}
             </section>); })}</div></>}
       </section>
       <section className="stage" aria-label="Preview">
         <div className="stagebar"><b>{p.address}</b><div className="seg" role="group" aria-label="Screen size"><button type="button" aria-pressed={!wide} onClick={() => setWide(false)}>Phone</button><button type="button" aria-pressed={wide} onClick={() => setWide(true)}>Computer</button></div></div>
         <div ref={glass} className={`device ${wide ? "wide" : ""} ${painting ? "painting" : ""}`}><iframe ref={frame} style={zoom < 1 ? { width: `${100 / zoom}%`, height: `${100 / zoom}%`, transform: `scale(${zoom})`, transformOrigin: "0 0" } : undefined} src={`/draft/${p.id}`} title="Preview of your site" /></div>
-        {painting && <p className="paintbar" role="status"><i /><Progress s={painting} /></p>}
+        {painting && <p className="paintbar" role="status"><i /><Progress s={painting} drawing={drawing} /></p>}
       </section>
       <footer className="dockbar">
         <div className="seg only-small" role="group" aria-label="View"><button type="button" aria-pressed={pane === "edit"} onClick={() => setPane("edit")}>Edit</button><button type="button" aria-pressed={pane === "see"} onClick={() => setPane("see")}>Preview</button></div>
@@ -153,8 +156,8 @@ export function Builder(p: Props) {
     </div></Kind.Provider>);
 }
 
-function Progress({ s }: { s: Site }) {
-  const step = s.rates.length ? `${TRADE[s.trade].list}, ${s.rates.length} so far` : s.batches.length ? `Batches, ${s.batches.length} so far` : s.services.length ? `Services, ${s.services.length} so far` : s.doctors.length ? TRADE[s.trade].staff : s.hours.some((h) => h.length) ? "Timings" : s.tagline.en ? "The first lines, in three languages" : "Reading what you sent";
+function Progress({ s, drawing }: { s: Site; drawing: boolean }) {
+  const step = drawing ? "Drawing your page and writing its headings" : s.rates.length ? `${TRADE[s.trade].list}, ${s.rates.length} so far` : s.batches.length ? `Batches, ${s.batches.length} so far` : s.services.length ? `Services, ${s.services.length} so far` : s.doctors.length ? TRADE[s.trade].staff : s.hours.some((h) => h.length) ? "Timings" : s.tagline.en ? "The first lines, in three languages" : "Reading what you sent";
   return <span>{step}</span>;
 }
 function FillGaps({ n, ai }: { n: number; ai: (b: { mode: "edit"; text: string }) => Promise<{ error?: string }> }) {

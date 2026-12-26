@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { send } from "@/components/api";
 import { Front } from "@/components/front";
-import { Mini } from "@/components/mini";
+import { RichMini } from "@/components/mini";
+import { richForKind } from "@/lib/rich";
 import { phoneNumber, slugify, slugProblem } from "@/lib/rules";
 import { kindIn, leftOut, TRADE } from "@/lib/trades";
 import { TRADES, type TradeId } from "@/lib/types";
@@ -87,6 +88,6 @@ export function Apply({ root, name, kind, trade, email, google, back, off }: { r
           : <>{google && <><GoogleButton next="/register" before={keep} /><p className="or">or with a code by email</p></>}<CodeForm busyText="Setting it up" note="We send a code now, and later a reminder before the free days end. No newsletters." onDone={finish} /><p><button type="button" className="link" onClick={() => setStep(1)}>Back</button></p></>)}
         <p className="err" role="alert">{err}</p>
       </div>
-      <Front name={f.clinic.trim() || `Your ${T.one}`} kind={f.kind} up={[0.3, 0.62, 1][step]} plate={`${slug || `your-${T.one}`}.${root}`}><Mini world={k.world} line={k.line} /></Front>
+      <Front name={f.clinic.trim() || `Your ${T.one}`} kind={f.kind} up={[0.3, 0.62, 1][step]} plate={`${slug || `your-${T.one}`}.${root}`}><RichMini key={k.label} rich={richForKind(tr, Math.max(0, T.kinds.indexOf(k)))} trade={tr} line={k.line} alive id="apply" /></Front>
     </div>);
 }

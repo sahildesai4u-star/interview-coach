@@ -10,6 +10,7 @@ import { TRADE } from "@/lib/trades";
 import { TRADES } from "@/lib/types";
 import { Foot, Head } from "../../chrome";
 import { Rest } from "../../common";
+import { sampleCards } from "@/lib/sample-of";
 import { Shopfront } from "../../shopfront";
 type P = { params: Promise<{ kind: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
@@ -26,7 +27,7 @@ export default async function KindPage({ params }: P) {
   const [who, s] = await Promise.all([session(), settings()]);
   return (<>
     <Head who={s.accepting ? who : who ?? undefined} />
-    <main className="home"><Shopfront key={t} root={ROOT} h1={FRONT[t].h1} start={t} fixed open={s.accepting} /><Rest trade={t} open={s.accepting} price={{ inr: s.priceInr, set: s.priceSet }} />
+    <main className="home"><Shopfront cards={sampleCards()} key={t} root={ROOT} h1={FRONT[t].h1} start={t} fixed open={s.accepting} /><Rest trade={t} open={s.accepting} price={{ inr: s.priceInr, set: s.priceSet }} />
       <section className="band white kindlist"><div className="in"><h2>Something else?</h2><ul>{TRADES.filter((x) => x !== t).map((x) => <li key={x}><Link href={`/for/${FRONT[x].path}`}>{TRADE[x].label}</Link></li>)}</ul></div></section></main>
     <Foot />
   </>);

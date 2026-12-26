@@ -5,6 +5,7 @@ import { settings } from "@/lib/clinics";
 import { APP_HOST, BRAND, ROOT, SUPPORT } from "@/lib/config";
 import { Foot, Head } from "./chrome";
 import { Rest } from "./common";
+import { sampleCards } from "@/lib/sample-of";
 import { Shopfront } from "./shopfront";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -13,7 +14,7 @@ export default async function Home() {
   const [who, s] = await Promise.all([session(), settings()]);
   return (<>
     <Head who={s.accepting ? who : who ?? undefined} />
-    <main className="home"><Shopfront root={ROOT} h1="Put your shop’s board up on the internet" start="salon" open={s.accepting} /><Rest trade="salon" open={s.accepting} price={{ inr: s.priceInr, set: s.priceSet }} front /></main>
+    <main className="home"><Shopfront cards={sampleCards()} root={ROOT} h1="Put your shop’s board up on the internet" start="salon" open={s.accepting} /><Rest trade="salon" open={s.accepting} price={{ inr: s.priceInr, set: s.priceSet }} front /></main>
     <Foot />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": [
       { "@type": "Organization", "@id": `https://${APP_HOST}/#organization`, name: "Proveo", url: `https://${APP_HOST}/`, email: SUPPORT, areaServed: "IN", address: { "@type": "PostalAddress", addressLocality: "Navi Mumbai", addressRegion: "Maharashtra", addressCountry: "IN" } },

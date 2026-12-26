@@ -59,6 +59,7 @@ const CLAIMS: [RegExp, string][] = [
 // Classes: the coaching guidelines of 13 November 2024 bar promises of marks, ranks, admission or a job, and invented scarcity.
 const NOT_TRUE: [RegExp, string][] = [
   [/\bno\.?\s*1\b|#\s*1\b|\bnumber\s+one\b/i, "No. 1"], [/नंबर\s*(१|1|वन)|सर्वोत्कृष्ट|सर्वश्रेष्ठ/, "a word that ranks you"],
+  [/\b(best|top|finest|leading|most trusted)\s+([\w’'-]+\s+){0,3}(in|of)\s+(the\s+)?(city|town|area|country|india|(navi )?mumbai|pune|thane|nerul|vashi|maharashtra)\b/i, "a word that ranks you"],
   [/\b100\s*%\s*(result|success|selection|guarante|satisf|cure|safe|pass|job|placement)\w*/i, "100% results"], [/\b(miracle|magic(al)?)\s+(cure|result|remed)\w*|\bcures?\b(?!d)/i, "a promise of cure"], [/कायमचा इलाज|शर्तिया|जड़ से/, "a promise of cure"],
   [/\b(tobacco|cigarettes?|vapes?|hookah|sheesha|gutkha|pan masala|whisky|whiskey|vodka|rum shots|beer|liquor|alcohol)\b/i, "alcohol or tobacco"],
   [/\b(first copy|master copy|7a (quality|copy)|replica)\b/i, "copies of brands"], [/\b(5|five)[- ]?stars? (rated|rating)|rated \d(\.\d)?\s*(\/|out of)/i, "a rating"], [/\baward[- ]?winning\b/i, "an award"],

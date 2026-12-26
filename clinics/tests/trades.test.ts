@@ -16,7 +16,7 @@ test("every kind has its page, its words, its designs and a sample that could go
     for (const k of TRADE[t].kinds) assert.ok(TRADE[t].worlds.includes(k.world), `${t} ${k.label}`);
   }
   for (const [t, s] of Object.entries(TRADE_SAMPLES)) { const c = cleanSite(s); assert.deepEqual(findings(c).filter((f) => f.must), [], t); assert.equal(c.trade, t); assert.equal(c.rates.length, s.rates.length); assert.equal(c.batches.length, s.batches.length); }
-  assert.equal(allDesigns().length, 12 + 6 * 6 + 12); assert.equal(sampleOf("salon", "mogra").world, "mogra");
+  assert.equal(allDesigns().length, 24); assert.equal(sampleOf("salon", "nope"), null); for (const d of allDesigns()) { const s = sampleOf(d.trade, d.world)!; assert.deepEqual(findings(cleanSite(s)).filter((f) => f.must), [], `${d.trade} ${d.world}`); }
 });
 test("only clinics are kept from offers and customers' words, and nobody may promise", () => {
   const more = { offers: [{ id: "o", text: { en: "10% off", mr: "", hi: "" }, till: "2027-01-31" }], praise: [{ id: "p", by: "Meera", text: "Lovely haircut", when: "", ok: true }] };

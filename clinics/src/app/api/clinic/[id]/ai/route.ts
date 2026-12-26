@@ -1,9 +1,10 @@
 import { AiBusy, build, edit, type Picture } from "@/lib/ai";
-import { change, clock, mine } from "@/lib/clinics";
+import { change, clock, looks, mine, noteLook } from "@/lib/clinics";
 import { readSite, siteUrl } from "@/lib/website";
 import type { Site } from "@/lib/types";
 import { access, isOn } from "@/lib/billing";
 import { india } from "@/lib/rules";
+import { TRADE } from "@/lib/trades";
 import { oops, sameOrigin } from "@/lib/session";
 
 export const maxDuration = 300;
@@ -43,9 +44,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       try {
         const page = web ? await readSite(web.toString()) : null;
         if (web && !page && text.length < 20 && !pictures.length) { send({ t: "error", error: "Your website couldn't be read. Please write a few lines instead, or send a photo of your price list." }); return; }
-        const r = b.mode === "edit" ? await edit(c, text, pictures) : await build(c, text, pictures, (site) => send({ t: "part", site }), page);
-        const saved = await change(id, (x) => ({ ...x, draft: { ...r.site, ...(Object.fromEntries(HAND.map((k) => [k, x.draft[k]])) as Partial<Site>) }, ai: { ...x.ai, micro: x.ai.micro + r.cost } }));
-        send({ t: "done", site: saved?.draft, ...("reply" in r ? { reply: r.reply, did: r.did } : { questions: r.questions, ...(web ? { read: page ? `${page.pages} ${page.pages === 1 ? "page" : "pages"} of ${page.host}` : "" } : {}) }) });
+        const r = b.mode === "edit" ? await edit(c, text, pictures) : await build(c, text, pictures, (site, draw) => send({ t: "part", site, ...(draw ? { draw: true } : {}) }), page, await looks(c.trade, c.apply.area, c.id));
+        // The designer may set the order of the page, unless the owner has moved something by hand meanwhile or before.
+        const untouched = (x: Site) => (b.mode === "edit" ? JSON.stringify(x.order) === JSON.stringify(c.draft.order) : JSON.stringify(x.order) === JSON.stringify(TRADE[c.trade].sections));
+        const saved = await change(id, (x) => ({ ...x, draft: { ...r.site, ...(Object.fromEntries(HAND.map((k) => [k, x.draft[k]])) as Partial<Site>), ...(untouched(x.draft) ? { order: r.site.order } : {}) }, ai: { ...x.ai, micro: x.ai.micro + r.cost } }));
+        if (saved) await noteLook(saved);
+        send({ t: "done", site: saved?.draft, ...("why" in r ? { why: r.why } : {}), ...("reply" in r ? { reply: r.reply, did: r.did } : { questions: r.questions, ...(web ? { read: page ? `${page.pages} ${page.pages === 1 ? "page" : "pages"} of ${page.host}` : "" } : {}) }) });
       } catch (e) {
         const busy = e instanceof AiBusy;
         if (!busy) console.error("AI step failed:", (e as Error).message.slice(0, 300));

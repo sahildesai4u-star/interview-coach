@@ -6,7 +6,7 @@ import type { Idea } from "./ideas.ts";
 const V = (k: string) => `var(--${k})`;
 const GIVE: Pose = { torso: 6, head: 2, arm: [52, 92], arm2: [44, 86], leg: [6, 2], leg2: [-6, -4] }, TAKE: Pose = { torso: 4, arm: [40, 84], arm2: [-8, 4], leg: [10, 4], leg2: [-10, -12] };
 const kindOf = (c: string) => (GOODS[c] ? c : "gifts");
-const shop = (R: Room) => { const k = R.k * (R.tall ? 0.9 : 1.12), w = 470 * k * (R.tall ? 0.84 : 1), x = R.cx * R.W - w / 2 + (R.tall ? -6 : R.mid ? 0 : 26), h = (R.tall ? 384 : 418) * k; return { k, w, x, h, y: R.base - h }; };
+const shop = (R: Room) => { const k = R.k * (R.tall ? 0.9 : 1.12), w = 470 * k * (R.tall ? 0.84 : 1), x = R.cx * R.W - w / 2 + (R.tall ? -6 : R.mid ? 0 : 92), h = (R.tall ? 384 : 418) * k; return { k, w, x, h, y: R.base - h }; };
 /** The rolled steel door. u is how much of the opening it still covers. */
 const door = (R: Room, u: number) => { const s = shop(R), t = s.y + 62 * s.k, full = s.h - 62 * s.k; return `${many(Math.ceil((full * u) / (13 * s.k)), (i) => rect(s.x + 14 * s.k, t + full * u - (i + 1) * 13 * s.k, s.w - 28 * s.k, 12 * s.k, V(i % 2 ? "metal" : "metal2")))}${u > 0.02 ? rect(s.x + 14 * s.k, t + full * u - 8 * s.k, s.w - 28 * s.k, 9 * s.k, V("deep2")) : ""}`; };
 export const shutter: Idea = {

@@ -81,7 +81,7 @@ test("what goes live at once and what waits", () => {
 });
 test("odd input is cleaned", () => {
   const s = cleanSite({ ...emptySite(), world: "x", paint: "red;}", letters: "comic", order: ["find", "find", "hack"], hidden: ["doctors", "find", "rates"], langs: [], motion: 4, photos: [{ file: "../../etc" }], links: { instagram: "https://evil.in/instagram.com" }, reviews: "https://evil.in" });
-  assert.equal(s.paint, ""); assert.equal(s.letters, ""); assert.equal(s.order.length, 8); assert.ok(!s.hidden.includes("doctors") && !s.hidden.includes("find")); assert.ok(s.langs.length >= 1); assert.equal(s.photos.length, 0); assert.equal(s.links.instagram, ""); assert.equal(s.reviews, "");
+  assert.equal(s.paint, ""); assert.equal(s.letters, ""); assert.equal(s.order.length, 9); assert.ok(!s.hidden.includes("doctors") && !s.hidden.includes("find")); assert.ok(s.langs.length >= 1); assert.equal(s.photos.length, 0); assert.equal(s.links.instagram, ""); assert.equal(s.reviews, "");
   assert.ok(reviewLink("https://g.page/r/abc/review")); assert.equal(socialLink.facebook("javascript:1"), "");
   assert.ok(findings(cleanSite({ ...SAMPLES.sunrise, faq: [{ id: "a", q: { en: "Are you the best clinic?", mr: "x", hi: "x" }, a: { en: "Yes, 100% cure", mr: "x", hi: "x" } }] })).some((f) => f.must));
 });

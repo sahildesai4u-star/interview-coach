@@ -33,14 +33,14 @@ export const FAMILIES = {
 export type FamilyId = keyof typeof FAMILIES;
 export const FAMILY_IDS = Object.keys(FAMILIES) as FamilyId[];
 
-const SKY: Record<Light, [string, string, number]> = { dawn: ["#ffb9a0", "#ffe9b0", 0.42], day: ["#ffffff", "#ffffff", 0], dusk: ["#b195e2", "#ffb07a", 0.62], night: ["#0d1446", "#3a4a94", 0.72] };
+const SKY: Record<Light, [string, string, number]> = { dawn: ["#ffcfd6", "#ffd9a0", 0.24], day: ["#ffffff", "#ffffff", 0], dusk: ["#b195e2", "#ffb07a", 0.62], night: ["#0d1446", "#3a4a94", 0.72] };
 export const SKINS: [string, string][] = [["#b9704c", "#96543a"], ["#8a5236", "#6c3d27"], ["#cf9166", "#ad7049"], ["#6f3f2a", "#54301f"]];
 
 /** Every colour a page and its drawings use. `dark` is the page for someone whose phone is set to dark, or a design made for the evening. */
 export function tokens(id: FamilyId, light: Light, dark: boolean, seed = 0): Record<string, string> {
   const F: Family = FAMILIES[id], L: Light = dark && light !== "dusk" ? "night" : light, [t, b, k] = SKY[L], low = L === "night" || L === "dusk";
   const base1 = L === "night" ? mix(F.deep, F.sky[0], 0.18) : F.sky[0], base2 = L === "night" ? mix(F.deep, F.sky[1], 0.34) : F.sky[1];
-  const sk1 = mix(base1, t, L === "night" ? 0.42 : k), sk2 = mix(base2, b, L === "night" ? 0.42 : k);
+  const sk1 = mix(base1, t, L === "night" ? 0.42 : k), sk2 = mix(base2, b, L === "night" ? 0.42 : L === "dawn" ? 0.62 : k);
   const veil = L === "night" ? mix(F.deep, "#0c1440", 0.5) : L === "dusk" ? mix(F.deep, "#5a3a86", 0.5) : "#ffffff", v = L === "night" ? 0.74 : L === "dusk" ? 0.56 : 0;
   const under = (c: string, much = v) => (much ? (L === "night" ? mix(mix(c, veil, much), "#1a2560", 0.32) : mix(c, veil, much)) : c);
   const far = L === "dusk" ? mix(F.far, "#c79fdc", 0.5) : L !== "night" ? mix(F.far, sk2, 0.28) : under(F.far), mid = L === "day" || L === "dawn" ? mix(F.far, F.ground, 0.3) : under(mix(F.far, F.ground, 0.3)), gr = under(F.ground, v * 0.72);

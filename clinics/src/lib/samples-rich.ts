@@ -86,3 +86,54 @@ export function dressed(s: Site, more: Partial<Rich> = {}): Site {
   const x = EXTRA[s.trade];
   return { ...s, rich: { ...x.rich, ...more }, sizes: x.sizes ?? { ask: none, steps: [] }, finder: x.finder ?? { ask: none, ways: [] }, plan: x.plan ?? { title: none, what: none, steps: [] }, heads: x.heads, rates: s.rates.map((r) => (x.at?.[r.id] ? { ...r, at: x.at[r.id] } : r)) };
 }
+
+/** Headings that speak of the drawing itself. They stay behind when the same words are shown with another drawing. */
+const TIED: Partial<Record<TradeId, HeadId[]>> = { classes: ["batches", "doctors", "plan"], food: ["rates"], shop: ["timings"], other: ["services", "plan", "find"], gym: ["batches"], salon: ["timings"], clinic: ["find"] };
+export type SampleLook = { id: string; title: string; rich: Rich; name: Tri; tagline: Tri };
+const S = (id: string, title: string, r: Rich, name: Tri, tagline: Tri): SampleLook => ({ id, title, rich: r, name, tagline });
+/** Three pages for each kind that share nothing but the facts, to show how far apart two sites can be. The first is the full sample above. */
+const MORE: Record<TradeId, SampleLook[]> = {
+  clinic: [
+    S("chhatri", "Umbrellas in the lane", rich("rain", "rain", "market", "day", "barkha", "left", "arch", "paper", 8), T("Barsaat Clinic", "बरसात क्लिनिक", "बरसात क्लिनिक"), T("Fever in the rains? Walk in from the market", "पावसात ताप? बाजारातून थेट या", "बारिश में बुखार? बाज़ार से सीधे आएँ")),
+    S("gulmohar", "Under the gulmohar", rich("tree", "gulmohar", "garden", "dusk", "sindoor", "left", "leaf", "fields", 11), T("Gulmohar Clinic", "गुलमोहर क्लिनिक", "गुलमोहर क्लिनिक"), T("Evening hours, for people who work all day", "दिवसभर काम करणाऱ्यांसाठी संध्याकाळची वेळ", "दिन भर काम करने वालों के लिए शाम का समय")),
+  ],
+  salon: [
+    S("veni", "The long braid", rich("hair", "mogra", "sea", "day", "aboli", "right", "round", "fields", 3), T("Veni Hair Room", "वेणी हेअर रूम", "वेणी हेयर रूम"), T("Come with tangles, leave with a braid", "गुंता घेऊन या, वेणी घालून जा", "उलझे बाल लाएँ, चोटी बनवाकर जाएँ")),
+    S("mehendi", "The painted hand", rich("hand", "bridal", "lane", "dusk", "rani", "right", "arch", "bold", 6), T("Mehendi Galli", "मेहंदी गल्ली", "मेहंदी गली"), T("Both hands full, the night before", "आदल्या रात्री, दोन्ही हात भरून", "एक रात पहले, दोनों हाथ भरकर")),
+  ],
+  classes: [
+    S("cycle", "Books on a bicycle", rich("road", "books", "farm", "dawn", "kesar", "left", "round", "paper", 15), T("Saraswati Home Tuitions", "सरस्वती होम ट्यूशन्स", "सरस्वती होम ट्यूशन"), T("The teacher comes to your door", "शिक्षक तुमच्या दारी येतात", "टीचर आपके दरवाज़े तक आते हैं")),
+    S("banyan", "School under the banyan", rich("tree", "banyan", "hills", "day", "mogra", "left", "square", "fields", 19), T("Vadachi Shala", "वडाची शाळा", "वड़ की पाठशाला"), T("Small groups, and time to think", "छोटे गट, आणि विचार करायला वेळ", "छोटे ग्रुप, और सोचने का समय")),
+  ],
+  food: [
+    S("cakes", "Cakes behind the shutter", rich("shutter", "cakes", "lane", "dusk", "aboli", "left", "round", "fields", 25), T("Vanilla Galli", "व्हॅनिला गल्ली", "वनीला गली"), T("Out of the oven at four, gone by seven", "चारला ओव्हनमधून, सातला संपले", "चार बजे ओवन से, सात बजे ख़त्म")),
+    S("tiffin", "Tiffins on the road", rich("road", "tiffin", "train", "day", "neel", "right", "square", "bold", 27), T("Dabba Didi", "डब्बा दीदी", "डब्बा दीदी"), T("Home food, before the lunch bell", "जेवणाच्या सुट्टीआधी घरचे जेवण", "लंच की घंटी से पहले घर का खाना")),
+  ],
+  gym: [
+    S("iron", "Counting the reps", rich("rep", "gym", "towers", "dusk", "haldi", "right", "square", "bold", 29), T("Loha Lane Gym", "लोहा लेन जिम", "लोहा लेन जिम"), T("Heavy things, light company", "वजन जड, सोबत हलकीफुलकी", "वज़न भारी, साथ हल्का-फुल्का")),
+    S("dance", "Everybody dance", rich("rep", "dance", "garden", "day", "jamun", "middle", "leaf", "fields", 30), T("Thumka Studio", "ठुमका स्टुडिओ", "ठुमका स्टूडियो"), T("Two left feet are welcome", "पाय जमत नसले तरी या", "क़दम न मिलें तो भी आइए")),
+  ],
+  shop: [
+    S("books", "The bookshop", rich("shutter", "books", "sea", "dusk", "samudra", "right", "arch", "paper", 34), T("Paan Paan Books", "पान पान बुक्स", "पन्ना पन्ना बुक्स"), T("Sit on the step and read a chapter", "पायरीवर बसा, एक प्रकरण वाचा", "सीढ़ी पर बैठें, एक अध्याय पढ़ें")),
+    S("plants", "Plants by bicycle", rich("road", "plants", "garden", "dawn", "mogra", "left", "round", "fields", 37), T("Kundi and Co.", "कुंडी अँड कंपनी", "गमला एंड कंपनी"), T("Green things for small balconies", "छोट्या बाल्कनीसाठी हिरवाई", "छोटी बालकनी के लिए हरियाली")),
+  ],
+  home: [
+    S("water", "Taps and tanks", rich("house", "water", "lane", "day", "samudra", "left", "round", "fields", 39), T("Nal Dada Plumbing", "नळ दादा प्लंबिंग", "नल दादा प्लंबिंग"), T("That drip at night? Tell us the room", "रात्रीचा ठिबकणारा नळ? खोली सांगा", "रात को टपकता नल? कमरा बताइए")),
+    S("paint", "Colour on wheels", rich("road", "paint", "towers", "dusk", "kesar", "right", "square", "bold", 41), T("Rang Wale", "रंगवाले", "रंगवाले"), T("Two walls or ten, dry by dinner", "दोन भिंती किंवा दहा, रात्रीपर्यंत कोरड्या", "दो दीवारें या दस, रात तक सूखी")),
+  ],
+  other: [
+    S("flowers", "Petals and umbrellas", rich("rain", "petals", "garden", "day", "rani", "left", "round", "fields", 43), T("Phool Party Decor", "फूल पार्टी डेकोर", "फूल पार्टी डेकोर"), T("We come early and hang the marigolds", "आम्ही लवकर येऊन झेंडू लावतो", "हम जल्दी आकर गेंदे सजाते हैं")),
+    S("gifts", "Wrapped and ready", rich("shutter", "gifts", "train", "dusk", "chandni", "right", "leaf", "paper", 45), T("Bandhani Gifts", "बांधणी गिफ्ट्स", "बांधनी गिफ़्ट्स"), T("Bring the name, we wrap the rest", "नाव सांगा, बाकी आम्ही बांधतो", "नाम बताएँ, बाक़ी हम सजाते हैं")),
+  ],
+};
+const FULL: Record<TradeId, [string, string]> = { clinic: ["neem", "The big neem"], salon: ["mirror", "The chair by the mirror"], classes: ["kites", "Kites on a string"], food: ["chai", "The long pour"], gym: ["surya", "Up with the sun"], shop: ["sarees", "The shutter goes up"], home: ["house", "The open house"], other: ["camera", "Camera on a bicycle"] };
+export const looksFor = (t: TradeId, base: Site): SampleLook[] => [{ id: FULL[t][0], title: FULL[t][1], rich: EXTRA[t].rich, name: base.name, tagline: base.tagline }, ...MORE[t]];
+export const LOOK_IDS = Object.fromEntries((Object.keys(EXTRA) as TradeId[]).map((t) => [t, [FULL[t][0], ...MORE[t].map((x) => x.id)]])) as Record<TradeId, string[]>;
+/** The same facts as another business would show them. */
+export function lookOf(base: Site, id: string): Site | null {
+  const all = looksFor(base.trade, base), at = all.findIndex((x) => x.id === id); if (at < 0) return null;
+  const x = all[at], s = dressed(base, x.rich); if (!at) return s;
+  const heads = Object.fromEntries(Object.entries(s.heads).filter(([k]) => !TIED[base.trade]?.includes(k as HeadId))), order = [...s.order];
+  if (at === 2 && order.length > 4) order.splice(1, 2, order[2], order[1]);
+  return { ...s, name: x.name, tagline: x.tagline, letters: "", heads, order, plan: { ...s.plan, title: T("Count back from the day", "त्या दिवसापासून मागे मोजा", "उस दिन से पीछे गिनें") } };
+}

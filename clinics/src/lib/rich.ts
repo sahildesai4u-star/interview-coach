@@ -44,3 +44,15 @@ export function apartFrom(r: Rich, others: Rich[], trade: TradeId): Rich {
 }
 /** Lettering that sits well with each family, used until someone picks another. */
 export const LETTERS_FOR: Record<string, LetterId> = { aboli: "rozha", neel: "khand", kesar: "yatra", jamun: "baloo", peepal: "palanquin", rani: "modak", barkha: "eczar", sindoor: "khand", mogra: "gotu", kokum: "rozha", tamba: "tillana", samudra: "palanquin", haldi: "baloo", chandni: "eczar" };
+/** What the front pages draw for each kind an owner can pick, in the order of TRADE[..].kinds. */
+const KIND: Record<TradeId, [IdeaId, string, Rich["place"], Rich["family"], Rich["light"]][]> = {
+  clinic: [["tree", "neem", "lane", "peepal", "dawn"], ["tree", "gulmohar", "garden", "sindoor", "day"], ["tree", "champa", "hills", "mogra", "dawn"], ["road", "parcels", "towers", "samudra", "day"], ["rain", "sun", "garden", "chandni", "day"], ["road", "parcels", "sea", "neel", "dawn"], ["tree", "amaltas", "towers", "haldi", "day"], ["tree", "banyan", "farm", "tamba", "dusk"], ["rain", "rain", "towers", "barkha", "day"], ["tree", "banyan", "towers", "samudra", "day"]],
+  salon: [["mirror", "unisex", "towers", "jamun", "dusk"], ["hair", "mogra", "sea", "aboli", "day"], ["mirror", "barber", "lane", "sindoor", "day"], ["hand", "nails", "garden", "kokum", "day"], ["hand", "bridal", "lane", "rani", "dusk"]],
+  classes: [["kites", "maths", "towers", "samudra", "day"], ["kites", "science", "hills", "neel", "dawn"], ["kites", "language", "lane", "kesar", "day"], ["kites", "computer", "towers", "jamun", "dusk"], ["kites", "music", "garden", "aboli", "day"]],
+  food: [["pour", "chai", "train", "tamba", "dawn"], ["shutter", "cakes", "lane", "aboli", "day"], ["pour", "thali", "market", "kesar", "dusk"], ["road", "tiffin", "train", "neel", "day"], ["pour", "sweets", "lane", "rani", "day"]],
+  gym: [["rep", "gym", "towers", "haldi", "dusk"], ["rep", "yoga", "sea", "kokum", "dawn"], ["rep", "dance", "garden", "jamun", "day"], ["rep", "fight", "hills", "sindoor", "dawn"], ["rep", "cricket", "garden", "peepal", "day"]],
+  shop: [["shutter", "cloth", "market", "rani", "day"], ["road", "cloth", "lane", "sindoor", "day"], ["shutter", "gifts", "towers", "chandni", "dusk"], ["shutter", "books", "sea", "samudra", "dusk"], ["shutter", "pots", "market", "tamba", "day"], ["road", "plants", "garden", "mogra", "dawn"], ["shutter", "jars", "lane", "kesar", "day"]],
+  home: [["house", "cool", "towers", "sindoor", "day"], ["house", "water", "lane", "samudra", "day"], ["house", "clean", "garden", "peepal", "day"], ["house", "paint", "towers", "kesar", "dusk"], ["house", "wood", "hills", "tamba", "day"]],
+  other: [["road", "camera", "hills", "haldi", "dusk"]],
+};
+export const richForKind = (trade: TradeId, i: number): Rich => { const l = KIND[trade], [idea, cast, place, family, light] = l[i] ?? l[0]; return cleanRich({ idea, cast, place, family, light, frame: "right", shape: "round", dress: "fields", seed: 3 + i * 7 }, trade)!; };
