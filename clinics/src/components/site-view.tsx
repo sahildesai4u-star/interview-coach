@@ -10,7 +10,7 @@ import { vars, WORLD } from "@/lib/worlds";
 import { Scene } from "./scenes";
 import { Icon } from "./icons";
 import { Motif } from "./motif";
-import { Areas, Ask, Batches, isEvening, Menu, Offers, PraiseWall, running, SlipBar, type Bag } from "./site-parts";
+import { Areas, Ask, Batches, isEvening, Menu, nextBatch, Offers, PraiseWall, running, SlipBar, type Bag } from "./site-parts";
 
 const LANG_NAMES: Record<Lang, string> = { en: "English", mr: "मराठी", hi: "हिंदी" };
 type Props = { site: Site; slug: string; now: number; draft?: boolean; photoBase?: string; base?: string; ahead?: number; wa?: boolean };
@@ -18,7 +18,7 @@ type Props = { site: Site; slug: string; now: number; draft?: boolean; photoBase
 export function SiteView({ site: s, slug, now: at, draft, photoBase = "/photo/", base = "", ahead = 0, wa: byWa = false }: Props) {
   const [picked, setPicked] = useState<Lang | null>(null), [play, setPlay] = useState(0), [big, setBig] = useState(-1);
   // What a visitor has picked so far. It stays in this page and goes nowhere until they send it.
-  const [bag, setBag] = useState<Bag>({}), [area, setArea] = useState(""), [batch, setBatch] = useState("");
+  const [bag, setBag] = useState<Bag>({}), [area, setArea] = useState(""), [batch1, setBatch] = useState("");
   const [now, setNow] = useState(at);
   const shift = useRef(0), root = useRef<HTMLDivElement>(null);
   const l: Lang = picked && s.langs.includes(picked) ? picked : s.langs[0];
@@ -60,6 +60,7 @@ export function SiteView({ site: s, slug, now: at, draft, photoBase = "/photo/",
   // The three ways to reach the clinic. The one the clinic prefers comes first.
   const ways = [ask && { id: "ask", text: w("ask"), short: w("ask"), href: "#ask" }, menuFirst && { id: "menu", text: w("rates"), short: w("rates"), href: "#rates" }, s.phone && { id: "call", text: `${w("call")} ${showPhone(s.phone)}`, short: w("call"), href: `tel:${s.phone}` }, wa && { id: "whatsapp", text: "WhatsApp", short: "WhatsApp", href: wa }]
     .filter((x): x is { id: string; text: string; short: string; href: string } => Boolean(x)).sort((a, b) => Number(b.id === "menu") - Number(a.id === "menu") || Number(b.id === s.first) - Number(a.id === s.first)).slice(0, 3);
+  const batch = batch1 || nextBatch(s, now);
   const form = <Ask s={s} slug={slug} l={l} now={now} draft={draft} byWa={byWa} bag={bag} area={area} setArea={setArea} batch={batch} setBatch={setBatch} />;
   const out = (href: string) => (href.startsWith("https") ? { target: "_blank", rel: "noopener noreferrer" } : {});
 

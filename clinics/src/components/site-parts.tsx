@@ -24,7 +24,7 @@ export function Offers({ s, l, now }: P & { now: number }) {
   return (<section className="sec offers" id="offers"><div className="in"><h2>{w("offers")}</h2><ul>{running(s, now).map((o) => { const d = dateText(o.till, l, { day: "numeric", month: "long" }); return <li key={o.id}><p>{t(o.text)}</p><span>{l === "en" ? <>{w("till")} <b>{d}</b></> : <><b>{d}</b> {w("till")}</>}</span></li>; })}</ul></div></section>);
 }
 
-const Mark = ({ m, w }: { m?: Rate["mark"]; w: (k: Word) => string }) => (m ? <span className={`fmark ${m === "veg" ? "v" : "n"}`}><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.4" />{m === "veg" ? <circle cx="10" cy="10" r="4.6" fill="currentColor" /> : <path d="M10 5l5.4 9.6H4.6z" fill="currentColor" />}</svg><em className={m === "egg" ? "say" : "sr"}>{w(m)}</em></span> : null);
+const Mark = ({ m, w }: { m?: Rate["mark"]; w: (k: Word) => string }) => (m ? <span className={`fmark ${m === "veg" ? "v" : "n"}`}><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.4" />{m === "veg" ? <circle cx="10" cy="10" r="4.6" fill="currentColor" /> : <path d="M10 5l5.4 9.6H4.6z" fill="currentColor" />}</svg><em className="sr">{w(m)}</em></span> : null);
 const Price = ({ r, w, l }: { r: Rate; w: (k: Word) => string; l: Lang }) => <strong>{r.price === null ? w("onAsk") : <>{r.from && l === "en" && <small>{w("from")} </small>}{rs(r.price)}{r.from && l !== "en" && <small> {w("from")}</small>}</>}</strong>;
 
 /** A menu to tick from (salon, home service) or a counter with a basket (cafe, shop). */
@@ -39,14 +39,14 @@ export function Menu({ s, l, bag, set, draft, base, pic }: P & { bag: Bag; set: 
   return (
     <section className={`sec menu t-${s.trade}`} id="rates"><div className="in">
       <div className="mhead"><div><h2>{w("rates")}</h2>{canOrder && !counter && <p>{w("pickHint")}</p>}</div>
-        {(groups.length > 1 || mixed) && <div className="mbar">{groups.length > 1 && <div className="gtabs" role="group" aria-label={w("rates")}><button type="button" aria-pressed={!at} onClick={() => setAt("")}>{w("everything")}</button>{groups.map((g) => <button key={g.key} type="button" aria-pressed={at === g.key} onClick={() => setAt(at === g.key ? "" : g.key)}>{t(g.name)}</button>)}</div>}{mixed && <label className="vegonly"><input type="checkbox" checked={veg} onChange={(e) => setVeg(e.target.checked)} /><i /><span>{w("onlyVeg")}</span></label>}</div>}</div>
+        {(groups.length > 1 || mixed) && <div className="mbar">{groups.filter((g) => g.key).length > 1 && <div className="gtabs" role="group" aria-label={w("rates")}><button type="button" aria-pressed={!at} onClick={() => setAt("")}>{w("everything")}</button>{groups.filter((g) => g.key).map((g) => <button key={g.key} type="button" aria-pressed={at === g.key} onClick={() => setAt(at === g.key ? "" : g.key)}>{t(g.name)}</button>)}</div>}{mixed && <label className="vegonly"><input type="checkbox" checked={veg} onChange={(e) => setVeg(e.target.checked)} /><i /><span>{w("onlyVeg")}</span></label>}</div>}</div>
       <div className={canOrder ? "mwrap" : ""}>
         <div className="mlist">{shown.map((g) => <div key={g.key} className="mgroup">{g.name && <h3>{t(g.name)}</h3>}
           <ul className={cards ? "cards" : "rows"}>{g.items.map((r, i) => { const n = bag[r.id] || 0; return cards
             ? <li key={r.id} className={r.out ? "gone" : n ? "in1" : ""}><div className="pic">{r.photo ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={pic(r.photo)} alt="" loading="lazy" /> : <div className={`swatch s${i % 4}`}><Motif world={s.world} a="currentColor" b="currentColor" /><Motif world={s.world} a="currentColor" b="currentColor" /><Motif world={s.world} a="currentColor" b="currentColor" /></div>}{r.out && <em>{w("out")}</em>}</div><h4>{t(r.name)}</h4>{t(r.line) && <p>{t(r.line)}</p>}<div className="buy">{price(r)}{canOrder && !r.out && step(r)}</div></li>
             : !counter && canOrder
               ? <li key={r.id} className={r.out ? "gone" : n ? "in1" : ""}><label><input type="checkbox" checked={n > 0} disabled={r.out} onChange={() => put(r.id, n ? 0 : 1)} /><i aria-hidden="true" /><span className="what"><b>{t(r.name)}</b>{t(r.line) && <small>{t(r.line)}</small>}</span>{r.mins ? <span className="mins">{lasts(r.mins, l)}</span> : null}{r.out ? <strong>{w("out")}</strong> : price(r)}</label></li>
-              : <li key={r.id} className={r.out ? "gone" : n ? "in1" : ""}>{r.photo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={pic(r.photo)} alt="" loading="lazy" />}<span className="what"><b><Mark m={r.mark} w={w} />{t(r.name)}</b>{t(r.line) && <small>{t(r.line)}</small>}</span>{r.out ? <strong className="off">{w("out")}</strong> : <>{price(r)}{canOrder && step(r)}</>}</li>; })}</ul></div>)}
+              : <li key={r.id} className={r.out ? "gone" : n ? "in1" : ""}>{r.photo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={pic(r.photo)} alt="" loading="lazy" />}<span className="what"><b><Mark m={r.mark} w={w} />{t(r.name)}</b>{r.mark === "egg" && <small aria-hidden="true" className="egg">{w("egg")}</small>}{t(r.line) && <small>{t(r.line)}</small>}</span>{r.out ? <strong className="off">{w("out")}</strong> : <>{price(r)}{canOrder && step(r)}</>}</li>; })}</ul></div>)}
           <p className="foot">{s.ratesOn && <span>{w("asOn")} {dateText(s.ratesOn, l)}</span>}{!draft && <a href={`${base}/rates`}>{w("print")}</a>}</p></div>
         {canOrder && <Slip s={s} l={l} bag={bag} set={set} />}
       </div>
@@ -75,17 +75,23 @@ export function SlipBar({ s, l, bag }: P & { bag: Bag }) {
   return <div className="slipbar"><p><b>{x.from && l === "en" ? `${w("fromTotal")} ` : ""}{rs(x.inr)}</b><span>{x.n}{x.mins ? `, ${lasts(x.mins, l)}` : ""}</span></p>{counter ? <a href={orderLink(s, l, bag)} target="_blank" rel="noopener noreferrer">{w("sendOrder")}</a> : <a href="#ask">{w("ask")}</a>}</div>;
 }
 
+/** The batch to show first: the next one that still has room, starting with today. */
+export function nextBatch(s: Site, now: number) {
+  const d = india(now).day, free = s.batches.filter((b) => !b.full && b.days.length);
+  for (let i = 0; i < 7; i++) { const on = free.filter((b) => b.days.includes((d + i) % 7)).sort((a, b) => a.from.localeCompare(b.from)); if (on[0]) return on[0].id; }
+  return s.batches[0]?.id ?? "";
+}
 const PER: Record<Batch["per"], Word> = { month: "perMonth", course: "perCourse", class: "perClass", year: "perYear" };
 /** The week of a class or a studio, day by day. Tapping a batch lights it up on every day it meets. */
 export function Batches({ s, l, now, picked, pick, children }: P & { now: number; picked: string; pick: (id: string) => void; children?: React.ReactNode }) {
   const w = words(s, l), t = tr(l), today = india(now), used = [1, 2, 3, 4, 5, 6, 0].filter((d) => s.batches.some((b) => b.days.includes(d)));
-  const [day, setDay] = useState(-1), show = day >= 0 ? day : used.includes(today.day) ? today.day : used[0], b = s.batches.find((x) => x.id === picked) ?? s.batches[0];
+  const [day, setDay] = useState(-1), b = s.batches.find((x) => x.id === picked) ?? s.batches[0], show = day >= 0 ? day : b?.days.includes(today.day) ? today.day : [1, 2, 3, 4, 5, 6].map((i) => (today.day + i) % 7).find((d) => b?.days.includes(d)) ?? used[0];
   const sun = (m: string) => { const v = Math.min(1, Math.max(0, (minutes(m || "09:00") - 300) / 960)); return { "--sun": v.toFixed(2) } as React.CSSProperties; };
   if (!b) return null;
   const open = (x: Batch) => x.days.includes(today.day) && today.min >= minutes(x.from) && today.min < minutes(x.to);
   return (
     <section className={`sec week7 t-${s.trade}`} id="batches"><div className="in"><h2>{w("batches")}</h2>
-      <div className="dtabs" role="group" aria-label={w("day")}>{used.map((d) => <button key={d} type="button" aria-pressed={d === show} onClick={() => setDay(d)}>{dayName(d, l, true)}</button>)}</div>
+      <div className="dtabs" role="group" aria-label={w("day")}>{used.map((d) => <button key={d} type="button" aria-pressed={d === show} onClick={() => { setDay(d); const on = s.batches.filter((x) => x.days.includes(d)).sort((x, y) => x.from.localeCompare(y.from)); if (!on.some((x) => x.id === b.id)) pick((on.find((x) => !x.full) ?? on[0]).id); }}>{dayName(d, l, true)}</button>)}</div>
       <div className="grid7" style={{ "--cols": used.length } as React.CSSProperties}>{used.map((d) => <div key={d} className={`col ${d === show ? "show" : ""} ${d === today.day ? "today" : ""}`}><h3>{dayName(d, l)}{d === today.day && <i>{w("today")}</i>}</h3>
         <ul>{s.batches.filter((x) => x.days.includes(d)).sort((x, y) => x.from.localeCompare(y.from)).map((x) => <li key={x.id}><button type="button" style={sun(x.from)} className={`${x.id === b.id ? "lit" : ""} ${x.full ? "full" : ""}`} aria-pressed={x.id === b.id} onClick={() => pick(x.id)}><span>{clockText(x.from, l)}</span><b>{t(x.name)}</b>{x.full ? <em>{w("fullNow")}</em> : open(x) && d === today.day ? <em className="live">{w("today")}</em> : null}</button></li>)}</ul></div>)}</div>
       <div className="bwrap"><div className="bcard" key={b.id} aria-live="polite"><h3>{t(b.name)}</h3>{t(b.who) && <p>{t(b.who)}</p>}
