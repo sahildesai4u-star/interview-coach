@@ -6,7 +6,7 @@ import type { Idea } from "./ideas.ts";
 const V = (k: string) => (k.startsWith("#") ? k : `var(--${k})`);
 const SIT: Pose = { torso: -6, arm: [22, 66], arm2: [16, 60], leg: [82, 6], leg2: [76, 0] };
 const STYLE: Record<string, { hair: Wear["hair"][]; beard: boolean }> = { barber: { hair: ["short", "curls", "short", "bald"], beard: true }, unisex: { hair: ["bob", "curls", "short", "pony"], beard: false }, kids: { hair: ["curls", "pony", "short", "bob"], beard: false } };
-const snip = (o: number) => `<g><g transform="rotate(${f(-o)})">${line("M0 0L40-10", V("metal"), 5)}${dot(-9, 5, 7, "none", ` stroke="${V("deep")}" stroke-width="4"`)}</g><g transform="rotate(${f(o)})">${line("M0 0L40-4", V("metal2"), 5)}${dot(-9, -7, 7, "none", ` stroke="${V("deep")}" stroke-width="4"`)}</g></g>`;
+const snip = (o: number, ink = "deep") => `<g><g transform="rotate(${f(-o)})">${line("M0 0L40-10", V("metal"), 5)}${dot(-9, 5, 7, "none", ` stroke="${V(ink)}" stroke-width="4"`)}</g><g transform="rotate(${f(o)})">${line("M0 0L40-4", V("metal2"), 5)}${dot(-9, -7, 7, "none", ` stroke="${V(ink)}" stroke-width="4"`)}</g></g>`;
 export const mirror: Idea = {
   id: "mirror", name: "The chair by the mirror", line: "A barber's chair in the open air, a mirror with lights round it, and scissors that never stop.", casts: { barber: "barber shops, beard and shave, men", unisex: "unisex salons, quick cuts", kids: "children's haircuts, family salons" },
   scene(R) {
@@ -23,7 +23,7 @@ export const mirror: Idea = {
   },
   live(el, _R, t) { const g = el.querySelector(`[data-n="1"]`); if (g) g.innerHTML = snip(6 + 13 * Math.abs(Math.sin(t * 5)) * (Math.sin(t * 0.9) > -0.3 ? 1 : 0.1)); },
   tap: { en: "Tap for a snip", mr: "कात्री चालवण्यासाठी टॅप करा", hi: "कैंची चलाने को टैप करें" },
-  mark: (i) => (i % 3 === 0 ? at(-4, 4, 0.8, snip(14), -50) : i % 3 === 1 ? `${rect(-16, -6, 32, 7, V("deep"), 2)}${line(many(8, (j) => `M${-14 + j * 4} 0v13`), V("deep"), 2)}` : at(0, 2, 0.9, `${rect(-9, -18, 18, 34, V("paper"), 4)}${many(3, (j) => shape(`M-9 ${-8 + j * 11}l18-8v6l-18 8Z`, V(j % 2 ? "b" : "a")))}`)),
+  mark: (i) => (i % 3 === 0 ? at(-4, 4, 0.8, snip(14, "mk"), -50) : i % 3 === 1 ? `${rect(-16, -6, 32, 7, V("mk"), 2)}${line(many(8, (j) => `M${-14 + j * 4} 0v13`), V("mk"), 2)}` : at(0, 2, 0.9, `${rect(-9, -18, 18, 34, V("paper"), 4)}${many(3, (j) => shape(`M-9 ${-8 + j * 11}l18-8v6l-18 8Z`, V(j % 2 ? "b" : "a")))}`)),
   wire: (len) => `${rectWire(len)}`,
   grow(t) { const n = 1 + Math.round(t * 4), L = lerp(0, 1, t); return `${rect(20, 384, 360, 10, V("wood2"), 5)}${GOODS.bottles(200 - n * 30, 384, n * 60 + 6, 250 * lerp(0.7, 1, L), rng(5)).replace(/^/, "")}`; },
 };

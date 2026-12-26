@@ -39,5 +39,5 @@ export const road: Idea = {
   tap: { en: "Tap the bicycle", mr: "सायकलवर टॅप करा", hi: "साइकिल पर टैप करें" },
   mark: (i, c) => at(0, 18, 0.46, stone(1, i, SIGN[c] ?? "star")),
   wire: (len) => `${line(`M0 0H${len}`, V("deep2"), 30)}${line(`M8 0H${len}`, V("g"), 4, ` stroke-dasharray="24 22"`)}`,
-  grow(t, c) { const n = 1 + Math.round(t * 2), L = LOAD[c] ?? LOAD.parcels; return `${rect(10, 384, 380, 10, V("deep2"), 5)}${n === 1 ? at(206, 440, 1.35, L(rng(2))) : n === 2 ? `${at(140, 442, 1.2, L(rng(2)))}${at(290, 442, 1.2, L(rng(8)))}` : `${at(118, 436, 1.02, L(rng(2)))}${at(226, 436, 1.02, L(rng(8)))}${at(334, 436, 1.02, L(rng(5)))}${at(172, 312, 1, L(rng(11)))}`}`; },
+  grow(t, c) { const n = 1 + Math.round(t * 2), L = LOAD[c] ?? LOAD.parcels; return `${rect(10, 384, 380, 10, V("mk"), 5)}${n === 1 ? at(206, 440, 1.35, L(rng(2))) : n === 2 ? `${at(140, 442, 1.2, L(rng(2)))}${at(290, 442, 1.2, L(rng(8)))}` : `${at(118, 436, 1.02, L(rng(2)))}${at(226, 436, 1.02, L(rng(8)))}${at(334, 436, 1.02, L(rng(5)))}${at(172, 312, 1, L(rng(11)))}`}`; },
 };

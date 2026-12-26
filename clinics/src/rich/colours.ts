@@ -52,6 +52,8 @@ export function tokens(id: FamilyId, light: Light, dark: boolean, seed = 0): Rec
     skin: mix(skin, F.deep, dim), skin2: mix(skin2, F.deep, dim), leaf: mix(F.leaf, F.deep, dim * 1.8), leaf2: mix(lum(F.leaf, -0.1), F.deep, dim * 1.8), leaf3: mix(lum(F.leaf, 0.12), F.deep, dim * 1.8), wood: mix("#a9643a", F.deep, dim), wood2: mix("#7c4325", F.deep, dim), metal: mix("#c4ced6", F.deep, dim), metal2: mix("#8b99a5", F.deep, dim),
     bg, tx, soft: mix(tx, bg, 0.32), line: mix(tx, bg, 0.82),
   };
+  /** Ink for a small drawing that stands straight on a section: dark on light ground, light on dark. */
+  o.mk = dark ? mix(paper, F.deep, 0.18) : lum(F.deep, 0.06);
   o.henna = seed % 2 ? "#ffdcb0" : mix("#7a2413", F.deep, dim);
   o.say = inkOn(mix(sk1, sk2, 0.5), F.deep, "#fffaf0");
   F.fields.forEach((c, i) => { const g = dark ? mix(c, F.deep, 0.74) : c; o[`f${i}`] = g; o[`f${i}k`] = inkOn(g, F.deep, "#fdf4ec"); });
