@@ -1,44 +1,52 @@
 import "server-only";
 import crypto from "node:crypto";
+import { cache } from "react";
 import { cookies } from "next/headers";
+import { account } from "./account";
 import { TEST } from "./config";
+import { emailKey, same, sign } from "./keys";
 
-// Signing in is by a code sent to the clinic's email. The cookie belongs to this one host only ("__Host-"),
-// so neither proveo.in nor any clinic's address ever sees it, and Proveo's own sign-in is not used here.
+// Signing in is by Google or by a code sent to the clinic's email, never a password. An authenticator app can be added as a second step.
+// The cookie belongs to this one host only ("__Host-"), so neither proveo.in nor any clinic's address ever sees it.
 const NAME = process.env.NODE_ENV === "production" ? "__Host-clinics" : "clinics";
-let key: Buffer | null = null;
-function secret() {
-  if (key) return key;
-  const own = (process.env.APP_SECRET || "").trim();
-  // A test copy may borrow its storage key as the seed; the real site must have its own secret.
-  const seed = own || (TEST ? process.env.BLOB_READ_WRITE_TOKEN || "local-only" : "");
-  if (!seed) throw new Error("APP_SECRET is not set");
-  return (key = crypto.createHash("sha256").update(`clinics:${seed}`).digest());
-}
-export const sign = (text: string) => crypto.createHmac("sha256", secret()).update(text).digest("base64url");
-export const same = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); };
-export const emailKey = (email: string) => crypto.createHmac("sha256", secret()).update(`e:${email.toLowerCase()}`).digest("hex").slice(0, 32);
+export { emailKey, same, sign };
 export const newId = () => crypto.randomBytes(12).toString("hex");
 
-export type Session = { email: string; admin: boolean };
+/** `second` is true when this sign-in passed the authenticator. */
+export type Session = { email: string; admin: boolean; second: boolean };
 const ADMINS = () => (process.env.CLINICS_ADMINS || "").toLowerCase().split(/[\s,]+/).filter(Boolean);
 export const isAdminEmail = (e: string) => ADMINS().includes(e.toLowerCase());
 
-export async function session(): Promise<Session | null> {
+type Cookie = { e: string; a?: 1; s?: 1; v?: number; x: number };
+const visit = cache(async (): Promise<{ who: Session | null; step: "" | "code" | "setup"; email: string }> => {
+  const none = { who: null, step: "" as const, email: "" };
   const raw = (await cookies()).get(NAME)?.value || "";
   const [body, mac] = raw.split(".");
-  if (!body || !mac || !same(sign(`s:${body}`), mac)) return null;
+  if (!body || !mac || !same(sign(`s:${body}`), mac)) return none;
   try {
-    const v = JSON.parse(Buffer.from(body, "base64url").toString()) as { e: string; a?: 1; x: number };
-    if (v.x < Date.now()) return null;
-    // On the real site an approver must still be on the list; on a test copy the test bar can switch to that role.
-    return { email: v.e, admin: isAdminEmail(v.e) || (TEST && v.a === 1) };
-  } catch { return null; }
-}
-export async function signIn(email: string, admin = false) {
-  const body = Buffer.from(JSON.stringify({ e: email.toLowerCase(), ...(admin ? { a: 1 } : {}), x: Date.now() + 30 * 86_400_000 })).toString("base64url");
+    const v = JSON.parse(Buffer.from(body, "base64url").toString()) as Cookie;
+    if (v.x < Date.now()) return none;
+    const a = await account(v.e);
+    // "Sign out everywhere" and turning the authenticator on or off end every older sign-in.
+    if ((a?.v ?? 0) !== (v.v ?? 0)) return none;
+    if (a?.second?.on && !v.s) return { who: null, step: "code", email: v.e };
+    // On a test copy the test bar can switch to Proveo's role. On the real site an approver must be on the list and use an authenticator.
+    if (TEST && v.a === 1) return { who: { email: v.e, admin: true, second: Boolean(v.s) }, step: "", email: v.e };
+    const boss = isAdminEmail(v.e);
+    return { who: { email: v.e, admin: boss && Boolean(v.s), second: Boolean(v.s) }, step: boss && !v.s ? "setup" : "", email: v.e };
+  } catch { return none; }
+});
+export const session = async () => (await visit()).who;
+/** What is still missing: the authenticator's code, or for an approver the authenticator itself. */
+export const waitingFor = async () => { const v = await visit(); return { step: v.step, email: v.email }; };
+
+export async function signIn(email: string, o: { admin?: boolean; second?: boolean } = {}) {
+  const v = (await account(email))?.v ?? 0;
+  const body = Buffer.from(JSON.stringify({ e: email.toLowerCase(), ...(o.admin ? { a: 1 } : {}), ...(o.second ? { s: 1 } : {}), v, x: Date.now() + 30 * 86_400_000 } satisfies Cookie)).toString("base64url");
   (await cookies()).set(NAME, `${body}.${sign(`s:${body}`)}`, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 30 * 86_400 });
 }
+/** Where to go after a sign-in. */
+export const nextStop = async (email: string) => ((await account(email))?.second?.on ? "/login/second" : isAdminEmail(email) ? "/my/security" : "/my");
 export async function signOut() { (await cookies()).set(NAME, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 0 }); }
 
 /** Requests that change something must come from our own pages. */

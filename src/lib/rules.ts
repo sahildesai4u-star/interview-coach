@@ -1,4 +1,4 @@
-import { ICONS, LANGS, WORLDS, type Doctor, type Rate, type Service, type Site, type Slot, type Tri } from "./types.ts";
+import { ALWAYS, FIRSTS, GOOD, ICONS, LANGS, LETTERS, MOTIONS, OPENINGS, PAINTS, PAYS, SECTIONS, SPOKEN, WORLDS, type Doctor, type Lang, type Rate, type SectionId, type Service, type Site, type Slot, type Tri } from "./types.ts";
 
 // ---------- addresses ----------
 
@@ -49,6 +49,8 @@ export function claimIn(text: string): string | null {
 // ---------- cleaning ----------
 
 export const words = (v: unknown, max: number) => String(v ?? "").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+/** Like `words`, but keeps the line breaks of a message. */
+export const lines = (v: unknown, max: number) => String(v ?? "").split(/\r?\n/).map((x) => words(x, max)).join("\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, max);
 export const tri = (v: unknown, max: number): Tri => {
   const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
   return { en: words(o.en, max), mr: words(o.mr, max), hi: words(o.hi, max) };
@@ -79,9 +81,25 @@ export const mapLink = (v: unknown) => {
   } catch { return ""; }
 };
 
+const link = (v: unknown, ok: (u: URL) => boolean) => { try { const t = String(v ?? "").trim(), u = new URL(/^https?:\/\//i.test(t) ? t : `https://${t}`); return t && u.protocol === "https:" && !u.username && !u.port && ok(u) ? u.toString().slice(0, 500) : ""; } catch { return ""; } };
+/** The clinic's own page on Google, where its reviews are. */
+export const reviewLink = (v: unknown) => mapLink(v) || link(v, (u) => (u.hostname === "g.page" && u.pathname.startsWith("/r/")) || (u.hostname === "search.google.com" && u.pathname.startsWith("/local/")));
+const onHost = (...hosts: string[]) => (u: URL) => hosts.includes(u.hostname.replace(/^(www|m)\./, "")) && u.pathname.length > 1;
+export const socialLink = { instagram: (v: unknown) => link(v, onHost("instagram.com")), facebook: (v: unknown) => link(v, onHost("facebook.com", "fb.com", "fb.me")), youtube: (v: unknown) => link(v, onHost("youtube.com", "youtu.be")) };
+const some = <T extends string>(v: unknown, from: readonly T[], max = 99): T[] => (Array.isArray(v) ? [...new Set(v.map(String))].filter((x): x is T => (from as readonly string[]).includes(x)).slice(0, max) : []);
+const oneOf = <T extends string>(v: unknown, from: readonly T[]): T => ((from as readonly string[]).includes(String(v)) ? (v as T) : from[0]);
+const file = (v: unknown) => (/^[a-z0-9]{20,40}$/.test(String(v)) ? String(v) : "");
+/** Every part exactly once: the clinic's order first, then any part it never moved, in its usual place. */
+export function orderOf(v: unknown): SectionId[] {
+  const mine = some(v, SECTIONS), out = [...mine];
+  SECTIONS.forEach((x, i) => { if (!out.includes(x)) { const after = SECTIONS.slice(0, i).reverse().find((y) => out.includes(y)); out.splice(after ? out.indexOf(after) + 1 : 0, 0, x); } });
+  return out;
+}
+
 export const emptySite = (): Site => ({
   name: tri(0, 0), kind: tri(0, 0), tagline: tri(0, 0), intro: tri(0, 0), world: "neem", tone: 0, services: [], doctors: [], rates: [], ratesOn: "",
   hours: [[], [], [], [], [], [], []], notice: tri(0, 0), phone: "", whatsapp: "", address: tri(0, 0), landmark: tri(0, 0), map: "", clinicReg: "", ask: true, photo: "",
+  logo: "", photos: [], letters: "", paint: "", corners: "soft", motion: "lively", opening: "side", clock: false, first: "ask", langs: [...LANGS], order: [...SECTIONS], hidden: [], pays: [], good: [], spoken: [], faq: [], reviews: "", links: { instagram: "", facebook: "", youtube: "" },
 });
 
 /** Rebuilds a site from anything sent to us, keeping only known fields, plain words and sensible sizes. */
@@ -93,7 +111,7 @@ export function cleanSite(v: unknown): Site {
     world: (WORLDS as readonly string[]).includes(String(s.world)) ? (s.world as Site["world"]) : "neem",
     tone: s.tone === 1 ? 1 : 0,
     services: arr(s.services).slice(0, 12).map((x, i): Service => ({ id: id(x.id, i, "s"), icon: (ICONS as readonly string[]).includes(String(x.icon)) ? (x.icon as Service["icon"]) : "stethoscope", title: tri(x.title, 60), line: tri(x.line, 150) })),
-    doctors: arr(s.doctors).slice(0, 12).map((x, i): Doctor => ({ id: id(x.id, i, "d"), name: tri(x.name, 70), role: tri(x.role, 70), quals: words(x.quals, 120), reg: words(x.reg, 40), council: words(x.council, 70) })),
+    doctors: arr(s.doctors).slice(0, 12).map((x, i): Doctor => ({ id: id(x.id, i, "d"), name: tri(x.name, 70), role: tri(x.role, 70), quals: words(x.quals, 120), reg: words(x.reg, 40), council: words(x.council, 70), photo: file(x.photo) })),
     rates: arr(s.rates).slice(0, 150).map((x, i): Rate => {
       const n = typeof x.price === "number" ? x.price : x.price === null || x.price === "" || x.price === undefined ? NaN : Number(western(String(x.price)).replace(/[₹,\s]/g, ""));
       return { id: id(x.id, i, "r"), name: tri(x.name, 90), price: Number.isFinite(n) && n >= 0 && n <= 9_999_999 ? Math.round(n) : null, ...(x.from === true ? { from: true } : {}), ...(x.check === true ? { check: true } : {}) };
@@ -104,21 +122,27 @@ export function cleanSite(v: unknown): Site {
     phone: phoneNumber(s.phone), whatsapp: phoneNumber(s.whatsapp),
     address: tri(s.address, 220), landmark: tri(s.landmark, 120), map: mapLink(s.map), clinicReg: words(s.clinicReg, 60),
     ask: s.ask !== false,
-    photo: /^[a-z0-9]{20,40}$/.test(String(s.photo)) ? String(s.photo) : "",
+    photo: file(s.photo), logo: file(s.logo),
+    photos: arr(s.photos).filter((x) => file(x.file)).slice(0, 12).map((x, i) => ({ id: id(x.id, i, "p"), file: file(x.file), caption: tri(x.caption, 90) })),
+    letters: oneOf(s.letters, LETTERS), paint: oneOf(s.paint, PAINTS), corners: s.corners === "square" ? "square" : "soft", motion: oneOf(s.motion, MOTIONS), opening: oneOf(s.opening, OPENINGS), clock: s.clock === true, first: oneOf(s.first, FIRSTS),
+    langs: some(s.langs, LANGS).length ? some(s.langs, LANGS) : [...LANGS], order: orderOf(s.order), hidden: some(s.hidden, SECTIONS).filter((x) => !ALWAYS.includes(x)),
+    pays: some(s.pays, PAYS), good: some(s.good, GOOD), spoken: some(s.spoken, SPOKEN), faq: arr(s.faq).slice(0, 10).map((x, i) => ({ id: id(x.id, i, "q"), q: tri(x.q, 120), a: tri(x.a, 400) })),
+    reviews: reviewLink(s.reviews), links: { instagram: socialLink.instagram((s.links as Record<string, unknown>)?.instagram), facebook: socialLink.facebook((s.links as Record<string, unknown>)?.facebook), youtube: socialLink.youtube((s.links as Record<string, unknown>)?.youtube) },
   };
 }
 
 // ---------- is it ready? ----------
 
-export type Finding = { where: "words" | "services" | "doctors" | "rates" | "hours" | "contact"; text: string; must: boolean };
+export type Finding = { where: "words" | "services" | "doctors" | "rates" | "hours" | "contact" | "photos" | "good"; text: string; must: boolean };
 const NAMES = { en: "English", mr: "Marathi", hi: "Hindi" };
 
 /** What a clinic still has to fix before sending its site for approval. `must` items stop it, the rest are advice. */
 export function findings(s: Site): Finding[] {
   const out: Finding[] = [];
   const add = (where: Finding["where"], text: string, must = true) => out.push({ where, text, must });
-  const missing = (t: Tri) => LANGS.filter((l) => !t[l]).map((l) => NAMES[l]).join(" and ");
+  const missing = (t: Tri) => s.langs.filter((l) => !t[l]).map((l) => NAMES[l]).join(" and ");
   for (const [k, label] of [["name", "clinic's name"], ["kind", "kind of clinic"], ["tagline", "headline"], ["intro", "introduction"]] as const) if (missing(s[k])) add("words", `The ${label} is missing in ${missing(s[k])}.`);
+  if (!s.name.en) { if (!s.langs.includes("en")) add("words", "Write the clinic's name in English letters too. Emails and Google need it."); }
   if (!s.services.length) add("services", "Add at least one service.");
   if (!s.doctors.length) add("doctors", "Add at least one doctor, with qualifications and registration number.");
   s.doctors.forEach((d) => {
@@ -137,15 +161,18 @@ export function findings(s: Site): Finding[] {
   if (twice) add("rates", `“${twice.name.en}” is in the list twice. Rename or remove one.`);
   if (!s.rates.length) add("rates", "You have no rate list yet. Patients look for it, and the new Maharashtra bill asks for one once it is in force.", false);
   if (!s.map) add("contact", "Add your Google Maps link so patients can find the door.", false);
-  const texts: [Finding["where"], Tri][] = [["words", s.name], ["words", s.kind], ["words", s.tagline], ["words", s.intro], ["words", s.notice], ...s.services.flatMap((x) => [["services", x.title], ["services", x.line]] as [Finding["where"], Tri][]), ...s.doctors.map((d) => ["doctors", d.role] as [Finding["where"], Tri]), ...s.rates.map((r) => ["rates", r.name] as [Finding["where"], Tri])];
+  s.faq.forEach((f) => { const n = f.q.en || f.q.mr || f.q.hi || "A question"; if (missing(f.q) || missing(f.a)) add("good", `“${n}”: the question or its answer is missing in ${missing(f.q) || missing(f.a)}.`); });
+  if (!s.photo && !s.photos.length) add("photos", "Add a photo or two of the front door and the waiting room. Patients like to know the place.", false);
+  if (s.opening === "photo" && !s.photo) add("photos", "Your opening is set to show your photo, but there is no main photo yet. The drawing is shown until then.", false);
+  const texts: [Finding["where"], Tri][] = [["words", s.name], ["words", s.kind], ["words", s.tagline], ["words", s.intro], ["words", s.notice], ...s.services.flatMap((x) => [["services", x.title], ["services", x.line]] as [Finding["where"], Tri][]), ...s.doctors.map((d) => ["doctors", d.role] as [Finding["where"], Tri]), ...s.rates.map((r) => ["rates", r.name] as [Finding["where"], Tri]), ...s.faq.flatMap((f) => [["good", f.q], ["good", f.a]] as [Finding["where"], Tri][]), ...s.photos.map((x) => ["photos", x.caption] as [Finding["where"], Tri])];
   const seen = new Set<string>();
   for (const [w, t] of texts) for (const l of LANGS) { const c = claimIn(t[l]); if (c && !seen.has(w + c)) { seen.add(w + c); add(w, `Reword “${c}”. Medical advertising rules don't allow praise, promises or offers.`); } }
   return out;
 }
 
-/** Changes that can go live without a new approval: rates, hours and a notice. Anything else waits for Proveo. */
+/** Changes that can go live without a new approval: rates, hours, a notice, plain facts from the fixed lists, and how the site looks. */
 export function onlyFactsChanged(a: Site, b: Site) {
-  const rest = (s: Site) => { const { rates: _r, ratesOn: _o, hours: _h, notice: _n, ask: _a, ...x } = s; return JSON.stringify(x); };
+  const rest = (s: Site) => { const { rates: _r, ratesOn: _o, hours: _h, notice: _n, ask: _a, world: _w, tone: _t, letters: _l, paint: _p, corners: _c, motion: _m, opening: _op, clock: _cl, first: _f, langs: _la, order: _or, hidden: _hi, pays: _pa, good: _g, spoken: _sp, ...x } = s; return JSON.stringify(x); };
   return rest(a) === rest(b);
 }
 

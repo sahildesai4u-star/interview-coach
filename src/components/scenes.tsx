@@ -1,20 +1,10 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
+import { f, rnd, Sky, sway } from "./scene-kit";
+import { Barsaat, Diya, Mela, Mor, Rangoli, Warli } from "./scenes-more";
 import type { WorldId } from "@/lib/types";
 
-// Six places, drawn in code so they stay sharp and light on a phone. All are 1200 by 700 with the main subject around x 920,
+// Places, drawn in code so they stay sharp and light on a phone. All are 1200 by 700 with the main subject around x 920,
 // which leaves room for the clinic's words on the left of a wide screen. On a phone the view is cropped to the subject.
-const rnd = (seed: number) => { let s = seed; return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646; };
-const f = (n: number) => +n.toFixed(1);
-const sway = (deg: number, sec: number, delay: number, origin: string): CSSProperties => ({ "--sw": `${deg}deg`, animationDuration: `${sec}s`, animationDelay: `${delay}s`, transformOrigin: origin }) as CSSProperties;
-
-function Sky({ id, h = 700, x = 930, y = 300, r = 120 }: { id: string; h?: number; x?: number; y?: number; r?: number }) {
-  return (<>
-    <defs><linearGradient id={`${id}k`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--sky1)" /><stop offset=".55" stopColor="var(--sky2)" /><stop offset="1" stopColor="var(--sky3)" /></linearGradient></defs>
-    <rect x="-20" width="1240" height={h} fill={`url(#${id}k)`} />
-    <circle cx={x} cy={y} r={r * 1.32} fill="var(--orb)" opacity=".28" /><circle cx={x} cy={y} r={r} fill="var(--orb)" />
-  </>);
-}
-
 function Neem({ id }: { id: string }) {
   const r = rnd(77);
   // A neem leaf stem: a curved rib with pairs of small sickle-shaped leaflets.
@@ -156,8 +146,8 @@ function Jaali({ id }: { id: string }) {
   </>);
 }
 
-const SCENES: Record<WorldId, (p: { id: string }) => ReactNode> = { neem: Neem, kites: Kites, lotus: Lotus, mogra: Mogra, sealink: Sealink, jaali: Jaali };
+const SCENES: Record<WorldId, (p: { id: string }) => ReactNode> = { rangoli: Rangoli, mor: Mor, mela: Mela, warli: Warli, diya: Diya, barsaat: Barsaat, neem: Neem, kites: Kites, lotus: Lotus, mogra: Mogra, sealink: Sealink, jaali: Jaali };
 export function Scene({ world, className }: { world: WorldId; className?: string }) {
   const id = `w${useId().replace(/[^a-zA-Z0-9]/g, "")}`, S = SCENES[world];
-  return <svg className={className} viewBox="0 0 1200 700" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false"><S id={id} /></svg>;
+  return <svg className={className} viewBox="0 0 1200 700" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false"><g className="tilt"><S id={id} /></g></svg>;
 }

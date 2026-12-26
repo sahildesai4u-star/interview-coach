@@ -35,12 +35,14 @@ export function hoursFrom(list: unknown): Slot[][] {
   return out.map(slots);
 }
 
-/** Turns the AI's answer (whole, or still being written) into a site, on top of what the clinic already gave. */
-export function siteFrom(v: Record<string, unknown>, before: Site, source: string, fromPhoto: boolean): Site {
+/** `more` holds words from a photo or the clinic's old website: good enough for a degree, but a price from there still waits for a tick.
+    Turns the AI's answer (whole, or still being written) into a site, on top of what the clinic already gave. */
+export function siteFrom(v: Record<string, unknown>, before: Site, source: string, unsure: boolean, more = ""): Site {
   const s = cleanSite({ ...before, ...v, hours: v.hours ? hoursFrom(v.hours) : before.hours, phone: before.phone, whatsapp: before.whatsapp, map: before.map, photo: before.photo, clinicReg: before.clinicReg, notice: before.notice, ask: before.ask, ratesOn: before.ratesOn });
   if (before.name.en) s.name = { ...s.name, en: before.name.en };
-  s.rates = s.rates.map((r) => guardRate(r, source, fromPhoto));
-  s.doctors = s.doctors.map((d) => ({ ...d, quals: saidParts(d.quals, source), reg: said(d.reg, source) ? d.reg : "", council: d.council && said(d.council, source) ? d.council : "" }));
+  s.rates = s.rates.map((r) => guardRate(r, source, unsure));
+  const all = `${source} ${more}`;
+  s.doctors = s.doctors.map((d) => ({ ...d, quals: saidParts(d.quals, all), reg: said(d.reg, all) ? d.reg : "", council: d.council && said(d.council, all) ? d.council : "" }));
   return s;
 }
 export { tri, words };

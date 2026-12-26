@@ -1,4 +1,5 @@
 import { clockText, dayName } from "./say.ts";
+import { GOOD_NAME, PAY_NAME, SPOKEN_NAME } from "./looks.ts";
 import type { Site, Slot, Tri } from "./types.ts";
 export type Change = { what: string; was: string; now: string };
 const t = (x?: Tri) => (x ? [x.en, x.mr, x.hi].filter(Boolean).join(" / ") : "");
@@ -7,12 +8,20 @@ const h = (s: Slot[]) => s.map(([a, b]) => `${clockText(a, "en")} to ${clockText
 export function changes(a: Site, b: Site): Change[] {
   const out: Change[] = [], add = (what: string, was: string, now: string) => { if (was !== now) out.push({ what, was, now }); };
   for (const [k, n] of [["name", "Clinic's name"], ["kind", "Kind of clinic"], ["tagline", "Headline"], ["intro", "Introduction"], ["address", "Address"], ["landmark", "Landmark"], ["notice", "Notice"]] as const) add(n, t(a[k]), t(b[k]));
-  for (const [k, n] of [["phone", "Phone"], ["whatsapp", "WhatsApp"], ["map", "Map link"], ["clinicReg", "Clinic registration"], ["world", "Design"]] as const) add(n, String(a[k]), String(b[k]));
+  for (const [k, n] of [["phone", "Phone"], ["whatsapp", "WhatsApp"], ["map", "Map link"], ["clinicReg", "Clinic registration"], ["reviews", "Link to reviews"], ["world", "Design"], ["paint", "Colours"], ["letters", "Lettering"], ["corners", "Corners"], ["motion", "Movement"], ["opening", "Opening"], ["first", "First button"]] as const) add(n, String(a[k]), String(b[k]));
   add("Time of day", a.tone ? "Evening" : "Day", b.tone ? "Evening" : "Day");
   add("Photo", a.photo ? "One photo" : "None", b.photo ? (b.photo === a.photo ? "One photo" : "A new photo") : "None");
+  add("Logo", a.logo ? "One logo" : "None", b.logo ? (b.logo === a.logo ? "One logo" : "A new logo") : "None");
+  add("Day and evening by the clock", a.clock ? "On" : "Off", b.clock ? "On" : "Off");
+  add("Languages", a.langs.join(", "), b.langs.join(", "));
+  add("Order of the page", a.order.join(", "), b.order.join(", ")); add("Parts not shown", a.hidden.join(", ") || "None", b.hidden.join(", ") || "None");
+  add("At the clinic", a.good.map((x) => GOOD_NAME[x].en).join(", "), b.good.map((x) => GOOD_NAME[x].en).join(", ")); add("Ways to pay", a.pays.map((x) => PAY_NAME[x].en).join(", "), b.pays.map((x) => PAY_NAME[x].en).join(", ")); add("Languages spoken", a.spoken.map((x) => SPOKEN_NAME[x].en).join(", "), b.spoken.map((x) => SPOKEN_NAME[x].en).join(", "));
+  for (const k of ["instagram", "facebook", "youtube"] as const) add(`${k[0].toUpperCase()}${k.slice(1)} link`, a.links[k], b.links[k]);
   const pair = <T extends { id: string }>(x: T[], y: T[], n: string, f: (v: T) => string) => { for (const id of new Set([...x, ...y].map((v) => v.id))) { const p = x.find((v) => v.id === id), q = y.find((v) => v.id === id); add(n, p ? f(p) : "", q ? f(q) : ""); } };
   pair(a.services, b.services, "Service", (s) => `${t(s.title)}. ${t(s.line)}`);
-  pair(a.doctors, b.doctors, "Doctor", (d) => [t(d.name), t(d.role), d.quals, d.reg, d.council].filter(Boolean).join(", "));
+  pair(a.doctors, b.doctors, "Doctor", (d) => [t(d.name), t(d.role), d.quals, d.reg, d.council, d.photo && `photo ${d.photo.slice(0, 4)}`].filter(Boolean).join(", "));
+  pair(a.photos, b.photos, "Photo in the gallery", (x) => `${t(x.caption) || "No words"} (picture ${x.file.slice(0, 4)})`);
+  pair(a.faq, b.faq, "Question", (x) => `${t(x.q)} ${t(x.a)}`);
   pair(a.rates, b.rates, "Rate", (r) => `${t(r.name)}: ${r.price === null ? "no price" : `${r.from ? "from " : ""}₹${r.price}`}`);
   for (let d = 0; d < 7; d++) add(dayName(d, "en"), h(a.hours[d]), h(b.hours[d]));
   return out;

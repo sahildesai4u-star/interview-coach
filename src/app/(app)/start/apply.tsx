@@ -7,9 +7,11 @@ import { Mini } from "@/components/mini";
 import { phoneNumber, slugify, slugProblem } from "@/lib/rules";
 import { KINDS, kindOf } from "@/lib/kinds";
 import { CodeForm } from "../code-form";
+import { GoogleButton } from "../google-button";
+const KEEP = "clinic-application";
 
 type Check = { slug: string; free?: boolean; why?: string; ideas?: string[] };
-export function Apply({ root, name, kind, email }: { root: string; name: string; kind: string; email: string }) {
+export function Apply({ root, name, kind, email, google, back }: { root: string; name: string; kind: string; email: string; google: boolean; back: boolean }) {
   const [step, setStep] = useState(0), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
   const [f, setF] = useState({ clinic: name, kind: KINDS.some((k) => k.label === kind) ? kind : KINDS[0].label, slug: "", doctor: "", area: "", phone: "", role: "Doctor", allowed: false });
   const [own, setOwn] = useState(false), [check, setCheck] = useState<Check>({ slug: "" });
@@ -26,6 +28,12 @@ export function Apply({ root, name, kind, email }: { root: string; name: string;
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug]);
+  // Google's page replaces this one, so what was typed waits in this tab and comes back.
+  useEffect(() => {
+    if (!back) return;
+    try { const v = JSON.parse(sessionStorage.getItem(KEEP) || "null") as { f: typeof f; own: boolean } | null; if (v) { setF((x) => ({ ...x, ...v.f })); setOwn(v.own); setStep(2); sessionStorage.removeItem(KEEP); } } catch { /* start again */ }
+  }, [back]);
+  const keep = () => { try { sessionStorage.setItem(KEEP, JSON.stringify({ f, own })); } catch { /* private window */ } };
   function next() {
     if (step === 0) {
       if (f.clinic.trim().length < 3) return setErr("Please write the clinic’s name.");
@@ -39,7 +47,9 @@ export function Apply({ root, name, kind, email }: { root: string; name: string;
     }
     setErr(""); setStep(step + 1);
   }
-  async function finish() {
+  async function finish(go = "") {
+    // This email has an authenticator, so its code comes first. The form waits in this tab.
+    if (go === "/login/second") { keep(); location.assign("/login/second?next=start"); return; }
     setBusy(true);
     const r = await send<{ id: string }>("/api/apply", { ...f, slug });
     if (r.id) { location.assign(`/c/${r.id}`); return; }
@@ -66,8 +76,8 @@ export function Apply({ root, name, kind, email }: { root: string; name: string;
           <label className="tick"><input type="checkbox" checked={f.allowed} onChange={(e) => set("allowed", e.target.checked)} /><span>I may apply for this clinic, and I agree to the <Link href="/terms" target="_blank">terms</Link>.</span></label>
           <div className="row"><button type="button" className="btn two" onClick={() => setStep(0)}>Back</button><button className="btn">Next</button></div>
         </form>}
-        {step === 2 && (email ? <div className="stack"><p>We’ll use <b>{email}</b>, since you are signed in.</p><div className="row"><button type="button" className="btn two" onClick={() => setStep(1)}>Back</button><button type="button" className="btn" disabled={busy} onClick={finish}>{busy ? "Setting up your clinic" : "Finish and build the site"}</button></div></div>
-          : <><CodeForm busyText="Setting up your clinic" note="We send a code now, and later a reminder before the free days end. No newsletters." onDone={finish} /><p><button type="button" className="link" onClick={() => setStep(1)}>Back</button></p></>)}
+        {step === 2 && (email ? <div className="stack"><p>We’ll use <b>{email}</b>, since you are signed in.</p><div className="row"><button type="button" className="btn two" onClick={() => setStep(1)}>Back</button><button type="button" className="btn" disabled={busy} onClick={() => finish()}>{busy ? "Setting up your clinic" : "Finish and build the site"}</button></div></div>
+          : <>{google && <><GoogleButton next="/start" before={keep} /><p className="or">or with a code by email</p></>}<CodeForm busyText="Setting up your clinic" note="We send a code now, and later a reminder before the free days end. No newsletters." onDone={finish} /><p><button type="button" className="link" onClick={() => setStep(1)}>Back</button></p></>)}
         <p className="err" role="alert">{err}</p>
       </div>
       <Front name={f.clinic.trim() || "Your clinic"} kind={f.kind} up={[0.3, 0.62, 1][step]} plate={`${slug || "your-clinic"}.${root}`}><Mini world={k.world} line={k.line} /></Front>

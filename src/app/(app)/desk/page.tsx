@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { session } from "@/lib/session";
+import { session, waitingFor } from "@/lib/session";
 import { clock, date, everyone, settings } from "@/lib/clinics";
 import { access, autopayOn } from "@/lib/billing";
 import { addressOf, TEST } from "@/lib/config";
@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Approvals", robots: { index: false }
 export default async function Desk() {
   const who = await session();
   if (!who) redirect("/login");
-  if (!who.admin) notFound();
+  if (!who.admin) { if ((await waitingFor()).step === "setup") redirect("/my/security"); notFound(); }
   const [all, s, ai] = await Promise.all([everyone(), settings(), today()]);
   const wait = all.filter((c) => c.status === "review"), rest = all.filter((c) => c.status !== "review");
   const paying = all.filter((c) => autopayOn(c.bill)), open = all.filter((c) => access(c, clock(c)).open).length;

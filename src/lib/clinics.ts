@@ -2,21 +2,26 @@ import "server-only";
 import crypto from "node:crypto";
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
-import { BRAND, DEFAULT_PRICE, DAY, TEST, TRIAL_DAYS, addressOf, APP_HOST, SUPPORT } from "./config";
+import { DEFAULT_PRICE, DAY, TEST, TRIAL_DAYS, APP_HOST, SUPPORT } from "./config";
 import { access, dueMails, emptyBill, type Mail } from "./billing";
-import { cleanSite, emptySite, findings, onlyFactsChanged, phoneNumber, slugProblem, words } from "./rules";
+import { cleanSite, emptySite, findings, onlyFactsChanged, lines, phoneNumber, slugProblem, words } from "./rules";
 import { create, keys, read, remove, update } from "./store";
-import { emailKey, newId, session, type Session } from "./session";
+import { newId, session, type Session } from "./session";
+import { account, editAccount } from "./account";
 import { kindOf } from "./kinds";
-import { sendMail } from "./mail";
-import type { Clinic, Enquiry, Site } from "./types";
+import { post } from "./mail";
+import { date, toClinic, toProveo } from "./notices";
+import type { Clinic, Letter, Site, WaSetup } from "./types";
 
 const K = (id: string) => `clinic/${id}`;
 export const idOk = (id: string) => /^[a-f0-9]{24}$/.test(id);
 /** The time this clinic lives in. Only a test copy can move it. */
 export const clock = (c: Pick<Clinic, "shift">) => Date.now() + (TEST ? c.shift || 0 : 0);
 
-export const load = async (id: string) => (idOk(id) ? (await read<Clinic>(K(id)))?.data ?? null : null);
+export const noWa = (): WaSetup => ({ number: "", on: false, lang: "en", askedAt: null, yesAt: null, failedAt: null });
+/** Records made before a field existed get its empty value when they are read. */
+const whole = (c: Clinic): Clinic => ({ ...c, draft: cleanSite(c.draft), live: c.live ? cleanSite(c.live) : null, talk: c.talk ?? [], place: c.place ?? "", wa: c.wa ?? noWa(), outbox: (c.outbox ?? []).filter((x) => x.letter) });
+export const load = async (id: string) => { const c = idOk(id) ? (await read<Clinic>(K(id)))?.data : null; return c ? whole(c) : null; };
 export async function bySlug(slug: string) {
   if (!/^[a-z0-9-]{3,40}$/.test(slug)) return null;
   const s = await read<{ id: string }>(`slug/${slug}`);
@@ -24,10 +29,11 @@ export async function bySlug(slug: string) {
 }
 /** Shows a change on the public pages at once instead of within a minute. */
 export const refresh = (slug: string) => { try { revalidatePath(`/site/${slug}`); revalidatePath(`/site/${slug}/rates`); } catch { /* outside a request */ } };
-const photos = (c: Clinic) => [c.draft.photo, c.live?.photo].filter((p): p is string => Boolean(p));
+const pics = (s: Site | null) => (s ? [s.photo, s.logo, ...s.photos.map((x) => x.file), ...s.doctors.map((d) => d.photo)] : []);
+const photos = (c: Clinic) => [...new Set([...pics(c.draft), ...pics(c.live)])].filter(Boolean);
 export async function change(id: string, edit: (c: Clinic) => Clinic | null) {
   let had: string[] = [];
-  const c = await update<Clinic>(K(id), (x) => { had = photos(x); return edit(x); });
+  const c = await update<Clinic>(K(id), (y) => { const x = whole(y); had = photos(x); return edit(x); });
   if (!c) return c;
   refresh(c.slug);
   // A photo that neither the draft nor the live site uses any more is deleted.
@@ -37,16 +43,17 @@ export async function change(id: string, edit: (c: Clinic) => Clinic | null) {
 }
 const note = (c: Clinic, what: string): Clinic => ({ ...c, log: [{ at: clock(c), what }, ...c.log].slice(0, 80) });
 
+/** Tells the clinic by email when something about how it signs in has changed. */
+export async function securityMail(email: string, what: string, more: string) { const [c] = await clinicsOf(email); if (c) tell(c, toClinic.security(c, what, more)); }
+
 /** Owner or approver of this clinic, else null. */
 export async function mine(id: string): Promise<{ c: Clinic; who: Session } | null> {
   const [who, c] = await Promise.all([session(), load(id)]);
   return who && c && (who.admin || c.email === who.email) ? { c, who } : null;
 }
 
-type Account = { email: string; clinics: string[] };
 export async function clinicsOf(email: string) {
-  const a = await read<Account>(`account/${emailKey(email)}`);
-  return (await Promise.all((a?.data.clinics || []).map(load))).filter((c): c is Clinic => Boolean(c));
+  return (await Promise.all(((await account(email))?.clinics || []).map(load))).filter((c): c is Clinic => Boolean(c));
 }
 export async function everyone() {
   const ids = (await keys("clinic/")).map((k) => k.slice(7));
@@ -63,9 +70,9 @@ export async function apply(email: string, slug: string, a: Clinic["apply"]): Pr
   if (!(await settings()).accepting) return "Applications are closed for the moment. Please try again later.";
   const id = newId();
   // Three sites for one email is plenty, and keeps one person from filling the queue.
-  const acc = await update<Account>(`account/${emailKey(email)}`, (x) => (x.clinics.length >= 3 ? null : { ...x, clinics: [...x.clinics, id] }), () => ({ email, clinics: [] }));
+  const acc = await editAccount(email, (x) => (x.clinics.length >= 3 ? null : { ...x, clinics: [...x.clinics, id] }));
   if (!acc) return `This email already has 3 clinics. Write to ${SUPPORT} to add another.`;
-  const drop = () => update<Account>(`account/${emailKey(email)}`, (x) => ({ ...x, clinics: x.clinics.filter((y) => y !== id) }));
+  const drop = () => editAccount(email, (x) => ({ ...x, clinics: x.clinics.filter((y) => y !== id) }));
   if (!(await create(`slug/${slug}`, { id }))) { await drop(); return "Someone has just taken this address. Please pick another."; }
   const draft = emptySite();
   draft.name.en = words(a.clinic, 70);
@@ -74,9 +81,11 @@ export async function apply(email: string, slug: string, a: Clinic["apply"]): Pr
   const now = Date.now();
   const c: Clinic = {
     id, slug, email, createdAt: now, apply: a, status: "building", held: false, draft, live: null, submittedAt: null, approvedAt: null, reviewNote: "", trialEndsAt: null,
-    bill: emptyBill(), ai: { steps: 0, day: "", today: 0, micro: 0 }, sent: {}, log: [{ at: now, what: "Applied" }], outbox: [], shift: 0,
+    bill: emptyBill(), ai: { steps: 0, day: "", today: 0, micro: 0 }, sent: {}, log: [{ at: now, what: "Applied" }], outbox: [], shift: 0, talk: [], place: "", wa: noWa(),
   };
   await create(K(id), c);
+  tell(c, toClinic.received(c));
+  tell(c, toProveo.applied(c));
   return c;
 }
 
@@ -89,12 +98,12 @@ export async function submit(id: string): Promise<{ c: Clinic; went: "live" | "r
     const must = findings(x.draft).filter((f) => f.must);
     if (must.length) { error = must[0].text; return null; }
     if (x.status === "declined") { error = `This application was declined. Write to ${SUPPORT}.`; return null; }
-    if (x.live && x.approvedAt && onlyFactsChanged(x.live, x.draft)) { went = "live"; return note({ ...x, live: x.draft }, "Rates, hours or notice updated"); }
+    if (x.live && x.approvedAt && onlyFactsChanged(x.live, x.draft)) { went = "live"; return note({ ...x, live: x.draft }, "Rates, timings, notice or design updated"); }
     went = "review";
     return note({ ...x, status: "review", submittedAt: clock(x), reviewNote: "" }, x.live ? "Changes sent for approval" : "Site sent for approval");
   });
   if (!c) return { error: error || "This clinic wasn't found." };
-  if (went === "review") later(() => team(`${c.apply.clinic} is waiting for approval`, `${c.apply.clinic} (${addressOf(c.slug)}) has sent ${c.live ? "changes" : "its site"} for approval.`, `/desk/${c.id}`));
+  if (went === "review") { tell(c, toProveo.waiting(c)); tell(c, toClinic.waiting(c)); }
   return { c, went };
 }
 
@@ -102,45 +111,48 @@ export const stamp = (s: Site) => crypto.createHash("sha256").update(JSON.string
 export async function decide(id: string, what: "approve" | "changes" | "decline" | "hold" | "release", text: string, seen = "") {
   const c = await change(id, (x) => {
     const now = clock(x);
-    const say = words(text, 600);
+    const say = lines(text, 600), told = say ? [...x.talk, { at: now, from: "proveo" as const, text: say }].slice(-60) : x.talk;
     if (what === "approve") {
       // Only the version that was looked at can be approved, not one the clinic changed a second later.
       if (x.status !== "review" || seen !== stamp(x.draft) || findings(x.draft).some((f) => f.must)) return null;
       return note({ ...x, status: "approved", live: x.draft, reviewNote: "", approvedAt: x.approvedAt ?? now, trialEndsAt: x.trialEndsAt ?? now + TRIAL_DAYS * DAY }, x.approvedAt ? "Changes approved" : "Approved. Free days started");
     }
-    if (what === "changes") return x.status === "review" ? note({ ...x, status: "changes", reviewNote: say }, "Asked for changes") : null;
-    if (what === "decline") return x.approvedAt ? null : note({ ...x, status: "declined", reviewNote: say }, "Declined");
-    return note({ ...x, held: what === "hold", reviewNote: what === "hold" ? say : "" }, what === "hold" ? "Site switched off by Proveo" : "Site switched on again");
+    if (what === "changes") return x.status === "review" ? note({ ...x, status: "changes", reviewNote: say, talk: told }, "Asked for changes") : null;
+    if (what === "decline") return x.approvedAt ? null : note({ ...x, status: "declined", reviewNote: say, talk: told }, "Declined");
+    return note({ ...x, held: what === "hold", reviewNote: what === "hold" ? say : "", talk: what === "hold" ? told : x.talk }, what === "hold" ? "Site switched off by Proveo" : "Site switched on again");
   });
   if (!c) return null;
-  const url = `/c/${c.id}`;
-  if (what === "approve" && c.log.length && c.log[0].what.startsWith("Approved")) tell(c, `${c.apply.clinic} is live`, `Your clinic's website is open at ${addressOf(c.slug)}.\n\nIt is free for ${TRIAL_DAYS} days. We'll remind you before they end, and you can turn on Autopay whenever you like.`, "Open your page", url);
-  else if (what === "approve") tell(c, "Your changes are live", `The changes to ${addressOf(c.slug)} are approved and live.`, "Open your page", url);
-  if (what === "changes") tell(c, "One more step before your site opens", `Thank you for sending your site. Please look at this:\n\n${c.reviewNote || "A few details need a second look."}`, "Open your site", url);
-  if (what === "decline") tell(c, "About your application", `We can't open a site for ${c.apply.clinic} at the moment.${c.reviewNote ? `\n\n${c.reviewNote}` : ""}\n\nYou can reply to ${SUPPORT}.`);
-  if (what === "hold") tell(c, "Your site is switched off for now", `${addressOf(c.slug)} is not showing at the moment.${c.reviewNote ? `\n\n${c.reviewNote}` : ""}\n\nPlease write to ${SUPPORT}.`);
+  const first = c.log[0]?.what.startsWith("Approved");
+  tell(c, what === "approve" ? (first ? toClinic.approved(c) : toClinic.changesLive(c)) : what === "changes" ? toClinic.fix(c, c.reviewNote || "A few details need a second look.") : what === "decline" ? toClinic.declined(c, c.reviewNote) : what === "hold" ? toClinic.held(c, c.reviewNote) : toClinic.released(c));
   return c;
 }
 
 // ---------- email ----------
 
 const later = (f: () => Promise<unknown>) => { try { after(f); } catch { void f(); } };
-export const appUrl = (p: string) => `https://${APP_HOST}${p}`;
-export function tell(c: Clinic, subject: string, text: string, label?: string, pathname?: string) {
+/** Sends one email about a clinic. On a test copy it is also kept with the clinic, so that the test tools can show it. */
+export function tell(c: Clinic, l: Letter) {
   later(async () => {
-    if (TEST) await update<Clinic>(K(c.id), (x) => ({ ...x, outbox: [{ at: clock(x), to: x.email, subject, text }, ...x.outbox].slice(0, 30) }));
-    else await sendMail(c.email, subject, text, label && pathname ? { label, url: appUrl(pathname) } : undefined);
+    const went = await post(l, c.email);
+    if (TEST) await update<Clinic>(K(c.id), (x) => ({ ...x, outbox: [{ at: clock(x), to: l.to === "proveo" ? SUPPORT : x.email, letter: l, went }, ...(x.outbox ?? [])].slice(0, 40) }));
   });
 }
-const team = (subject: string, text: string, pathname: string) => sendMail(SUPPORT, `${BRAND}: ${subject}`, text, { label: "Open the approvals page", url: appUrl(pathname) });
+export { date };
 
-const MAILS: Record<Mail["kind"], (c: Clinic, price: string) => [string, string]> = {
-  trial5: (c, p) => ["Your free days end soon", `${addressOf(c.slug)} has been open for a while now, and its free days end on ${date(c.trialEndsAt!)}.\n\nTo keep it open, turn on Autopay for ${p} a month. Nothing is taken before that date, and you can stop any time.`],
-  trial1: (c, p) => ["Tomorrow is the last free day", `The free days for ${addressOf(c.slug)} end on ${date(c.trialEndsAt!)}.\n\nTurn on Autopay for ${p} a month and nothing changes for your patients. Without it, the site pauses. We keep everything, so you can open it again later.`],
-  paused: (c, p) => ["Your clinic's site is paused", `${addressOf(c.slug)} now shows only your clinic's name and phone number.\n\nEverything you made is kept. Turn on Autopay for ${p} a month and the full site is back at once.`],
-  failed: (c) => ["This month's payment didn't go through", `Your bank didn't complete the payment for ${addressOf(c.slug)}. This often happens when the balance was low for a moment.\n\nYour site stays open while the bank tries again over the next 3 days. If it still doesn't work, please set up Autopay again from your page by ${date((c.bill.failedAt ?? 0) + 7 * DAY)}.`],
-};
-export const date = (ms: number) => new Date(ms).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "long", year: "numeric" });
+/** A question or a wish from the clinic, or Proveo's answer. Both sides see the whole conversation, and each gets an email. */
+export async function write(id: string, from: "clinic" | "proveo", text: string) {
+  const say = lines(text, 1500);
+  if (say.length < 2) return "Please write your message.";
+  let full = false;
+  const c = await change(id, (x) => {
+    const now = clock(x);
+    full = from === "clinic" && x.talk.filter((t) => t.from === "clinic" && now - t.at < DAY).length >= 20;
+    return full ? null : { ...x, talk: [...x.talk, { at: now, from, text: say }].slice(-60) };
+  });
+  if (!c) return full ? `That is a lot of messages for one day. Please write to ${SUPPORT}.` : "This couldn't be sent. Please try again.";
+  if (from === "clinic") { tell(c, toProveo.wrote(c, say)); tell(c, toClinic.asked(c, say)); } else tell(c, toClinic.answer(c, say));
+  return c;
+}
 
 /** Sends whatever reminders are due. Each is marked as sent before it goes, so a second run can't repeat it. */
 export async function remind(c: Clinic) {
@@ -148,8 +160,8 @@ export async function remind(c: Clinic) {
     let ours = false;
     const x = await change(c.id, (y) => { ours = !y.sent[m.key]; return ours ? { ...y, sent: { ...y.sent, [m.key]: clock(y) } } : null; });
     if (!ours || !x) continue;
-    const [subject, text] = MAILS[m.kind](x, `₹${(await settings()).priceInr.toLocaleString("en-IN")}`);
-    tell(x, subject, text, "Open your plan", `/c/${x.id}/plan`);
+    tell(x, toClinic[m.kind](x, `₹${(await settings()).priceInr.toLocaleString("en-IN")}`));
+    if (m.kind === "failed") tell(x, toProveo.failing(x));
   }
 }
 
@@ -163,31 +175,12 @@ export async function settings(): Promise<Settings> {
 }
 export const setSettings = (s: Partial<Settings>) => update<Partial<Settings>>("settings", (x) => ({ ...x, ...s }), () => ({}));
 
-// ---------- visitors asking for a time ----------
-
-const KEEP = 90 * DAY;
-export async function addEnquiry(c: Clinic, e: Omit<Enquiry, "id" | "at" | "done">) {
-  let full = false;
-  await update<Enquiry[]>(`enquiries/${c.id}`, (l) => {
-    const now = clock(c), fresh = l.filter((x) => now - x.at < KEEP);
-    full = fresh.filter((x) => now - x.at < DAY).length >= 60;
-    if (full) return null;
-    // Tapping twice shouldn't make two requests.
-    if (fresh.some((x) => x.phone === e.phone && x.day === e.day && x.time === e.time && !x.done)) return fresh;
-    return [{ ...e, id: newId().slice(0, 10), at: now, done: false }, ...fresh].slice(0, 600);
-  }, () => []);
-  if (!full) tell(c, "A patient asked for a time", `Someone has asked for ${e.time} on ${date(Date.parse(`${e.day}T06:30:00Z`))}.\n\nTheir name and number are on your page, not in this email.`, "See the request", `/c/${c.id}/requests`);
-  return !full;
-}
-export async function enquiries(c: Clinic) { const now = clock(c); return ((await read<Enquiry[]>(`enquiries/${c.id}`))?.data ?? []).filter((x) => now - x.at < KEEP); }
-export const markEnquiry = (cid: string, eid: string, what: "done" | "open" | "delete") =>
-  update<Enquiry[]>(`enquiries/${cid}`, (l) => (what === "delete" ? l.filter((x) => x.id !== eid) : l.map((x) => (x.id === eid ? { ...x, done: what === "done" } : x))));
-
 /** Removes a clinic and everything kept for it. */
 export async function erase(c: Clinic) {
-  await update<Account>(`account/${emailKey(c.email)}`, (x) => ({ ...x, clinics: x.clinics.filter((y) => y !== c.id) }));
-  await Promise.all([remove(`enquiries/${c.id}`), remove(`slug/${c.slug}`), ...[c.draft.photo, c.live?.photo].filter(Boolean).map((p) => remove(`photo/${p}`))]);
+  await editAccount(c.email, (x) => ({ ...x, clinics: x.clinics.filter((y) => y !== c.id) }));
+  await Promise.all([`enquiries/${c.id}`, `slug/${c.slug}`, `wapractice/${c.id}`, ...photos(c).map((p) => `photo/${p}`)].map((k) => remove(k).catch(() => null)));
   await remove(K(c.id));
+  tell(c, toProveo.deleted(c));
   refresh(c.slug);
 }
 
@@ -198,5 +191,5 @@ export function publicView(c: Clinic): PublicView | null {
   if (!c.live || a.why === "hidden" || a.why === "held") return null;
   if (a.open) return { slug: c.slug, site: c.live, open: true, why: a.why };
   const l = c.live, bare = emptySite();
-  return { slug: c.slug, open: false, why: a.why, site: { ...bare, name: l.name, kind: l.kind, world: l.world, tone: l.tone, phone: l.phone, address: l.address } };
+  return { slug: c.slug, open: false, why: a.why, site: { ...bare, name: l.name, kind: l.kind, world: l.world, tone: l.tone, letters: l.letters, paint: l.paint, corners: l.corners, langs: l.langs, phone: l.phone, address: l.address } };
 }

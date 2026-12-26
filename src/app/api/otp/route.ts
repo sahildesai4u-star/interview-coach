@@ -1,8 +1,8 @@
 import crypto from "node:crypto";
 import { TEST } from "@/lib/config";
 import { emailOk, words } from "@/lib/rules";
-import { allow, emailKey, ip, isAdminEmail, json, oops, same, sameOrigin, sign, signIn } from "@/lib/session";
-import { sendMail } from "@/lib/mail";
+import { allow, emailKey, ip, json, nextStop, oops, same, sameOrigin, sign, signIn } from "@/lib/session";
+import { postCode } from "@/lib/mail";
 import { read, update } from "@/lib/store";
 
 type Otp = { hash: string; till: number; tries: number; sent: number[] };
@@ -20,7 +20,7 @@ export async function POST(req: Request) {
     let slow = false;
     await update<Otp>(k, (o) => { const sent = o.sent.filter((t) => now - t < 3_600_000); slow = sent.length >= 5; return slow ? null : { hash: hash(email, code), till: now + 10 * 60_000, tries: 0, sent: [...sent, now] }; }, () => ({ hash: "", till: 0, tries: 0, sent: [] }));
     if (slow) return oops("Too many codes asked for. Please try again in an hour.", 429);
-    const ok = await sendMail(email, `${code} is your Proveo Clinics code`, `Your code is ${code}. It works for 10 minutes.\n\nIf you didn't ask for it, you can ignore this email. Nobody from Proveo will ever ask you for this code.`);
+    const ok = await postCode(email, code);
     if (!ok) return oops("We couldn't send the email. Please try again in a few minutes.", 502);
     // Test copies send no email, so the code is shown on the page.
     return json({ ok: true, ...(TEST ? { testCode: code } : {}) });
@@ -33,5 +33,5 @@ export async function POST(req: Request) {
   if (!good) return oops(o ? "That code isn't right. Please check it." : (await read(k)) ? "This code has run out. Please ask for a new one." : "Please ask for a code first.");
   await update<Otp>(k, (x) => ({ ...x, till: 0 }));
   await signIn(email);
-  return json({ ok: true, admin: isAdminEmail(email) });
+  return json({ ok: true, go: await nextStop(email) });
 }

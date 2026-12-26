@@ -8,7 +8,7 @@ export function TestStrip() {
   async function role(act: string) { setBusy(act); setErr(""); const r = await send<{ go: string }>("/api/test", { act }); if (r.go) location.assign(r.go); else { setErr(r.error || ""); setBusy(""); } }
   return (
     <aside className="tstrip" aria-label="Test copy">
-      <p><b>Test copy.</b> No real money and no emails.</p>
+      <p><b>Test copy.</b> No real money, no real WhatsApp, and no email to any clinic.</p>
       <div><span>Try as</span>
         <a href="/">Visitor</a>
         <button type="button" disabled={Boolean(busy)} onClick={() => role("role-clinic")}>{busy === "role-clinic" ? "Opening" : "Clinic"}</button>

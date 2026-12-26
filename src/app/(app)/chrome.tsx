@@ -9,7 +9,7 @@ export function Mark() {
 export const Head = ({ who, children }: { who?: Session | null; children?: React.ReactNode }) => (
   <header className="head">
     <Link className="logo" href="/"><Mark />{BRAND}</Link>
-    <nav aria-label="Main">{children}{who ? <>{who.admin && <Link href="/desk">Approvals</Link>}<Link href="/my">My clinics</Link><SignOut /></> : who === null ? <Link href="/login">Sign in</Link> : null}</nav>
+    <nav aria-label="Main">{children}{who ? <>{who.admin && <Link href="/desk">Approvals</Link>}<Link href="/my">My clinics</Link><Link href="/my/security">Security</Link><SignOut /></> : who === null ? <Link href="/login">Sign in</Link> : null}</nav>
   </header>);
 export const Foot = () => (
   <footer className="foot"><div>

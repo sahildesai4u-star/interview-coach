@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Resting, SiteView } from "@/components/site-view";
 import { bySlug, clock, publicView } from "@/lib/clinics";
+import { waReady } from "@/lib/requests";
 import { addressOf, TEST } from "@/lib/config";
 import type { Site } from "@/lib/types";
 
@@ -32,6 +33,6 @@ export default async function ClinicPage({ params }: P) {
   if (!f.v.open) return <Resting site={f.v.site} />;
   return (<>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: facts(f.v.site, slug) }} />
-    <SiteView site={f.v.site} slug={slug} now={clock(f.c)} ahead={TEST ? f.c.shift || 0 : 0} base={TEST ? `/site/${slug}` : ""} />
+    <SiteView site={f.v.site} slug={slug} now={clock(f.c)} ahead={TEST ? f.c.shift || 0 : 0} base={TEST ? `/site/${slug}` : ""} wa={waReady(f.c)} />
   </>);
 }

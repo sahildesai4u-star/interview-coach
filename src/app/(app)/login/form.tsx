@@ -1,3 +1,4 @@
 "use client";
 import { CodeForm } from "../code-form";
-export const LoginForm = () => <CodeForm busyText="Opening your page" onDone={(admin) => { location.assign(admin ? "/desk" : "/my"); }} />;
+import { GoogleButton } from "../google-button";
+export const LoginForm = ({ google }: { google: boolean }) => (<>{google && <><GoogleButton /><p className="or">or with a code by email</p></>}<CodeForm busyText="Opening your page" onDone={(go) => { location.assign(go); }} /></>);

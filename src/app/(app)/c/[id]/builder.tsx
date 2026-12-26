@@ -4,14 +4,16 @@ import { useRouter } from "next/navigation";
 import { send } from "@/components/api";
 import { findings, onlyFactsChanged, type Finding } from "@/lib/rules";
 import { LANGS, type Lang, type Site, type Status, type Tri } from "@/lib/types";
-import { Contact, Doctors, Hours, Look, Rates, Services, Words, type Edit } from "./fields";
+import { Contact, Doctors, Good, Hours, Look, Page, Photos, Rates, Services, uploader, Words, type Edit } from "./fields";
+import { MapsBox } from "./maps-box";
 import { AskAi, FirstBuild, type AiEnd } from "./ai-box";
 import type { Change } from "@/lib/diff";
 
 type Props = { id: string; first: Site; live: Site | null; status: Status; note: string; built: boolean; address: string; url: string; checks: Finding[]; factsOnly: boolean; area: string; now: number };
-const PARTS: { id: Finding["where"] | "look"; name: string; go: string }[] = [
+const PARTS: { id: Finding["where"] | "look" | "page"; name: string; go: string }[] = [
   { id: "words", name: "Words", go: "top" }, { id: "services", name: "Services", go: "services" }, { id: "rates", name: "Rate list", go: "rates" }, { id: "hours", name: "Hours and notice", go: "timings" },
-  { id: "doctors", name: "Doctors", go: "doctors" }, { id: "contact", name: "Phone and address", go: "find" }, { id: "look", name: "Design and photo", go: "top" },
+  { id: "doctors", name: "Doctors", go: "doctors" }, { id: "contact", name: "Phone, address and links", go: "find" }, { id: "photos", name: "Photos and logo", go: "photos" }, { id: "good", name: "Good to know", go: "good" },
+  { id: "look", name: "Design, colours and lettering", go: "top" }, { id: "page", name: "Order, buttons and languages", go: "top" },
 ];
 const LNAME: Record<Lang, string> = { en: "English", mr: "मराठी", hi: "हिंदी" };
 
@@ -59,8 +61,9 @@ export function Builder(p: Props) {
     return () => { removeEventListener("beforeunload", leave); document.removeEventListener("visibilitychange", hide); };
   }, [saved, save]);
 
+  const up = useMemo(() => uploader(p.id, save, (s) => { setSite(s); latest.current = s; }), [p.id, save]);
   /** Runs one AI step, painting the page as the answer arrives. */
-  const ai = useCallback(async (body: { mode: "build" | "edit"; text: string; pictures?: { type: string; data: string }[] }): Promise<AiEnd> => {
+  const ai = useCallback(async (body: { mode: "build" | "edit"; text: string; pictures?: { type: string; data: string }[]; website?: string; own?: boolean }): Promise<AiEnd> => {
     if (version.current && !(await save())) return { error: "Your last change couldn't be saved, so the AI hasn’t started. Please try again." };
     if (body.mode === "build") { setPainting(latest.current); setPane("see"); }
     let end: AiEnd = { error: "The connection dropped. Reload the page in a minute to see whether the AI finished." };
@@ -73,10 +76,10 @@ export function Builder(p: Props) {
           const { value, done } = await reader.read(); if (done) break;
           rest += value; const lines = rest.split("\n"); rest = lines.pop()!;
           for (const line of lines) {
-            const m = JSON.parse(line) as { t: string; site?: Site; error?: string; reply?: string; questions?: string[]; did?: Change[] };
+            const m = JSON.parse(line) as { t: string; site?: Site; error?: string; reply?: string; questions?: string[]; did?: Change[]; read?: string };
             if (m.t === "part" && m.site) setPainting(m.site);
             if (m.t === "error") end = { error: m.error };
-            if (m.t === "done" && m.site) { latest.current = m.site; version.current = 0; setSite(m.site); setSaved("saved"); setBuilt(true); if (m.questions) setQuestions(m.questions); end = { reply: m.reply, did: m.did }; }
+            if (m.t === "done" && m.site) { latest.current = m.site; version.current = 0; setSite(m.site); setSaved("saved"); setBuilt(true); if (m.questions) setQuestions(m.questions); if (m.read) setToast(`AI read ${m.read}. Compare the marked rates before you go on.`); end = { reply: m.reply, did: m.did }; }
           }
         }
       }
@@ -95,10 +98,10 @@ export function Builder(p: Props) {
     if (r.error) return setErr(r.error);
     setStatus(r.status!); setSite(r.site!); latest.current = r.site!; version.current = 0; if (r.went === "live") setLive(r.site!);
     router.refresh();
-    setToast(r.went === "live" ? "Your changes are live." : "Sent. We’ll look at it and write to you.");
+    setToast(r.went === "live" ? "Your changes are live." : "Sent. We’ll look at it and email you from support@proveo.in.");
   }
   const same = live ? JSON.stringify(live) === JSON.stringify(site) : false, quick = live ? onlyFactsChanged(live, site) : false;
-  const gaps = [site.name, site.kind, site.tagline, site.intro, site.address, site.notice, site.landmark, ...site.services.flatMap((x) => [x.title, x.line]), ...site.rates.map((x) => x.name), ...site.doctors.flatMap((x) => [x.name, x.role])].filter((t: Tri) => LANGS.some((l) => t[l]) && LANGS.some((l) => !t[l])).length;
+  const gaps = [site.name, site.kind, site.tagline, site.intro, site.address, site.notice, site.landmark, ...site.services.flatMap((x) => [x.title, x.line]), ...site.rates.map((x) => x.name), ...site.doctors.flatMap((x) => [x.name, x.role]), ...site.faq.flatMap((x) => [x.q, x.a]), ...site.photos.map((x) => x.caption)].filter((t: Tri) => LANGS.some((l) => t[l]) && site.langs.some((l) => !t[l])).length;
   const open = (id: string, go: string) => { setPart(part === id ? "" : id); if (part !== id) post({ type: "go", to: go }); };
 
   return (
@@ -107,7 +110,7 @@ export function Builder(p: Props) {
         {status === "review" && <p className="tell wait"><b>With Proveo for a check.</b> You can keep editing. We see your latest version.</p>}
         {status === "changes" && p.note && <p className="tell off"><b>We need one change.</b> {p.note}</p>}
         {status === "declined" && <p className="tell off"><b>This application was declined.</b> {p.note}</p>}
-        {!built ? <FirstBuild ai={ai} area={p.area} skip={() => setBuilt(true)} busy={Boolean(painting)} /> : <>
+        {!built ? <FirstBuild ai={ai} area={p.area} skip={() => setBuilt(true)} busy={Boolean(painting)} id={p.id} site={site} edit={edit} /> : <>
           <AskAi ai={ai} questions={questions} clear={() => setQuestions([])} />
           <div className="langbar" role="group" aria-label="Language you are editing"><span>Editing in</span>{LANGS.map((l) => <button key={l} type="button" lang={l} aria-pressed={l === lang} onClick={() => setLang(l)}>{LNAME[l]}</button>)}</div>
           {gaps > 0 && <FillGaps n={gaps} ai={ai} />}
@@ -117,8 +120,9 @@ export function Builder(p: Props) {
               {part === x.id && <div className="fields">
                 {mine.length > 0 && <ul className="finds">{mine.map((f) => <li key={f.text} className={f.must ? "" : "tip"}>{f.text}</li>)}</ul>}
                 {x.id === "words" && <Words site={site} lang={lang} edit={edit} />}{x.id === "services" && <Services site={site} lang={lang} edit={edit} />}{x.id === "rates" && <Rates site={site} lang={lang} edit={edit} />}
-                {x.id === "hours" && <Hours site={site} lang={lang} edit={edit} />}{x.id === "doctors" && <Doctors site={site} lang={lang} edit={edit} />}{x.id === "contact" && <Contact site={site} lang={lang} edit={edit} />}
-                {x.id === "look" && <Look site={site} lang={lang} edit={edit} id={p.id} got={(s) => { setSite(s); latest.current = s; }} save={save} />}
+                {x.id === "hours" && <Hours site={site} lang={lang} edit={edit} />}{x.id === "doctors" && <Doctors site={site} lang={lang} edit={edit} up={up} />}{x.id === "contact" && <><MapsBox id={p.id} site={site} edit={edit} seen={() => setPart("")} /><Contact site={site} lang={lang} edit={edit} /></>}
+                {x.id === "photos" && <Photos site={site} lang={lang} edit={edit} up={up} />}{x.id === "good" && <Good site={site} lang={lang} edit={edit} />}{x.id === "page" && <Page site={site} lang={lang} edit={edit} />}
+                {x.id === "look" && <Look site={site} lang={lang} edit={edit} />}
               </div>}
             </section>); })}</div></>}
       </section>

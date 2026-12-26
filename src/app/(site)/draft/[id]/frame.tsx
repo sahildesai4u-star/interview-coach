@@ -4,7 +4,7 @@ import { SiteView } from "@/components/site-view";
 import { cleanSite } from "@/lib/rules";
 import type { Site } from "@/lib/types";
 
-export function DraftFrame({ first, slug, now }: { first: Site; slug: string; now: number }) {
+export function DraftFrame({ first, slug, now, wa }: { first: Site; slug: string; now: number; wa: boolean }) {
   const [site, setSite] = useState(first);
   useEffect(() => {
     const on = (e: MessageEvent) => {
@@ -16,5 +16,5 @@ export function DraftFrame({ first, slug, now }: { first: Site; slug: string; no
     parent?.postMessage({ type: "ready" }, location.origin);
     return () => removeEventListener("message", on);
   }, []);
-  return <SiteView site={site} slug={slug} now={now} draft />;
+  return <SiteView site={site} slug={slug} now={now} draft wa={wa} />;
 }

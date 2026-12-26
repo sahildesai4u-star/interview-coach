@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { access, autopayOn } from "@/lib/billing";
-import { clock, date, enquiries, mine, settings } from "@/lib/clinics";
+import { clock, date, mine, settings } from "@/lib/clinics";
+import { enquiries } from "@/lib/requests";
 import { addressOf, TEST, TRIAL_DAYS } from "@/lib/config";
 import { mode, testPayments } from "@/lib/pay";
 import { stateOf } from "@/lib/view";
+import { subjectOf } from "@/lib/letters";
 import { Front } from "@/components/front";
 import { Mini } from "@/components/mini";
 import { Shell } from "../shell";
@@ -39,6 +41,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       {c.email === who.email && <Erase id={id} slug={c.slug} />}
     </div>
     <div><Front name={c.draft.name.en || c.apply.clinic} up={stateOf(c, now).up} plate={addressOf(c.slug)}><Mini world={c.draft.world} tone={c.draft.tone} line={c.draft.tagline.en || c.apply.kind} /></Front>
-      {TEST && <TestTools id={id} now={date(now)} days={Math.round((c.shift || 0) / 86_400_000)} bank={b.status} practice={b.provider === "practice"} outbox={c.outbox} live={Boolean(c.live)} />}</div>
+      {TEST && <TestTools id={id} now={date(now)} days={Math.round((c.shift || 0) / 86_400_000)} bank={b.status} practice={b.provider === "practice"} outbox={c.outbox.map((x) => ({ at: x.at, to: x.to, went: x.went, subject: subjectOf(x.letter) }))} live={Boolean(c.live)} />}</div>
   </main></Shell>;
 }
