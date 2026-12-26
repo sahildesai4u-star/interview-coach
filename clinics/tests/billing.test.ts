@@ -1,10 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { access, addMonth, applyEvent, dueMails, emptyBill, GRACE, SETTLE } from "../src/lib/billing.ts";
+import { access, addMonth, applyEvent, dueMails, emptyBill, GRACE, isOn, readyToTurnOn, SETTLE } from "../src/lib/billing.ts";
+import { dueAfter, standing } from "../src/lib/workdays.ts";
 import type { Bill } from "../src/lib/types.ts";
 
 const DAY = 86_400_000, T0 = Date.UTC(2026, 11, 26, 6), END = T0 + 14 * DAY;
-const c = (bill: Partial<Bill> = {}, more = {}) => ({ live: {} as never, approvedAt: T0, held: false, trialEndsAt: END, sent: {}, bill: { ...emptyBill(), sub: "s1", startAt: END, ...bill }, ...more });
+const c = (bill: Partial<Bill> = {}, more = {}) => ({ status: "approved" as const, dueBy: null as number | null, live: {} as never, approvedAt: T0, held: false, trialEndsAt: END, sent: {}, bill: { ...emptyBill(), sub: "s1", startAt: END, ...bill }, ...more });
 const ev = (type: string, extra = {}) => ({ type: `subscription.${type}`, sub: "s1", ...extra });
 
 test("trial: open for 14 days, then paused without Autopay", () => {
@@ -71,4 +72,19 @@ test("reminders: once each, none with Autopay on", () => {
   assert.deepEqual(dueMails(c({ status: "authenticated" }), END - DAY), []);
   assert.equal(dueMails(c(), END + DAY)[0].kind, "paused");
   assert.equal(dueMails(c({ status: "pending", failedAt: END }), END + DAY)[0].kind, "failed");
+});
+
+test("approved is not open: the free days wait for the owner's own press", () => {
+  const ready = c({}, { trialEndsAt: null });
+  assert.equal(isOn(ready), false); assert.equal(readyToTurnOn(ready), true); assert.equal(access(ready, T0 + 90 * DAY).open, false);
+  assert.equal(readyToTurnOn(c()), false, "it can't be pressed twice"); assert.equal(readyToTurnOn(c({}, { trialEndsAt: null, held: true })), false);
+  assert.deepEqual(dueMails(ready, T0 + 2 * DAY).map((x) => x.kind), []); assert.equal(dueMails(ready, T0 + 4 * DAY)[0].kind, "ready1"); assert.ok(dueMails(ready, T0 + 11 * DAY).some((x) => x.kind === "ready2"));
+});
+test("the promise of 2 working days", () => {
+  const at = (s: string) => Date.parse(`${s}+05:30`), day = (s: string) => new Date(dueAfter(at(s)) + 330 * 60_000).toISOString().slice(0, 10);
+  assert.equal(day("2026-12-28T09:00:00"), "2026-12-30", "Monday to Wednesday"); assert.equal(day("2026-12-31T23:00:00"), "2027-01-04", "Thursday night to Monday");
+  assert.equal(day("2027-01-22T10:00:00"), "2027-01-27", "Friday, over a weekend and Republic Day on Tuesday");
+  const due = dueAfter(at("2026-12-28T09:00:00"));
+  assert.equal(standing(due, at("2026-12-29T12:00:00")), "ok"); assert.equal(standing(due, at("2026-12-30T09:00:00")), "today"); assert.equal(standing(due, at("2026-12-31T09:00:00")), "late");
+  assert.equal(dueMails(c({}, { live: null, approvedAt: null, trialEndsAt: null, status: "review", dueBy: due }), at("2026-12-30T09:00:00"))[0].kind, "dueToday");
 });

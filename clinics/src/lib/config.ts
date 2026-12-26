@@ -1,8 +1,11 @@
 /** One place for the settings that Sahil may want to change. The price can also be changed on the approvals page. */
-export const BRAND = "Proveo Clinics";
+/** A working name: change it here and it changes on every page and in every email. */
+export const BRAND = "Proveo Sites";
 export const ROOT = (process.env.CLINICS_ROOT || "proveo.in").toLowerCase();
-/** The address of this site itself. Every other name under ROOT that reaches us is a clinic. */
-export const APP_HOST = (process.env.CLINICS_APP_HOST || `clinics.${ROOT}`).toLowerCase();
+/** The address of this site itself: proveo.in. Every other name under it that reaches us is one business. */
+export const APP_HOST = (process.env.CLINICS_APP_HOST || ROOT).toLowerCase();
+/** Proveo's two neighbours: interview practice, and websites built by hand for bigger jobs. */
+export const INTERVIEW = `https://interview.${ROOT}`, STUDIO = `https://studio.${ROOT}`;
 export const SUPPORT = "support@proveo.in";
 export const TRIAL_DAYS = 14;
 /** Days a site stays up after a first failed charge. Razorpay itself tries again on the next 3 days. */
@@ -14,6 +17,4 @@ export const DEFAULT_PRICE = 999;
 export const TEST = process.env.VERCEL_ENV === "preview" || (!process.env.VERCEL && process.env.NODE_ENV !== "production") || process.env.CLINICS_LOCAL_TEST === "1";
 
 export const DAY = 86_400_000;
-/** The host names test copies use for a clinic's own address, for example sunrise-clinic-proveo.vercel.app. */
-export const TEST_SUFFIX = "-proveo.vercel.app";
 export const addressOf = (slug: string) => `${slug}.${ROOT}`;

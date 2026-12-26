@@ -14,9 +14,9 @@ export function Shell({ c, who, at, open, children }: { c: Clinic; who: Session;
   return (
     <div className={`work ${at}`}>
       <header className="whead">
-        <Link className="logo" href={who.admin ? "/desk" : "/my"} aria-label={who.admin ? "Approvals" : "My clinics"}><Mark /></Link>
+        <Link className="logo" href={who.admin ? "/desk" : "/my"} aria-label={who.admin ? "Approvals" : "My sites"}><Mark /></Link>
         <div className="wname"><b>{c.draft.name.en || c.apply.clinic}</b><span className={`state ${s.tone}`}>{s.label}</span></div>
-        <nav aria-label="Clinic">
+        <nav aria-label="This site">
           <Link href={`/c/${c.id}`} aria-current={at === "site" ? "page" : undefined}>Site</Link>
           <Link href={`/c/${c.id}/requests`} aria-current={at === "requests" ? "page" : undefined}>Requests{open ? <em>{open}</em> : null}</Link>
           <Link href={`/c/${c.id}/messages`} aria-current={at === "messages" ? "page" : undefined}>Messages</Link>
@@ -24,7 +24,7 @@ export function Shell({ c, who, at, open, children }: { c: Clinic; who: Session;
         </nav>
         {live && <a className="visit" href={siteUrl(c.slug)} target="_blank" rel="noopener">Open the live site</a>}
       </header>
-      {who.admin && who.email !== c.email && <p className="aside">You are looking at this clinic’s page as Proveo. <Link href={`/desk/${c.id}`}>Back to its approval page</Link></p>}
+      {who.admin && who.email !== c.email && <p className="aside">You are looking at this page as Proveo. <Link href={`/desk/${c.id}`}>Back to its approval page</Link></p>}
       {children}
     </div>);
 }

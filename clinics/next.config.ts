@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { movedPasses, movedRedirects } from "./src/lib/moved";
 
 // Clinic pages hold no code written by a clinic or by AI, only their words, so one strict policy fits all of them.
 // Razorpay's checkout is needed on the plan page alone.
@@ -26,9 +27,13 @@ const quiet = { key: "Permissions-Policy", value: "camera=(), microphone=(), geo
 const config: NextConfig = {
   outputFileTracingRoot: process.cwd(),
   poweredByHeader: false,
+  // proveo.in was the interview site's address: see src/lib/moved.ts.
+  async redirects() { return movedRedirects(); },
+  async rewrites() { return { beforeFiles: movedPasses(), afterFiles: [], fallback: [] }; },
   async headers() {
     return [
-      { source: "/((?!c/).*)", headers: [...common, quiet, { key: "Content-Security-Policy", value: base({ ancestors: "'self'" }) }] },
+      // Not on /p/: those pages come from the interview site with headers of their own.
+      { source: "/((?!c/|p/).*)", headers: [...common, quiet, { key: "Content-Security-Policy", value: base({ ancestors: "'self'" }) }] },
       {
         source: "/c/:path*",
         headers: [

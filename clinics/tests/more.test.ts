@@ -8,7 +8,7 @@ import { render, subjectOf } from "../src/lib/letters.ts";
 import { toClinic, toProveo } from "../src/lib/notices.ts";
 import { cleanSite, emptySite, findings, onlyFactsChanged, reviewLink, socialLink } from "../src/lib/rules.ts";
 import { SAMPLES } from "../src/lib/samples.ts";
-import { PAINTS, WORLDS, type Clinic, type Enquiry, type Site } from "../src/lib/types.ts";
+import { PAINTS, WORLDS, type Clinic, type Interest, type Enquiry, type Site } from "../src/lib/types.ts";
 import { apart, vars } from "../src/lib/worlds.ts";
 
 test("authenticator codes match RFC 6238", () => {
@@ -38,10 +38,10 @@ test("times that a clinic types", () => {
 
 const now = Date.parse("2026-12-28T04:30:00Z");
 const site: Site = { ...SAMPLES.sunrise };
-const c = { id: "5a11d0000000000000000001", slug: "sunrise-family", email: "a@example.com", draft: site, live: site, apply: { clinic: "Sunrise Family Clinic", doctor: "Dr. Asha", kind: "", area: "Nerul", phone: "+910000000001", role: "Doctor" }, wa: { number: "+910000000001", on: true, lang: "en", askedAt: 1, yesAt: 1, failedAt: null }, bill: { charges: [], priceInr: 999 }, trialEndsAt: now } as unknown as Clinic;
+const c = { id: "5a11d0000000000000000001", slug: "sunrise-family", trade: "clinic", status: "review", dueBy: now, submittedAt: now, mails: [], log: [], email: "a@example.com", draft: site, live: site, apply: { clinic: "Sunrise Family Clinic", doctor: "Dr. Asha", kind: "", area: "Nerul", phone: "+910000000001", role: "Doctor" }, wa: { number: "+910000000001", on: true, lang: "en", askedAt: 1, yesAt: 1, failedAt: null }, bill: { charges: [], priceInr: 999 }, trialEndsAt: now } as unknown as Clinic;
 const e: Enquiry = { id: "e1", at: now, name: "Meera", phone: "+910000000011", day: "2026-12-29", time: "10:30", done: false, wa: true, lang: "mr", answer: "none", offer: null, picking: false, answeredAt: null, told: null };
 test("the WhatsApp exchange", () => {
-  const r = newRequest(c, e); assert.equal(r.buttons!.length, 3); assert.match(fill(r.kind, r.lang, r.vars), /Meera, has asked for Tuesday, 29 December at 10:30 am/);
+  const r = newRequest(c, e); assert.equal(r.buttons!.length, 3); assert.match(fill(r.kind, r.lang, r.vars), /Meera has asked for Tuesday, 29 December at 10:30 am/);
   const ok = clinicPressed(c, e, "ok", now)!; assert.equal(ok.e.answer, "confirmed"); const p = ok.out.find((o) => o.to === "patient")!; assert.equal(p.kind, "confirmed"); assert.equal(p.lang, "mr");
   assert.equal(clinicPressed(c, ok.e, "ok", now)!.out[0].kind, "late", "a second press changes nothing");
   const pick = clinicPressed(c, e, "other", now)!; assert.equal(pick.e.picking, true); assert.ok(pick.out[0].buttons!.length >= 1);
@@ -65,10 +65,13 @@ test("nobody's own words are passed on", () => {
 });
 
 test("emails", () => {
-  const all = [...Object.values(toClinic), ...Object.values(toProveo)] as unknown as ((c: Clinic, ...x: string[]) => Parameters<typeof render>[0])[];
+  const { interest: a1, ...clinic } = toClinic, { interest: a2, ...proveo } = toProveo;
+  const lead = { id: "5a11d00000000000000000ff", at: now, trade: "salon", kind: "", name: "<img src=x>", business: "<img src=x>", area: "Nerul", email: "a@example.com", phone: "", when: "now", note: "<b>look</b>", done: false, clinic: "", mails: [] } as Interest;
+  for (const f of [a1, a2]) { const m = render(f(lead), { base: "https://x", support: "support@proveo.in" }); assert.ok(!m.html.includes("<img") && !m.html.includes("<b>look")); }
+  const all = [...Object.values(clinic), ...Object.values(proveo)] as unknown as ((c: Clinic, ...x: string[]) => Parameters<typeof render>[0])[];
   assert.ok(all.length >= 24);
   const evil = { ...c, draft: { ...site, name: { ...site.name, en: '<img src=x onerror="1">' } } } as Clinic;
-  for (const f of all) { const l = f(evil, "Please <b>look</b>", "whatsapp"), m = render(l, { base: "https://x", support: "support@proveo.in" }); assert.ok(!m.html.includes("<img"), subjectOf(l)); assert.ok(!m.html.includes("<b>look")); assert.match(m.subject, /\[PC-5A11D0\]$/); assert.ok(m.text.length > 40); assert.ok(!/undefined|\[object|—|–/.test(m.html + m.text), subjectOf(l)); }
+  for (const f of all) { const l = f(evil, "Please <b>look</b>", "whatsapp"), m = render(l, { base: "https://x", support: "support@proveo.in" }); assert.ok(!m.html.includes("<img"), subjectOf(l)); assert.ok(!m.html.includes("<b>look")); assert.match(m.subject, /\[PS-5A11D0\]$/); assert.ok(m.text.length > 40); assert.ok(!/undefined|\[object|—|–/.test(m.html + m.text), subjectOf(l)); }
 });
 
 test("what goes live at once and what waits", () => {

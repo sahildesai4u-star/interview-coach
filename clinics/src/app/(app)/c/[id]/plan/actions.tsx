@@ -21,7 +21,7 @@ export function Autopay({ id, on, start, price, first, until, name, email, phone
     if (r.kind === "practice") return location.assign(r.url!);
     const R = await loadCheckout();
     if (!R) { setBusy(false); return setErr("The payment window couldn’t open. Please check your connection and try again."); }
-    new R({ key: r.key, subscription_id: r.sub, name: "Proveo Clinics", description: `Website for ${name}, ${price} a month`, prefill: { email, contact: phone }, theme: { color: "#0b3ba7" },
+    new R({ key: r.key, subscription_id: r.sub, name: "Proveo", description: `Website for ${name}, ${price} a month`, prefill: { email, contact: phone }, theme: { color: "#0b3ba7" },
       handler: async (x: Record<string, string>) => { const ok = await send(url, { act: "confirm", ...x }); setBusy(false); setErr(ok.error || ""); router.refresh(); },
       modal: { ondismiss: () => setBusy(false) } }).open();
   }
@@ -37,7 +37,7 @@ export function Autopay({ id, on, start, price, first, until, name, email, phone
 export function Erase({ id, slug }: { id: string; slug: string }) {
   const [name, setName] = useState(""), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
   return (<details className="erase"><summary>Delete this site</summary>
-    <p>This stops Autopay and removes your site, photos and patient requests for good. The address becomes free for others. It can’t be undone.</p>
+    <p>This stops Autopay and removes your site, photos and requests for good. The address becomes free for others. It can’t be undone.</p>
     <label className="f">Type {slug} to confirm<input value={name} autoCapitalize="none" onChange={(e) => setName(e.target.value)} /></label>
     <button type="button" className="btn red" disabled={busy || name.trim() !== slug} onClick={async () => { setBusy(true); const r = await send(`/api/clinic/${id}`, { act: "erase", name }); if (r.error) { setErr(r.error); setBusy(false); } else location.assign("/my"); }}>{busy ? "Deleting" : "Delete for good"}</button>
     <p className="err" role="alert">{err}</p></details>);

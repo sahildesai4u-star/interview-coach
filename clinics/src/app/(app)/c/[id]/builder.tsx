@@ -4,17 +4,22 @@ import { useRouter } from "next/navigation";
 import { send } from "@/components/api";
 import { findings, onlyFactsChanged, type Finding } from "@/lib/rules";
 import { LANGS, type Lang, type Site, type Status, type Tri } from "@/lib/types";
-import { Contact, Doctors, Good, Hours, Look, Page, Photos, Rates, Services, uploader, Words, type Edit } from "./fields";
+import { TRADE } from "@/lib/trades";
+import { Contact, Doctors, Good, Hours, Kind, Look, Page, partName, Photos, Rates, Services, uploader, Words, type Edit } from "./fields";
+import { AreaList, BatchList, OfferList, PraiseList } from "./fields-trades";
+import { TurnOn } from "./turn-on";
 import { MapsBox } from "./maps-box";
 import { AskAi, FirstBuild, type AiEnd } from "./ai-box";
 import type { Change } from "@/lib/diff";
 
-type Props = { id: string; first: Site; live: Site | null; status: Status; note: string; built: boolean; address: string; url: string; checks: Finding[]; factsOnly: boolean; area: string; now: number };
+type Props = { id: string; first: Site; live: Site | null; status: Status; note: string; built: boolean; address: string; url: string; checks: Finding[]; factsOnly: boolean; area: string; now: number; ready: boolean; owner: boolean; due: string; working: boolean; trialDays: number };
 const PARTS: { id: Finding["where"] | "look" | "page"; name: string; go: string }[] = [
-  { id: "words", name: "Words", go: "top" }, { id: "services", name: "Services", go: "services" }, { id: "rates", name: "Rate list", go: "rates" }, { id: "hours", name: "Hours and notice", go: "timings" },
-  { id: "doctors", name: "Doctors", go: "doctors" }, { id: "contact", name: "Phone, address and links", go: "find" }, { id: "photos", name: "Photos and logo", go: "photos" }, { id: "good", name: "Good to know", go: "good" },
+  { id: "words", name: "Words", go: "top" }, { id: "batches", name: "Batches", go: "batches" }, { id: "rates", name: "Rate list", go: "rates" }, { id: "services", name: "Services", go: "services" }, { id: "areas", name: "Where you go", go: "areas" }, { id: "hours", name: "Hours and notice", go: "timings" },
+  { id: "doctors", name: "Doctors", go: "doctors" }, { id: "contact", name: "Phone, address and links", go: "find" }, { id: "photos", name: "Photos and logo", go: "photos" }, { id: "offers", name: "Offers", go: "offers" }, { id: "praise", name: "Customers’ words", go: "praise" }, { id: "good", name: "Good to know", go: "good" },
   { id: "look", name: "Design, colours and lettering", go: "top" }, { id: "page", name: "Order, buttons and languages", go: "top" },
 ];
+/** The parts that this kind of business has, by the names it uses. */
+const partsOf = (s: Site) => { const T = TRADE[s.trade], has = (x: string) => !["batches", "rates", "services", "areas", "doctors", "photos", "offers", "praise"].includes(x) || T.sections.includes(x as "rates"); return PARTS.filter((x) => has(x.id)).map((x) => (["rates", "doctors", "batches"].includes(x.id) ? { ...x, name: partName(s.trade, x.id as "rates") } : x)); };
 const LNAME: Record<Lang, string> = { en: "English", mr: "मराठी", hi: "हिंदी" };
 
 export function Builder(p: Props) {
@@ -79,7 +84,7 @@ export function Builder(p: Props) {
             const m = JSON.parse(line) as { t: string; site?: Site; error?: string; reply?: string; questions?: string[]; did?: Change[]; read?: string };
             if (m.t === "part" && m.site) setPainting(m.site);
             if (m.t === "error") end = { error: m.error };
-            if (m.t === "done" && m.site) { latest.current = m.site; version.current = 0; setSite(m.site); setSaved("saved"); setBuilt(true); if (m.questions) setQuestions(m.questions); if (m.read) setToast(`AI read ${m.read}. Compare the marked rates before you go on.`); end = { reply: m.reply, did: m.did }; }
+            if (m.t === "done" && m.site) { latest.current = m.site; version.current = 0; setSite(m.site); setSaved("saved"); setBuilt(true); if (m.questions) setQuestions(m.questions); if (m.read) setToast(`AI read ${m.read}. Compare the marked lines before you go on.`); end = { reply: m.reply, did: m.did }; }
           }
         }
       }
@@ -95,36 +100,37 @@ export function Builder(p: Props) {
     if (must.length) { setPane("edit"); setPart(must[0].where); return; }
     setSending(true);
     if ((saved !== "saved" || job.current) && !(await save())) { setSending(false); return; }
-    const r = await send<{ went: string; status: Status; site: Site }>(`/api/clinic/${p.id}`, { act: "submit" });
+    const r = await send<{ went: string; status: Status; site: Site; due: string }>(`/api/clinic/${p.id}`, { act: "submit" });
     setSending(false);
     if (r.error) return setErr(r.error);
     setStatus(r.status!); setSite(r.site!); latest.current = r.site!; version.current = 0; if (r.went === "live") setLive(r.site!);
     router.refresh();
-    setToast(r.went === "live" ? "Your changes are live." : "Sent. We’ll look at it and email you from support@proveo.in.");
+    setToast(r.went === "live" ? (p.working ? "Your changes are live." : "Saved. They show when you turn your site on.") : r.due ? `Sent. We’ll have looked at it by ${r.due}, and we’ll email you.` : "Sent. We’ll look at it and email you from support@proveo.in.");
   }
   const same = live ? JSON.stringify(live) === JSON.stringify(site) : false, quick = live ? onlyFactsChanged(live, site) : false;
-  const gaps = [site.name, site.kind, site.tagline, site.intro, site.address, site.notice, site.landmark, ...site.services.flatMap((x) => [x.title, x.line]), ...site.rates.map((x) => x.name), ...site.doctors.flatMap((x) => [x.name, x.role]), ...site.faq.flatMap((x) => [x.q, x.a]), ...site.photos.map((x) => x.caption)].filter((t: Tri) => LANGS.some((l) => t[l]) && site.langs.some((l) => !t[l])).length;
+  const gaps = [site.name, site.kind, site.tagline, site.intro, site.address, site.notice, site.landmark, ...site.services.flatMap((x) => [x.title, x.line]), ...site.rates.flatMap((x) => [x.name, ...(x.line ? [x.line] : []), ...(x.group ? [x.group] : [])]), ...site.batches.flatMap((x) => [x.name, x.who]), ...site.offers.map((x) => x.text), ...site.areas.map((x) => x.name), ...site.doctors.flatMap((x) => [x.name, x.role]), ...site.faq.flatMap((x) => [x.q, x.a]), ...site.photos.map((x) => x.caption)].filter((t: Tri) => LANGS.some((l) => t[l]) && site.langs.some((l) => !t[l])).length;
   const open = (id: string, go: string) => { setPart(part === id ? "" : id); if (part !== id) { post({ type: "go", to: go }); setTimeout(() => document.getElementById(`part-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 40); } };
   // The small screen shows the site as a 390-pixel phone does, only smaller.
   const glass = useRef<HTMLDivElement>(null), [zoom, setZoom] = useState(1);
   useEffect(() => { const el = glass.current; if (!el) return; const o = new ResizeObserver(() => setZoom(wide || matchMedia("(max-width:980px)").matches ? 1 : Math.min(1, el.clientWidth / 390))); o.observe(el); return () => o.disconnect(); }, [wide]);
 
   return (
-    <div className="build" data-pane={pane}>
+    <Kind.Provider value={site.trade}><div className="build" data-pane={pane}>
       <section className="panel" aria-label="Edit" ref={panel}>
-        {status === "review" && <p className="tell wait"><b>With Proveo for a check.</b> You can keep editing. We see your latest version.</p>}
+        {status === "review" && <p className="tell wait"><b>With Proveo for a check{p.due ? `, done by ${p.due}` : ""}.</b> You can keep editing. We see your latest version.</p>}
         {status === "changes" && p.note && <p className="tell off"><b>We need one change.</b> {p.note}</p>}
         {status === "declined" && <p className="tell off"><b>This application was declined.</b> {p.note}</p>}
+        {p.ready && <TurnOn id={p.id} owner={p.owner} days={p.trialDays} address={p.address} url={p.url} />}
         {!built ? <FirstBuild ai={ai} area={p.area} skip={() => setBuilt(true)} busy={Boolean(painting)} id={p.id} site={site} edit={edit} /> : <>
-          <AskAi ai={ai} questions={questions} clear={() => setQuestions([])} />
+          <AskAi ai={ai} trade={site.trade} questions={questions} clear={() => setQuestions([])} />
           <div className="langbar" role="group" aria-label="Language you are editing"><span>Editing in</span>{LANGS.map((l) => <button key={l} type="button" lang={l} aria-pressed={l === lang} onClick={() => setLang(l)}>{LNAME[l]}</button>)}</div>
           {gaps > 0 && <FillGaps n={gaps} ai={ai} />}
-          <div className="parts">{PARTS.map((x) => { const mine = checks.filter((f) => f.where === x.id), n = mine.filter((f) => f.must).length; return (
+          <div className="parts">{partsOf(site).map((x) => { const mine = checks.filter((f) => f.where === x.id), n = mine.filter((f) => f.must).length; return (
             <section key={x.id} id={`part-${x.id}`} className={part === x.id ? "open" : ""}>
               <h2><button type="button" aria-expanded={part === x.id} onClick={() => open(x.id, x.go)}>{x.name}{n > 0 ? <em>{n} to fix</em> : mine.length ? <em className="tip">1 tip</em> : null}</button></h2>
               {part === x.id && <div className="fields">
                 {mine.length > 0 && <ul className="finds">{mine.map((f) => <li key={f.text} className={f.must ? "" : "tip"}>{f.text}</li>)}</ul>}
-                {x.id === "words" && <Words site={site} lang={lang} edit={edit} />}{x.id === "services" && <Services site={site} lang={lang} edit={edit} />}{x.id === "rates" && <Rates site={site} lang={lang} edit={edit} />}
+                {x.id === "words" && <Words site={site} lang={lang} edit={edit} />}{x.id === "services" && <Services site={site} lang={lang} edit={edit} />}{x.id === "rates" && <Rates site={site} lang={lang} edit={edit} up={up} />}{x.id === "batches" && <BatchList site={site} lang={lang} edit={edit} />}{x.id === "offers" && <OfferList site={site} lang={lang} edit={edit} />}{x.id === "praise" && <PraiseList site={site} lang={lang} edit={edit} />}{x.id === "areas" && <AreaList site={site} lang={lang} edit={edit} />}
                 {x.id === "hours" && <Hours site={site} lang={lang} edit={edit} />}{x.id === "doctors" && <Doctors site={site} lang={lang} edit={edit} up={up} />}{x.id === "contact" && <><MapsBox id={p.id} site={site} edit={edit} seen={() => setPart("")} /><Contact site={site} lang={lang} edit={edit} /></>}
                 {x.id === "photos" && <Photos site={site} lang={lang} edit={edit} up={up} />}{x.id === "good" && <Good site={site} lang={lang} edit={edit} />}{x.id === "page" && <Page site={site} lang={lang} edit={edit} />}
                 {x.id === "look" && <Look site={site} lang={lang} edit={edit} />}
@@ -139,14 +145,14 @@ export function Builder(p: Props) {
       <footer className="dockbar">
         <div className="seg only-small" role="group" aria-label="View"><button type="button" aria-pressed={pane === "edit"} onClick={() => setPane("edit")}>Edit</button><button type="button" aria-pressed={pane === "see"} onClick={() => setPane("see")}>Preview</button></div>
         <p className="savednote" role="status">{err ? <span className="err">{err}</span> : saved === "saving" ? "Saving" : saved === "dirty" ? "Not saved yet" : saved === "error" ? "Couldn’t save" : "All changes saved"}{saved === "error" && <button type="button" className="link" onClick={() => void save()}>Try again</button>}</p>
-        {built && status !== "declined" && <button type="button" className="btn" disabled={sending || same || Boolean(painting) || (status === "review" && saved === "saved")} onClick={submit}>{sending ? "Sending" : status === "review" && saved === "saved" ? "Sent for approval" : same ? "Live and up to date" : must.length ? `${must.length} to fix first` : quick ? "Put changes live" : "Send for approval"}</button>}
+        {built && status !== "declined" && <button type="button" className="btn" disabled={sending || same || Boolean(painting) || (status === "review" && saved === "saved")} onClick={submit}>{sending ? "Sending" : status === "review" && saved === "saved" ? "Sent for approval" : same ? (p.working ? "Live and up to date" : "Approved and up to date") : must.length ? `${must.length} to fix first` : quick ? (p.working ? "Put changes live" : "Save the changes") : "Send for approval"}</button>}
       </footer>
       {toast && <p className="toast" role="status">{toast}</p>}
-    </div>);
+    </div></Kind.Provider>);
 }
 
 function Progress({ s }: { s: Site }) {
-  const step = s.rates.length ? `Rate list, ${s.rates.length} so far` : s.services.length ? `Services, ${s.services.length} so far` : s.doctors.length ? "Doctors" : s.hours.some((h) => h.length) ? "Timings" : s.tagline.en ? "The first lines, in three languages" : "Reading what you sent";
+  const step = s.rates.length ? `${TRADE[s.trade].list}, ${s.rates.length} so far` : s.batches.length ? `Batches, ${s.batches.length} so far` : s.services.length ? `Services, ${s.services.length} so far` : s.doctors.length ? TRADE[s.trade].staff : s.hours.some((h) => h.length) ? "Timings" : s.tagline.en ? "The first lines, in three languages" : "Reading what you sent";
   return <span>{step}</span>;
 }
 function FillGaps({ n, ai }: { n: number; ai: (b: { mode: "edit"; text: string }) => Promise<{ error?: string }> }) {

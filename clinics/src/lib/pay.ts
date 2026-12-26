@@ -35,7 +35,7 @@ async function planFor(inr: number) {
   const k = `plan/${KEY.slice(0, 14)}-${inr}`;
   const had = await read<{ id: string }>(k);
   if (had) return had.data.id;
-  const p = await rzp<{ id: string }>("/plans", { period: "monthly", interval: 1, item: { name: "Proveo clinic website", amount: inr * 100, currency: "INR" } });
+  const p = await rzp<{ id: string }>("/plans", { period: "monthly", interval: 1, item: { name: "Proveo website", amount: inr * 100, currency: "INR" } });
   await create(k, { id: p.id });
   return p.id;
 }
@@ -45,7 +45,9 @@ export type Start = { kind: "razorpay"; key: string; sub: string } | { kind: "pr
 export async function startAutopay(c: Clinic): Promise<Start | { error: string }> {
   const m = mode();
   if (m === "off") return { error: "Autopay isn't switched on yet. Your site and your free days are not affected." };
-  if (!c.approvedAt || !c.trialEndsAt) return { error: "You can turn on Autopay once your site is approved." };
+  if (!c.approvedAt) return { error: "You can turn on Autopay once your site is approved and on." };
+  // The first payment waits for the end of the free days, and those start when the site is turned on.
+  if (!c.trialEndsAt) return { error: "Turn your site on first. Your free days start then, and Autopay can follow any time." };
   if (autopayOn(c.bill) && c.bill.status !== "pending") return { error: "Autopay is already on." };
   const { priceInr } = await settings(), now = clock(c);
   // Someone who stops and comes back keeps the days already paid for.

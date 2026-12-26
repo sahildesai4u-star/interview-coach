@@ -23,7 +23,7 @@ export const waReady = (c: Clinic) => waMode() !== "off" && c.wa.on && Boolean(c
 
 export async function enquiries(c: Clinic) { const now = clock(c); return ((await read<Enquiry[]>(E(c.id)))?.data ?? []).filter((x) => now - x.at < KEEP); }
 
-export async function addEnquiry(c: Clinic, e: Pick<Enquiry, "name" | "phone" | "day" | "time" | "wa" | "lang">) {
+export async function addEnquiry(c: Clinic, e: Pick<Enquiry, "name" | "phone" | "day" | "time" | "wa" | "lang" | "about" | "batch">) {
   let full = false, made: Enquiry | null = null;
   await update<Enquiry[]>(E(c.id), (l) => {
     const now = clock(c), fresh = l.filter((x) => now - x.at < KEEP);
@@ -39,7 +39,7 @@ export async function addEnquiry(c: Clinic, e: Pick<Enquiry, "name" | "phone" | 
   const m = made as Enquiry | null;
   if (!m) return true;
   const sent = waReady(c) && (await deliver(c, newRequest(c, m), m));
-  if (!sent) tell(c, toClinic.request(c, whenText(m, "en"), waReady(c) ? "whatsapp" : undefined));
+  if (!sent) tell(c, toClinic.request(c, whenText(m, "en"), waReady(c) ? "whatsapp" : undefined, m.about?.en));
   return true;
 }
 export const markEnquiry = (cid: string, eid: string, what: "done" | "open" | "delete") =>

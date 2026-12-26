@@ -5,6 +5,7 @@ import { Resting, SiteView } from "@/components/site-view";
 import { bySlug, clock, publicView } from "@/lib/clinics";
 import { waReady } from "@/lib/requests";
 import { addressOf, TEST } from "@/lib/config";
+import { TRADE } from "@/lib/trades";
 import type { Site } from "@/lib/types";
 
 export const dynamic = "force-static";
@@ -22,8 +23,11 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 }
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+/** What the business is, in the words search engines use. Only from its own kind, never from praise or offers. */
+const typeOf = (s: Site) => ({ clinic: "MedicalClinic", salon: /barber/i.test(s.kind.en) ? "HairSalon" : /nail/i.test(s.kind.en) ? "NailSalon" : "BeautySalon", classes: "EducationalOrganization", food: /cafe/i.test(s.kind.en) ? "CafeOrCoffeeShop" : /bak/i.test(s.kind.en) ? "Bakery" : "FoodEstablishment", gym: /yoga|gym|fitness|zumba/i.test(s.kind.en) ? "ExerciseGym" : "SportsActivityLocation", shop: /cloth|boutique|saree/i.test(s.kind.en) ? "ClothingStore" : "Store", home: /plumb/i.test(s.kind.en) ? "Plumber" : /paint/i.test(s.kind.en) ? "HousePainter" : "HomeAndConstructionBusiness", other: "LocalBusiness" })[s.trade];
 const facts = (s: Site, slug: string) => JSON.stringify({
-  "@context": "https://schema.org", "@type": "MedicalClinic", name: s.name.en, url: `https://${addressOf(slug)}`, telephone: s.phone, address: s.address.en, ...(s.map ? { hasMap: s.map } : {}),
+  "@context": "https://schema.org", "@type": typeOf(s), name: s.name.en, url: `https://${addressOf(slug)}`, telephone: s.phone, address: s.address.en, ...(s.map ? { hasMap: s.map } : {}), ...(s.photo ? { image: `https://${addressOf(slug)}/photo/${s.photo}` } : {}), ...(s.areas.length ? { areaServed: s.areas.map((a) => a.name.en).filter(Boolean) } : {}),
+  ...(s.rates.some((r) => r.price !== null) && s.trade !== "clinic" ? { hasOfferCatalog: { "@type": "OfferCatalog", name: TRADE[s.trade].list, itemListElement: s.rates.filter((r) => r.price !== null && !r.out).slice(0, 40).map((r) => ({ "@type": "Offer", price: r.price, priceCurrency: "INR", itemOffered: { "@type": s.trade === "shop" ? "Product" : s.trade === "food" ? "MenuItem" : "Service", name: r.name.en } })) } } : {}),
   openingHoursSpecification: s.hours.flatMap((h, d) => h.map(([opens, closes]) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: DAYS[d], opens, closes }))),
 }).replace(/</g, "\\u003c");
 

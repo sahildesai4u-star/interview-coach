@@ -41,11 +41,11 @@ const MASK = "id,displayName,formattedAddress,nationalPhoneNumber,internationalP
 
 export async function lookUp(link: string): Promise<{ found: Found } | { error: string }> {
   const first = googleUrl(link);
-  if (!first) return { error: "This isn't a Google Maps link. Open your clinic in Google Maps, press Share and copy the link." };
+  if (!first) return { error: "This isn't a Google Maps link. Open your own place in Google Maps, press Share and copy the link." };
   const u = await follow(first), s = readLink(u);
   if (mapsMode() === "practice") return { found: practice(s?.name || "Sunrise Family Clinic", link) };
   if (mapsMode() === "off") return { error: "This isn't switched on yet. You can fill in the details by hand." };
-  if (!s) return { error: "This link doesn't point to one clinic. In Google Maps, tap your clinic's name first, then Share." };
+  if (!s) return { error: "This link doesn't point to one place. In Google Maps, tap your own name first, then Share." };
   for (const id of await placeOf(s)) {
     const p = await ask<Place>(`/places/${encodeURIComponent(id)}?languageCode=en&regionCode=IN`, MASK);
     if (!p) continue;
@@ -53,7 +53,7 @@ export async function lookUp(link: string): Promise<{ found: Found } | { error: 
     if (s.cid && p.googleMapsUri && !p.googleMapsUri.includes(s.cid)) continue;
     return { found: { place: p.id, name: p.displayName?.text || "", kind: p.primaryTypeDisplayName?.text || "", address: p.formattedAddress || "", phone: phoneNumber(p.internationalPhoneNumber || p.nationalPhoneNumber), hours: weekFrom(p.regularOpeningHours?.periods), website: p.websiteUri || "", map: p.googleMapsUri || "", reviews: p.googleMapsLinks?.reviewsUri || "", closed: Boolean(p.businessStatus && p.businessStatus !== "OPERATIONAL") } };
   }
-  return { error: "Google Maps didn't find a clinic for this link. In Google Maps, tap your clinic's name first, then Share." };
+  return { error: "Google Maps didn't find a place for this link. In Google Maps, tap your own name first, then Share." };
 }
 
 /** A made-up answer for test copies without a key. Every number starts with zeros and no such address exists. */

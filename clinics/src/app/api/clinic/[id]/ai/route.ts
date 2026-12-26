@@ -2,7 +2,7 @@ import { AiBusy, build, edit, type Picture } from "@/lib/ai";
 import { change, clock, mine } from "@/lib/clinics";
 import { readSite, siteUrl } from "@/lib/website";
 import type { Site } from "@/lib/types";
-import { access } from "@/lib/billing";
+import { access, isOn } from "@/lib/billing";
 import { india } from "@/lib/rules";
 import { oops, sameOrigin } from "@/lib/session";
 
@@ -10,7 +10,7 @@ export const maxDuration = 300;
 /** AI steps one clinic may take in a day, and in all before its site is approved. */
 const PER_DAY = 25, BEFORE_LIVE = 50;
 /** What the AI never touches. If the clinic changes one of these while the AI is working, its change stays. */
-const HAND = ["photo", "logo", "photos", "map", "phone", "whatsapp", "reviews", "links", "corners", "clock", "first", "langs", "order", "hidden", "ask"] as const;
+const HAND = ["photo", "logo", "photos", "map", "phone", "whatsapp", "reviews", "links", "corners", "clock", "first", "langs", "order", "hidden", "ask", "praise"] as const;
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!sameOrigin(req)) return oops("Please reload the page and try again.", 403);
@@ -22,15 +22,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const pictures = (Array.isArray(b.pictures) ? b.pictures : []).slice(0, 3).filter((p): p is Picture => ["image/jpeg", "image/png", "image/webp"].includes(String(p.type)) && /^[A-Za-z0-9+/]+=*$/.test(String(p.data)) && String(p.data).length < 1_900_000);
   const web = b.mode !== "edit" && b.website ? siteUrl(String(b.website).slice(0, 300)) : null;
   if (b.website && !web) return oops("This website address can't be read. Please check it, or leave it out.");
-  if (web && b.own !== true) return oops("Please tick that this is your clinic's own website.");
+  if (web && b.own !== true) return oops("Please tick that this website is your own.");
   if (text.length < (b.mode === "edit" ? 3 : 0) && !pictures.length) return oops("Please write what to change.");
   const a = access(m.c, clock(m.c));
-  if (m.c.approvedAt && !a.open) return oops("The AI is available again once your plan is on.", 402);
+  if (isOn(m.c) && !a.open) return oops("The AI is available again once your plan is on.", 402);
   // Counted in storage before the AI starts, so sending the same request again always costs a step.
   let full = "";
   const c = await change(id, (x) => {
     const day = india(Date.now()).iso, today = x.ai.day === day ? x.ai.today : 0;
-    full = today >= PER_DAY ? "You've used today's AI changes. You can still edit everything by hand, and the AI is back tomorrow." : !x.approvedAt && x.ai.steps >= BEFORE_LIVE ? "The AI steps for a new site are used up. You can still edit by hand and send the site for approval." : "";
+    full = today >= PER_DAY ? "You've used today's AI changes. You can still edit everything by hand, and the AI is back tomorrow." : !isOn(x) && x.ai.steps >= BEFORE_LIVE ? "The AI steps for a new site are used up. You can still edit by hand and send the site for approval." : "";
     return full ? null : { ...x, ai: { ...x.ai, day, today: today + 1, steps: x.ai.steps + 1 } };
   });
   if (!c) return oops(full || "Please try again.", 429);
@@ -42,7 +42,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       const beat = setInterval(() => send({ t: "wait" }), 5000);
       try {
         const page = web ? await readSite(web.toString()) : null;
-        if (web && !page && text.length < 20 && !pictures.length) { send({ t: "error", error: "Your website couldn't be read. Please write a few lines about the clinic instead, or send a photo of your rate board." }); return; }
+        if (web && !page && text.length < 20 && !pictures.length) { send({ t: "error", error: "Your website couldn't be read. Please write a few lines instead, or send a photo of your price list." }); return; }
         const r = b.mode === "edit" ? await edit(c, text, pictures) : await build(c, text, pictures, (site) => send({ t: "part", site }), page);
         const saved = await change(id, (x) => ({ ...x, draft: { ...r.site, ...(Object.fromEntries(HAND.map((k) => [k, x.draft[k]])) as Partial<Site>) }, ai: { ...x.ai, micro: x.ai.micro + r.cost } }));
         send({ t: "done", site: saved?.draft, ...("reply" in r ? { reply: r.reply, did: r.did } : { questions: r.questions, ...(web ? { read: page ? `${page.pages} ${page.pages === 1 ? "page" : "pages"} of ${page.host}` : "" } : {}) }) });
