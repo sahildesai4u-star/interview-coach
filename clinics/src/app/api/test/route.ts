@@ -14,7 +14,7 @@ export async function POST(req: Request) {
   const who = await session();
   if (b.act === "role-proveo") { await seed(); await signIn("approver@example.com", { admin: true, second: true }); return json({ ok: true, go: "/desk" }); }
   if (b.act === "role-clinic") { const id = await seed(); await signIn(DEMO_EMAIL, { second: true }); return json({ ok: true, go: `/c/${id}` }); }
-  if (b.act === "seed") { await seed(true); ["sunrise-family", "patang-children", "setu-physio", "drishti-sample"].forEach(refresh); return json({ ok: true }); }
+  if (b.act === "seed") { await practiceClear(await seed(true)); ["sunrise-family", "patang-children", "setu-physio", "drishti-sample"].forEach(refresh); return json({ ok: true }); }
   if (b.act === "google") { const e = String(b.email || "").trim().toLowerCase(); if (!emailOk(e)) return oops("Please check the email address."); await signIn(e); const stop = await nextStop(e); return json({ ok: true, go: stop === "/my" && b.next === "/start" ? "/start?back=1" : stop }); }
   const c = await load(String(b.id));
   if (!c || !who || (!who.admin && who.email !== c.email)) return oops("Not found", 404);
