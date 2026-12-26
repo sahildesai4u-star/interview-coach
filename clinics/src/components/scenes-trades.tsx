@@ -28,9 +28,9 @@ function Aaina({ id }: { id: string }) {
     {bottle(592, 74, 30, "var(--f1)", 1)}{bottle(630, 54, 36, "var(--f2)", 2)}{bottle(668, 84, 26, "var(--f3)", 3)}{bottle(1112, 66, 34, "var(--f3)", 4)}{bottle(1152, 86, 26, "var(--f1)", 5)}{bottle(1190, 52, 36, "var(--f2)", 6)}
     <g transform="translate(724 536)"><path d="M-20 0v-44h40V0z" fill="var(--f3)" />{[-12, 0, 12].map((x, i) => <g key={x} transform={`rotate(${x * 0.8} 0 -40)`}><path d={`M${x} -40v-42`} stroke="var(--mid)" strokeWidth="6" /><path d={`M${x - 8}-82h16l-3-26h-10z`} fill={i % 2 ? "var(--f1)" : "#2a1716"} /></g>)}</g>
     {/* scissors, snipping */}
-    <g transform="translate(452 214) rotate(24)"><g className="snipa"><path d="M0 0 11-122c1-9 9-7 9 1L8 6z" fill="#e9eef2" stroke="var(--f3)" strokeWidth="2.5" /><path d="M0 0-22 48" stroke="var(--f1)" strokeWidth="11" strokeLinecap="round" /><circle cx="-32" cy="68" r="21" fill="none" stroke="var(--f1)" strokeWidth="10" /></g><g className="snipb"><path d="M0 0-11-122c-1-9-9-7-9 1L-8 6z" fill="#fff" stroke="var(--f3)" strokeWidth="2.5" /><path d="M0 0 22 48" stroke="var(--f1)" strokeWidth="11" strokeLinecap="round" /><circle cx="32" cy="68" r="21" fill="none" stroke="var(--f1)" strokeWidth="10" /></g><circle r="7" fill="var(--f2)" /></g>
-    {/* the chair, waiting */}
-    <g transform="translate(930 692)"><path d="M-14 0v-52h28V0z" fill="var(--hi)" opacity=".8" /><path d="M-84 0a84 16 0 0 1 168 0z" fill="var(--hi)" /><rect x="-96" y="-84" width="192" height="38" rx="19" fill="var(--f1)" /><path d="M-112-126h26v66h-26zM86-126h26v66H86z" fill="var(--hi)" opacity=".9" /><rect x="-122" y="-138" width="46" height="18" rx="9" fill="var(--f2)" /><rect x="76" y="-138" width="46" height="18" rx="9" fill="var(--f2)" /></g>
+    <g transform="translate(540 168) rotate(24)"><g className="snipa"><path d="M0 0 11-122c1-9 9-7 9 1L8 6z" fill="#e9eef2" stroke="var(--f3)" strokeWidth="2.5" /><path d="M0 0-22 48" stroke="var(--f1)" strokeWidth="11" strokeLinecap="round" /><circle cx="-32" cy="68" r="21" fill="none" stroke="var(--f1)" strokeWidth="10" /></g><g className="snipb"><path d="M0 0-11-122c-1-9-9-7-9 1L-8 6z" fill="#fff" stroke="var(--f3)" strokeWidth="2.5" /><path d="M0 0 22 48" stroke="var(--f1)" strokeWidth="11" strokeLinecap="round" /><circle cx="32" cy="68" r="21" fill="none" stroke="var(--f1)" strokeWidth="10" /></g><circle r="7" fill="var(--f2)" /></g>
+    {/* the chair, and the back of the person in it */}
+    <g transform="translate(930 692)"><path d="M-78-70c0-58 30-78 78-78s78 20 78 78z" fill="var(--f1)" /><path d="M-15-178h30v40h-30z" fill="#c08457" /><path d="M-46-206c0-40 20-58 46-58s46 18 46 58c0 22 10 40 4 66-14 14-86 14-100 0-6-26 4-44 4-66z" fill="#2a1716" /><path d="M-14 0v-52h28V0z" fill="var(--hi)" opacity=".8" /><path d="M-84 0a84 16 0 0 1 168 0z" fill="var(--hi)" /><rect x="-96" y="-84" width="192" height="38" rx="19" fill="var(--f3)" /><path d="M-112-126h26v66h-26zM86-126h26v66H86z" fill="var(--hi)" opacity=".9" /><rect x="-122" y="-138" width="46" height="18" rx="9" fill="var(--f2)" /><rect x="76" y="-138" width="46" height="18" rx="9" fill="var(--f2)" /></g>
     <Plant x={500} y={602} s={0.9} />
   </>);
 }
@@ -77,7 +77,7 @@ function Phala({ id }: { id: string }) {
       <g transform="translate(676 470)"><path className="draw" pathLength={1} style={wait(0.4)} d="M0 0h150V-100z" /><path className="draw" pathLength={1} style={wait(0.9)} d="M0 0v58h150V0M150 0h62v-100h-62" opacity=".8" /><path className="draw" pathLength={1} style={wait(1.5)} d="M0 0l-66-98L84-198l66 98z" stroke="var(--f3)" /><path d="M136 0v-14h14" /><g fill="var(--f1)" stroke="none" fontSize="30" fontFamily="var(--disp)" fontWeight="700"><text x="66" y="38">a²</text><text x="168" y="-40">b²</text><text x="26" y="-84" fill="var(--f3)">c²</text></g></g>
       {/* sun and planets */}
       <g transform="translate(1066 352)"><circle r="26" fill="var(--f2)" stroke="none" />{many(10, (i) => { const [a, b] = at(34, i * 36), [c, d] = at(44, i * 36); return <path key={i} d={`M${a} ${b}L${c} ${d}`} stroke="var(--f2)" />; })}{[70, 104, 138].map((r, i) => <g key={r}><circle r={r} strokeWidth="2.6" strokeDasharray="3 10" opacity=".8" /><g className={`turn ${i % 2 ? "back" : ""}`} style={{ animationDuration: `${[8, 14, 23][i]}s` }}><circle cx={r} r={[8, 13, 10][i]} fill={["var(--f1)", "var(--f3)", "var(--f2)"][i]} stroke="none" />{i === 1 && <ellipse cx={r} rx="22" ry="6" strokeWidth="3" />}</g></g>)}</g>
-      <g fill="var(--f1)" stroke="none" fontFamily="var(--disp)" fontWeight="700"><text x="1092" y="130" fontSize="82">अ</text><text x="1024" y="118" fontSize="54" fill="var(--f3)">A</text><text x="890" y="292" fontSize="33" opacity=".9">a² + b² = c²</text></g>
+      <g fill="var(--f1)" stroke="none" fontFamily="var(--disp)" fontWeight="700"><text x="1092" y="130" fontSize="82">अ</text><text x="1024" y="118" fontSize="54" fill="var(--f3)">A</text><text x="822" y="528" fontSize="31" opacity=".9">a² + b² = c²</text></g>
     </g>
     <path d="M-20 556h1240v18H-20z" fill="var(--mid)" /><path d="M-20 556h1240v5H-20z" fill="#fff" opacity=".35" /><g><rect x="640" y="544" width="42" height="12" rx="4" fill="var(--f1)" /><rect x="694" y="546" width="32" height="10" rx="4" fill="var(--f2)" /><path d="M1128 530h70v26h-70z" fill="var(--mid)" /><path d="M1128 548h70v10h-70z" fill="#e9e4d6" /></g>
     <path d="M-20 574h1240v136H-20z" fill="var(--ground)" />
@@ -99,9 +99,9 @@ function Library({ id }: { id: string }) {
     <g transform="translate(1096 306)"><path d="M-10 80h20v-16h-20zM-42 80h84v-10h-84z" fill="var(--mid)" /><path d="M-52 40A66 66 0 1 0 38-54" stroke="var(--f2)" strokeWidth="7" fill="none" /><clipPath id={`${id}g`}><circle r="54" /></clipPath><circle r="54" fill="var(--f3)" /><g clipPath={`url(#${id}g)`}><g className="sheen" style={{ animationDuration: "16s", animationTimingFunction: "linear" }} fill="#79c08f"><path d="M-40-34c22-14 44-4 40 14s-24 10-22 28 24 12 18 30-30 6-34-14-14-44-2-58zM60-30c24-10 50 0 44 18s-20 20-14 36-22 26-30 4-16-50 0-58zM-150-20c20-10 40 6 34 24s-26 30-34 14-12-32 0-38z" /></g></g><circle r="54" fill="none" stroke="#fff" strokeOpacity=".45" strokeWidth="4" /></g>
     {/* an open book, turning its page */}
     <g transform="translate(790 520)"><path d="M-150 0c44-22 110-24 150-2 40-22 106-20 150 2v-14c-44-24-110-24-150-2-40-22-106-22-150 2z" fill="var(--f1)" /><path d="M-140-14C-96-38-36-38 0-14 36-38 96-38 140-14V-30C96-56 36-54 0-30-36-54-96-56-140-30z" fill="#fff8e8" /><g className="leaf" style={{ transformOrigin: "0 0" }}><path d="M0-16C36-40 92-42 136-20V-34C92-62 36-58 0-32z" fill="#fff" stroke="#d9cfb8" strokeWidth="2" /></g><path d="M-116-36c30-10 66-10 94 0M-112-46c28-8 60-8 86 0" stroke="#b7ab92" strokeWidth="3" fill="none" /></g>
-    {letters.map(([t, i, c]) => <g key={i} transform={`translate(${712 + i * 32} ${430 - (i % 3) * 18})`}><text className="rise" style={wait(-i * 5, { animationDuration: "15s" })} fontSize={52 + (i % 3) * 12} fontWeight="700" fontFamily="var(--disp)" fill={`var(${c})`}>{t}</text></g>)}
+    {letters.map(([t, i, c]) => <g key={i} transform={`translate(${712 + i * 32} ${318 - (i % 3) * 18})`}><text className="rise" style={wait(-i * 5, { animationDuration: "15s" })} fontSize={52 + (i % 3) * 12} fontWeight="700" fontFamily="var(--disp)" fill={`var(${c})`}>{t}</text></g>)}
     {/* lamp and pencils */}
-    <g transform="translate(586 520)"><path d="M-50 0h100v-12h-100z" fill="var(--f3)" /><path d="M0-12 34-120-26-216" stroke="var(--f3)" strokeWidth="11" fill="none" strokeLinejoin="round" strokeLinecap="round" /><g transform="translate(-26 -216) rotate(28)"><path className="glow" d="M-46 34 -150 250H150L46 34z" fill="var(--orb)" opacity=".5" /><path d="M-20-16h40l34 54H-54z" fill="var(--f1)" /></g></g>
+    <g transform="translate(622 520) scale(-.84 .84)"><path d="M-50 0h100v-12h-100z" fill="var(--f3)" /><path d="M0-12 34-120-26-216" stroke="var(--f3)" strokeWidth="11" fill="none" strokeLinejoin="round" strokeLinecap="round" /><g transform="translate(-26 -216) rotate(28)"><path className="glow" d="M-46 34 -150 250H150L46 34z" fill="var(--orb)" opacity=".5" /><path d="M-20-16h40l34 54H-54z" fill="var(--f1)" /></g></g>
     <g transform="translate(1172 520)"><path d="M-26 0l-6-70h64L26 0z" fill="var(--f1)" />{[-14, 0, 14].map((x, i) => <g key={x} transform={`rotate(${x} 0 -40)`}><path d={`M${x - 5}-60h10v-62h-10z`} fill={["var(--f2)", "var(--f3)", "#2f7d5a"][i]} /><path d={`M${x - 5}-122l5-17 5 17z`} fill="#f2d2a4" /></g>)}</g>
   </>);
 }
@@ -154,18 +154,15 @@ function Bakery({ id }: { id: string }) {
 }
 
 /** One person as thick rounded lines: head, body, arms, legs. */
-const Body = ({ h, b, arm, leg, w = 21, c = "var(--f1)" }: { h: [number, number]; b: string; arm: string; leg: string; w?: number; c?: string }) => <g fill="none" stroke={c} strokeLinecap="round" strokeLinejoin="round"><path d={leg} strokeWidth={w * 0.92} /><path d={b} strokeWidth={w * 1.35} /><path d={arm} strokeWidth={w * 0.72} /><circle cx={h[0]} cy={h[1]} r={w * 1.06} fill={c} stroke="none" /></g>;
 function Surya({ id }: { id: string }) {
-  // The steps of a sun salutation. They follow one another, so the figure seems to move through them.
-  const P: { h: [number, number]; b: string; arm: string; leg: string }[] = [
-    { h: [0, -262], b: "M0-222V-122", arm: "M-4-214l-26 34 28 22M4-214l26 34-28 22", leg: "M-9-118V-6M9-118V-6" },
-    { h: [-16, -256], b: "M-4-218C4-184 4-150 0-122", arm: "M-10-214C-30-262-38-298-46-330M-2-216C-12-262-20-300-28-334", leg: "M-9-118V-6M9-118V-6" },
-    { h: [72, -96], b: "M58-130C44-156 20-160 0-126", arm: "M66-122 78-14M58-124 62-14", leg: "M-9-118V-6M9-118V-6" },
-    { h: [108, -158], b: "M82-128 0-76", arm: "M84-120 92-10M78-118 74-10", leg: "M0-72 54-62 50-8M0-70-78-34-138-8" },
-    { h: [116, -56], b: "M86-72 0-142", arm: "M90-68 142-10M84-66 126-10", leg: "M0-140-58-72-108-8M4-138-44-70-88-8" },
-    { h: [94, -142], b: "M80-104C66-60 40-36 0-26", arm: "M84-98 92-10M76-96 72-10", leg: "M0-20-70-14-142-10" },
-  ];
-  const still = (x: number, y: number, s: number, i: number) => <g key={x} transform={`translate(${x} ${y}) scale(${s})`} opacity=".9"><Body {...P[i]} c="var(--f3)" /></g>;
+  // Seated on the mat: the arms open out from the knees, meet above the head and come down again with the breath.
+  const sit = (x: number, y: number, k: number, c: string, i: number) => (<g key={i} transform={`translate(${x} ${y}) scale(${k})`} fill={c}>
+    <path d="M-44-52C-104-54-176-34-186-6c-6 18 26 24 70 20 46-4 76-14 116-14s70 10 116 14c44 4 76-2 70-20C176-34 104-54 44-52z" />
+    <path d="M-118 4C-70-22-24-22 8-6M118 4C84-14 54-18 30-14" fill="none" stroke="#fff" strokeOpacity=".28" strokeWidth="5" strokeLinecap="round" />
+    <path d="M-15-240c1 16-12 22-38 28-16 4-20 12-18 28 4 34 24 54 26 82 1 18-3 34-5 54h100c-2-20-6-36-5-54 2-28 22-48 26-82 2-16-2-24-18-28-26-6-39-12-38-28z" />
+    <ellipse cx="0" cy="-266" rx="27" ry="33" /><circle cx="0" cy="-306" r="15" />
+    <g className="armup" style={wait(-i * 1.7)}><path d="M-58-196C-88-156-116-104-134-44" fill="none" stroke={c} strokeWidth="25" strokeLinecap="round" /></g>
+    <g className="armup right" style={wait(-i * 1.7)}><path d="M58-196C88-156 116-104 134-44" fill="none" stroke={c} strokeWidth="25" strokeLinecap="round" /></g></g>);
   return (<>
     <Sky id={id} x={930} y={330} r={168} />
     <g transform="translate(930 330)"><g className="turn slow" stroke="var(--f2)" strokeLinecap="round">{many(28, (i) => { const [a, b] = at(214, i * (360 / 28)), [c, d] = at(i % 2 ? 252 : 284, i * (360 / 28)); return <path key={i} d={`M${a} ${b}L${c} ${d}`} strokeWidth={i % 2 ? 7 : 11} />; })}</g></g>
@@ -173,8 +170,8 @@ function Surya({ id }: { id: string }) {
     <defs><linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--mid)" /><stop offset="1" stopColor="var(--ground)" /></linearGradient></defs>
     <rect x="-20" y="478" width="1240" height="130" fill={`url(#${id}s)`} /><g stroke="var(--orb)" strokeLinecap="round" opacity=".75">{[[930, 492, 250, 7], [902, 512, 190, 6], [956, 532, 210, 6], [920, 552, 130, 5], [944, 572, 90, 4], [500, 510, 110, 3], [1160, 546, 90, 3], [300, 560, 120, 3]].map(([x, y, w, s], i) => <path key={i} className="glint" style={wait(-i * 0.8)} d={`M${x - w / 2} ${y}h${w}`} strokeWidth={s} />)}</g>
     <path d="M-20 604c220-20 380 12 600-2s360-14 640 4v110H-20z" fill="var(--ground2)" />
-    {still(604, 640, 0.52, 1)}{still(1160, 640, 0.52, 0)}
-    <g transform="translate(918 664)"><rect x="-176" y="-9" width="352" height="22" rx="11" fill="var(--f2)" /><g transform="translate(0 -8)">{P.map((p, i) => <g key={i} className="pose" style={wait(i * 2.4 - 14.4)}><Body {...p} /></g>)}</g></g>
+    {sit(640, 634, 0.42, "var(--f3)", 1)}{sit(1164, 630, 0.42, "var(--f3)", 2)}
+    <rect x="726" y="652" width="408" height="22" rx="11" fill="var(--f2)" />{sit(930, 642, 1, "var(--f1)", 0)}
     <g className="fly" fill="none" stroke="var(--hi)" strokeWidth="4" strokeLinecap="round" opacity=".75"><path d="M600 150c9-9 18-7 22 2 5-9 14-11 22-2M656 186c7-7 14-6 18 2 4-8 11-9 18-2M560 196c7-7 14-6 18 2 4-8 11-9 18-2" /></g>
   </>);
 }

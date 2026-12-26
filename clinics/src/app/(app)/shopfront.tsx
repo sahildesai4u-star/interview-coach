@@ -34,7 +34,9 @@ export function Shopfront({ root, h1, start, fixed }: { root: string; h1: string
   const pick = (t: TradeId) => { if (t === trade) return; setUp(0.06); setTimeout(() => { setTrade(t); setK(0); setUp(1); }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 420); };
   const go = (e: FormEvent) => { e.preventDefault(); router.push(`/register?${new URLSearchParams({ trade, ...(name.trim() ? { name: name.trim() } : {}), kind: kind.label })}`); };
   return (<>
-    <section className="hero">
+    {!fixed && <section className="gali" aria-label="Pick your kind of business"><p id="runs">What do you run?</p><div className="stalls" role="radiogroup" aria-labelledby="runs">{TRADES.map((t) => { const s = STALL[t]; return (
+      <label key={t} className="stall" style={vars(s.world, 0) as CSSProperties}><input type="radio" name="trade" checked={t === trade} onChange={() => pick(t)} /><span className="aw" /><span className="hole"><Scene world={s.world} /><span className="sh" /></span><b><Icon id={s.icon} />{s.short}</b></label>); })}</div></section>}
+    <section className={`hero ${fixed ? "" : "under"}`}>
       <div className="say">
         <h1>{h1}</h1>
         <p>Pick what you run and type the name. AI builds the site from your prices and timings, in English, Marathi and Hindi. A person checks it, and your 14 free days start only when you turn it on.</p>
@@ -47,8 +49,6 @@ export function Shopfront({ root, h1, start, fixed }: { root: string; h1: string
       </div>
       <Front name={name.trim() || `Your ${T.one}`} kind={kind.label} up={up} plate={`${plate?.slug || `your-${T.one}`}.${root}`} plateNote={plate?.free ? "is free to take" : plate?.free === false ? "is taken, you can pick another" : undefined}><Mini world={kind.world} line={kind.line} /></Front>
     </section>
-    {!fixed && <section className="gali" aria-label="Pick your kind of business"><div className="stalls" role="radiogroup" aria-label="What do you run?">{TRADES.map((t) => { const s = STALL[t]; return (
-      <label key={t} className="stall" style={vars(s.world, 0) as CSSProperties}><input type="radio" name="trade" checked={t === trade} onChange={() => pick(t)} /><span className="aw" /><span className="hole"><Scene world={s.world} /><span className="sh" /></span><b><Icon id={s.icon} />{s.short}</b></label>); })}</div></section>}
 
     <section className="band white does"><div className="in">
       <div><h2>{W.path === "clinics" ? "Made for a clinic’s front desk" : trade === "other" ? "Plain, and good at it" : `Made for ${{ salon: "a salon’s day", classes: "a class’s week", food: "a kitchen counter", gym: "a studio’s week", shop: "a shop’s shelf", home: "the next job on your list" }[trade as "salon"]}`}</h2>

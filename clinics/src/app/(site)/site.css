@@ -33,6 +33,7 @@
 .hero .scene{position:absolute;inset:0;width:100%;height:100%}
 .bar0{display:flex;align-items:center;gap:10px 28px;padding:18px var(--pad)}
 .site .brand{font-size:24px;line-height:1.15;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:12px}.brand img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:8px;padding:4px;flex:none}
+@media(min-width:821px){.hero:not(.o-middle)::after{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:112px;background:linear-gradient(color-mix(in srgb,var(--sky1) 88%,transparent) 52%,transparent)}}
 .bar0 nav{display:flex;gap:24px}
 .bar0 nav a{text-decoration:none;font-weight:600;font-size:17px;padding:8px 0;border-bottom:3px solid transparent}
 .bar0 nav a:hover{border-color:currentColor}

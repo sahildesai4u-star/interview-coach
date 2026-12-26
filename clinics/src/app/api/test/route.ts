@@ -5,15 +5,17 @@ import { practice, travel } from "@/lib/pay";
 import { addEnquiry, enquiries, practiceClear, practiceSay } from "@/lib/requests";
 import { emailOk } from "@/lib/rules";
 import { json, nextStop, oops, sameOrigin, session, signIn } from "@/lib/session";
-import { DEMO_EMAIL, seed, SEED_SLUGS } from "@/lib/demo";
+import { TRADES_OK } from "@/lib/trades";
+import { DEMO_EMAIL, seed, SEED_SLUGS, blank } from "@/lib/demo";
 /** Test copies only: change role, move a clinic's clock, and play the bank. The public site answers "not found". */
 export async function POST(req: Request) {
   if (!TEST) return oops("Not found", 404);
   if (!sameOrigin(req)) return oops("Please reload the page.", 403);
-  const b = (await req.json().catch(() => ({}))) as { act?: string; id?: string; days?: number; event?: string; email?: string; next?: string; side?: string; eid?: string; press?: string; text?: string; lang?: string };
+  const b = (await req.json().catch(() => ({}))) as { act?: string; id?: string; days?: number; event?: string; email?: string; next?: string; side?: string; eid?: string; press?: string; text?: string; lang?: string; trade?: string };
   const who = await session();
   if (b.act === "role-proveo") { await seed(); await signIn("approver@example.com", { admin: true, second: true }); return json({ ok: true, go: "/desk" }); }
   if (b.act === "role-clinic") { const id = await seed(); await signIn(DEMO_EMAIL, { second: true }); return json({ ok: true, go: `/c/${id}` }); }
+  if (b.act === "blank") { const t = TRADES_OK(b.trade); if (!t) return oops("Pick a kind."); const id = await blank(t); await signIn(DEMO_EMAIL, { second: true }); return json({ ok: true, go: `/c/${id}` }); }
   if (b.act === "seed") { await practiceClear(await seed(true)); SEED_SLUGS.forEach(refresh); return json({ ok: true }); }
   if (b.act === "google") { const e = String(b.email || "").trim().toLowerCase(); if (!emailOk(e)) return oops("Please check the email address."); await signIn(e); const stop = await nextStop(e); return json({ ok: true, go: stop === "/my" && b.next === "/register" ? "/register?back=1" : stop }); }
   const c = await load(String(b.id));
