@@ -72,7 +72,7 @@ function Slip({ s, l, bag, set }: P & { bag: Bag; set: (b: Bag) => void }) {
 export function SlipBar({ s, l, bag }: P & { bag: Bag }) {
   const w = words(s, l), x = sum(s, bag), counter = TRADE[s.trade].shows === "counter";
   if (!x.n) return null;
-  return <div className="slipbar"><p><b>{x.from && l === "en" ? `${w("fromTotal")} ` : ""}{rs(x.inr)}</b><span>{x.n}{x.mins ? `, ${lasts(x.mins, l)}` : ""}</span></p>{counter ? <a href={orderLink(s, l, bag)} target="_blank" rel="noopener noreferrer">{w("sendOrder")}</a> : <a href="#ask">{w("ask")}</a>}</div>;
+  return <div className="slipbar"><p><b>{x.from && l === "en" ? `${w("fromTotal")} ` : ""}{rs(x.inr)}</b><span>{l === "en" ? `${x.n} picked` : l === "mr" ? `${x.n} निवडले` : `${x.n} चुने`}{x.mins ? `, ${lasts(x.mins, l)}` : ""}</span></p>{counter ? <a href={orderLink(s, l, bag)} target="_blank" rel="noopener noreferrer">{w("sendOrder")}</a> : <a href="#ask">{w("ask")}</a>}</div>;
 }
 
 /** The batch to show first: the next one that still has room, starting with today. */
