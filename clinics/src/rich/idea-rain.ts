@@ -1,4 +1,4 @@
-import { at, dot, f, lerp, line, many, rect, rng, shape, type Room } from "./kit.ts";
+import { at, f, lerp, line, many, rect, rng, shape, type Room } from "./kit.ts";
 import { CAST, KIDS, stand, type Pose, type Wear } from "./people.ts";
 import { flower, pot } from "./things.ts";
 import { backdrop, ground } from "./places.ts";
@@ -24,4 +24,3 @@ export const rain: Idea = {
   wire: (len, c) => (c === "petals" ? `${line(`M0 0H${len}`, V("leaf"), 3)}${many(Math.ceil(len / 34), (i) => flower(16 + i * 34, 0, 0.9, i % 2 ? "a" : "paper"))}` : many(Math.ceil(len / 46), (i) => shape(`M${i * 46 + 22} -15q15 17 0 26q-15-9 0-26Z`, V(["a", "g", "leaf"][i % 3])))),
   grow(t) { const n = 1 + Math.round(t * 4); return `${rect(20, 384, 360, 10, V("gr"), 5)}${many(n, (i) => at(200 + (i - (n - 1) / 2) * (n > 3 ? 74 : 112), 376 - (i % 2) * 34, lerp(2, 1.1, t), umbrella(i, 1)))}`; },
 };
-export const _d = [dot];

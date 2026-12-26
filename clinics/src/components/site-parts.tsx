@@ -114,14 +114,15 @@ export function PraiseWall({ s, l }: P) {
 
 // ---------- asking for a time ----------
 
-type AskP = P & { slug: string; now: number; draft?: boolean; byWa: boolean; bag: Bag; area: string; setArea: (id: string) => void; batch: string; setBatch: (id: string) => void };
+type AskP = P & { slug: string; now: number; draft?: boolean; byWa: boolean; bag: Bag; area: string; setArea: (id: string) => void; batch: string; setBatch: (id: string) => void; /** A drawn page brings its own picture of the chosen hour. */ ticket?: (iso: string, time: string) => React.ReactNode; step?: number };
 /** The one form of every site. A batch, a number of people, a place or the ticked services come from the site's own lists, never from a box to type in. */
-export function Ask({ s, slug, l, now, draft, byWa, bag, area, setArea, batch, setBatch }: AskP) {
+export function Ask({ s, slug, l, now, draft, byWa, bag, area, setArea, batch, setBatch, ticket, step = 0 }: AskP) {
   const hourNow = Math.floor(now / 600_000), asks = TRADE[s.trade].asks, free = s.batches.filter((b) => !b.full), byBatch = asks === "batch" && s.batches.length > 0, bt = byBatch ? free.find((b) => b.id === batch) ?? free[0] : undefined;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const days = useMemo(() => (byBatch ? (bt ? meets(bt, now, 6) : []) : choices(s.hours, now)), [s.hours, hourNow, bt]);
   const [iso, setIso] = useState(""), [time, setTime] = useState(""), [people, setPeople] = useState(2), [state, setState] = useState<"" | "busy" | "sent" | "failed" | "fix" | "how" | "draft">(""), [how, setHow] = useState<"" | "wa" | "call">("");
-  const w = words(s, l), t = tr(l), d = days.find((x) => x.iso === iso) || days[0], tm = d?.times.includes(time) ? time : d?.times[0], x = sum(s, bag);
+  const w = words(s, l), t = tr(l), d = days.find((x) => x.iso === iso) || days[0], tm = d?.times.includes(time) ? time : d?.times[0], x = sum(s, bag, step);
+  const show = () => (ticket ? ticket(d.iso, tm!) : <Ticket s={s} l={l} iso={d.iso} time={tm!} />);
   const done = useRef<HTMLDivElement>(null);
   useEffect(() => { if (state === "sent") done.current?.focus(); }, [state]);
   if (!d) return null;
@@ -135,10 +136,10 @@ export function Ask({ s, slug, l, now, draft, byWa, bag, area, setArea, batch, s
     const r = await fetch("/api/enquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, name, phone, day: d!.iso, time: tm, wa: byWa && how === "wa", lang: l, website: f.get("website"), ...(bt ? { batch: bt.id } : {}), ...(asks === "table" ? { people } : {}), ...(area ? { area } : {}), ...(TRADE[s.trade].shows === "menu" ? { picks: Object.keys(bag) } : {}) }) }).catch(() => null);
     setState(r?.ok ? "sent" : "failed");
   }
-  if (state === "sent") return (<div className="ask" id="ask" ref={done} tabIndex={-1} role="status"><h3>{w("sentTitle")}</h3><Ticket s={s} l={l} iso={d.iso} time={tm!} /><p>{w(how === "wa" && byWa ? "sentWa" : "sentText")}</p><button type="button" className="btn two" onClick={() => setState("")}>{w("another")}</button></div>);
+  if (state === "sent") return (<div className="ask" id="ask" ref={done} tabIndex={-1} role="status"><h3>{w("sentTitle")}</h3>{show()}<p>{w(how === "wa" && byWa ? "sentWa" : "sentText")}</p><button type="button" className="btn two" onClick={() => setState("")}>{w("another")}</button></div>);
   return (
     <form className="ask" id="ask" onSubmit={send} noValidate>
-      <h3>{w("ask")}</h3><p>{w(byWa ? "askLead2" : "askLead")}</p><Ticket s={s} l={l} iso={d.iso} time={tm!} />
+      <h3>{w("ask")}</h3><p>{w(byWa ? "askLead2" : "askLead")}</p>{show()}
       {byBatch && free.length > 1 && <fieldset><legend>{w("batch")}</legend><div className="chips long">{free.map((b) => <label key={b.id}><input type="radio" name="batch" checked={b.id === bt!.id} onChange={() => { setBatch(b.id); setIso(""); }} /><span>{t(b.name)}</span></label>)}</div></fieldset>}
       {TRADE[s.trade].shows === "menu" && x.n > 0 && <p className="picked"><b>{w("forWhat")}</b>{x.items.map((r) => t(r.name)).join(", ")}<span>{[x.mins && lasts(x.mins, l), `${x.from && l === "en" ? `${w("fromTotal")} ` : ""}${rs(x.inr)}`].filter(Boolean).join(", ")}</span></p>}
       {asks === "table" && <fieldset><legend>{w("people")}</legend><div className="chips six">{[1, 2, 3, 4, 5, 6, 8, 10, 12, 15].map((n) => <label key={n}><input type="radio" name="people" checked={people === n} onChange={() => setPeople(n)} /><span>{n}</span></label>)}</div></fieldset>}

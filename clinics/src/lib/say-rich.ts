@@ -1,0 +1,16 @@
+import type { Lang, TradeId } from "./types.ts";
+/** Fixed words of the drawn pages. [English, Marathi, Hindi] */
+export const RICH = {
+  openNow: ["Open now, until", "आता सुरू आहे, बंद होण्याची वेळ", "अभी खुला है, बंद होने का समय"], out: ["You’d be done by", "पूर्ण होण्याची वेळ साधारण", "पूरा होने का समय लगभग"], free: ["When are you free?", "तुम्हाला कधी वेळ आहे?", "आप कब फ़्री हैं?"], morning: ["Morning", "सकाळी", "सुबह"], afternoon: ["Afternoon", "दुपारी", "दोपहर"], evening: ["Evening", "संध्याकाळी", "शाम"],
+  fits: ["fit your time", "तुमच्या वेळेत बसतात", "आपके समय में हैं"], fit1: ["fits your time", "तुमच्या वेळेत बसते", "आपके समय में है"], fit0: ["Nothing at that time. Try another, or call us.", "त्या वेळेला काही नाही. दुसरी वेळ निवडा किंवा फोन करा.", "उस समय कुछ नहीं है। दूसरा समय चुनें या कॉल करें।"], anyDay: ["Any time", "कधीही", "कभी भी"],
+  putAll: ["Add these to my list", "हे माझ्या यादीत जोडा", "इन्हें मेरी सूची में जोड़ें"], putBag: ["Add these to my order", "हे माझ्या ऑर्डरमध्ये जोडा", "इन्हें मेरे ऑर्डर में जोड़ें"], onList: ["On your list", "तुमच्या यादीत आहे", "आपकी सूची में है"], seeBatch: ["See its days and fee", "दिवस आणि फी पहा", "दिन और फ़ीस देखें"], pickOne: ["Pick one and we’ll show you what fits.", "एक निवडा, त्याला काय योग्य आहे ते दाखवतो.", "एक चुनें, उसके लिए क्या ठीक है दिखाते हैं।"], tapRoom: ["Tap the room, or pick from the list.", "खोलीवर टॅप करा किंवा यादीतून निवडा.", "कमरे पर टैप करें या सूची से चुनें।"],
+  dayBy: ["Not open that day, so we moved it to the day before.", "त्या दिवशी आम्ही बंद असतो, म्हणून आधीचा दिवस घेतला.", "उस दिन हम बंद रहते हैं, इसलिए उससे पहले का दिन लिया।"], asap: ["As soon as you can", "शक्य तितक्या लवकर", "जितनी जल्दी हो सके"], onDay: ["On the day", "त्याच दिवशी", "उसी दिन"], planNote: ["The date stays on this page. We don’t save it.", "तारीख या पानावरच राहते. आम्ही ती साठवत नाही.", "तारीख इसी पेज पर रहती है। हम इसे सेव नहीं करते।"], planSend: ["Send this plan on WhatsApp", "ही योजना WhatsApp वर पाठवा", "यह योजना WhatsApp पर भेजें"], planHello: ["Hello, I am planning for", "नमस्कार, माझी तारीख आहे", "नमस्ते, मेरी तारीख है"],
+  yours: ["Your list", "तुमची यादी", "आपकी सूची"], start: ["Pick things from the list and they add up here.", "यादीतून निवडा, इथे बेरीज होत जाईल.", "सूची से चुनें, यहाँ जोड़ होता जाएगा।"], size: ["Prices shown for", "किमती यासाठी आहेत", "दाम इसके लिए हैं"], we: ["How we can help", "आम्ही काय करतो", "हम क्या करते हैं"], top: ["Back to the top", "पुन्हा वर", "ऊपर जाएँ"], sceneOf: ["A drawing of", "चित्र:", "चित्र:"], every: ["Every day", "रोज", "रोज़"], perDay: ["a day", "प्रति दिवस", "प्रति दिन"],
+  weDo: ["What we do", "आम्ही काय करतो", "हम क्या करते हैं"],
+} satisfies Record<string, [string, string, string]>;
+export type RWord = keyof typeof RICH;
+export const rsay = (k: RWord, l: Lang) => RICH[k][{ en: 0, mr: 1, hi: 2 }[l]];
+/** Used when an owner has not given a heading of their own. */
+export const HEADS: Partial<Record<TradeId, Partial<Record<string, [string, string, string]>>>> = {
+  salon: { rates: ["Tick what you’d like done", "काय करायचे ते निवडा", "जो करवाना है, चुनें"] }, food: { rates: ["What will you have?", "काय घेणार?", "क्या लेंगे?"] }, shop: { rates: ["On the shelf", "दुकानात काय आहे", "दुकान में क्या है"] }, home: { finder: ["What needs fixing?", "काय दुरुस्त करायचे आहे?", "क्या ठीक करवाना है?"] },
+};

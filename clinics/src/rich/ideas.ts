@@ -1,5 +1,5 @@
 import type { Room } from "./kit.ts";
-import type { Tri, TradeId } from "../lib/types.ts";
+import type { IdeaId, Tri } from "../lib/types.ts";
 import { kites } from "./idea-kites.ts";
 import { shutter } from "./idea-shutter.ts";
 import { rep } from "./idea-rep.ts";
@@ -30,5 +30,4 @@ export type Idea = {
   /** Something that gets bigger as t goes from 0 to 1, in a box of 400 by 400 that stands on its lower edge. */
   grow: (t: number, cast: string) => string;
 };
-export const IDEAS: Record<string, Idea> = { kites, rep, shutter, house, tree, road, rain, hair, hand, mirror, pour };
-export const _t: TradeId[] = [];
+export const IDEAS: Record<IdeaId, Idea> = { kites, rep, shutter, house, tree, road, rain, hair, hand, mirror, pour };

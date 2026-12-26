@@ -9,13 +9,16 @@ import { india, minutes, openState, showPhone } from "@/lib/rules";
 import { vars, WORLD } from "@/lib/worlds";
 import { Scene } from "./scenes";
 import { Icon } from "./icons";
+import { RichView } from "./rich-view";
 import { Motif } from "./motif";
 import { Areas, Ask, Batches, isEvening, Menu, nextBatch, Offers, PraiseWall, running, SlipBar, type Bag } from "./site-parts";
 
 const LANG_NAMES: Record<Lang, string> = { en: "English", mr: "मराठी", hi: "हिंदी" };
 type Props = { site: Site; slug: string; now: number; draft?: boolean; photoBase?: string; base?: string; ahead?: number; wa?: boolean };
 
-export function SiteView({ site: s, slug, now: at, draft, photoBase = "/photo/", base = "", ahead = 0, wa: byWa = false }: Props) {
+/** Sites made since the drawn pages came have one; the rest keep the design they were approved with. */
+export const SiteView = (p: Props) => (p.site.rich ? <RichView {...p} /> : <PlainView {...p} />);
+function PlainView({ site: s, slug, now: at, draft, photoBase = "/photo/", base = "", ahead = 0, wa: byWa = false }: Props) {
   const [picked, setPicked] = useState<Lang | null>(null), [play, setPlay] = useState(0), [big, setBig] = useState(-1);
   // What a visitor has picked so far. It stays in this page and goes nowhere until they send it.
   const [bag, setBag] = useState<Bag>({}), [area, setArea] = useState(""), [batch1, setBatch] = useState("");
@@ -50,7 +53,7 @@ export function SiteView({ site: s, slug, now: at, draft, photoBase = "/photo/",
   const has: Record<SectionId, boolean> = {
     offers: show("offers") && running(s, now).length > 0, batches: show("batches") && s.batches.some((b) => b.days.length > 0 && b.from), areas: show("areas") && s.areas.length > 0, praise: show("praise") && s.praise.some((x) => x.ok),
     timings: show("timings") && s.hours.some((h) => h.length), services: show("services") && s.services.length > 0, rates: show("rates") && s.rates.length > 0, doctors: s.doctors.length > 0,
-    photos: show("photos") && s.photos.length > 0, good: show("good") && s.good.length + s.pays.length + s.spoken.length > 0, faq: show("faq") && s.faq.length > 0, find: true,
+    photos: show("photos") && s.photos.length > 0, good: show("good") && s.good.length + s.pays.length + s.spoken.length > 0, faq: show("faq") && s.faq.length > 0, find: true, finder: false, plan: false,
   };
   const askInBatches = T.asks === "batch" && has.batches, ask = s.ask && T.asks !== "" && (askInBatches ? s.batches.some((b) => !b.full) : has.timings), menuFirst = T.shows === "counter" && has.rates;
   const wa = s.whatsapp ? `https://wa.me/${s.whatsapp.replace("+", "")}` : "";
@@ -65,6 +68,7 @@ export function SiteView({ site: s, slug, now: at, draft, photoBase = "/photo/",
   const out = (href: string) => (href.startsWith("https") ? { target: "_blank", rel: "noopener noreferrer" } : {});
 
   const PART: Record<SectionId, () => React.ReactNode> = {
+    finder: () => null, plan: () => null,
     timings: () => <section key="timings" className="sec times" id="timings"><div className="in"><div><h2>{w("timings")}</h2><Week s={s} l={l} day={today.day} min={today.min} /></div>{ask && !askInBatches ? form : <div className="shot"><Scene world={s.world} /></div>}</div></section>,
     services: () => <section key="services" className="sec tinted" id="services"><div className="in"><h2>{w("services")}</h2><ul className="care">{s.services.map((x) => <li key={x.id}><Icon id={x.icon} /><div><h3>{t(x.title)}</h3><p>{t(x.line)}</p></div></li>)}</ul></div></section>,
     rates: () => (T.shows === "board" ? <Rates key="rates" s={s} l={l} draft={draft} base={base} /> : <Menu key="rates" s={s} l={l} bag={bag} set={setBag} draft={draft} base={base} pic={pic} />),

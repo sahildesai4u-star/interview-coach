@@ -1,5 +1,6 @@
+import { cleanRich } from "./rich.ts";
 import { TRADE, tradeOf } from "./trades.ts";
-import { ALWAYS, FIRSTS, GOOD, ICONS, LANGS, LETTERS, MOTIONS, OPENINGS, PAINTS, PAYS, PERS, SECTIONS, SPOKEN, type Batch, type Doctor, type Lang, type Rate, type SectionId, type Service, type Site, type Slot, type TradeId, type Tri } from "./types.ts";
+import { ALWAYS, FIRSTS, GOOD, ICONS, LANGS, LETTERS, MOTIONS, OPENINGS, PAINTS, PAYS, PERS, SECTIONS, SPOKEN, type Batch, type Doctor, type Head, type HeadId, type Lang, type Rate, type SectionId, type Service, type Site, type Slot, type TradeId, type Tri } from "./types.ts";
 
 // ---------- addresses ----------
 
@@ -126,7 +127,7 @@ export function orderOf(v: unknown, trade: TradeId = "clinic"): SectionId[] {
 }
 
 export const emptySite = (trade: TradeId = "clinic"): Site => ({
-  trade, name: tri(0, 0), kind: tri(0, 0), tagline: tri(0, 0), intro: tri(0, 0), world: trade === "clinic" ? "neem" : TRADE[trade].worlds[0], tone: 0, services: [], doctors: [], rates: [], ratesOn: "",
+  trade, rich: null, sizes: { ask: tri(0, 0), steps: [] }, finder: { ask: tri(0, 0), ways: [] }, plan: { title: tri(0, 0), what: tri(0, 0), steps: [] }, heads: {}, name: tri(0, 0), kind: tri(0, 0), tagline: tri(0, 0), intro: tri(0, 0), world: trade === "clinic" ? "neem" : TRADE[trade].worlds[0], tone: 0, services: [], doctors: [], rates: [], ratesOn: "",
   hours: [[], [], [], [], [], [], []], notice: tri(0, 0), phone: "", whatsapp: "", address: tri(0, 0), landmark: tri(0, 0), map: "", clinicReg: "", ask: TRADE[trade].asks !== "", photo: "", batches: [], offers: [], praise: [], areas: [], fssai: "",
   logo: "", photos: [], letters: "", paint: "", corners: "soft", motion: "lively", opening: "side", clock: false, first: TRADE[trade].shows === "counter" ? "whatsapp" : "ask", langs: [...LANGS], order: [...TRADE[trade].sections], hidden: [], pays: [], good: [], spoken: [], faq: [], reviews: "", links: { instagram: "", facebook: "", youtube: "" },
 });
@@ -139,7 +140,13 @@ export function cleanSite(v: unknown): Site {
   const trade = tradeOf(s.trade), T = TRADE[trade], own = trade !== "clinic";
   const iso = (x: unknown) => (/^20\d\d-\d\d-\d\d$/.test(String(x)) ? String(x) : "");
   const money = (x: unknown) => { const n = typeof x === "number" ? x : x === null || x === "" || x === undefined ? NaN : Number(western(String(x)).replace(/[₹,\s]/g, "")); return Number.isFinite(n) && n >= 0 && n <= 9_999_999 ? Math.round(n) : null; };
+  const any = (t: Tri) => Boolean(t.en || t.mr || t.hi), sub = (x: unknown) => (x && typeof x === "object" ? x : {}) as Record<string, unknown>;
+  const steps = arr(sub(s.sizes).steps).slice(0, 5).map((x) => tri(x, 30)).filter(any), scale = steps.length > 1 ? steps : [];
   return {
+    rich: cleanRich(s.rich, trade), sizes: { ask: tri(sub(s.sizes).ask, 60), steps: scale },
+    finder: { ask: tri(sub(s.finder).ask, 70), ways: arr(sub(s.finder).ways).slice(0, 8).map((x, i) => ({ id: id(x.id, i, "f"), text: tri(x.text, 50), note: tri(x.note, 200), picks: (Array.isArray(x.picks) ? x.picks : []).map(String).filter((y) => /^[a-z0-9]{1,12}$/.test(y)).slice(0, 8), room: ["bath", "bed", "living", "kitchen", "balcony", "roof"].includes(String(x.room)) ? String(x.room) : "" })).filter((x) => any(x.text)) },
+    plan: { title: tri(sub(s.plan).title, 80), what: tri(sub(s.plan).what, 40), steps: arr(sub(s.plan).steps).slice(0, 8).map((x, i) => ({ id: id(x.id, i, "n"), text: tri(x.text, 90), before: Math.min(400, Math.max(0, Math.round(Number(x.before) || 0))) })).filter((x) => any(x.text)).sort((a, b) => b.before - a.before) },
+    heads: Object.fromEntries(Object.entries(sub(s.heads)).filter(([k, v]) => ([...SECTIONS, "open"] as string[]).includes(k) && v && typeof v === "object").map(([k, v]): [string, Head] => [k, { h: tri((v as Head).h, 70), p: tri((v as Head).p, 180) }]).filter(([, v]) => any(v.h) || any(v.p))) as Partial<Record<HeadId, Head>>,
     trade, name: tri(s.name, 70), kind: tri(s.kind, 60), tagline: tri(s.tagline, 110), intro: tri(s.intro, 420),
     world: (T.worlds as readonly string[]).includes(String(s.world)) ? (s.world as Site["world"]) : own ? T.worlds[0] : "neem",
     tone: s.tone === 1 ? 1 : 0,
@@ -155,6 +162,7 @@ export function cleanSite(v: unknown): Site {
         if (file(x.photo)) more.photo = file(x.photo);
         if (x.out === true) more.out = true;
       }
+      if (scale.length && Array.isArray(x.at)) { const l = scale.map((_, j) => money((x.at as unknown[])[j])); if (l.filter((n) => n !== null).length > 1) more.at = l; }
       return { id: id(x.id, i, "r"), name: tri(x.name, 90), price: money(x.price), ...(x.from === true ? { from: true } : {}), ...(x.check === true ? { check: true } : {}), ...more };
     }),
     batches: T.sections.includes("batches") ? arr(s.batches).slice(0, 40).map((x, i): Batch => ({ id: id(x.id, i, "b"), name: tri(x.name, 60), who: tri(x.who, 70), days: [...new Set((Array.isArray(x.days) ? x.days : []).map(Number))].filter((d) => Number.isInteger(d) && d >= 0 && d <= 6).sort(), from: time(x.from) ?? "", to: time(x.to) ?? "", fee: money(x.fee), per: oneOf(x.per, PERS), ...(x.check === true ? { check: true } : {}), ...(x.full === true ? { full: true } : {}) })) : [],
@@ -226,7 +234,7 @@ export function findings(s: Site): Finding[] {
   s.faq.forEach((f) => { const n = f.q.en || f.q.mr || f.q.hi || "A question"; if (missing(f.q) || missing(f.a)) add("good", `“${n}”: the question or its answer is missing in ${missing(f.q) || missing(f.a)}.`); });
   if (!s.photo && !s.photos.length) add("photos", clinic ? "Add a photo or two of the front door and the waiting room. Patients like to know the place." : `Add a few photos. A ${one} with its own photos gets asked more.`, false);
   if (s.opening === "photo" && !s.photo) add("photos", "Your opening is set to show your photo, but there is no main photo yet. The drawing is shown until then.", false);
-  const texts: [Finding["where"], Tri][] = [["words", s.name], ["words", s.kind], ["words", s.tagline], ["words", s.intro], ["words", s.notice], ...s.services.flatMap((x) => [["services", x.title], ["services", x.line]] as [Finding["where"], Tri][]), ...s.doctors.map((d) => ["doctors", d.role] as [Finding["where"], Tri]), ...s.rates.flatMap((r) => [["rates", r.name], ...(r.line ? [["rates", r.line]] : [])] as [Finding["where"], Tri][]), ...s.batches.flatMap((x) => [["batches", x.name], ["batches", x.who]] as [Finding["where"], Tri][]), ...s.offers.map((x) => ["offers", x.text] as [Finding["where"], Tri]), ...s.praise.map((x) => ["praise", { en: x.text, mr: "", hi: "" }] as [Finding["where"], Tri]), ...s.faq.flatMap((f) => [["good", f.q], ["good", f.a]] as [Finding["where"], Tri][]), ...s.photos.map((x) => ["photos", x.caption] as [Finding["where"], Tri])];
+  const texts: [Finding["where"], Tri][] = [["words", s.name], ["words", s.kind], ["words", s.tagline], ["words", s.intro], ["words", s.notice], ...s.services.flatMap((x) => [["services", x.title], ["services", x.line]] as [Finding["where"], Tri][]), ...s.doctors.map((d) => ["doctors", d.role] as [Finding["where"], Tri]), ...s.rates.flatMap((r) => [["rates", r.name], ...(r.line ? [["rates", r.line]] : [])] as [Finding["where"], Tri][]), ...s.batches.flatMap((x) => [["batches", x.name], ["batches", x.who]] as [Finding["where"], Tri][]), ...s.offers.map((x) => ["offers", x.text] as [Finding["where"], Tri]), ...[s.sizes.ask, ...s.sizes.steps].map((x) => ["rates", x] as [Finding["where"], Tri]), ...[s.finder.ask, ...s.finder.ways.flatMap((x) => [x.text, x.note]), s.plan.title, ...s.plan.steps.map((x) => x.text), ...Object.values(s.heads).flatMap((x) => [x.h, x.p])].map((x) => ["words", x] as [Finding["where"], Tri]), ...s.praise.map((x) => ["praise", { en: x.text, mr: "", hi: "" }] as [Finding["where"], Tri]), ...s.faq.flatMap((f) => [["good", f.q], ["good", f.a]] as [Finding["where"], Tri][]), ...s.photos.map((x) => ["photos", x.caption] as [Finding["where"], Tri])];
   const seen = new Set<string>();
   for (const [w, t] of texts) for (const l of LANGS) { const c = claimIn(t[l], s.trade); if (c && !seen.has(w + c)) { seen.add(w + c); add(w, `${clinic ? `Reword “${c}”. Medical advertising rules don't allow praise, promises or offers.` : `Change “${c}”. ${WHY[s.trade] ?? "It can mislead people, or it needs proof or a licence."}`}`); } }
   return out;
@@ -235,7 +243,7 @@ export function findings(s: Site): Finding[] {
 /** Changes that can go live without a new approval: prices, hours, batches, a notice, plain facts from the fixed lists, and how the site looks.
     A new photo, new wording, an offer or a customer's words are looked at first. */
 export function onlyFactsChanged(a: Site, b: Site) {
-  const rest = (s: Site) => { const { rates: _r, ratesOn: _o, hours: _h, notice: _n, ask: _a, world: _w, tone: _t, letters: _l, paint: _p, corners: _c, motion: _m, opening: _op, clock: _cl, first: _f, langs: _la, order: _or, hidden: _hi, pays: _pa, good: _g, spoken: _sp, batches: _b, areas: _ar, ...x } = s; return JSON.stringify(x); };
+  const rest = (s: Site) => { const { rates: _r, ratesOn: _o, hours: _h, notice: _n, ask: _a, world: _w, tone: _t, letters: _l, paint: _p, corners: _c, motion: _m, opening: _op, clock: _cl, first: _f, langs: _la, order: _or, hidden: _hi, pays: _pa, good: _g, spoken: _sp, batches: _b, areas: _ar, rich: _ri, ...x } = s; return JSON.stringify(x); };
   const had = new Set(a.rates.map((r) => r.photo));
   return rest(a) === rest(b) && b.rates.every((r) => !r.photo || had.has(r.photo));
 }

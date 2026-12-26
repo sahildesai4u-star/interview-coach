@@ -181,7 +181,7 @@ export function Good({ site: s, lang, edit }: P) {
     {s.faq.length < 10 && <button type="button" className="btn two" onClick={() => edit((n) => ({ ...n, faq: [...n.faq, { id: fresh("q"), q: none(), a: none() }] }))}>Add a question</button>}</>);
 }
 
-export const PART_NAME: Record<SectionId, string> = { timings: "Timings and asking for a time", services: "Services", rates: "Rate list", doctors: "Doctors", photos: "Photos", offers: "Offers", batches: "Batches and the week", areas: "Where you go", praise: "Customers’ words", good: "Good to know", faq: "Questions people ask", find: "Address and map" };
+export const PART_NAME: Record<SectionId, string> = { timings: "Timings and asking for a time", services: "Services", rates: "Rate list", doctors: "Doctors", photos: "Photos", offers: "Offers", batches: "Batches and the week", areas: "Where you go", praise: "Customers’ words", good: "Good to know", faq: "Questions people ask", finder: "A question that helps people choose", plan: "Plan before a date", find: "Address and map" };
 /** What each part is called for this kind. */
 export const partName = (t: TradeId, x: SectionId) => ({ rates: TRADE[t].list, doctors: TRADE[t].staff, timings: TRADE[t].asks === "batch" || !TRADE[t].asks ? "Timings" : PART_NAME.timings, batches: t === "gym" ? "Classes and the week" : PART_NAME.batches } as Partial<Record<SectionId, string>>)[x] ?? PART_NAME[x];
 export function Page({ site: s, edit }: P) {

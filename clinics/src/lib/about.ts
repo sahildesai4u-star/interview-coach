@@ -15,7 +15,8 @@ export function aboutOf(s: Site, p: Picked): Tri | null {
   return inAll((l) => [items.map((x) => of(x, l)).join(", "), area && of(area.name, l)].filter(Boolean).join(", "));
 }
 /** The picks of a menu, added up. "from" when any price is a starting price or missing. */
-export function sum(s: Site, bag: Record<string, number>) {
+export const priceAt = (r: Site["rates"][number], step: number) => (r.at ? r.at[step] ?? null : r.price);
+export function sum(s: Site, bag: Record<string, number>, step = 0) {
   const l = s.rates.filter((r) => bag[r.id] && !r.out);
-  return { n: l.reduce((a, r) => a + bag[r.id], 0), inr: l.reduce((a, r) => a + (r.price ?? 0) * bag[r.id], 0), mins: l.reduce((a, r) => a + (r.mins ?? 0) * bag[r.id], 0), from: l.some((r) => r.from || r.price === null), items: l };
+  return { n: l.reduce((a, r) => a + bag[r.id], 0), inr: l.reduce((a, r) => a + (priceAt(r, step) ?? 0) * bag[r.id], 0), mins: l.reduce((a, r) => a + (r.mins ?? 0) * bag[r.id], 0), from: l.some((r) => r.from || priceAt(r, step) === null), items: l };
 }
