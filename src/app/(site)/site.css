@@ -41,7 +41,7 @@
 .hero .words{padding:clamp(24px,7vh,84px) var(--pad) 60px;max-width:calc(var(--pad) + 640px);margin-block:auto}
 .hero .kind{font-size:20px;font-weight:600;margin-bottom:10px}
 .hero .intro{font-size:clamp(18px,1.55vw,21px);max-width:44ch;margin-top:18px;font-weight:500}
-.hero .acts{margin-top:28px}
+.hero .acts{margin-top:28px}.hero .btn.two{background:color-mix(in srgb,var(--sky2) 84%,transparent)}.hero .lamp{width:max-content;max-width:100%;padding:5px 16px 5px 14px;border-radius:99px;background:color-mix(in srgb,var(--sky2) 84%,transparent)}
 .lamp{display:flex;align-items:center;gap:12px;font-weight:600;margin-top:22px!important}
 .lamp i{flex:none;width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 3px currentColor}
 .lamp.on i{background:#19b356;box-shadow:0 0 0 4px color-mix(in srgb,#fff 75%,transparent),0 0 18px 6px color-mix(in srgb,#19b356 45%,transparent)}

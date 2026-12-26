@@ -30,7 +30,7 @@ export function Phones({ id, clinic, number, ready, open, site, log, people }: {
 function Phone({ title, line, list, busy, press, say, hint }: { title: string; line: string; list: Practice; busy: string; press: (m: Practice[number], b: string) => void; say: (t: string) => void; hint: string }) {
   const [text, setText] = useState(""), end = useRef<HTMLOListElement>(null);
   useEffect(() => { end.current?.scrollTo({ top: end.current.scrollHeight, behavior: "smooth" }); }, [list.length]);
-  return (<section className="handset" aria-label={title}><header><span aria-hidden="true">P</span><div><b>Proveo Clinics</b><small>on {title.toLowerCase()}: {line}</small></div></header>
+  return (<section className="handset" aria-label={title}><header><span aria-hidden="true">{title[0]}</span><div><b>{title}</b><small>{line}</small></div></header>
     <ol ref={end} tabIndex={0} aria-live="polite" aria-label="Messages">{list.length ? list.map((m) => <li key={m.id} className={m.mine ? "me" : ""}><div><p lang={m.lang}>{m.text}</p><small>{time(m.at)}</small></div>{m.buttons.length > 0 && <div className="answers">{m.buttons.map((b) => <button key={b.id} type="button" lang={m.lang} className={m.pressed === b.id ? "was" : ""} disabled={Boolean(busy)} onClick={() => press(m, b.id)}>{b.title}</button>)}</div>}</li>) : <li className="none">No messages yet.</li>}</ol>
     <form onSubmit={(e) => { e.preventDefault(); if (text.trim()) { say(text.trim()); setText(""); } }}><input aria-label={`Type on the ${title.toLowerCase()}`} placeholder={hint} value={text} maxLength={200} disabled={!list.length} onChange={(e) => setText(e.target.value)} /><button aria-label="Send" disabled={!text.trim() || Boolean(busy)}>➤</button></form></section>);
 }
