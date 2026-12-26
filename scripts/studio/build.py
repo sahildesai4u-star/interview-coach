@@ -21,7 +21,8 @@ ROOT = Path(__file__).resolve().parents[2] / "studio"
 SITE = "https://studio.proveo.in"
 EMAIL = "support@proveo.in"
 UPDATED = "22 December 2026"
-API = "https://proveo.in/api/studio-enquiry"  # saves the enquiry and emails it to support@proveo.in
+PRACTICE = "https://interview.proveo.in"  # the interview site
+API = f"{PRACTICE}/api/studio-enquiry"  # saves the enquiry and emails it to support@proveo.in
 
 
 def asset(path: str) -> str:
@@ -121,7 +122,7 @@ FOOTER = f"""<footer class="site-footer">
       <nav aria-label="Proveo">
         <h2>Proveo</h2>
         <ul>
-          <li><a href="https://proveo.in">Interview practice at proveo.in</a></li>
+          <li><a href="{PRACTICE}">Interview practice by Proveo</a></li>
           <li><a href="/enquire">Send an enquiry</a></li>
           <li><a href="/privacy">Privacy</a></li>
         </ul>
@@ -461,19 +462,19 @@ HOME = f"""<div class="expand" data-expand>
     <div>
       <p class="label" data-reveal>Proof</p>
       <h2 id="proof-h" data-reveal style="--d:80ms">We build on what we {it('run ourselves.')}</h2>
-      <p class="lead" data-reveal style="--d:140ms">Proveo, our interview-practice platform at proveo.in, is designed, built and run by the same team.</p>
+      <p class="lead" data-reveal style="--d:140ms">Proveo, our interview-practice platform, is designed, built and run by the same team.</p>
       <ul class="facts" data-reveal style="--d:200ms">
         <li><b>Accounts</b><span>Sign-in for candidates and hiring teams</span></li>
         <li><b>AI features</b><span>Mock interviews with feedback on every answer</span></li>
         <li><b>Payments</b><span>Paid reports through Razorpay checkout</span></li>
         <li><b>Running it</b><span>An admin dashboard for the day-to-day</span></li>
       </ul>
-      <div class="actions" data-reveal style="--d:260ms"><a class="btn btn-ghost" href="https://proveo.in">Visit proveo.in {ARROW}</a></div>
+      <div class="actions" data-reveal style="--d:260ms"><a class="btn btn-ghost" href="{PRACTICE}">Visit the site {ARROW}</a></div>
     </div>
     <div class="browser" data-tilt-in>
       <div class="browser-in">
-        <div class="browser-bar"><i></i><i></i><i></i><span>proveo.in</span></div>
-        <img src="{asset('img/proveo-in.webp')}" width="1169" height="630" loading="lazy" decoding="async" alt="The proveo.in homepage: Rehearse the interview before it counts, with a sample answer marked up by the AI interviewer.">
+        <div class="browser-bar"><i></i><i></i><i></i><span>interview.proveo.in</span></div>
+        <img src="{asset('img/proveo-in.webp')}" width="1169" height="630" loading="lazy" decoding="async" alt="The Proveo interview practice homepage: Rehearse the interview before it counts, with a sample answer marked up by the AI interviewer.">
       </div>
     </div>
   </div>
@@ -791,19 +792,19 @@ WEBAPPS = stage("left", "Introduction", service_art("03", "Web apps", "Web apps 
     <div>
       <p class="label" data-reveal>Working example</p>
       <h2 id="ex-h" data-reveal style="--d:80ms">Proveo, built and run by us.</h2>
-      <p class="lead" data-reveal style="--d:140ms">Proveo at proveo.in is an AI interview-practice platform for job seekers and hiring teams. We built it, and we run it every day.</p>
+      <p class="lead" data-reveal style="--d:140ms">Proveo is an AI interview-practice platform for job seekers and hiring teams. We built it, and we run it every day.</p>
       <ul class="facts" data-reveal style="--d:200ms">
         <li><b>Accounts</b><span>Sign-in for candidates and hiring teams</span></li>
         <li><b>AI features</b><span>Mock interviews with feedback on each answer</span></li>
         <li><b>Payments</b><span>Paid reports through Razorpay checkout</span></li>
         <li><b>For employers</b><span>CV screening and tests sent by email</span></li>
       </ul>
-      <div class="actions" data-reveal style="--d:260ms"><a class="btn btn-ghost" href="https://proveo.in">Visit proveo.in {ARROW}</a></div>
+      <div class="actions" data-reveal style="--d:260ms"><a class="btn btn-ghost" href="{PRACTICE}">Visit the site {ARROW}</a></div>
     </div>
     <div class="browser" data-tilt-in>
       <div class="browser-in">
-        <div class="browser-bar"><i></i><i></i><i></i><span>proveo.in</span></div>
-        <img src="{asset('img/proveo-in.webp')}" width="1169" height="630" loading="lazy" decoding="async" alt="The proveo.in homepage with a sample interview answer marked up by the AI interviewer.">
+        <div class="browser-bar"><i></i><i></i><i></i><span>interview.proveo.in</span></div>
+        <img src="{asset('img/proveo-in.webp')}" width="1169" height="630" loading="lazy" decoding="async" alt="The Proveo interview practice homepage with a sample interview answer marked up by the AI interviewer.">
       </div>
     </div>
   </div>
@@ -1154,7 +1155,7 @@ CSP = "; ".join([
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self'",
-    "connect-src 'self' https://proveo.in",
+    f"connect-src 'self' {PRACTICE}",
     "form-action 'self'",
     "base-uri 'self'",
     "object-src 'none'",
