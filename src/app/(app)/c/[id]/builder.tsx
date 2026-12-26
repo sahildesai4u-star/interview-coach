@@ -23,7 +23,7 @@ export function Builder(p: Props) {
   const [saved, setSaved] = useState<"saved" | "dirty" | "saving" | "error">("saved"), [err, setErr] = useState(""), [toast, setToast] = useState("");
   const [part, setPart] = useState<string>(""), [lang, setLang] = useState<Lang>("en"), [pane, setPane] = useState<"edit" | "see">("edit"), [wide, setWide] = useState(false);
   const [painting, setPainting] = useState<Site | null>(null), [questions, setQuestions] = useState<string[]>([]), [sending, setSending] = useState(false);
-  const frame = useRef<HTMLIFrameElement>(null), latest = useRef(site), timer = useRef<ReturnType<typeof setTimeout>>(undefined), job = useRef<Promise<boolean> | null>(null), version = useRef(0);
+  const panel = useRef<HTMLElement>(null), frame = useRef<HTMLIFrameElement>(null), latest = useRef(site), timer = useRef<ReturnType<typeof setTimeout>>(undefined), job = useRef<Promise<boolean> | null>(null), version = useRef(0);
   const router = useRouter();
   const shown = painting || site;
   const checks = useMemo(() => findings(site), [site]), must = checks.filter((f) => f.must);
@@ -85,6 +85,8 @@ export function Builder(p: Props) {
       }
     } catch { /* the message above stands */ }
     setPainting(null);
+    // The questions after a first build stand at the top of the panel.
+    if (!end.error && body.mode === "build") requestAnimationFrame(() => panel.current?.scrollTo({ top: 0 }));
     if (end.error && body.mode === "build") setPane("edit");
     return end;
   }, [p.id, save]);
@@ -109,7 +111,7 @@ export function Builder(p: Props) {
 
   return (
     <div className="build" data-pane={pane}>
-      <section className="panel" aria-label="Edit">
+      <section className="panel" aria-label="Edit" ref={panel}>
         {status === "review" && <p className="tell wait"><b>With Proveo for a check.</b> You can keep editing. We see your latest version.</p>}
         {status === "changes" && p.note && <p className="tell off"><b>We need one change.</b> {p.note}</p>}
         {status === "declined" && <p className="tell off"><b>This application was declined.</b> {p.note}</p>}

@@ -53,7 +53,7 @@ const BUILD = obj({
   hours: list(obj({ days: list({ type: "integer" }, "0 is Sunday, 6 is Saturday"), open: text("24-hour HH:MM"), close: text("24-hour HH:MM") }), "One entry for each sitting. Empty if not told"),
   items: list(obj({ list: pick(["doctors", "services", "rates", "faq"]), ...ITEM }), "In this order: every doctor; 4 to 8 services the clinic says it offers or that plainly follow from what it says it treats; every charge the clinic gave, in its order; then 0 to 4 practical questions (faq) that the clinic's own words answer, for example what to bring or whether to book. Leave out questions the other fields already answer, and any about an illness"),
   ...HAS(),
-  questions: list(text(), "Up to 4 short questions, in the language the clinic wrote in, for facts that patients need and that are missing"),
+  questions: list(text(), "Up to 4 short questions in the one language that the request names, for facts that patients need and that are missing"),
 });
 const CHANGE = obj({
   reply: text("One or two short sentences in the language of the request: what you changed, or why you couldn't"),
@@ -132,13 +132,15 @@ const lists = (o: Record<string, unknown>) => {
     ...("good" in o ? { good: keysIn(o.good, GOOD) } : {}), ...("pays" in o ? { pays: keysIn(o.pays, PAYS) } : {}), ...("spoken" in o ? { spoken: keysIn(o.spoken, SPOKEN) } : {}),
   };
 };
+/** The clinic is asked back in the language it wrote in. Marathi and Hindi share their letters, so there the AI looks at the words. */
+const asked = (told: string) => (/[\u0900-\u097f]/.test(told) ? "the language of <clinic_says>, Marathi or Hindi" : "plain English");
 export async function build(c: Clinic, told: string, pictures: Picture[], show: (s: Site) => void, web: { host: string; text: string } | null = null) {
   const source = `${c.apply.clinic} ${c.apply.doctor} ${c.apply.kind} ${c.apply.area} ${told}`;
   // A price from a photo or from the old website waits for the clinic's own tick.
   const unsure = pictures.length > 0 || Boolean(web);
   let last = 0;
   const { out, cost } = await run({
-    prompt: `Prepare the website for this clinic.\n\n<application>\n${about(c)}\n</application>\n\n<clinic_says>\n${guard(told, 8000) || "(nothing more yet)"}\n</clinic_says>${web ? `\n\n<clinic_website address="${guard(web.host, 80)}">\n${guard(web.text, 14000)}\n</clinic_website>\n\nThe clinic says this is its present website. Take services, doctors, degrees, registration numbers, charges, timings, address and practical details from it. Where it and <clinic_says> differ, <clinic_says> is right. Leave out its reviews, praise, promises, offers and advice about illness, and write everything afresh.` : ""}${pictures.length ? "\n\nThe photos show the clinic's rate board, visiting card or prescription pad. Copy charges, timings, address, degrees and registration numbers from them exactly. If a number can't be read clearly, use null. Never copy a patient's name or details." : ""}`,
+    prompt: `Prepare the website for this clinic.\n\n<application>\n${about(c)}\n</application>\n\n<clinic_says>\n${guard(told, 8000) || "(nothing more yet)"}\n</clinic_says>${web ? `\n\n<clinic_website address="${guard(web.host, 80)}">\n${guard(web.text, 14000)}\n</clinic_website>\n\nThe clinic says this is its present website. Take services, doctors, degrees, registration numbers, charges, timings, address and practical details from it. Where it and <clinic_says> differ, <clinic_says> is right. Leave out its reviews, praise, promises, offers and advice about illness, and write everything afresh.` : ""}${pictures.length ? "\n\nThe photos show the clinic's rate board, visiting card or prescription pad. Copy charges, timings, address, degrees and registration numbers from them exactly. If a number can't be read clearly, use null. Never copy a patient's name or details." : ""}\n\nWrite "questions" in ${asked(told)}.`,
     pictures, schema: BUILD, max: 16000, effort: "low",
     onText: (all) => { if (Date.now() - last < 700) return; last = Date.now(); const p = partial(all); if (p) show(siteFrom(lists(p), c.draft, source, unsure, web?.text)); },
   });
