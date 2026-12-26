@@ -39,8 +39,9 @@ export type SiteFull = SiteRow & {
   look: string; stamp: string; held: boolean; note: string; secondOn: boolean; ready: boolean; approved: boolean;
   facts: { label: string; value: string; warn?: string }[];
   checks: string[]; diff: { what: string; was: string; now: string }[] | null; must: string[];
-  talk: { at: number; from: "them" | "proveo"; text: string }[];
-  log: { at: number; what: string }[]; emails: Mail[];
+  /** `by` is the person at Proveo, for the admin's eyes only. */
+  talk: { at: number; from: "them" | "proveo"; text: string; by?: string }[];
+  log: { at: number; what: string; by?: string }[]; emails: Mail[];
   requests: { total: number; week: number; waiting: number };
   bank: string;
 };

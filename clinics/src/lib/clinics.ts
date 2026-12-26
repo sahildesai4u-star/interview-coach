@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { DEFAULT_PRICE, DAY, TEST, TRIAL_DAYS, APP_HOST, SUPPORT } from "./config";
-import { access, dueMails, emptyBill, isOn, readyToTurnOn } from "./billing";
+import { access, autopayOn, dueMails, emptyBill, isOn, readyToTurnOn } from "./billing";
 import { cleanSite, emailOk, emptySite, findings, nameProblem, onlyFactsChanged, lines, phoneNumber, slugProblem, words } from "./rules";
 import { kindIn, leftOut, TRADE, tradeOf } from "./trades";
 import { dueAfter, isoOk } from "./workdays";
@@ -44,7 +44,7 @@ export async function change(id: string, edit: (c: Clinic) => Clinic | null) {
   await Promise.all(had.filter((p) => !keep.includes(p)).map((p) => remove(`photo/${p}`).catch(() => null)));
   return c;
 }
-const note = (c: Clinic, what: string): Clinic => ({ ...c, log: [{ at: clock(c), what }, ...c.log].slice(0, 80) });
+const note = (c: Clinic, what: string, by = ""): Clinic => ({ ...c, log: [{ at: clock(c), what, ...(by ? { by } : {}) }, ...c.log].slice(0, 80) });
 
 /** Tells the clinic by email when something about how it signs in has changed. */
 export async function securityMail(email: string, what: string, more: string) { const [c] = await clinicsOf(email); if (c) tell(c, toClinic.security(c, what, more)); }
@@ -121,19 +121,19 @@ export async function submit(id: string): Promise<{ c: Clinic; went: "live" | "r
 }
 
 export const stamp = (s: Site) => crypto.createHash("sha256").update(JSON.stringify(s)).digest("hex").slice(0, 24);
-export async function decide(id: string, what: "approve" | "changes" | "decline" | "hold" | "release", text: string, seen = "") {
+export async function decide(id: string, what: "approve" | "changes" | "decline" | "hold" | "release", text: string, seen = "", by = "") {
   const c = await change(id, (x) => {
     const now = clock(x);
-    const say = lines(text, 600), told = say ? [...x.talk, { at: now, from: "proveo" as const, text: say }].slice(-60) : x.talk;
+    const say = lines(text, 600), told = say ? [...x.talk, { at: now, from: "proveo" as const, text: say, ...(by ? { by } : {}) }].slice(-60) : x.talk;
     if (what === "approve") {
       // Only the version that was looked at can be approved, not one the clinic changed a second later.
       if (x.status !== "review" || seen !== stamp(x.draft) || findings(x.draft).some((f) => f.must)) return null;
       // A first approval opens nothing. The clinic turns the site on itself, and its free days start then.
-      return note({ ...x, status: "approved", live: x.draft, dueBy: null, reviewNote: "", approvedAt: x.approvedAt ?? now }, x.approvedAt ? "Changes approved" : "Approved, ready to turn on");
+      return note({ ...x, status: "approved", live: x.draft, dueBy: null, reviewNote: "", approvedAt: x.approvedAt ?? now }, x.approvedAt ? "Changes approved" : "Approved, ready to turn on", by);
     }
-    if (what === "changes") return x.status === "review" ? note({ ...x, status: "changes", dueBy: null, reviewNote: say, talk: told }, "Asked for changes") : null;
-    if (what === "decline") return x.approvedAt ? null : note({ ...x, status: "declined", dueBy: null, reviewNote: say, talk: told }, "Declined");
-    return note({ ...x, held: what === "hold", reviewNote: what === "hold" ? say : "", talk: what === "hold" ? told : x.talk }, what === "hold" ? "Site switched off by Proveo" : "Site switched on again");
+    if (what === "changes") return x.status === "review" ? note({ ...x, status: "changes", dueBy: null, reviewNote: say, talk: told }, "Asked for changes", by) : null;
+    if (what === "decline") return x.approvedAt ? null : note({ ...x, status: "declined", dueBy: null, reviewNote: say, talk: told }, "Declined", by);
+    return note({ ...x, held: what === "hold", reviewNote: what === "hold" ? say : "", talk: what === "hold" ? told : x.talk }, what === "hold" ? "Site switched off by Proveo" : "Site switched on again", by);
   });
   if (!c) return null;
   const first = c.log[0]?.what.startsWith("Approved,");
@@ -159,6 +159,25 @@ export async function turnOn(id: string): Promise<{ c: Clinic } | { error: strin
   return { c };
 }
 
+/** Gives a business more free days, or opens a paused site for some days. Only for a site that has been turned on and has no Autopay running, because Autopay already has its first payment day fixed. */
+export async function extendTrial(id: string, days: number, by = ""): Promise<{ c: Clinic } | { error: string }> {
+  if (!Number.isInteger(days) || days < 1 || days > 60) return { error: "Choose from 1 to 60 days." };
+  let why = "This site wasn't found.";
+  const c = await change(id, (x) => {
+    if (!x.trialEndsAt) { why = "Free days start when the owner turns the site on. This one isn't on yet."; return null; }
+    if (autopayOn(x.bill)) { why = "Autopay is already set up, so its first payment day can't move from here."; return null; }
+    if (x.held) { why = "Proveo has switched this site off. Switch it on first."; return null; }
+    why = "";
+    // A checkout that was opened but never finished has the old day in it, so the next one starts afresh.
+    const bill = x.bill.status === "created" ? { ...x.bill, status: "none" as const, sub: "", startAt: null } : x.bill;
+    return note({ ...x, bill, trialEndsAt: Math.max(x.trialEndsAt, x.bill.paidUntil ?? 0, clock(x)) + days * DAY }, `${days} more free ${days === 1 ? "day" : "days"} from Proveo`, by);
+  });
+  if (!c || why) return { error: why || "Please reload the page and try again." };
+  tell(c, toClinic.moreDays(c, days));
+  refresh(c.slug);
+  return { c };
+}
+
 // ---------- email ----------
 
 const later = (f: () => Promise<unknown>) => { try { after(f); } catch { void f(); } };
@@ -172,15 +191,18 @@ export function tell(c: Clinic, l: Letter) {
 }
 export { date };
 
+/** The conversation as the business may see it: never which person at Proveo wrote a line. */
+export const talkOut = (c: Clinic) => c.talk.map(({ at, from, text }) => ({ at, from, text }));
+
 /** A question or a wish from the clinic, or Proveo's answer. Both sides see the whole conversation, and each gets an email. */
-export async function write(id: string, from: "clinic" | "proveo", text: string) {
+export async function write(id: string, from: "clinic" | "proveo", text: string, by = "") {
   const say = lines(text, 1500);
   if (say.length < 2) return "Please write your message.";
   let full = false;
   const c = await change(id, (x) => {
     const now = clock(x);
     full = from === "clinic" && x.talk.filter((t) => t.from === "clinic" && now - t.at < DAY).length >= 20;
-    return full ? null : { ...x, talk: [...x.talk, { at: now, from, text: say }].slice(-60) };
+    return full ? null : { ...x, talk: [...x.talk, { at: now, from, text: say, ...(by ? { by } : {}) }].slice(-60) };
   });
   if (!c) return full ? `That is a lot of messages for one day. Please write to ${SUPPORT}.` : "This couldn't be sent. Please try again.";
   if (from === "clinic") { tell(c, toProveo.wrote(c, say)); tell(c, toClinic.asked(c, say)); } else tell(c, toClinic.answer(c, say));
@@ -237,7 +259,7 @@ export const contactOk = (v: string) => (emailOk(v.trim()) ? { email: v.trim().t
 /** `daysOff` are extra days when nobody checks sites, as 2027-01-14. They count in the day we promise from then on. */
 export type Settings = { priceInr: number; priceSet: boolean; accepting: boolean; daysOff: string[]; /** What each extra day off is for. */ dayNames: Record<string, string>; /** Kinds that may leave their interest but not start building for now. */ kindsOff: TradeId[] };
 export async function settings(): Promise<Settings> {
-  const s = (await read<Partial<Settings>>("settings"))?.data ?? {};
+  const s: Partial<Settings> = { priceSet: true, ...(await read<Partial<Settings>>("settings"))?.data };
   // The real site takes interest but no applications until someone opens it on the approvals page.
   return { priceInr: s.priceInr ?? DEFAULT_PRICE, priceSet: s.priceSet ?? false, accepting: s.accepting ?? TEST, daysOff: (s.daysOff ?? []).filter(isoOk), dayNames: s.dayNames ?? {}, kindsOff: (s.kindsOff ?? []).filter((t) => Object.hasOwn(TRADE, t)) };
 }

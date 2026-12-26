@@ -178,3 +178,5 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th{t
 .fields .duo{align-items:start}.fields .duo input,.fields .duo select{min-height:50px}
 .street .todo{color:var(--blue);text-decoration:underline;text-underline-offset:3px}.queue .due{font:600 16px/1.3 Hind;color:#1d5a4b}.queue .due.today{color:#7a4b00}.queue .due.late{color:var(--red)}
 .tstrip select{width:auto!important;min-height:36px!important;padding:2px 8px!important;border:0!important;background:var(--yellow)!important;color:var(--ink);font-size:16px;font-weight:500!important}
+.btn.yellow:disabled{background:#dfe6ee;color:#4a5876}
+@media(max-width:560px){.mini b{font-size:6.1cqw}}

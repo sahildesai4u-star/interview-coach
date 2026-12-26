@@ -74,7 +74,7 @@ export const TRADE: Record<TradeId, Trade> = {
       { label: "Computer classes", short: "Computer", world: "library", line: "From typing to Tally" }, { label: "Music, dance and art", short: "Arts", world: "library", line: "For children and grown-ups" },
     ],
     worlds: ["phala", "library", "kites", "warli", "mela", "rangoli"], sections: ["batches", "services", "timings", "doctors", "rates", "photos", "praise", "good", "faq", "find"], shows: "board", asks: "batch", selling: true,
-    icons: ["book", "pencil", "sums", "flask", "globe", "music", "laptop", "brush", "mind", "star"], good: ["trial", "online", "atyours", "small", ...FACTS],
+    icons: ["book", "pencil", "sums", "flask", "globe", "music", "laptop", "brush", "mind", "star"], good: ["trial", "online", "atyours", "fewer", ...FACTS],
     tell: ["Your batches: subject, class, days, time and fee", "Who teaches, and their degrees", "How many students sit in one batch", "Do you give a demo class?", "Full address, and a landmark"],
     example: "We teach maths and science to class 8, 9 and 10, SSC and CBSE, in {a}.\n\nClass 10 maths: Monday, Wednesday, Friday, 5 to 6:30 pm, 1800 a month.\nClass 9 science: Tuesday, Thursday, Saturday, 5 to 6:30 pm, 1500 a month.\nClass 8 maths and science: Monday to Friday, 4 to 5 pm, 2000 a month.\n\nUp to 15 students in a batch. The first class is a free demo.\n\nTeacher: \nAddress: ",
     ideas: ["We are closed on 26 January", "Add a Sunday test batch, 10 to 12", "The class 10 batch is full", "Show the blackboard design", "Class 9 science is now 1600 a month"],

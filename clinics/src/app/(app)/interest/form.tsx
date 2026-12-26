@@ -13,7 +13,7 @@ export function InterestForm({ trade }: { trade: TradeId }) {
     setBusy(false);
     if (r.error) setErr(r.error); else setDone(r.mail ? "mail" : "phone");
   }
-  if (done) return <div className="leftit" role="status"><h3>Thank you. We have your name</h3><p>{done === "mail" ? "We’ve sent you a short email with a link, so you can start any day you like." : "We’ll call or message on that number when the time you picked comes."}</p></div>;
+  if (done) return <div className="leftit" role="status"><h3>Thank you. We have your name</h3><p>{done === "mail" ? "We’ve sent you a short email with a link, so you can start any day you like." : "We’ll call or message on that number around the time you picked."}</p></div>;
   return (<form className="stack leftit" onSubmit={go} noValidate>
     <label>What do you run?<select value={t} onChange={(e) => setT(e.target.value as TradeId)}>{TRADES.map((x) => <option key={x} value={x}>{TRADE[x].label}</option>)}</select></label>
     {t === "other" && <label>What is it?<input name="kind" maxLength={60} placeholder="For example wedding photography" /></label>}

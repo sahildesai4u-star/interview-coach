@@ -1,4 +1,5 @@
 {
+  "git": { "deploymentEnabled": { "clinic-sites": false } },
   "regions": [
     "sin1"
   ],

@@ -25,7 +25,7 @@ export const OPENINGS = ["side", "middle", "photo"] as const;
 export const FIRSTS = ["ask", "call", "whatsapp"] as const;
 export const PAYS = ["cash", "upi", "card", "netbank", "cashless"] as const;
 export type PayId = (typeof PAYS)[number];
-export const GOOD = ["parking", "lift", "ground", "wheelchair", "waiting", "water", "toilet", "ladydoctor", "medicine", "lab", "xray", "ambulance", "allday", "babyroom", "ac", "wifi", "womenonly", "womenstaff", "kids", "trial", "online", "atyours", "delivery", "takeaway", "outdoor", "jain", "eggless", "vegonly", "bulk", "changing", "shower", "locker", "mats", "exchange", "alter", "gstbill", "warranty", "tools", "sameday", "small"] as const;
+export const GOOD = ["parking", "lift", "ground", "wheelchair", "waiting", "water", "toilet", "ladydoctor", "medicine", "lab", "xray", "ambulance", "allday", "babyroom", "ac", "wifi", "womenonly", "womenstaff", "kids", "trial", "online", "atyours", "delivery", "takeaway", "outdoor", "jain", "eggless", "vegonly", "bulk", "changing", "shower", "locker", "mats", "exchange", "alter", "gstbill", "warranty", "tools", "sameday", "small", "fewer"] as const;
 export type GoodId = (typeof GOOD)[number];
 export const SPOKEN = ["mr", "hi", "en", "gu", "ur", "kn", "ta", "te", "ml", "bn", "pa", "kok", "sd"] as const;
 export type SpokenId = (typeof SPOKEN)[number];
@@ -146,9 +146,10 @@ export type Clinic = {
   ai: { steps: number; day: string; today: number; micro: number };
   /** Reminders already sent, so none goes twice. */
   sent: Record<string, number>;
-  log: { at: number; what: string }[];
+  /** `by` names the person at Proveo who did it. It is never shown to the business. */
+  log: { at: number; what: string; by?: string }[];
   /** What the clinic and Proveo wrote to each other about this site. */
-  talk: { at: number; from: "clinic" | "proveo"; text: string }[];
+  talk: { at: number; from: "clinic" | "proveo"; text: string; by?: string }[];
   /** Google's own number for this place. The only thing from Google Maps that may be kept. */
   place: string;
   wa: WaSetup;

@@ -2,14 +2,13 @@ import "server-only";
 import { account, turnOff } from "./account";
 import type { Interest as Leaf, Mail, Overview, SiteFull, SiteRow, SiteState } from "./admin-types";
 import { access, autopayOn, readyToTurnOn } from "./billing";
-import { change, clock, date, decide, erase, everyone, interests, load, markInterest, securityMail, setSettings, settings, stamp, tell, write } from "./clinics";
+import { clock, date, decide, erase, everyone, extendTrial, interests, load, markInterest, securityMail, setSettings, settings, stamp, write } from "./clinics";
 import { addressOf, DAY, GRACE_DAYS, TEST, TRIAL_DAYS } from "./config";
 import { changes } from "./diff";
 import { googleMode } from "./google";
 import { lookFor } from "./look";
 import { mapsMode } from "./maps";
 import { canSend } from "./mail";
-import { toClinic } from "./notices";
 import { mode, stopAutopay, testPayments } from "./pay";
 import { enquiries, waMode } from "./requests";
 import { findings, showPhone } from "./rules";
@@ -91,16 +90,18 @@ async function full(id: unknown): Promise<SiteFull> {
   return {
     ...r, look: `/draft/${c.id}?look=${lookFor(c.id)}`, stamp: stamp(d), held: c.held, note: c.reviewNote, secondOn: Boolean(acc?.second?.on), ready: !must.length, approved: Boolean(c.approvedAt),
     facts, checks: T.check, must, diff: c.live && c.status === "review" ? changes(c.live, d) : null,
-    talk: c.talk.map((t) => ({ at: t.at, from: t.from === "clinic" ? "them" : "proveo", text: t.text })), log: c.log, emails: c.mails.map(mailOf(c)),
+    talk: c.talk.map((t) => ({ at: t.at, from: t.from === "clinic" ? "them" : "proveo", text: t.text, by: t.by })), log: c.log, emails: c.mails.map(mailOf(c)),
     // How many, never who: the names and numbers of a business's customers stay with the business.
     requests: { total: asked.length, week: asked.filter((x) => clock(c) - x.at < 7 * DAY).length, waiting: asked.filter((x) => !x.done).length },
     bank: c.bill.provider === "razorpay" ? c.bill.sub : "",
   };
 }
 
+/** Who did it, for the history that only Proveo sees. */
+const by = (b: Record<string, unknown>) => String(b.by ?? "").slice(0, 120);
 const SHUT = "This can't be done now. Reload the page to see where the site stands.";
 async function choose(b: Record<string, unknown>, what: "approve" | "changes" | "decline" | "hold" | "release") {
-  const c = await decide(String(b.id), what, String(b.note ?? ""), String(b.seen ?? ""));
+  const c = await decide(String(b.id), what, String(b.note ?? ""), String(b.seen ?? ""), by(b));
   if (!c) throw new No(what === "approve" ? "The owner changed something after you opened this page. Reload it and look again." : SHUT);
   return { name: c.apply.clinic };
 }
@@ -108,24 +109,9 @@ async function choose(b: Record<string, unknown>, what: "approve" | "changes" | 
 const ACTS: Record<string, (b: Record<string, unknown>) => Promise<object>> = {
   overview, site: (b) => full(b.id),
   approve: (b) => choose(b, "approve"), changes: (b) => choose(b, "changes"), decline: (b) => choose(b, "decline"), hold: (b) => choose(b, "hold"), release: (b) => choose(b, "release"),
-  async message(b) { const c = await write(String(b.id), "proveo", String(b.note ?? "")); if (typeof c === "string") throw new No(c); return { name: c.apply.clinic }; },
-  /** More free days, for a site that is on. The owner reads why their last day moved. */
-  async days(b) {
-    const n = Number(b.days); if (!Number.isInteger(n) || n < 1 || n > 60) throw new No("Choose from 1 to 60 days.");
-    let why = SHUT;
-    const c = await change(String(b.id), (x) => {
-      if (!x.trialEndsAt) { why = "The free days start when the owner turns the site on. Add more after that."; return null; }
-      if (autopayOn(x.bill)) { why = "Autopay is on, and the bank has fixed the day of the next payment. Free days can't be added now."; return null; }
-      if (x.held) { why = "This site is switched off by Proveo. Switch it on first."; return null; }
-      const now = clock(x), till = Math.max(now, x.trialEndsAt, x.bill.paidUntil ?? 0) + n * DAY;
-      // A checkout that was opened but not finished has the old day in it, so the next one starts afresh.
-      return { ...x, trialEndsAt: till, bill: x.bill.status === "created" ? { ...x.bill, status: "none", sub: "", startAt: null } : x.bill, log: [{ at: now, what: `Proveo added ${n} free ${n === 1 ? "day" : "days"}, until ${date(till)}` }, ...x.log].slice(0, 80) };
-    });
-    if (!c) throw new No(why);
-    // By email only: a line in the conversation would make a question that nobody has answered look answered.
-    tell(c, toClinic.answer(c, `We have added ${n} free ${n === 1 ? "day" : "days"} to your site. It stays open until ${date(c.trialEndsAt!)}, and nothing is charged before that.`));
-    return { name: c.apply.clinic, until: c.trialEndsAt };
-  },
+  async message(b) { const c = await write(String(b.id), "proveo", String(b.note ?? ""), by(b)); if (typeof c === "string") throw new No(c); return { name: c.apply.clinic }; },
+  /** More free days, for a site that is on. It goes by email only: a line in the conversation would make a question that nobody has answered look answered. */
+  async days(b) { const r = await extendTrial(String(b.id), Number(b.days), by(b)); if ("error" in r) throw new No(r.error); return { name: r.c.apply.clinic, until: r.c.trialEndsAt }; },
   async "autopay-stop"(b) { const c = await need(b.id), e = await stopAutopay(c); if (e) throw new No(e); return { name: c.apply.clinic }; },
   async "second-off"(b) {
     const c = await need(b.id); if (!(await account(c.email))?.second?.on) throw new No("Their authenticator is already off.");
