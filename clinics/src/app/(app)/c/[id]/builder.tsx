@@ -102,7 +102,10 @@ export function Builder(p: Props) {
   }
   const same = live ? JSON.stringify(live) === JSON.stringify(site) : false, quick = live ? onlyFactsChanged(live, site) : false;
   const gaps = [site.name, site.kind, site.tagline, site.intro, site.address, site.notice, site.landmark, ...site.services.flatMap((x) => [x.title, x.line]), ...site.rates.map((x) => x.name), ...site.doctors.flatMap((x) => [x.name, x.role]), ...site.faq.flatMap((x) => [x.q, x.a]), ...site.photos.map((x) => x.caption)].filter((t: Tri) => LANGS.some((l) => t[l]) && site.langs.some((l) => !t[l])).length;
-  const open = (id: string, go: string) => { setPart(part === id ? "" : id); if (part !== id) post({ type: "go", to: go }); };
+  const open = (id: string, go: string) => { setPart(part === id ? "" : id); if (part !== id) { post({ type: "go", to: go }); setTimeout(() => document.getElementById(`part-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 40); } };
+  // The small screen shows the site as a 390-pixel phone does, only smaller.
+  const glass = useRef<HTMLDivElement>(null), [zoom, setZoom] = useState(1);
+  useEffect(() => { const el = glass.current; if (!el) return; const o = new ResizeObserver(() => setZoom(wide || matchMedia("(max-width:980px)").matches ? 1 : Math.min(1, el.clientWidth / 390))); o.observe(el); return () => o.disconnect(); }, [wide]);
 
   return (
     <div className="build" data-pane={pane}>
@@ -115,7 +118,7 @@ export function Builder(p: Props) {
           <div className="langbar" role="group" aria-label="Language you are editing"><span>Editing in</span>{LANGS.map((l) => <button key={l} type="button" lang={l} aria-pressed={l === lang} onClick={() => setLang(l)}>{LNAME[l]}</button>)}</div>
           {gaps > 0 && <FillGaps n={gaps} ai={ai} />}
           <div className="parts">{PARTS.map((x) => { const mine = checks.filter((f) => f.where === x.id), n = mine.filter((f) => f.must).length; return (
-            <section key={x.id} className={part === x.id ? "open" : ""}>
+            <section key={x.id} id={`part-${x.id}`} className={part === x.id ? "open" : ""}>
               <h2><button type="button" aria-expanded={part === x.id} onClick={() => open(x.id, x.go)}>{x.name}{n > 0 ? <em>{n} to fix</em> : mine.length ? <em className="tip">1 tip</em> : null}</button></h2>
               {part === x.id && <div className="fields">
                 {mine.length > 0 && <ul className="finds">{mine.map((f) => <li key={f.text} className={f.must ? "" : "tip"}>{f.text}</li>)}</ul>}
@@ -128,7 +131,7 @@ export function Builder(p: Props) {
       </section>
       <section className="stage" aria-label="Preview">
         <div className="stagebar"><b>{p.address}</b><div className="seg" role="group" aria-label="Screen size"><button type="button" aria-pressed={!wide} onClick={() => setWide(false)}>Phone</button><button type="button" aria-pressed={wide} onClick={() => setWide(true)}>Computer</button></div></div>
-        <div className={`device ${wide ? "wide" : ""} ${painting ? "painting" : ""}`}><iframe ref={frame} src={`/draft/${p.id}`} title="Preview of your site" /></div>
+        <div ref={glass} className={`device ${wide ? "wide" : ""} ${painting ? "painting" : ""}`}><iframe ref={frame} style={zoom < 1 ? { width: `${100 / zoom}%`, height: `${100 / zoom}%`, transform: `scale(${zoom})`, transformOrigin: "0 0" } : undefined} src={`/draft/${p.id}`} title="Preview of your site" /></div>
         {painting && <p className="paintbar" role="status"><i /><Progress s={painting} /></p>}
       </section>
       <footer className="dockbar">

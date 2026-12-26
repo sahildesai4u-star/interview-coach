@@ -57,9 +57,9 @@ export function clinicTyped(c: C, list: Enquiry[], text: string, now: number): S
   const e = list.find((x) => x.picking), k = c.wa.lang;
   const t = timeIn(text);
   if (e && t) {
-    const today = choices((c.live ?? c.draft).hours, now, 10)[0];
+    const here = new Date(now + 19_800_000).toISOString(), gone = e.day < here.slice(0, 10) || (e.day === here.slice(0, 10) && minutes(t) <= minutes(here.slice(11, 16)));
     // A time that has already gone by today means the clinic is thinking of another day, so it is asked again.
-    if (!(e.day === today?.iso && minutes(t) <= minutes(new Date(now + 19_800_000).toISOString().slice(11, 16)))) return answer(c, { ...e, offer: { day: e.day, time: t } }, t === e.time ? "confirmed" : "offer", now);
+    if (!gone) return answer(c, { ...e, offer: { day: e.day, time: t } }, t === e.time ? "confirmed" : "offer", now);
   }
   return { e: null, out: [{ to: "clinic", kind: e ? "typed" : "helpClinic", lang: k, vars: [list[0]?.name ?? (k === "en" ? "a patient" : k === "mr" ? "रुग्ण" : "मरीज़")] }] };
 }

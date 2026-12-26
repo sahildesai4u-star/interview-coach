@@ -45,6 +45,9 @@ test("the WhatsApp exchange", () => {
   assert.equal(clinicPressed(c, ok.e, "ok", now)!.out[0].kind, "late", "a second press changes nothing");
   const pick = clinicPressed(c, e, "other", now)!; assert.equal(pick.e.picking, true); assert.ok(pick.out[0].buttons!.length >= 1);
   const typed = clinicTyped(c, [pick.e], "6:30 pm", now) as { e: Enquiry }; assert.equal(typed.e.offer!.time, "18:30"); assert.equal(typed.e.answer, "offered");
+  const late = Date.parse("2026-12-28T16:40:00Z"), eve = clinicTyped(c, [pick.e], "11:30 am", late) as { e: Enquiry | null };
+  assert.equal(eve.e?.offer?.time, "11:30", "late in the evening, a morning time still means the day that was asked for");
+  assert.equal((clinicTyped(c, [{ ...pick.e, day: "2026-12-28" }], "11:30 am", late) as { e: Enquiry | null }).e, null, "a time that has gone by today is asked again");
   const yes = patientPressed(c, typed.e, "yes", now)!; assert.equal(yes.e.answer, "confirmed"); assert.equal(yes.out.some((o) => o.to === "clinic" && o.kind === "yes"), true);
   const no = patientPressed(c, typed.e, "no", now)!; assert.equal(no.e.answer, "declined");
   const call = clinicPressed(c, { ...e, wa: false }, "ok", now)!; assert.equal(call.out.some((o) => o.to === "patient"), false, "someone who chose a call gets no message");
