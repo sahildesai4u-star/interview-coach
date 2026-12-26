@@ -8,6 +8,7 @@ import { VERIFIED_PRICE } from "@/lib/config";
 import PayButton from "@/components/pay-button";
 import { PageHeader, Tick } from "@/components/ui";
 import { CertificateCard } from "@/components/certificate-card";
+import { SITE } from "@/lib/site";
 import CopyLink from "./copy-link";
 
 export const metadata: Metadata = { title: "Proveo Verified" };
@@ -17,7 +18,6 @@ export default async function VerifiedPage() {
   const { user } = await getUser();
   if (!user) redirect("/login?next=/verified");
   const admin = createAdminClient();
-  const origin = (process.env.NEXT_PUBLIC_SITE_URL || "https://proveo.in").replace(/\/$/, "");
 
   const { data: certs } = await admin.from("certificates").select("id, token, paid, snapshot, created_at").eq("user_id", user.id).eq("revoked", false).order("created_at", { ascending: false });
   const issued = (certs || []).filter((c) => c.paid);
@@ -41,10 +41,10 @@ export default async function VerifiedPage() {
             <div key={c.id} className="card flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="font-semibold">Issued {new Date(c.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</p>
-                <p className="text-xs text-muted">{origin}/v/{c.token}</p>
+                <p className="text-xs text-muted">{SITE}/v/{c.token}</p>
               </div>
               <div className="flex gap-2">
-                <CopyLink url={`${origin}/v/${c.token}`} />
+                <CopyLink url={`${SITE}/v/${c.token}`} />
                 <Link href={`/v/${c.token}`} className="btn-ghost !py-2">Open</Link>
               </div>
             </div>

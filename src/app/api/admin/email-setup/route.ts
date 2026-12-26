@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin, logAdminAction } from "@/lib/admin";
+import { SITE } from "@/lib/site";
 import { INBOUND_DOMAIN } from "@/lib/ticket-mail";
 
 // Super admin only: registers (once) the Brevo inbound webhook that turns emails into tickets.
@@ -9,8 +10,7 @@ export async function POST() {
   const key = (process.env.BREVO_API_KEY || "").trim();
   const secret = (process.env.INBOUND_EMAIL_SECRET || "").trim();
   if (!key || !secret) return NextResponse.json({ error: "Add BREVO_API_KEY and INBOUND_EMAIL_SECRET in Vercel first." }, { status: 400 });
-  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://proveo.in").replace(/\/$/, "");
-  const url = `${site}/api/inbound/email?key=${encodeURIComponent(secret)}`;
+  const url = `${SITE}/api/inbound/email?key=${encodeURIComponent(secret)}`;
   const headers = { "content-type": "application/json", accept: "application/json", "api-key": key };
 
   const list = await fetch("https://api.brevo.com/v3/webhooks?type=inbound", { headers });

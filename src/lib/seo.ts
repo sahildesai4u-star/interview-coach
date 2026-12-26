@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { APP_NAME, SUPPORT_EMAIL } from "@/lib/config";
+import { SITE } from "@/lib/site";
 
-export const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://proveo.in").replace(/\/$/, "");
+export { SITE };
 export const STUDIO = "https://studio.proveo.in";
 
 /** Proveo's own pages, used in the footer and in the site's structured data. Never add a personal profile here. */

@@ -2,6 +2,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
+import { SITE_HOST } from "@/lib/site";
 import { CALLERS, SEEDS, gussaBand } from "./shared";
 import { heatColor, scribblePath } from "./scribble";
 import type { Challenge } from "./token";
@@ -60,7 +61,7 @@ export async function scoreCard(c: Challenge) {
         </div>
         <div style={{ display: "flex", marginTop: "auto", justifyContent: "space-between", alignItems: "center", fontSize: 38 }}>
           <div style={{ display: "flex" }}>Free, no sign-up</div>
-          <div style={{ display: "flex", background: LIME, padding: "12px 26px", fontWeight: 800, fontSize: 42 }}>proveo.in/gussa</div>
+          <div style={{ display: "flex", background: LIME, padding: "12px 26px", fontWeight: 800, fontSize: 42 }}>{`${SITE_HOST}/gussa`}</div>
         </div>
       </div>
     ),

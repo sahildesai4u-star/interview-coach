@@ -3,6 +3,7 @@ import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { englishBand } from "@/lib/assessments/english-content";
 import { allow, tooMany } from "@/lib/rate-limit";
+import { SITE_HOST } from "@/lib/site";
 
 // A square image of the signed-in candidate's own score, made to post on WhatsApp, Instagram or LinkedIn.
 // Only the owner can make one, and it never shows their name.
@@ -46,7 +47,7 @@ function Card({ eyebrow, title, sub, value }: { eyebrow: string; title: string; 
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 30, color: "rgba(255,255,255,0.8)" }}>
         <div>Think you can beat it? Try free</div>
-        <div style={{ display: "flex", background: "#e8f55c", color: "#14213d", borderRadius: 16, padding: "14px 30px", fontWeight: 800 }}>proveo.in</div>
+        <div style={{ display: "flex", background: "#e8f55c", color: "#14213d", borderRadius: 16, padding: "14px 30px", fontWeight: 800 }}>{SITE_HOST}</div>
       </div>
     </div>
   );

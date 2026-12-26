@@ -7,6 +7,7 @@ import { Tick } from "@/components/ui";
 import { ORG_PLANS } from "@/lib/config";
 import { GUIDES } from "@/lib/interview-guides";
 import { ORG_ID, SITE, breadcrumbs, faqPage, graph, seo } from "@/lib/seo";
+import { SITE_HOST } from "@/lib/site";
 
 export const metadata: Metadata = seo({
   title: "Free interview practice for college placement cells · Proveo",
@@ -103,7 +104,7 @@ export default function Colleges() {
         <h2 id="share-h" className="text-[2rem] font-bold leading-tight sm:text-[2.4rem]">Text to share with students</h2>
         <p className="mt-3 max-w-[60ch] text-muted">Copy this into a notice, a WhatsApp group or the resources list on your placement page.</p>
         <blockquote className="mt-6 max-w-3xl rounded-[14px] border border-line bg-surface p-6 leading-relaxed">
-          Practise your interview before placement week. Proveo asks real interview questions for the job you want and shows you what to fix. Try two questions free, with no sign-up: proveo.in/try. Interview questions by role: proveo.in/interview-questions
+          Practise your interview before placement week. Proveo asks real interview questions for the job you want and shows you what to fix. Try two questions free, with no sign-up: {SITE_HOST}/try. Interview questions by role: {SITE_HOST}/interview-questions
         </blockquote>
         <p className="mt-5 text-muted">Want a walkthrough for your placement team? Contact us through <ContactLink />.</p>
       </section>
