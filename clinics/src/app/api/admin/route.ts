@@ -10,7 +10,9 @@ const KEY = () => {
   const own = (process.env.CLINICS_ADMIN_KEY || "").trim();
   if (own.length >= 32) return own;
   // On a test copy both apps are built from one project, so they share a setting that can seed the key.
-  return TEST ? crypto.createHash("sha256").update(`admin-link:${process.env.BLOB_READ_WRITE_TOKEN || "local-only"}`).digest("hex") : "";
+  // Without that setting there is no key at all, except on a developer's own machine.
+  const seed = process.env.BLOB_READ_WRITE_TOKEN || (process.env.VERCEL ? "" : "local-only");
+  return TEST && seed ? crypto.createHash("sha256").update(`admin-link:${seed}`).digest("hex") : "";
 };
 const seen = new Map<string, number>();
 

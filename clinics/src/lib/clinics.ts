@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { DEFAULT_PRICE, DAY, TEST, TRIAL_DAYS, APP_HOST, SUPPORT } from "./config";
 import { access, dueMails, emptyBill, isOn, readyToTurnOn } from "./billing";
 import { cleanSite, emailOk, emptySite, findings, nameProblem, onlyFactsChanged, lines, phoneNumber, slugProblem, words } from "./rules";
-import { kindIn, leftOut, tradeOf } from "./trades";
+import { kindIn, leftOut, TRADE, tradeOf } from "./trades";
 import { dueAfter, isoOk } from "./workdays";
 import { emailKey } from "./keys";
 import { create, keys, read, remove, update } from "./store";
@@ -75,7 +75,9 @@ export function applyProblem(trade: TradeId, name: string, kind: string): string
 export async function apply(email: string, slug: string, a: Clinic["apply"], trade: TradeId = "clinic"): Promise<Clinic | string> {
   const bad = slugProblem(slug) ?? applyProblem(trade, a.clinic, a.kind);
   if (bad) return bad;
-  if (!(await settings()).accepting) return "Applications are closed for the moment. Please try again later.";
+  const { accepting, kindsOff } = await settings();
+  if (!accepting) return "Applications are closed for the moment. Please try again later.";
+  if (kindsOff.includes(trade)) return `We aren’t starting new sites for this kind of business just now. Leave your name at ${APP_HOST}/interest and we’ll write to you when we do.`;
   const id = newId();
   // Three sites for one email is plenty, and keeps one person from filling the queue.
   const acc = await editAccount(email, (x) => (x.clinics.length >= 3 ? null : { ...x, clinics: [...x.clinics, id] }));
@@ -207,7 +209,7 @@ export async function addInterest(n: NewInterest): Promise<Interest | null> {
   let full = false, first = false;
   await update<{ n: number }>(`interestcap/${day}`, (x) => { full = x.n >= 300; return full ? null : { n: x.n + 1 }; }, () => ({ n: 0 }));
   if (full) return null;
-  const made = await update<Interest>(k, (x) => { first = !x.at; return { ...x, ...n, at: x.at || now, done: false }; }, () => ({ id, at: 0, ...n, done: false, clinic: "", mails: [] }));
+  const made = await update<Interest>(k, (x) => { first = !x.at; return { ...x, ...n, at: x.at || now, done: false, status: undefined }; }, () => ({ id, at: 0, ...n, done: false, clinic: "", mails: [] }));
   if (!made) return null;
   if (first) later(async () => {
     const letters = [toProveo.interest(made), ...(made.email ? [toClinic.interest(made)] : [])], mails: Clinic["mails"] = [];
@@ -224,7 +226,7 @@ export async function interests(): Promise<Interest[]> {
   return out.sort((a, b) => b.at - a.at);
 }
 const interestKey = async (id: string) => { const x = (await interests()).find((y) => y.id === id); return x ? I(x.email || x.phone) : null; };
-export async function markInterest(id: string, done: boolean) { const k = await interestKey(id); return k ? update<Interest>(k, (x) => ({ ...x, done })) : null; }
+export async function markInterest(id: string, to: Pick<Interest, "status" | "remark">) { const k = await interestKey(id); return k ? update<Interest>(k, (x) => ({ ...x, ...(to.status ? { status: to.status, done: to.status !== "new" } : {}), ...(to.remark !== undefined ? { remark: lines(to.remark, 1000) } : {}) })) : null; }
 export async function dropInterest(id: string) { const k = await interestKey(id); if (k) await remove(k); return Boolean(k); }
 /** Kept for a year, as the privacy page says. */
 export async function sweepInterest() { for (const x of await interests()) if (Date.now() - x.at > 365 * DAY) await remove(I(x.email || x.phone)); for (const k of await keys("interestcap/")) if (k.slice(12) < new Date(Date.now() - 3 * DAY).toISOString().slice(0, 10)) await remove(k); }
@@ -233,11 +235,11 @@ export const contactOk = (v: string) => (emailOk(v.trim()) ? { email: v.trim().t
 // ---------- settings ----------
 
 /** `daysOff` are extra days when nobody checks sites, as 2027-01-14. They count in the day we promise from then on. */
-export type Settings = { priceInr: number; priceSet: boolean; accepting: boolean; daysOff: string[] };
+export type Settings = { priceInr: number; priceSet: boolean; accepting: boolean; daysOff: string[]; /** What each extra day off is for. */ dayNames: Record<string, string>; /** Kinds that may leave their interest but not start building for now. */ kindsOff: TradeId[] };
 export async function settings(): Promise<Settings> {
   const s = (await read<Partial<Settings>>("settings"))?.data ?? {};
   // The real site takes interest but no applications until someone opens it on the approvals page.
-  return { priceInr: s.priceInr ?? DEFAULT_PRICE, priceSet: s.priceSet ?? false, accepting: s.accepting ?? TEST, daysOff: (s.daysOff ?? []).filter(isoOk) };
+  return { priceInr: s.priceInr ?? DEFAULT_PRICE, priceSet: s.priceSet ?? false, accepting: s.accepting ?? TEST, daysOff: (s.daysOff ?? []).filter(isoOk), dayNames: s.dayNames ?? {}, kindsOff: (s.kindsOff ?? []).filter((t) => Object.hasOwn(TRADE, t)) };
 }
 export const setSettings = (s: Partial<Settings>) => update<Partial<Settings>>("settings", (x) => ({ ...x, ...s }), () => ({}));
 

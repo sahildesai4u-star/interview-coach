@@ -189,5 +189,5 @@ export const WHEN = ["now", "months", "look"] as const;
 /** Someone who told us they would like a website, before applying or signing in. */
 export type Interest = {
   id: string; at: number; trade: TradeId; /** The kind in their own words, when it is none of ours. */ kind: string; name: string; business: string; area: string; email: string; phone: string;
-  when: (typeof WHEN)[number]; note: string; done: boolean; /** The clinic that this person later applied for. */ clinic: string; mails: Clinic["mails"]; demo?: boolean;
+  when: (typeof WHEN)[number]; note: string; done: boolean; /** Where Proveo is with this person, and Proveo's own note about them. */ status?: "new" | "contacted" | "joined" | "closed"; remark?: string; /** The clinic that this person later applied for. */ clinic: string; mails: Clinic["mails"]; demo?: boolean;
 };

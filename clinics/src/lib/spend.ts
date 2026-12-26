@@ -29,3 +29,5 @@ export async function book(most: number): Promise<null | ((cost: number) => Prom
   return async (cost) => { await update<Ledger>(k, (l) => ({ ...l, micro: Math.max(0, l.micro - most + Math.max(0, cost)) })).catch(() => console.warn("A booking kept its highest cost")); };
 }
 export async function today() { return (await read<Ledger>(key()))?.data ?? { micro: 0, steps: 0 }; }
+/** What AI cost on each of the last days, oldest first. */
+export const ledgers = (n: number) => Promise.all(Array.from({ length: n }, (_, i) => new Date(Date.now() + 330 * 60_000 - (n - 1 - i) * 86_400_000).toISOString().slice(0, 10)).map(async (day) => { const l = (await read<Ledger>(`ledger/${day}`))?.data; return { day, micro: l?.micro ?? 0, steps: l?.steps ?? 0 }; }));

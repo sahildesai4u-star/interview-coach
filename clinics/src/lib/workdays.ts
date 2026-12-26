@@ -10,8 +10,10 @@ const LISTS: Record<string, string[]> = {
 };
 const FIXED = ["01-26", "08-15", "10-02", "12-25"];
 export const listFor = (year: string) => LISTS[year] ?? null;
+/** Every public holiday known here, as 2027-01-26. Proveo's admin shows them beside its own days off. */
+export const HOLIDAYS = [...new Set(Object.keys(LISTS).flatMap((y) => [...LISTS[y], ...FIXED.map((d) => `${y}-${d}`)]))].sort();
 
-const isoOf = (ms: number) => new Date(ms + IST).toISOString().slice(0, 10);
+export const isoOf = (ms: number) => new Date(ms + IST).toISOString().slice(0, 10);
 /** 23:59 in India on that day. */
 const endOf = (iso: string) => Date.parse(`${iso}T23:59:00+05:30`);
 export const isoOk = (s: string) => /^20\d\d-\d\d-\d\d$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;

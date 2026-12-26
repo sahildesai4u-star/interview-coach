@@ -10,7 +10,7 @@ export const INTERVIEWS = "https://interview.proveo.in";
 /** First part of every interview page's address, except the ones this site has too: /, /login, /privacy and /terms. */
 export const PAGES = [
   "about", "admin", "auth", "colleges", "contact", "cv", "dashboard", "employers", "gussa", "hire", "interview",
-  "interview-questions", "invite", "onboarding", "pricing", "refund", "results", "share", "start", "support",
+  "interview-questions", "invite", "onboarding", "pricing", "refund", "results", "second-step", "share", "start", "support",
   "team-leader-kit", "test", "tests", "try", "unsubscribe", "v", "verified", "proveo-logo.png",
 ];
 
