@@ -46,23 +46,26 @@ export async function refund(ctx: Ctx, id: string, reason: string, back: boolean
   if (p.status !== "paid" || !p.provider_payment_id) throw new Refuse(p.status === "refunded" ? "This payment was already refunded." : "Only a payment that went through can be refunded.");
   const { data: line, error } = await admin.from("refunds").insert({ payment_id: p.id, user_id: p.user_id, amount_inr: p.amount_inr, reason, status: "sending", by_email: user.email || null }).select("id").single();
   if (error || !line) throw new Refuse("A refund for this payment is already on its way.");
+  // Money going back for something that never arrived: nobody may deliver it from now on, and there is nothing to take away.
+  const missing = await claim(admin, id, "refunded");
+  const failed = async () => { await admin.from("refunds").update({ status: "failed" }).eq("id", line.id); await missing?.giveBack(); };
   let ref = `practice_${Date.now()}`;
   if (!PRACTICE) {
     let r: Awaited<ReturnType<typeof razorpay>>;
     try { r = await razorpay(`/payments/${encodeURIComponent(p.provider_payment_id)}/refund`, { method: "POST", body: { amount: p.amount_inr * 100, speed: "normal", receipt: line.id, notes: { reason: reason.slice(0, 200) } } }); }
     catch (e) {
-      if (e instanceof Refuse) { await admin.from("refunds").update({ status: "failed" }).eq("id", line.id); throw e; }
+      if (e instanceof Refuse) { await failed(); throw e; }
       // No answer doesn't mean no refund. The line stays "sending", which blocks a second try until someone has looked.
       throw new Refuse("Razorpay didn't answer. The refund may still have gone through, so please check it in Razorpay before trying again.");
     }
-    if (!r.ok) { await admin.from("refunds").update({ status: "failed" }).eq("id", line.id); throw new Refuse(`Razorpay said no: ${r.body.error?.description || "no reason given"}`); }
+    if (!r.ok) { await failed(); throw new Refuse(`Razorpay said no: ${r.body.error?.description || "no reason given"}`); }
     ref = String(r.body.id || "");
   }
   await admin.from("refunds").update({ status: "sent", provider_refund_id: ref }).eq("id", line.id);
   await admin.from("payments").update({ status: "refunded" }).eq("id", p.id);
-  if (back) await takeBack(admin, p);
+  if (missing) await settled(admin, p, user.email); else if (back) await takeBack(admin, p);
   const { data: who } = await admin.from("profiles").select("email").eq("id", p.user_id).maybeSingle();
-  await logAdminAction(admin, { adminId: user.id, action: "refund", targetUser: p.user_id, targetEmail: who?.email, details: { payment_id: p.id, amount_inr: p.amount_inr, purpose: p.purpose, reason, taken_back: back } });
+  await logAdminAction(admin, { adminId: user.id, action: "refund", targetUser: p.user_id, targetEmail: who?.email, details: { payment_id: p.id, amount_inr: p.amount_inr, purpose: p.purpose, reason, taken_back: back && !missing } });
   return p;
 }
 
@@ -71,16 +74,22 @@ export async function stuckPayments(admin: Admin) {
   const { data } = await admin.from("admin_actions").select("id, details, created_at, target_user").eq("action", "payment_delivery_failed").is("details->>done", null).order("created_at", { ascending: false }).limit(50);
   return (data || []).map((a) => ({ action: a.id as string, payment: String((a.details as { payment_id?: string } | null)?.payment_id || ""), at: a.created_at as string }));
 }
-/** Runs the delivery of a stuck payment once more. The failed line is claimed first, so it can't run twice. */
-export async function deliverAgain(ctx: Ctx, id: string) {
-  const { admin, user } = ctx, p = await one(admin, id), line = (await stuckPayments(admin)).find((x) => x.payment === id);
-  if (p.status !== "paid" || !line) throw new Refuse("This payment isn't waiting for delivery any more.");
+/** Takes the line of a stuck payment, so that only one person can deliver or refund it. Null when there is none, or somebody was faster. */
+async function claim(admin: Admin, payment: string, by: string) {
+  const line = (await stuckPayments(admin)).find((x) => x.payment === payment); if (!line) return null;
   const { data: was } = await admin.from("admin_actions").select("details").eq("id", line.action).single();
-  const { data: mine } = await admin.from("admin_actions").update({ details: { ...(was?.details as object), done: user.email || "admin" } }).eq("id", line.action).is("details->>done", null).select("id");
-  if (!mine?.length) throw new Refuse("Someone else is already delivering it.");
+  const { data: mine } = await admin.from("admin_actions").update({ details: { ...(was?.details as object), done: by } }).eq("id", line.action).is("details->>done", null).select("id");
+  return mine?.length ? { giveBack: async () => { await admin.from("admin_actions").update({ details: was?.details }).eq("id", line.action); } } : null;
+}
+/** The problem that the failed delivery left on the Health page is over. */
+const settled = (admin: Admin, p: Payment, by?: string | null) => admin.from("app_errors").update({ status: "fixed", fixed_at: new Date().toISOString(), fixed_by: by || null }).in("key", [`delivery:${p.id}`, `delivery:${p.purpose}`]);
+/** Runs the delivery of a stuck payment once more. */
+export async function deliverAgain(ctx: Ctx, id: string) {
+  const { admin, user } = ctx, p = await one(admin, id), mine = p.status === "paid" ? await claim(admin, id, user.email || "admin") : null;
+  if (!mine) throw new Refuse("This payment isn't waiting for delivery any more.");
   try { await fulfil(admin, { userId: p.user_id, purpose: p.purpose, interviewId: p.interview_id, cvBuildId: p.cv_build_id, certificateId: p.certificate_id }); }
-  catch (e) { await admin.from("admin_actions").update({ details: was?.details }).eq("id", line.action); throw new Refuse(`It failed again: ${(e as Error).message}`); }
-  await admin.from("app_errors").update({ status: "fixed", fixed_at: new Date().toISOString(), fixed_by: user.email || null }).in("key", [`delivery:${p.id}`, `delivery:${p.purpose}`]);
+  catch (e) { await mine.giveBack(); throw new Refuse(`It failed again: ${(e as Error).message}`); }
+  await settled(admin, p, user.email);
   const { data: who } = await admin.from("profiles").select("email").eq("id", p.user_id).maybeSingle();
   await logAdminAction(admin, { adminId: user.id, action: "payment_delivered", targetUser: p.user_id, targetEmail: who?.email, details: { payment_id: p.id, purpose: p.purpose } });
   return p;

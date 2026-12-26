@@ -1,5 +1,5 @@
 {
-  "git": { "deploymentEnabled": { "clinic-sites": false } },
+  "git": { "deploymentEnabled": { "clinic-sites": false, "admin-panel": false, "clinic-sites-preview": false } },
   "cleanUrls": true,
   "trailingSlash": false,
   "ignoreCommand": "[ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- . && exit 0; exit 1",
