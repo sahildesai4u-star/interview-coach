@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { DEFAULT_PRICE, DAY, TEST, TRIAL_DAYS, APP_HOST, SUPPORT } from "./config";
 import { access, autopayOn, dueMails, emptyBill, isOn, readyToTurnOn } from "./billing";
 import { cleanSite, emailOk, emptySite, findings, nameProblem, onlyFactsChanged, lines, phoneNumber, slugProblem, words } from "./rules";
-import { kindIn, leftOut, tradeOf } from "./trades";
+import { kindIn, leftOut, TRADE, tradeOf } from "./trades";
 import { dueAfter, isoOk } from "./workdays";
 import { emailKey } from "./keys";
 import { create, keys, read, remove, update } from "./store";
@@ -75,9 +75,9 @@ export function applyProblem(trade: TradeId, name: string, kind: string): string
 export async function apply(email: string, slug: string, a: Clinic["apply"], trade: TradeId = "clinic"): Promise<Clinic | string> {
   const bad = slugProblem(slug) ?? applyProblem(trade, a.clinic, a.kind);
   if (bad) return bad;
-  const s = await settings();
-  if (!s.accepting) return "Applications are closed for the moment. Please try again later.";
-  if (s.off.includes(trade)) return "We aren’t open for this kind of business yet. Please leave your name, and we’ll write when we are.";
+  const { accepting, kindsOff } = await settings();
+  if (!accepting) return "Applications are closed for the moment. Please try again later.";
+  if (kindsOff.includes(trade)) return `We aren’t starting new sites for this kind of business just now. Leave your name at ${APP_HOST}/interest and we’ll write to you when we do.`;
   const id = newId();
   // Three sites for one email is plenty, and keeps one person from filling the queue.
   const acc = await editAccount(email, (x) => (x.clinics.length >= 3 ? null : { ...x, clinics: [...x.clinics, id] }));
@@ -251,11 +251,11 @@ export const contactOk = (v: string) => (emailOk(v.trim()) ? { email: v.trim().t
 // ---------- settings ----------
 
 /** `daysOff` are extra days when nobody checks sites, as 2027-01-14. They count in the day we promise from then on. */
-export type Settings = { priceInr: number; priceSet: boolean; accepting: boolean; daysOff: string[]; /** Kinds that can leave their name but not build yet. */ off: TradeId[] };
+export type Settings = { priceInr: number; priceSet: boolean; accepting: boolean; daysOff: string[]; /** What each extra day off is for. */ dayNames: Record<string, string>; /** Kinds that may leave their interest but not start building for now. */ kindsOff: TradeId[] };
 export async function settings(): Promise<Settings> {
   const s = (await read<Partial<Settings>>("settings"))?.data ?? {};
   // The real site takes interest but no applications until someone opens it on the approvals page.
-  return { priceInr: s.priceInr ?? DEFAULT_PRICE, priceSet: s.priceSet ?? false, accepting: s.accepting ?? TEST, daysOff: (s.daysOff ?? []).filter(isoOk), off: s.off ?? [] };
+  return { priceInr: s.priceInr ?? DEFAULT_PRICE, priceSet: s.priceSet ?? false, accepting: s.accepting ?? TEST, daysOff: (s.daysOff ?? []).filter(isoOk), dayNames: s.dayNames ?? {}, kindsOff: (s.kindsOff ?? []).filter((t) => Object.hasOwn(TRADE, t)) };
 }
 export const setSettings = (s: Partial<Settings>) => update<Partial<Settings>>("settings", (x) => ({ ...x, ...s }), () => ({}));
 
