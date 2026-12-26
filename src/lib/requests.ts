@@ -190,7 +190,8 @@ export async function practiceSay(c: Clinic, side: "clinic" | "patient", eid: st
   await line(from, (x) => ({ ...x, last: side, ...(side === "clinic" ? { clinic: c.id } : { patient: { cid: c.id, eid } }) }));
   await inbound(from, `practice-${newId()}`, m);
 }
-export const practiceClear = async (id: string) => { await remove(P(id)); };
+/** Empties the practice phones, and on a test copy also the notes on who wrote when, so that the cost shown next is a real first booking. */
+export const practiceClear = async (id: string) => { await remove(P(id)); if (TEST) await Promise.all((await keys("waline/")).slice(0, 200).map((k) => remove(k))); };
 
 /** Once a day: old notes about who wrote when are removed. */
 export async function sweep() {
