@@ -177,3 +177,4 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th{t
 .days span{min-width:52px;text-align:center}.arealist{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}.arealist li{display:grid;grid-template-columns:1fr 36px;align-items:center}.arealist input{min-height:44px!important;padding:6px 10px!important}.arealist .x{grid-row:auto;grid-column:auto}
 .fields .duo{align-items:start}.fields .duo input,.fields .duo select{min-height:50px}
 .street .todo{color:var(--blue);text-decoration:underline;text-underline-offset:3px}.queue .due{font:600 16px/1.3 Hind;color:#1d5a4b}.queue .due.today{color:#7a4b00}.queue .due.late{color:var(--red)}
+.tstrip select{width:auto!important;min-height:36px!important;padding:2px 8px!important;border:0!important;background:var(--yellow)!important;color:var(--ink);font-size:16px;font-weight:500!important}

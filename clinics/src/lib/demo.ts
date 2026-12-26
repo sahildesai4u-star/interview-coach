@@ -9,7 +9,8 @@ import { create, read, remove, saveFile, update } from "./store";
 import { editAccount } from "./account";
 import { noWa } from "./clinics";
 import { emptySite } from "./rules";
-import type { Clinic, Enquiry, Site } from "./types";
+import { TRADE } from "./trades";
+import { TRADES, type Clinic, type Enquiry, type Site, type TradeId } from "./types";
 
 export const DEMO_EMAIL = "demo-clinic@example.com";
 const IDS = { sunrise: "5a11d0000000000000000001", patang: "5a11d0000000000000000002", setu: "5a11d0000000000000000003", drishti: "5a11d0000000000000000004", salon: "5a11d0000000000000000005", classes: "5a11d0000000000000000006", food: "5a11d0000000000000000007", gym: "5a11d0000000000000000008", shop: "5a11d0000000000000000009", home: "5a11d000000000000000000a", other: "5a11d000000000000000000b" };
@@ -48,4 +49,20 @@ export async function seed(again = false) {
   await update<Enquiry[]>(`enquiries/${IDS.sunrise}`, () => asked, () => asked);
   for (const x of Object.values(IDS)) await remove(`wapractice/${x}`).catch(() => null);
   return IDS.sunrise;
+}
+
+/** A made-up business of one kind that nobody has built yet, so the builder can be tried from its first screen. */
+export async function blank(trade: TradeId) {
+  if (!TEST) throw new Error("Test copies only");
+  await seed();
+  const id = `5a11d00000000000000001${String(TRADES.indexOf(trade)).padStart(2, "0")}`, slug = `try-${trade}`, now = Date.now(), k = TRADE[trade].kinds[0], name = `My ${TRADE[trade].one[0].toUpperCase()}${TRADE[trade].one.slice(1)}`;
+  const c: Clinic = {
+    id, slug, email: DEMO_EMAIL, trade, createdAt: now, apply: { clinic: name, doctor: "Sample Owner", kind: k.label, area: "Nerul, Navi Mumbai", phone: "+910000000030", role: "Owner" }, status: "building", held: false,
+    draft: { ...emptySite(trade), world: k.world, phone: "+910000000030", whatsapp: "+910000000030", name: { en: name, mr: "", hi: "" }, kind: { en: k.label, mr: "", hi: "" } }, live: null, submittedAt: null, dueBy: null, approvedAt: null, reviewNote: "", onAt: null, trialEndsAt: null,
+    bill: emptyBill(), ai: { steps: 0, day: "", today: 0, micro: 0 }, sent: {}, log: [{ at: now, what: "Applied" }], outbox: [], mails: [], shift: 0, demo: true, talk: [], place: "", wa: noWa(),
+  };
+  await create(`slug/${slug}`, { id });
+  await update<Clinic>(`clinic/${id}`, () => c, () => c);
+  await editAccount(DEMO_EMAIL, (x) => (x.clinics.includes(id) ? null : { ...x, clinics: [id, ...x.clinics] }));
+  return id;
 }
