@@ -10,13 +10,16 @@ import { findings, showPhone } from "@/lib/rules";
 import { stateOf } from "@/lib/view";
 import { Head } from "../../chrome";
 import { siteUrl } from "../../c/[id]/shell";
-import { Decide } from "./decide";
+import { account } from "@/lib/account";
+import { Talk } from "../../c/[id]/messages/talk";
+import { Decide, SecondOff } from "./decide";
 export const metadata: Metadata = { title: "Check a clinic", robots: { index: false } };
 export default async function One({ params }: { params: Promise<{ id: string }> }) {
   const who = await session();
   if (!who) redirect("/login");
   const c = who.admin ? await load((await params).id) : null;
   if (!c) notFound();
+  const locked = Boolean((await account(c.email))?.second?.on);
   const d = c.draft, st = stateOf(c, clock(c)), diff = c.live ? changes(c.live, d) : null, must = findings(d).filter((f) => f.must);
   return (<><Head who={who} /><main className="check">
     <div>
@@ -32,6 +35,8 @@ export default async function One({ params }: { params: Promise<{ id: string }> 
       {diff && c.status === "review" && <><h2>What changed</h2>{diff.length ? <ul className="diff">{diff.map((x, i) => <li key={i}><b>{x.what}</b>{x.was && <del>{x.was}</del>}{x.now ? <ins>{x.now}</ins> : <i>Removed</i>}</li>)}</ul> : <p>Nothing differs from the live site.</p>}</>}
       {must.length > 0 && c.status === "review" && <><h2>Still to fix by the clinic</h2><ul className="finds">{must.map((f) => <li key={f.text}>{f.text}</li>)}</ul></>}
       <Decide id={c.id} seen={stamp(d)} status={c.status} held={c.held} approved={Boolean(c.approvedAt)} ready={!must.length} name={c.apply.clinic} />
+      <h2>Messages with the clinic</h2><Talk id={c.id} first={c.talk} me="proveo" />
+      {locked && <SecondOff id={c.id} />}
       <h2>What has happened</h2><ul className="log">{c.log.slice(0, 15).map((x, i) => <li key={i}><span>{date(x.at)}</span>{x.what}</li>)}</ul>
       {TEST && <p><Link href={`/c/${c.id}/plan`}>Test tools and plan of this clinic</Link></p>}
     </div>

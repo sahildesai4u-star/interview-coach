@@ -2,7 +2,8 @@ import "server-only";
 import crypto from "node:crypto";
 import { DAY, TEST } from "./config";
 import { applyEvent, autopayOn, type SubEvent } from "./billing";
-import { change, clock, date, load, settings, tell } from "./clinics";
+import { change, clock, load, settings, tell } from "./clinics";
+import { toClinic, toProveo } from "./notices";
 import { create, read } from "./store";
 import { newId, same } from "./session";
 import type { Clinic } from "./types";
@@ -121,9 +122,9 @@ async function handle(e: SubEvent, clinicId: string) {
   if (stray && before && e.type === "subscription.authenticated" && mode() === "razorpay") await rzp(`/subscriptions/${e.sub}/cancel`, { cancel_at_cycle_end: 0 }).catch(() => console.error("A second mandate could not be closed"));
   if (c && before) {
     const was = before as Clinic;
-    if (e.type === "subscription.charged" && c.bill.charges.length > was.bill.charges.length) tell(c, "Payment received", `We received ₹${e.payment!.inr.toLocaleString("en-IN")} for ${c.slug}. Your site is paid for until ${date(c.bill.paidUntil!)}.`);
-    if (e.type === "subscription.authenticated" && was.bill.status !== "authenticated") tell(c, "Autopay is on", `Thank you. The first payment of ₹${c.bill.priceInr.toLocaleString("en-IN")} is due on ${date(c.bill.startAt ?? clock(c))}, and your bank will tell you a day before.\n\nYou can stop any time from your page or your UPI app.`);
-    if (e.type === "subscription.cancelled" && was.bill.status !== "cancelled") tell(c, "Autopay is off", `No more payments will be taken. Your site stays open until ${date(Math.max(c.bill.paidUntil ?? 0, c.trialEndsAt ?? 0))}, and we keep everything after that.`);
+    if (e.type === "subscription.charged" && c.bill.charges.length > was.bill.charges.length) tell(c, toClinic.paid(c, e.payment!.inr));
+    if (e.type === "subscription.authenticated" && was.bill.status !== "authenticated") tell(c, toClinic.autopayOn(c, c.bill.startAt ?? clock(c)));
+    if (e.type === "subscription.cancelled" && was.bill.status !== "cancelled") { tell(c, toClinic.autopayOff(c)); tell(c, toProveo.stopped(c)); }
   }
   return true;
 }

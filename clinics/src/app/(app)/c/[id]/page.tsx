@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { clock, enquiries, mine } from "@/lib/clinics";
+import { clock, mine } from "@/lib/clinics";
+import { enquiries } from "@/lib/requests";
 import { addressOf } from "@/lib/config";
 import { findings, onlyFactsChanged } from "@/lib/rules";
 import { Shell, siteUrl } from "./shell";

@@ -1,5 +1,6 @@
 import { access } from "@/lib/billing";
-import { addEnquiry, bySlug, clock } from "@/lib/clinics";
+import { bySlug, clock } from "@/lib/clinics";
+import { addEnquiry } from "@/lib/requests";
 import { india, phoneNumber, words } from "@/lib/rules";
 import { choices } from "@/lib/say";
 import { allow, ip, json, oops, sameOrigin } from "@/lib/session";
@@ -14,5 +15,5 @@ export async function POST(req: Request) {
   if (name.length < 2 || !phone) return oops("Please check the name and number.");
   const day = choices(c.live.hours, clock(c), 10).find((d) => d.iso === b.day);
   if (!day || (!day.times.includes(String(b.time)) && !(day.iso === india(clock(c)).iso && /^\d\d:\d\d$/.test(String(b.time))))) return oops("Please pick another time.");
-  return (await addEnquiry(c, { name, phone, day: day.iso, time: String(b.time) })) ? json({ ok: true }) : oops("Please call the clinic.", 429);
+  return (await addEnquiry(c, { name, phone, day: day.iso, time: String(b.time), wa: b.wa === true, lang: b.lang === "mr" || b.lang === "hi" ? b.lang : "en" })) ? json({ ok: true }) : oops("Please call the clinic.", 429);
 }

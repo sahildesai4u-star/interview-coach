@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { send } from "@/components/api";
 /** Email, then the code sent to it. Calls onDone once the person is signed in. */
-export function CodeForm({ onDone, busyText, before, note }: { onDone: (admin: boolean) => Promise<string | void> | void; busyText: string; before?: () => string | null; note?: string }) {
+export function CodeForm({ onDone, busyText, before, note }: { onDone: (go: string) => Promise<string | void> | void; busyText: string; before?: () => string | null; note?: string }) {
   const [email, setEmail] = useState(""), [sent, setSent] = useState(false), [code, setCode] = useState(""), [test, setTest] = useState(""), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
   const box = useRef<HTMLInputElement>(null);
   useEffect(() => { if (sent) box.current?.focus(); }, [sent]);
@@ -17,9 +17,9 @@ export function CodeForm({ onDone, busyText, before, note }: { onDone: (admin: b
   }
   async function check(e: FormEvent) {
     e.preventDefault(); setBusy(true); setErr("");
-    const r = await send<{ admin: boolean }>("/api/otp", { email, code });
+    const r = await send<{ go: string }>("/api/otp", { email, code });
     if (r.error) { setBusy(false); return setErr(r.error); }
-    const bad = await onDone(Boolean(r.admin));
+    const bad = await onDone(r.go || "/my");
     if (bad) { setErr(bad); setBusy(false); }
   }
   if (!sent) return (

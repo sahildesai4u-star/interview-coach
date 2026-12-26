@@ -19,3 +19,8 @@ export function Decide({ id, seen, status, held, approved, ready, name }: { id: 
     {ask && <div className="stack"><label>{LABEL[ask][0]}<textarea rows={3} maxLength={600} value={note} onChange={(e) => setNote(e.target.value)} /></label><div className="row"><button type="button" className={ask === "changes" ? "btn" : "btn red"} disabled={busy || note.trim().length < 5} onClick={() => go(ask, "Done. The clinic has been told.")}>{LABEL[ask][1]}</button><button type="button" className="btn two" onClick={() => setAsk("")}>Cancel</button></div></div>}
     <p role="status" className="reply">{msg}</p></section>);
 }
+/** For a clinic that has lost its phone and its paper codes. */
+export function SecondOff({ id }: { id: string }) {
+  const [sure, setSure] = useState(false), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
+  return (<details className="quiet"><summary>The clinic can’t get past its authenticator</summary><p>Call the clinic’s own phone number and make sure it is them. Then switch the second step off. They are told by email, and can add it again.</p><label className="tick"><input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} /><span>I called their number and spoke to them.</span></label><button type="button" className="btn red" disabled={!sure || busy} onClick={async () => { setBusy(true); const r = await send("/api/desk", { act: "second-off", id }); setBusy(false); setMsg(r.error || "Done. They can sign in with their email again."); }}>Switch their authenticator off</button><p role="status" className="reply">{msg}</p></details>);
+}

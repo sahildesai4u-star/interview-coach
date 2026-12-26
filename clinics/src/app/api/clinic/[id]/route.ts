@@ -1,16 +1,19 @@
 import crypto from "node:crypto";
-import { change, clock, enquiries, erase, markEnquiry, mine, saveDraft, submit } from "@/lib/clinics";
+import { change, clock, erase, mine, saveDraft, submit, write } from "@/lib/clinics";
+import { changeWa, clinicAnswers, enquiries, markEnquiry, setWa } from "@/lib/requests";
+import { lookUp } from "@/lib/maps";
 import { stopAutopay } from "@/lib/pay";
-import { findings, india } from "@/lib/rules";
+import { findings, india, phoneNumber } from "@/lib/rules";
+import type { Lang, Site } from "@/lib/types";
 import { allow, json, oops, sameOrigin } from "@/lib/session";
-import { saveFile } from "@/lib/store";
+import { remove, saveFile } from "@/lib/store";
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!sameOrigin(req)) return oops("Please reload the page and try again.", 403);
   const { id } = await params, m = await mine(id);
   if (!m) return oops("Please sign in again.", 401);
   if (!allow(`clinic:${id}`, 120, 60)) return oops("Please wait a moment.", 429);
-  const b = (await req.json().catch(() => ({}))) as { act?: string; site?: unknown; image?: string; enquiry?: string; what?: string; name?: string };
+  const b = (await req.json().catch(() => ({}))) as { act?: string; site?: unknown; image?: string; enquiry?: string; what?: string; name?: string; text?: string; link?: string; place?: string; number?: string; lang?: string; on?: boolean; to?: string };
   switch (b.act) {
     case "save": {
       const c = await saveDraft(id, b.site);
@@ -29,8 +32,43 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       if (bytes.length < 200 || bytes.length > 900_000 || bytes.toString("latin1", 0, 4) !== "RIFF" || bytes.toString("latin1", 8, 12) !== "WEBP" || bytes.includes("EXIF")) return oops("Please pick a photo (JPG or PNG).");
       const name = crypto.randomBytes(16).toString("hex");
       await saveFile(`photo/${name}`, bytes, "image/webp");
-      const c = await change(id, (x) => ({ ...x, draft: { ...x.draft, photo: name } }));
-      return json({ site: c?.draft });
+      // Where the picture goes: the main photo, the logo, the gallery, or one doctor's portrait.
+      const to = String(b.to || "photo"), doc = /^doctor:([a-z0-9]{1,12})$/.exec(to)?.[1];
+      let ok = false;
+      const c = await change(id, (x) => {
+        const d: Site = structuredClone(x.draft);
+        ok = true;
+        if (to === "photo") d.photo = name; else if (to === "logo") d.logo = name;
+        else if (to === "gallery" && d.photos.length < 12) d.photos.push({ id: name.slice(0, 8), file: name, caption: { en: "", mr: "", hi: "" } });
+        else if (doc && d.doctors.some((y) => y.id === doc)) d.doctors = d.doctors.map((y) => (y.id === doc ? { ...y, photo: name } : y));
+        else ok = false;
+        return ok ? { ...x, draft: d } : null;
+      });
+      if (!c) { await remove(`photo/${name}`).catch(() => null); return oops(to === "gallery" ? "The gallery holds 12 photos. Remove one first." : "Please try again."); }
+      return json({ site: c.draft });
+    }
+    case "maps": {
+      if (!allow(`maps:${id}`, 8, 600)) return oops("Please wait a few minutes before looking up another link.", 429);
+      const r = await lookUp(String(b.link || "").slice(0, 2000));
+      // Only the place's number is kept. The rest goes to the clinic's screen and is not stored.
+      if ("found" in r && r.found.place) await change(id, (x) => ({ ...x, place: r.found.place }));
+      return "error" in r ? oops(r.error) : json(r);
+    }
+    case "message": { const r = await write(id, m.who.admin && m.who.email !== m.c.email ? "proveo" : "clinic", String(b.text || "")); return typeof r === "string" ? oops(r) : json({ talk: r.talk }); }
+    case "wa-number": {
+      if (m.c.email !== m.who.email) return oops("Only the clinic can choose where its requests go.", 403);
+      const n = phoneNumber(b.number), lang = (["en", "mr", "hi"].includes(String(b.lang)) ? b.lang : "en") as Lang;
+      if (!n) return oops("Please check the number. It needs 10 digits.");
+      if (!allow(`wa:${id}`, 6, 3600)) return oops("Please wait an hour before trying another number.", 429);
+      const e = await setWa(id, n, lang);
+      return e ? oops(e) : json({ ok: true });
+    }
+    case "wa-change": { if (m.c.email !== m.who.email) return oops("Only the clinic can change this.", 403); const c = await changeWa(id, { ...(typeof b.on === "boolean" ? { on: b.on } : {}), ...(["en", "mr", "hi"].includes(String(b.lang)) ? { lang: b.lang as Lang } : {}) }); return json({ wa: c?.wa }); }
+    case "answer": {
+      if (m.c.email !== m.who.email) return oops("Only the clinic can answer its patients.", 403);
+      if (!/^(ok|call|other|at\.\d{4}-\d\d-\d\d\.\d{4})$/.test(String(b.what))) return oops("Unknown answer.");
+      const s = await clinicAnswers(m.c, String(b.enquiry), String(b.what), true);
+      return s ? json({ list: await enquiries(m.c) }) : oops("This request is no longer here.");
     }
     case "enquiry": {
       if (!["done", "open", "delete"].includes(String(b.what))) return oops("Unknown change.");

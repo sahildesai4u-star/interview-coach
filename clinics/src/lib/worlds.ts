@@ -1,4 +1,5 @@
-import type { WorldId } from "./types.ts";
+import { LETTER, PAINT } from "./looks.ts";
+import type { Site, WorldId } from "./types.ts";
 
 type P = { sky1: string; sky2: string; sky3: string; orb: string; far: string; mid: string; ground: string; ground2: string; f1: string; f2: string; f3: string; hi: string; bg: string; ink: string; soft: string; line: string; tint: string; band: string; bandink: string; btn: string; btnink: string; pop: string };
 export type World = { name: string; for: string; font: string; weight: number; tones: [P, P]; toneNames: [string, string] };
@@ -7,8 +8,26 @@ const p = (scene: string, page: string): P => {
   return { sky1, sky2, sky3, orb, far, mid, ground, ground2, f1, f2, f3, hi, bg, ink, soft, line, tint, band, bandink, btn, btnink, pop };
 };
 
-/** Six drawn places. Each has its own lettering, colours for day and evening, and a scene in components/scenes.tsx. */
+/** Twelve drawn places. Each has its own lettering, colours for day and evening, and a scene in components/scenes.tsx. */
 export const WORLD: Record<WorldId, World> = {
+  rangoli: { name: "Rangoli at the door", for: "Women's health, skin, ayurveda, any new clinic", font: '"Yatra One", "Hind", serif', weight: 400, toneNames: ["Morning", "Diwali night"], tones: [
+    p("#f7dcc0 #fbe9d3 #fff3e2 #ffffff #eec39c #d98a5b #e7b183 #c98452 #d81f5f #ff9d1c #1f8a70 #3d1226", "#ffffff #34122a #6a4a5c #ecd9e1 #fdf0ea #7a1746 #fff5ee #7a1746 #ffffff #a8330f"),
+    p("#3c1230 #5a1c3f #8a3a45 #fff0d0 #521a3b #6d2a45 #4a1a34 #300d24 #ff4f8b #ffb52e #3fc7a6 #fff2e2", "#ffffff #34122a #6a4a5c #ecd9e1 #faeef3 #3c1230 #fff2ea #5a1c3f #ffffff #a62256")] },
+  mor: { name: "Peacock in the rain clouds", for: "Eye clinics, women's health, wellness", font: '"Rozha One", "Hind", serif', weight: 400, toneNames: ["Clear morning", "Before the rain"], tones: [
+    p("#cdeee4 #e6f7e8 #fdf6d2 #fff0b0 #a5d6c4 #7fbf9c #5d9f6c #3a7550 #0f8f8a #1fb58f #e8a21c #082f3e", "#ffffff #0b2f3d #466270 #cfe2e2 #e3f5ef #0b4a5c #effcf9 #0b4a5c #ffffff #9c4408"),
+    p("#1b2b4c #2d4a70 #5b7f94 #dfe9f2 #27406a #22506a #1d4a4d #0f2c34 #17b0a4 #37d3a4 #ffc23d #f2fbff", "#ffffff #12243f #50617b #d3dde8 #e9f1f7 #1b2b4c #f3f9ff #1b2b4c #ffffff #96500a")] },
+  mela: { name: "Giant wheel at the mela", for: "Children's clinics, dental", font: '"Modak", "Hind", sans-serif', weight: 400, toneNames: ["Holiday noon", "Lights on"], tones: [
+    p("#8fdcf5 #c3eefb #fff4cf #fff5b8 #b8dbe6 #8fc6a0 #6cae7c #478a63 #ef3e5b #ffc21f #2f5bd8 #0b2b4c", "#ffffff #10263f #4d607a #d5e2ee #fff2d8 #c21f43 #ffffff #c21f43 #ffffff #a5245f"),
+    p("#1c1748 #43246d #a5427c #ffd98a #2b2060 #3a2368 #27194f #170f35 #ff4d6d #ffd23f #46d1e8 #fff6e4", "#ffffff #1f1747 #5b5480 #dfdaee #f6ecf8 #2a1c62 #fff6ea #2a1c62 #ffffff #b0225a")] },
+  warli: { name: "Warli dance", for: "Family doctors, village and community clinics", font: '"Kalam", "Hind", cursive', weight: 700, toneNames: ["Red earth", "Indigo night"], tones: [
+    p("#7c2f1c #8a3a22 #9d4a2c #fff3df #6d2817 #6d2817 #5e2113 #4a180d #fff3df #f6c98a #ffffff #fff6e8", "#ffffff #3a1a10 #6d4b3e #ead6cb #fbeee4 #7c2f1c #fff6ea #7c2f1c #ffffff #94380f"),
+    p("#141c3f #1d2850 #2b3a68 #f3ead2 #101734 #101734 #0c122b #080c1e #f7efda #ffc86b #ffffff #fdf5e2", "#ffffff #151d40 #525b7c #d8dcea #edeff7 #141c3f #fbf5e6 #1d2850 #ffffff #94500a")] },
+  diya: { name: "Lamps on the river", for: "Ayurveda, mental health, care for elders", font: '"Tillana", "Hind", cursive', weight: 700, toneNames: ["Before sunrise", "Night"], tones: [
+    p("#f6c7a4 #fbdcc0 #ffeecf #fff6da #d9a58d #b98573 #8d7f93 #56597d #ffb43a #ff7a2e #a8482a #3b1626", "#ffffff #361a2a #6b5262 #ead8dc #fdefe6 #47305c #fff5ec #6d2b3c #ffffff #a1400f"),
+    p("#0e1733 #1c2750 #4b3a6b #fff1c9 #18203f #26264d #17254d #0a1129 #ffc04d #ff8b3d #c65a34 #fff4e0", "#ffffff #141d3c #525a78 #d9dcea #eef0f8 #111b3d #fff6e6 #1c2750 #ffffff #9a4508")] },
+  barsaat: { name: "First day of the monsoon", for: "Chest, ENT, family doctors", font: '"Khand", "Hind", sans-serif', weight: 600, toneNames: ["Afternoon rain", "Street lights"], tones: [
+    p("#a9c7cf #c9dfe0 #e4eee6 #f4f7ec #90b2ba #7aa39c #6f8b92 #47636c #ffbf1f #e6394a #1f7ab8 #0a2831", "#ffffff #0e2a33 #4a636b #d0dfe2 #e5f1f1 #123f4d #effafb #123f4d #ffffff #ad2836"),
+    p("#1a2a3c #2c4356 #56707a #ffe1a0 #223649 #2a4048 #26373f #131f29 #ffc533 #ff5a5f #4fb3e8 #f1f8fb", "#ffffff #15242f #4f606c #d3dde3 #e9f0f4 #17303f #f2f9fc #17303f #ffffff #a82c3a")] },
   neem: { name: "Neem courtyard", for: "Family doctors, ayurveda, homeopathy", font: '"Eczar Variable", "Hind", serif', weight: 650, toneNames: ["Morning", "Evening"], tones: [
     p("#bfe6e0 #e2f3d9 #fff3c4 #ffe27a #9ccbb0 #ecc894 #cf9660 #a96f42 #2f7d4f #6db35a #6b4429 #12352a", "#ffffff #14302a #4c665d #d5e3da #eaf5e6 #1d4f3b #f2faef #1d4f3b #ffffff #a8421a"),
     p("#1d3b52 #456476 #e9a96b #ffe9b8 #33566a #8a6a52 #5a4336 #33261f #1d4a3a #3f7a52 #2b1c14 #fff6e3", "#ffffff #17303f #4d6470 #d6e0e6 #eaf1f4 #1d3b52 #f4f9fb #1d3b52 #ffffff #9a4a12")] },
@@ -28,4 +47,9 @@ export const WORLD: Record<WorldId, World> = {
     p("#d4dff4 #e6edf9 #f7f9fd #ffd98a #c3d0ea #b9c7e2 #a9b9da #8da0c8 #ffffff #aebedd #f2a93b #14224a", "#ffffff #14224a #515d80 #d8deec #edf1fa #1c2f6b #f3f6ff #1c2f6b #ffffff #944700"),
     p("#1b1f4b #2a2f68 #45458a #ffc766 #232759 #30356f #23275a #15183b #4a4f9b #6a6fc0 #ffc766 #fff6df", "#ffffff #1b1f4b #575b80 #dcdeec #f0f0f9 #1b1f4b #f6f5ff #1b1f4b #ffffff #8f4a00")] },
 };
-export const vars = (w: WorldId, tone: 0 | 1): Record<string, string | number> => ({ ...Object.fromEntries(Object.entries(WORLD[w].tones[tone]).map(([k, v]) => [`--${k}`, v])), "--disp": WORLD[w].font, "--dw": WORLD[w].weight });
+/** All colours and the lettering of a page as CSS variables. The clinic's own choices replace the design's. */
+export const vars = (w: WorldId, tone: 0 | 1, own?: Pick<Site, "letters" | "paint">): Record<string, string | number> => {
+  const l = own?.letters ? LETTER[own.letters] : null, c = own?.paint ? PAINT[own.paint] : null;
+  const { name: _n, ...paint } = c ?? { name: "" };
+  return { ...Object.fromEntries(Object.entries({ ...WORLD[w].tones[tone], ...paint }).map(([k, v]) => [`--${k}`, v])), "--night": tone ? 0.75 : 0.15, "--disp": l?.css ?? WORLD[w].font, "--dw": l?.weight ?? WORLD[w].weight };
+};

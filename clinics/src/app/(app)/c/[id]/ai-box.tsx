@@ -2,10 +2,13 @@
 import { useRef, useState, type ChangeEvent } from "react";
 import type { Change } from "@/lib/diff";
 import { shrink } from "@/components/picture";
+import type { Site } from "@/lib/types";
+import type { Edit } from "./fields";
+import { MapsBox } from "./maps-box";
 
 type Pic = { type: string; data: string };
 export type AiEnd = { error?: string; reply?: string; did?: Change[] };
-type Ai = (b: { mode: "build" | "edit"; text: string; pictures?: Pic[] }) => Promise<AiEnd>;
+type Ai = (b: { mode: "build" | "edit"; text: string; pictures?: Pic[]; website?: string; own?: boolean }) => Promise<AiEnd>;
 
 function usePics() {
   const [pics, setPics] = useState<Pic[]>([]), [err, setErr] = useState("");
@@ -26,21 +29,25 @@ function Pics({ p, label }: { p: ReturnType<typeof usePics>; label: string }) {
 
 const ASK = ["What do you treat, and for whom?", "Which days and hours are you open?", "What do you charge?", "Full address, and a landmark", "Degrees and registration number"];
 const EXAMPLE = (area: string) => `We are a family clinic in ${area || "Nerul"}. We treat fever, cough, sugar, blood pressure and give vaccines.\n\nOpen Monday to Saturday, 9:30 to 1 and 5:30 to 9. Sunday morning 10 to 12:30.\n\nFirst visit 400, follow-up within 7 days 200, ECG 350, dressing 150, sugar test 60.\n\nAddress: `;
-export function FirstBuild({ ai, area, skip, busy }: { ai: Ai; area: string; skip: () => void; busy: boolean }) {
-  const [text, setText] = useState(""), [err, setErr] = useState(""), p = usePics();
+export function FirstBuild({ ai, area, skip, busy, id, site, edit }: { ai: Ai; area: string; skip: () => void; busy: boolean; id: string; site: Site; edit: Edit }) {
+  const [text, setText] = useState(""), [err, setErr] = useState(""), [web, setWeb] = useState(""), [own, setOwn] = useState(false), p = usePics();
   async function go() {
-    if (text.trim().length < 20 && !p.pics.length) return setErr("Write a line or two, or add a photo of your rate board.");
-    setErr(""); const r = await ai({ mode: "build", text, pictures: p.pics }); if (r.error) setErr(r.error);
+    if (text.trim().length < 20 && !p.pics.length && !web.trim()) return setErr("Write a line or two, add a photo of your rate board, or give your present website.");
+    if (web.trim() && !own) return setErr("Please tick that the website is your clinic’s own.");
+    setErr(""); const r = await ai({ mode: "build", text, pictures: p.pics, ...(web.trim() ? { website: web.trim(), own } : {}) }); if (r.error) setErr(r.error);
   }
   return (
     <div className="firstbuild">
       <h1>Tell us about your clinic</h1>
-      <p>Write it the way you would say it on the phone, in any language. Or send a photo of your rate board or visiting card.</p>
+      <p>Give us any of these: your Google Maps link, a few lines in any language, a photo of your rate board or visiting card.</p>
+      <MapsBox id={id} site={site} edit={edit} onWebsite={setWeb} />
+      <h2>In your own words</h2>
       <ul className="hints">{ASK.map((x) => <li key={x}>{x}</li>)}</ul>
       <label className="sr" htmlFor="told">About your clinic</label>
       <textarea id="told" rows={7} maxLength={7000} value={text} disabled={busy} onChange={(e) => setText(e.target.value)} />
       {!text && <button type="button" className="link" onClick={() => setText(EXAMPLE(area.split(",")[0]))}>Start from an example</button>}
       <Pics p={p} label="Add a photo of your rate board or card" />
+      <details className="morefrom" open={Boolean(web)}><summary>Do you have a website already?</summary><div className="stack"><label>Its address<input type="url" value={web} maxLength={200} placeholder="yourclinic.in" disabled={busy} onChange={(e) => setWeb(e.target.value)} /><small>AI reads up to four pages and takes your services, doctors, rates and timings from them.</small></label>{web.trim() && <label className="tick"><input type="checkbox" checked={own} onChange={(e) => setOwn(e.target.checked)} /><span>This is my clinic’s own website.</span></label>}</div></details>
       <p className="small">Please don’t send anything with a patient’s name on it.</p>
       <button type="button" className="btn" disabled={busy} onClick={go}>{busy ? "Building your site" : "Build my site"}</button>
       <p className="err" role="alert">{err}</p>
@@ -49,7 +56,7 @@ export function FirstBuild({ ai, area, skip, busy }: { ai: Ai; area: string; ski
 }
 
 const short = (s: string) => (s.length > 110 ? `${s.slice(0, 108)}…` : s);
-const IDEAS = ["We are closed on 26 January", "Make the first line simpler", "Add blood tests at home to the services", "Show the evening design"];
+const IDEAS = ["We are closed on 26 January", "Make the first line simpler", "Add blood tests at home to the services", "Show the peacock design", "We take UPI and have parking"];
 export function AskAi({ ai, questions, clear }: { ai: Ai; questions: string[]; clear: () => void }) {
   const [text, setText] = useState(""), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [reply, setReply] = useState(""), [did, setDid] = useState<Change[]>([]), p = usePics(), box = useRef<HTMLTextAreaElement>(null);
   async function go() {

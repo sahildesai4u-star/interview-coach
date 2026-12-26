@@ -1,4 +1,5 @@
 import { change, everyone, remind } from "@/lib/clinics";
+import { sweep } from "@/lib/requests";
 import { reconcile } from "@/lib/pay";
 import { same } from "@/lib/session";
 export const maxDuration = 300;
@@ -11,5 +12,6 @@ export async function GET(req: Request) {
   for (const c of await everyone()) {
     try { await reconcile(c); await remind((await change(c.id, () => null)) ?? c); n++; } catch (e) { console.error("Daily job", (e as Error).message); }
   }
+  await sweep().catch((e) => console.error("Daily job", (e as Error).message));
   return Response.json({ ok: true, clinics: n });
 }

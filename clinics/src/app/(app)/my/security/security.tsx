@@ -1,0 +1,22 @@
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { send } from "@/components/api";
+type Start = { secret: string; link: string; qr: string };
+export function Security({ on, since, left }: { on: boolean; since: string; left: number }) {
+  const [start, setStart] = useState<Start | null>(null), [codes, setCodes] = useState<string[] | null>(null), [ask, setAsk] = useState<"" | "codes" | "off">(""), [code, setCode] = useState(""), [err, setErr] = useState(""), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false), router = useRouter();
+  async function go<T>(body: object) { setBusy(true); setErr(""); setMsg(""); const r = await send<T>("/api/second", body); setBusy(false); if (r.error) setErr(r.error); return r; }
+  async function enter(act: "on" | "codes" | "off") { const r = await go<{ codes: string[] }>({ act, code }); if (r.error) return; setCode(""); setAsk(""); setStart(null); if (r.codes) setCodes(r.codes); else setMsg("The authenticator is off."); router.refresh(); }
+  const box = (act: "on" | "codes" | "off", label: string, button: string) => <form className="stack" noValidate onSubmit={(e) => { e.preventDefault(); void enter(act); }}><label>{label}<input className="otp" inputMode={act === "off" ? undefined : "numeric"} autoComplete="one-time-code" maxLength={14} value={code} onChange={(e) => setCode(e.target.value)} /></label><div className="row"><button className={act === "off" ? "btn red" : "btn"} disabled={busy || code.replace(/\s/g, "").length < 6}>{busy ? "Checking" : button}</button><button type="button" className="btn two" onClick={() => { setStart(null); setAsk(""); setCode(""); setErr(""); }}>Cancel</button></div></form>;
+  if (codes) return (<div className="paper" role="status"><h3>Save these {codes.length} paper codes now</h3><p>Each one signs you in once if your phone is lost. We don’t show them again.</p><ul>{codes.map((c) => <li key={c}>{c}</li>)}</ul>
+    <div className="row"><button type="button" className="btn two" onClick={async () => { try { await navigator.clipboard.writeText(codes.join("\n")); setMsg("Copied."); } catch { setMsg("Couldn’t copy. Please write them down."); } }}>Copy them</button><button type="button" className="btn two" onClick={() => print()}>Print them</button><button type="button" className="btn" onClick={() => { setCodes(null); setMsg(""); }}>I have saved them</button></div><p className="reply" role="status">{msg}</p></div>);
+  return (<div className="stack">
+    {on ? <><p><span className="state on">On since {since}</span></p><p>After Google or the email code, we also ask for the 6 digits from your app. You have {left} paper {left === 1 ? "code" : "codes"} left.</p></> : !start && <p>Someone who gets into your email still can’t change your clinic’s site. It works with Google Authenticator, Microsoft Authenticator, Authy and others, and it is free.</p>}
+    {!on && !start && <button type="button" className="btn" disabled={busy} onClick={async () => { const r = await go<Start>({ act: "begin" }); if (r.qr) setStart(r as Start); }}>{busy ? "Getting it ready" : "Add an authenticator"}</button>}
+    {start && <div className="qr"><div dangerouslySetInnerHTML={{ __html: start.qr }} role="img" aria-label="Code to scan with your authenticator app" /><div><p><b>1.</b> Scan this in your authenticator app. On this same phone, <a href={start.link}>open the app here</a>.</p><p className="small">Can’t scan? Type this key: <code>{start.secret}</code></p><p><b>2.</b> Type the 6 digits the app shows.</p>{box("on", "Code from the app", "Switch it on")}</div></div>}
+    {on && !ask && <div className="row"><button type="button" className="btn two" onClick={() => setAsk("codes")}>New paper codes</button><button type="button" className="link danger" onClick={() => setAsk("off")}>Switch the authenticator off</button></div>}
+    {ask === "codes" && box("codes", "Code from the app. Your old paper codes stop working.", "Make new codes")}{ask === "off" && box("off", "Code from the app, or a paper code", "Switch it off")}
+    <p className="err" role="alert">{err}</p><p className="reply" role="status">{msg}</p>
+    <h2>Other phones and computers</h2><p>Lost a phone, or signed in at a cyber café? This ends every sign-in except the one you are using now.</p><button type="button" className="btn two" disabled={busy} onClick={async () => { const r = await go({ act: "others" }); if (!r.error) setMsg("Done. Only this one is still signed in."); }}>Sign out everywhere else</button>
+  </div>);
+}

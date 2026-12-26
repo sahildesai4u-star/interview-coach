@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import "@fontsource/yatra-one/index.css";
 import "../fonts.css";
+import "../letters.css";
+import "../scenes.css";
 import "./app.css";
 import { APP_HOST, BRAND, TEST } from "@/lib/config";
 import { TestStrip } from "./test-strip";

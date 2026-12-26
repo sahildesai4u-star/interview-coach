@@ -1,12 +1,13 @@
 "use client";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { send } from "@/components/api";
 import { Mini } from "@/components/mini";
 import { shrink } from "@/components/picture";
-import { claimIn, showPhone } from "@/lib/rules";
+import { claimIn, reviewLink, showPhone, socialLink } from "@/lib/rules";
+import { GOOD_NAME, LETTER, PAINT, PAY_NAME, SPOKEN_NAME } from "@/lib/looks";
 import { dayName } from "@/lib/say";
 import { WORLD } from "@/lib/worlds";
-import { ICONS, WORLDS, type Doctor, type Lang, type Rate, type Service, type Site, type Slot, type Tri } from "@/lib/types";
+import { ALWAYS, GOOD, ICONS, LANGS, LETTERS, PAINTS, PAYS, SPOKEN, WORLDS, type Doctor, type Lang, type Rate, type SectionId, type Service, type Site, type Slot, type Tri } from "@/lib/types";
 
 export type Edit = (change: Partial<Site> | ((s: Site) => Site)) => void;
 type P = { site: Site; lang: Lang; edit: Edit };
@@ -75,7 +76,7 @@ export function Hours({ site: s, lang, edit }: P) {
     <T3 label="Notice line at the top (optional)" value={s.notice} lang={lang} max={160} on={(notice) => edit({ notice })} hint="For a holiday or a changed timing. Clear it when it has passed." />
     <label className="tick"><input type="checkbox" checked={s.ask} onChange={(e) => edit({ ask: e.target.checked })} /><span>Let patients ask for a time. You get a name, a number and a time, and you call back.</span></label></>);
 }
-export function Doctors({ site: s, lang, edit }: P) {
+export function Doctors({ site: s, lang, edit, up }: P & { up: Up }) {
   const set = (i: number, x: Partial<Doctor>) => edit((n) => ({ ...n, doctors: n.doctors.map((y, j) => (j === i ? { ...y, ...x } : y)) }));
   return (<>{s.doctors.map((x, i) => (
     <Item key={x.id} title={x.name[lang] || x.name.en || "New doctor"} up={i ? () => edit((n) => ({ ...n, doctors: swap(n.doctors, i) })) : undefined} remove={() => edit((n) => ({ ...n, doctors: n.doctors.filter((y) => y.id !== x.id) }))}>
@@ -84,35 +85,97 @@ export function Doctors({ site: s, lang, edit }: P) {
       <One label="Degrees" value={x.quals} max={120} on={(quals) => set(i, { quals })} hint="As registered with the council, for example MBBS, MD (Medicine)" />
       <One label="Registration number" value={x.reg} max={40} on={(reg) => set(i, { reg })} hint="We check it in the council’s public register before your site opens." />
       <One label="Council" value={x.council} max={70} on={(council) => set(i, { council })} hint="For example Maharashtra Medical Council" />
+      <PicField label="Portrait (optional)" hint="A plain photo of the doctor, who has agreed to it." has={x.photo} add={(f) => up([f], `doctor:${x.id}`)} drop={() => set(i, { photo: "" })} />
     </Item>))}
-    {s.doctors.length < 12 && <button type="button" className="btn two" onClick={() => edit((n) => ({ ...n, doctors: [...n.doctors, { id: fresh("d"), name: { ...none(), [lang]: "Dr. " }, role: none(), quals: "", reg: "", council: "" }] }))}>Add a doctor</button>}</>);
+    {s.doctors.length < 12 && <button type="button" className="btn two" onClick={() => edit((n) => ({ ...n, doctors: [...n.doctors, { id: fresh("d"), name: { ...none(), [lang]: "Dr. " }, role: none(), quals: "", reg: "", council: "", photo: "" }] }))}>Add a doctor</button>}</>);
 }
 export function Contact({ site: s, lang, edit }: P) {
-  const [ph, setPh] = useState(showPhone(s.phone)), [wa, setWa] = useState(showPhone(s.whatsapp)), [map, setMap] = useState(s.map);
+  const [ph, setPh] = useState(showPhone(s.phone)), [wa, setWa] = useState(showPhone(s.whatsapp)), [map, setMap] = useState(s.map), [rev, setRev] = useState(s.reviews), [net, setNet] = useState(s.links);
   const num = (v: string) => { const d = v.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, ""); return d.length === 10 ? `+91${d}` : ""; };
   return (<>
     <One label="Phone number" type="tel" value={ph} max={16} on={(v) => { setPh(v); edit({ phone: num(v) }); }} hint={ph && !num(ph) ? "This needs 10 digits." : "Patients tap this to call."} />
-    <One label="WhatsApp number (optional)" type="tel" value={wa} max={16} on={(v) => { setWa(v); edit({ whatsapp: num(v) }); }} hint={wa && !num(wa) ? "This needs 10 digits." : "Leave it empty if the clinic doesn’t answer on WhatsApp."} />
+    <One label="WhatsApp number (optional)" type="tel" value={wa} max={16} on={(v) => { setWa(v); edit({ whatsapp: num(v) }); }} hint={wa && !num(wa) ? "This needs 10 digits." : "Shows a WhatsApp button that opens a chat with you. Leave it empty if nobody answers there."} />
     <T3 label="Address" value={s.address} lang={lang} max={220} area on={(address) => edit({ address })} />
     <T3 label="Landmark (optional)" value={s.landmark} lang={lang} max={120} on={(landmark) => edit({ landmark })} />
     <One label="Google Maps link (optional)" type="url" value={map} max={500} on={(v) => { setMap(v); edit({ map: v.trim() }); }} hint={map && !/^https:\/\/(maps\.app\.goo\.gl|maps\.google\.|www\.google\.|google\.|goo\.gl\/maps)/.test(map.trim()) ? "This isn't a Google Maps link, so it won’t be shown." : "Open your clinic in Google Maps, press Share and paste the link."} />
+    <One label="Link to your Google reviews (optional)" type="url" value={rev} max={500} on={(v) => { setRev(v); edit({ reviews: v.trim() }); }} hint={rev && !reviewLink(rev) ? "This isn't a link to a Google page, so it won’t be shown." : "Shows “Read the reviews on Google”. The reviews themselves may not be on a doctor’s site."} />
+    {(["instagram", "facebook", "youtube"] as const).map((k) => <One key={k} label={`${{ instagram: "Instagram", facebook: "Facebook", youtube: "YouTube" }[k]} page (optional)`} type="url" value={net[k]} max={300} on={(v) => { const n = { ...net, [k]: v }; setNet(n); edit({ links: { ...s.links, [k]: v.trim() } }); }} hint={net[k] && !socialLink[k](net[k]) ? "This link doesn’t look right, so it won’t be shown." : undefined} />)}
     <One label="Clinic registration number (optional)" value={s.clinicReg} max={60} on={(clinicReg) => edit({ clinicReg })} /></>);
 }
-export function Look({ site: s, edit, id, got, save }: P & { id: string; got: (s: Site) => void; save: () => Promise<boolean> }) {
+
+export type Up = (files: File[], to: string) => Promise<string>;
+/** Shrinks each photo in the browser and sends it. Gives back words for the person when something went wrong. */
+export function uploader(id: string, save: () => Promise<boolean>, got: (s: Site) => void): Up {
+  return async (files, to) => {
+    if (!(await save())) return "Your last change couldn’t be saved. Please try again.";
+    let bad = 0, why = "";
+    for (const f of files) {
+      const logo = to === "logo", image = await shrink(f, logo ? 420 : to.startsWith("doctor") ? 640 : 1500, "image/webp", 0.8);
+      if (!image) { bad++; continue; }
+      const r = await send<{ site: Site }>(`/api/clinic/${id}`, { act: "photo", image, to });
+      if (r.site) got(r.site); else { why = r.error || ""; break; }
+    }
+    return why || (bad ? `${bad} ${bad === 1 ? "photo" : "photos"} couldn’t be read. Please use a JPG or PNG.` : "");
+  };
+}
+function PicField({ label, hint, has, add, drop }: { label: string; hint: string; has: string; add: (f: File) => Promise<string>; drop: () => void }) {
   const [busy, setBusy] = useState(false), [err, setErr] = useState("");
-  async function photo(f?: File) {
-    if (!f) return;
-    setBusy(true); setErr("");
-    const image = await shrink(f, 1400, "image/webp", 0.8);
-    if (!image) { setBusy(false); return setErr("This photo couldn’t be read here. Please try Chrome, or a JPG or PNG."); }
-    if (!(await save())) { setBusy(false); return setErr("Your last change couldn’t be saved. Please try again."); }
-    const r = await send<{ site: Site }>(`/api/clinic/${id}`, { act: "photo", image });
-    setBusy(false); if (r.site) got(r.site); else setErr(r.error || "");
-  }
+  return (<div className="f"><b>{label}</b><small>{hint}</small><div className="row picrow">
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    {has && <img src={`/photo/${has}`} alt="" />}<label className="addpic"><input type="file" accept="image/*" disabled={busy} onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; setBusy(true); setErr(await add(f)); setBusy(false); }} /><span>{busy ? "Adding it" : has ? "Change it" : "Add a photo"}</span></label>{has && <button type="button" className="link danger" onClick={drop}>Remove it</button>}</div><p className="err" role="alert">{err}</p></div>);
+}
+
+export function Photos({ site: s, lang, edit, up }: P & { up: Up }) {
+  const [busy, setBusy] = useState(0), [err, setErr] = useState("");
+  async function many(files: File[]) { const l = files.slice(0, 12 - s.photos.length); if (!l.length) return; setBusy(l.length); setErr(""); setErr(await up(l, "gallery")); setBusy(0); }
   return (<>
-    <fieldset className="looks"><legend>Design</legend>{WORLDS.map((w) => <label key={w}><input type="radio" name="world" checked={s.world === w} onChange={() => edit({ world: w })} /><Mini world={w} tone={s.tone} line={s.name.en || "Your clinic"} /><span>{WORLD[w].name}</span></label>)}</fieldset>
-    <fieldset className="plainset"><legend>Time of day</legend><div className="seg">{([0, 1] as const).map((t) => <button key={t} type="button" aria-pressed={s.tone === t} onClick={() => edit({ tone: t })}>{WORLD[s.world].toneNames[t]}</button>)}</div></fieldset>
-    <div className="f"><b>Photo of the clinic (optional)</b><small>The front door or the waiting room, with no patients in it. Without a photo, the drawing is shown.</small>
-      <div className="row"><label className="addpic"><input type="file" accept="image/*" disabled={busy} onChange={(e) => { void photo(e.target.files?.[0]); e.target.value = ""; }} /><span>{busy ? "Adding the photo" : s.photo ? "Change the photo" : "Add a photo"}</span></label>{s.photo && <button type="button" className="link danger" onClick={() => edit({ photo: "" })}>Remove it</button>}</div>
-      <p className="err" role="alert">{err}</p></div></>);
+    <PicField label="Main photo" hint="The front door is best. It stands beside your address, or in the opening if you choose that." has={s.photo} add={(f) => up([f], "photo")} drop={() => edit({ photo: "" })} />
+    <PicField label="Logo (optional)" hint="Shown beside your name at the top." has={s.logo} add={(f) => up([f], "logo")} drop={() => edit({ logo: "" })} />
+    <div className="f"><b>Photos of the clinic</b><small>Pick several at once: the waiting room, the reception, a machine. Never one with a patient or a patient’s papers in it.</small>
+      <label className="addpic wide" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void many([...e.dataTransfer.files].filter((f) => f.type.startsWith("image/"))); }}><input type="file" accept="image/*" multiple disabled={busy > 0 || s.photos.length >= 12} onChange={(e) => { const f = [...(e.target.files || [])]; e.target.value = ""; void many(f); }} /><span>{busy ? `Adding ${busy} ${busy === 1 ? "photo" : "photos"}` : s.photos.length >= 12 ? "12 photos is the most" : "Add photos from this phone or computer"}</span></label><p className="err" role="alert">{err}</p></div>
+    {s.photos.length > 0 && <ul className="shotlist">{s.photos.map((x, i) => <li key={x.id}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`/photo/${x.file}`} alt="" /><div><T3 label={`Words under photo ${i + 1} (optional)`} value={x.caption} lang={lang} max={90} on={(caption) => edit((n) => ({ ...n, photos: n.photos.map((y) => (y.id === x.id ? { ...y, caption } : y)) }))} />
+        <div className="row">{i > 0 && <button type="button" className="link" onClick={() => edit((n) => ({ ...n, photos: swap(n.photos, i) }))}>Move up</button>}<button type="button" className="link danger" onClick={() => edit((n) => ({ ...n, photos: n.photos.filter((y) => y.id !== x.id) }))}>Remove</button></div></div></li>)}</ul>}</>);
+}
+
+function Ticks<T extends string>({ legend, all, name, on, set }: { legend: string; all: readonly T[]; name: Record<T, Tri>; on: T[]; set: (v: T[]) => void }) {
+  return (<fieldset className="ticks"><legend>{legend}</legend>{all.map((x) => <label key={x}><input type="checkbox" checked={on.includes(x)} onChange={() => set(on.includes(x) ? on.filter((y) => y !== x) : all.filter((y) => y === x || on.includes(y)))} /><span>{name[x].en}</span></label>)}</fieldset>);
+}
+export function Good({ site: s, lang, edit }: P) {
+  const set = (i: number, x: Partial<Site["faq"][number]>) => edit((n) => ({ ...n, faq: n.faq.map((y, j) => (j === i ? { ...y, ...x } : y)) }));
+  return (<>
+    <p className="small">Tick what is true. These come out right in all three languages by themselves.</p>
+    <Ticks legend="At the clinic" all={GOOD} name={GOOD_NAME} on={s.good} set={(good) => edit({ good })} />
+    <Ticks legend="Ways to pay" all={PAYS} name={PAY_NAME} on={s.pays} set={(pays) => edit({ pays })} />
+    <Ticks legend="Languages you speak" all={SPOKEN} name={SPOKEN_NAME} on={s.spoken} set={(spoken) => edit({ spoken })} />
+    <div className="f"><b>Questions people ask</b><small>Practical ones, for example what to bring to a first visit. Leave advice about illness to the visit itself.</small></div>
+    {s.faq.map((x, i) => <Item key={x.id} title={x.q[lang] || x.q.en || "New question"} up={i ? () => edit((n) => ({ ...n, faq: swap(n.faq, i) })) : undefined} remove={() => edit((n) => ({ ...n, faq: n.faq.filter((y) => y.id !== x.id) }))}><T3 label="Question" value={x.q} lang={lang} max={120} on={(q) => set(i, { q })} /><T3 label="Answer" value={x.a} lang={lang} max={400} area on={(a) => set(i, { a })} /></Item>)}
+    {s.faq.length < 10 && <button type="button" className="btn two" onClick={() => edit((n) => ({ ...n, faq: [...n.faq, { id: fresh("q"), q: none(), a: none() }] }))}>Add a question</button>}</>);
+}
+
+export const PART_NAME: Record<SectionId, string> = { timings: "Timings and asking for a time", services: "Services", rates: "Rate list", doctors: "Doctors", photos: "Photos", good: "Good to know", faq: "Questions people ask", find: "Address and map" };
+export function Page({ site: s, edit }: P) {
+  const list = useRef<HTMLUListElement>(null);
+  const move = (i: number, by: number) => { edit((n) => { const o = [...n.order]; [o[i], o[i + by]] = [o[i + by], o[i]]; return { ...n, order: o }; }); setTimeout(() => (list.current?.children[i + by]?.querySelector(by < 0 ? ".up" : ".down") as HTMLElement | null)?.focus(), 30); };
+  return (<>
+    <div className="f"><b>Order of the page</b><small>Move a part up or down, or take it off the page. What you wrote in it is kept.</small></div>
+    <ul className="order" ref={list}>{s.order.map((x, i) => { const off = s.hidden.includes(x); return <li key={x} className={off ? "off" : ""}><span>{PART_NAME[x]}</span><button type="button" className="up" disabled={i === 0} aria-label={`Move ${PART_NAME[x]} up`} onClick={() => move(i, -1)}>↑</button><button type="button" className="down" disabled={i === s.order.length - 1} aria-label={`Move ${PART_NAME[x]} down`} onClick={() => move(i, 1)}>↓</button>{ALWAYS.includes(x) ? <i>Always shown</i> : <button type="button" className="link" onClick={() => edit((n) => ({ ...n, hidden: off ? n.hidden.filter((y) => y !== x) : [...n.hidden, x] }))}>{off ? "Show" : "Hide"}</button>}</li>; })}</ul>
+    <fieldset className="plainset"><legend>First button</legend><div className="seg">{(["ask", "call", "whatsapp"] as const).map((x) => <button key={x} type="button" aria-pressed={s.first === x} onClick={() => edit({ first: x })}>{{ ask: "Ask for a time", call: "Call", whatsapp: "WhatsApp" }[x]}</button>)}</div></fieldset>
+    <fieldset className="ticks"><legend>Languages on the site</legend>{LANGS.map((l) => <label key={l}><input type="checkbox" checked={s.langs.includes(l)} disabled={s.langs.length === 1 && s.langs[0] === l} onChange={() => edit((n) => ({ ...n, langs: n.langs.includes(l) ? n.langs.filter((y) => y !== l) : [...n.langs, l] }))} /><span>{OTHER[l]}</span></label>)}</fieldset>
+    {s.langs.length > 1 && <fieldset className="plainset"><legend>The site opens in</legend><div className="seg">{s.langs.map((l) => <button key={l} type="button" aria-pressed={s.langs[0] === l} onClick={() => edit((n) => ({ ...n, langs: [l, ...n.langs.filter((y) => y !== l)] }))}>{OTHER[l]}</button>)}</div></fieldset>}
+    <p className="small">The order, the buttons and the languages go live at once, without a new approval.</p></>);
+}
+
+export function Look({ site: s, edit }: P) {
+  const line = s.name.en || "Your clinic";
+  return (<>
+    <fieldset className="looks"><legend>Design</legend>{WORLDS.map((w) => <label key={w}><input type="radio" name="world" checked={s.world === w} onChange={() => edit({ world: w })} /><Mini world={w} tone={s.tone} line={line} alive={s.world === w} /><span>{WORLD[w].name}</span></label>)}</fieldset>
+    <fieldset className="plainset"><legend>Time of day</legend><div className="seg">{([0, 1] as const).map((t) => <button key={t} type="button" aria-pressed={!s.clock && s.tone === t} onClick={() => edit({ tone: t, clock: false })}>{WORLD[s.world].toneNames[t]}</button>)}<button type="button" aria-pressed={s.clock} onClick={() => edit({ clock: true })}>By the clock</button></div>{s.clock && <small>{WORLD[s.world].toneNames[0]} by day, {WORLD[s.world].toneNames[1].toLowerCase()} from 6 in the evening.</small>}</fieldset>
+    <fieldset className="plainset"><legend>Opening</legend><div className="seg">{(["side", "middle", "photo"] as const).map((x) => <button key={x} type="button" aria-pressed={s.opening === x} onClick={() => edit({ opening: x })}>{{ side: "Side by side", middle: "Words on top", photo: "Your photo" }[x]}</button>)}</div>{s.opening === "photo" && !s.photo && <small className="bad">Add a main photo under Photos and logo. Until then the drawing is shown.</small>}</fieldset>
+    <fieldset className="paints"><legend>Colour of buttons and boards</legend>{PAINTS.map((x) => { const c = x ? PAINT[x] : WORLD[s.world].tones[s.tone], name = x ? PAINT[x].name : "The design’s own"; return <label key={x || "own"}><input type="radio" name="paint" aria-label={name} checked={s.paint === x} onChange={() => edit({ paint: x })} /><span style={{ background: `linear-gradient(135deg,${c.band} 62%,${c.pop} 62%)` }} /><b>{name}</b></label>; })}</fieldset>
+    <fieldset className="letters"><legend>Lettering</legend>{LETTERS.map((x) => { const f = x ? LETTER[x] : { css: WORLD[s.world].font, weight: WORLD[s.world].weight, name: "The design’s own" }; return <label key={x || "own"}><input type="radio" name="letters" aria-label={f.name} checked={s.letters === x} onChange={() => edit({ letters: x })} /><span style={{ fontFamily: f.css, fontWeight: f.weight }}>{x ? f.name : "Its own"} क्लिनिक</span></label>; })}</fieldset>
+    <fieldset className="plainset"><legend>Movement</legend><div className="seg">{(["lively", "calm", "still"] as const).map((x) => <button key={x} type="button" aria-pressed={s.motion === x} onClick={() => edit({ motion: x })}>{{ lively: "Lively", calm: "Calm", still: "Still" }[x]}</button>)}</div></fieldset>
+    <fieldset className="plainset"><legend>Corners</legend><div className="seg">{(["soft", "square"] as const).map((x) => <button key={x} type="button" aria-pressed={s.corners === x} onClick={() => edit({ corners: x })}>{{ soft: "Soft", square: "Square" }[x]}</button>)}</div></fieldset>
+    <p className="small">Changes to the look go live at once, without a new approval.</p></>);
 }

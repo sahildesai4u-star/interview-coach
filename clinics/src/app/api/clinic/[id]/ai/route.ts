@@ -1,5 +1,7 @@
 import { AiBusy, build, edit, type Picture } from "@/lib/ai";
 import { change, clock, mine } from "@/lib/clinics";
+import { readSite, siteUrl } from "@/lib/website";
+import type { Site } from "@/lib/types";
 import { access } from "@/lib/billing";
 import { india } from "@/lib/rules";
 import { oops, sameOrigin } from "@/lib/session";
@@ -7,15 +9,20 @@ import { oops, sameOrigin } from "@/lib/session";
 export const maxDuration = 300;
 /** AI steps one clinic may take in a day, and in all before its site is approved. */
 const PER_DAY = 25, BEFORE_LIVE = 50;
+/** What the AI never touches. If the clinic changes one of these while the AI is working, its change stays. */
+const HAND = ["photo", "logo", "photos", "map", "phone", "whatsapp", "reviews", "links", "corners", "clock", "first", "langs", "order", "hidden", "ask"] as const;
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!sameOrigin(req)) return oops("Please reload the page and try again.", 403);
   const { id } = await params, m = await mine(id);
   if (!m) return oops("Please sign in again.", 401);
   if (Number(req.headers.get("content-length") || 0) > 4_300_000) return oops("The photos are too large. Please send fewer.");
-  const b = (await req.json().catch(() => ({}))) as { mode?: string; text?: string; pictures?: { type?: string; data?: string }[] };
+  const b = (await req.json().catch(() => ({}))) as { mode?: string; text?: string; pictures?: { type?: string; data?: string }[]; website?: string; own?: boolean };
   const text = String(b.text || "").trim();
   const pictures = (Array.isArray(b.pictures) ? b.pictures : []).slice(0, 3).filter((p): p is Picture => ["image/jpeg", "image/png", "image/webp"].includes(String(p.type)) && /^[A-Za-z0-9+/]+=*$/.test(String(p.data)) && String(p.data).length < 1_900_000);
+  const web = b.mode !== "edit" && b.website ? siteUrl(String(b.website).slice(0, 300)) : null;
+  if (b.website && !web) return oops("This website address can't be read. Please check it, or leave it out.");
+  if (web && b.own !== true) return oops("Please tick that this is your clinic's own website.");
   if (text.length < (b.mode === "edit" ? 3 : 0) && !pictures.length) return oops("Please write what to change.");
   const a = access(m.c, clock(m.c));
   if (m.c.approvedAt && !a.open) return oops("The AI is available again once your plan is on.", 402);
@@ -34,9 +41,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       const send = (o: unknown) => { try { ctl.enqueue(enc.encode(`${JSON.stringify(o)}\n`)); } catch { /* the page was closed; the result is still saved */ } };
       const beat = setInterval(() => send({ t: "wait" }), 5000);
       try {
-        const r = b.mode === "edit" ? await edit(c, text, pictures) : await build(c, text, pictures, (site) => send({ t: "part", site }));
-        const saved = await change(id, (x) => ({ ...x, draft: { ...r.site, photo: x.draft.photo, map: x.draft.map, phone: x.draft.phone, whatsapp: x.draft.whatsapp }, ai: { ...x.ai, micro: x.ai.micro + r.cost } }));
-        send({ t: "done", site: saved?.draft, ...("reply" in r ? { reply: r.reply, did: r.did } : { questions: r.questions }) });
+        const page = web ? await readSite(web.toString()) : null;
+        if (web && !page && text.length < 20 && !pictures.length) { send({ t: "error", error: "Your website couldn't be read. Please write a few lines about the clinic instead, or send a photo of your rate board." }); return; }
+        const r = b.mode === "edit" ? await edit(c, text, pictures) : await build(c, text, pictures, (site) => send({ t: "part", site }), page);
+        const saved = await change(id, (x) => ({ ...x, draft: { ...r.site, ...(Object.fromEntries(HAND.map((k) => [k, x.draft[k]])) as Partial<Site>) }, ai: { ...x.ai, micro: x.ai.micro + r.cost } }));
+        send({ t: "done", site: saved?.draft, ...("reply" in r ? { reply: r.reply, did: r.did } : { questions: r.questions, ...(web ? { read: page ? `${page.pages} ${page.pages === 1 ? "page" : "pages"} of ${page.host}` : "" } : {}) }) });
       } catch (e) {
         const busy = e instanceof AiBusy;
         if (!busy) console.error("AI step failed:", (e as Error).message.slice(0, 300));
