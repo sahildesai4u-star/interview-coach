@@ -59,7 +59,7 @@
 @keyframes ripple{from{transform:scale(.1);opacity:.8}to{transform:scale(1.15);opacity:0}}
 @keyframes drip{0%{transform:none;opacity:0}15%{opacity:.9}100%{transform:translateY(128px);opacity:.6}}
 /* movements of the other businesses' drawings */
-.pose{opacity:0}.pose:first-child{opacity:1}
+.armup{transform-origin:-58px -196px}.armup.right{transform-origin:58px -196px}
 @media(prefers-reduced-motion:no-preference){
  :is(.site:not(.still),.alive){
   & .bulb{animation:bulb 4.8s ease-in-out infinite}
@@ -69,7 +69,7 @@
  }
  :is(.site:not(.still,.calm),.alive){
   & .snipa{animation:snipa 1.5s ease-in-out infinite}& .snipb{animation:snipb 1.5s ease-in-out infinite}
-  & .pose{animation:pose 14.4s linear infinite;opacity:0}
+  & .armup{animation:armup 11s cubic-bezier(.45,0,.35,1) infinite}& .armup.right{animation-name:armup2}
   & .lift{animation:lift 3.4s cubic-bezier(.5,0,.3,1) infinite}
   & .liftarm{animation:liftarm 3.4s cubic-bezier(.5,0,.3,1) infinite}
   & .needle{animation:needle .28s linear infinite alternate}
@@ -88,7 +88,7 @@
 @keyframes sheen{0%,55%{transform:translateX(-340px)}85%,100%{transform:translateX(340px)}}
 @keyframes snipa{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(-4deg)}}
 @keyframes snipb{0%,100%{transform:rotate(22deg)}50%{transform:rotate(4deg)}}
-@keyframes pose{0%{opacity:0}2.5%,14%{opacity:1}16.6%,100%{opacity:0}}
+@keyframes armup{0%,14%,96%,100%{transform:none}42%,62%{transform:rotate(167deg)}}@keyframes armup2{0%,14%,96%,100%{transform:none}42%,62%{transform:rotate(-167deg)}}
 @keyframes lift{0%,12%,100%{transform:translateY(0)}42%,62%{transform:translateY(-104px)}}
 @keyframes liftarm{0%,12%,100%{transform:scaleY(.42)}42%,62%{transform:scaleY(1)}}
 @keyframes needle{from{transform:translateY(-7px)}to{transform:translateY(7px)}}
