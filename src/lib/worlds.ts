@@ -47,9 +47,20 @@ export const WORLD: Record<WorldId, World> = {
     p("#d4dff4 #e6edf9 #f7f9fd #ffd98a #c3d0ea #b9c7e2 #a9b9da #8da0c8 #ffffff #aebedd #f2a93b #14224a", "#ffffff #14224a #515d80 #d8deec #edf1fa #1c2f6b #f3f6ff #1c2f6b #ffffff #944700"),
     p("#1b1f4b #2a2f68 #45458a #ffc766 #232759 #30356f #23275a #15183b #4a4f9b #6a6fc0 #ffc766 #fff6df", "#ffffff #1b1f4b #575b80 #dcdeec #f0f0f9 #1b1f4b #f6f5ff #1b1f4b #ffffff #8f4a00")] },
 };
+const light = (hex: string) => { const [r, g, b] = [1, 3, 5].map((i) => { const c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+/** How well two colours stand apart, from 1 (the same) to 21. */
+export const apart = (a: string, b: string) => { const [x, y] = [light(a), light(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+/** The main button on the drawing: the page's own button colour, or a light one where the sky is as dark as that button. */
+export const skyButton = (c: P): { fill: string; ink: string } => {
+  const seen = (x: string) => Math.min(apart(x, c.sky1), apart(x, c.sky2));
+  if (seen(c.btn) >= 3) return { fill: c.btn, ink: c.btnink };
+  if (seen(c.band) >= 3) return { fill: c.band, ink: c.bandink };
+  return { fill: c.hi, ink: c.btn };
+};
 /** All colours and the lettering of a page as CSS variables. The clinic's own choices replace the design's. */
 export const vars = (w: WorldId, tone: 0 | 1, own?: Pick<Site, "letters" | "paint">): Record<string, string | number> => {
   const l = own?.letters ? LETTER[own.letters] : null, c = own?.paint ? PAINT[own.paint] : null;
   const { name: _n, ...paint } = c ?? { name: "" };
-  return { ...Object.fromEntries(Object.entries({ ...WORLD[w].tones[tone], ...paint }).map(([k, v]) => [`--${k}`, v])), "--night": tone ? 0.75 : 0.15, "--disp": l?.css ?? WORLD[w].font, "--dw": l?.weight ?? WORLD[w].weight };
+  const all = { ...WORLD[w].tones[tone], ...paint } as P, sky = skyButton(all);
+  return { "--hbtn": sky.fill, "--hbtnink": sky.ink, ...Object.fromEntries(Object.entries(all).map(([k, v]) => [`--${k}`, v])), "--night": tone ? 0.75 : 0.15, "--disp": l?.css ?? WORLD[w].font, "--dw": l?.weight ?? WORLD[w].weight };
 };
