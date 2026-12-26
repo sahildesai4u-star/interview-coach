@@ -1,14 +1,21 @@
 import { clockText, dayName } from "./say.ts";
-import { GOOD_NAME, PAY_NAME, SPOKEN_NAME } from "./looks.ts";
+import { GOOD_NAME, LETTER, PAINT, PAY_NAME, SPOKEN_NAME } from "./looks.ts";
+import { WORLD } from "./worlds.ts";
 import type { Site, Slot, Tri } from "./types.ts";
 export type Change = { what: string; was: string; now: string };
 const t = (x?: Tri) => (x ? [x.en, x.mr, x.hi].filter(Boolean).join(" / ") : "");
 const h = (s: Slot[]) => s.map(([a, b]) => `${clockText(a, "en")} to ${clockText(b, "en")}`).join(", ") || "Closed";
 /** What changed between the site patients see and the one waiting for approval, in words. */
+const OWN = "The design's own", PLAIN: Record<string, string> = { lively: "Lively", calm: "Calm", still: "Still", side: "Side by side", middle: "Words on top", photo: "Your photo", ask: "Ask for a time", call: "Call", whatsapp: "WhatsApp" };
+/** Choices are shown by the names the builder uses, never by the short words they are stored as. */
+function inWords(k: string, s: Site): string {
+  const v = String(s[k as keyof Site] ?? "");
+  return k === "world" ? WORLD[s.world].name : k === "paint" ? (s.paint ? PAINT[s.paint].name : OWN) : k === "letters" ? (s.letters ? LETTER[s.letters].name : OWN) : ["motion", "opening", "first"].includes(k) ? (PLAIN[v] ?? v) : v;
+}
 export function changes(a: Site, b: Site): Change[] {
   const out: Change[] = [], add = (what: string, was: string, now: string) => { if (was !== now) out.push({ what, was, now }); };
   for (const [k, n] of [["name", "Clinic's name"], ["kind", "Kind of clinic"], ["tagline", "Headline"], ["intro", "Introduction"], ["address", "Address"], ["landmark", "Landmark"], ["notice", "Notice"]] as const) add(n, t(a[k]), t(b[k]));
-  for (const [k, n] of [["phone", "Phone"], ["whatsapp", "WhatsApp"], ["map", "Map link"], ["clinicReg", "Clinic registration"], ["reviews", "Link to reviews"], ["world", "Design"], ["paint", "Colours"], ["letters", "Lettering"], ["corners", "Corners"], ["motion", "Movement"], ["opening", "Opening"], ["first", "First button"]] as const) add(n, String(a[k]), String(b[k]));
+  for (const [k, n] of [["phone", "Phone"], ["whatsapp", "WhatsApp"], ["map", "Map link"], ["clinicReg", "Clinic registration"], ["reviews", "Link to reviews"], ["world", "Design"], ["paint", "Colours"], ["letters", "Lettering"], ["corners", "Corners"], ["motion", "Movement"], ["opening", "Opening"], ["first", "First button"]] as const) add(n, inWords(k, a), inWords(k, b));
   add("Time of day", a.tone ? "Evening" : "Day", b.tone ? "Evening" : "Day");
   add("Photo", a.photo ? "One photo" : "None", b.photo ? (b.photo === a.photo ? "One photo" : "A new photo") : "None");
   add("Logo", a.logo ? "One logo" : "None", b.logo ? (b.logo === a.logo ? "One logo" : "A new logo") : "None");
