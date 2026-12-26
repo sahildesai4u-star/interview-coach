@@ -12,7 +12,7 @@ import { GoogleButton } from "../google-button";
 const KEEP = "clinic-application";
 
 type Check = { slug: string; free?: boolean; why?: string; ideas?: string[] };
-export function Apply({ root, name, kind, trade, email, google, back }: { root: string; name: string; kind: string; trade: TradeId | null; email: string; google: boolean; back: boolean }) {
+export function Apply({ root, name, kind, trade, email, google, back, off }: { root: string; name: string; kind: string; trade: TradeId | null; email: string; google: boolean; back: boolean; off: TradeId[] }) {
   const [step, setStep] = useState(0), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
   const [f, setF] = useState({ trade: trade ?? ("" as TradeId | ""), clinic: name, kind: trade ? (trade === "other" ? "" : kindIn(trade, kind).label) : "", slug: "", doctor: "", area: "", phone: "", role: "Owner", allowed: false });
   const [own, setOwn] = useState(false), [check, setCheck] = useState<Check>({ slug: "" });
@@ -38,6 +38,7 @@ export function Apply({ root, name, kind, trade, email, google, back }: { root: 
   function next() {
     if (step === 0) {
       if (!f.trade) return setErr("Please pick what you run.");
+      if (off.includes(f.trade)) return setErr("Building isn’t open for this kind yet. Please leave your name instead.");
       if (f.clinic.trim().length < 3) return setErr("Please write the name on your board.");
       if (f.trade === "other" && f.kind.trim().length < 3) return setErr("Please say what you do, in a word or two.");
       if (out) return setErr(`We don’t open sites for ${out.what} yet, because ${out.why}.`);
@@ -67,6 +68,7 @@ export function Apply({ root, name, kind, trade, email, google, back }: { root: 
         <h1 ref={top} tabIndex={-1}>{["What does your board say?", `Who runs the ${T.one}?`, "Where can we write to you?"][step]}</h1>
         {step === 0 && <form className="stack" noValidate onSubmit={(e) => { e.preventDefault(); next(); }}>
           <fieldset className="kinds pickt"><legend>What do you run?</legend>{TRADES.map((x) => <label key={x}><input type="radio" name="trade" checked={x === f.trade} onChange={() => { setErr(""); setF((v) => ({ ...v, trade: x, kind: x === "other" ? "" : TRADE[x].kinds[0].label })); }} /><span>{TRADE[x].label}</span></label>)}</fieldset>
+          {f.trade && off.includes(f.trade) && <p className="soon">Building for this kind opens soon. <Link href={`/interest?trade=${f.trade}`}>Leave your name</Link> and we write when it does.</p>}
           <label>The name on your board<input value={f.clinic} maxLength={60} autoComplete="organization" onChange={(e) => set("clinic", e.target.value)} /></label>
           <label>Address on the internet<span className="addr"><input value={own ? f.slug : slug} maxLength={32} autoCapitalize="none" spellCheck={false} onChange={(e) => { setOwn(true); set("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-")); }} /><i>.{root}</i></span></label>
           <p className={`avail ${check.free ? "yes" : check.free === false ? "no" : ""}`} aria-live="polite">{!slug ? "Pick a name that people can spell." : check.free ? "This address is free." : check.free === false ? check.why : "Checking."}{check.ideas?.map((x) => <button key={x} type="button" onClick={() => { setOwn(true); set("slug", x); }}>{x}</button>)}</p>

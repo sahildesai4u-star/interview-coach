@@ -146,9 +146,10 @@ export type Clinic = {
   ai: { steps: number; day: string; today: number; micro: number };
   /** Reminders already sent, so none goes twice. */
   sent: Record<string, number>;
-  log: { at: number; what: string }[];
+  /** `by` names the person at Proveo who did it. It is never shown to the business. */
+  log: { at: number; what: string; by?: string }[];
   /** What the clinic and Proveo wrote to each other about this site. */
-  talk: { at: number; from: "clinic" | "proveo"; text: string }[];
+  talk: { at: number; from: "clinic" | "proveo"; text: string; by?: string }[];
   /** Google's own number for this place. The only thing from Google Maps that may be kept. */
   place: string;
   wa: WaSetup;

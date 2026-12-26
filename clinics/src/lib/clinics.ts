@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { DEFAULT_PRICE, DAY, TEST, TRIAL_DAYS, APP_HOST, SUPPORT } from "./config";
-import { access, dueMails, emptyBill, isOn, readyToTurnOn } from "./billing";
+import { access, autopayOn, dueMails, emptyBill, isOn, readyToTurnOn } from "./billing";
 import { cleanSite, emailOk, emptySite, findings, nameProblem, onlyFactsChanged, lines, phoneNumber, slugProblem, words } from "./rules";
 import { kindIn, leftOut, tradeOf } from "./trades";
 import { dueAfter, isoOk } from "./workdays";
@@ -44,7 +44,7 @@ export async function change(id: string, edit: (c: Clinic) => Clinic | null) {
   await Promise.all(had.filter((p) => !keep.includes(p)).map((p) => remove(`photo/${p}`).catch(() => null)));
   return c;
 }
-const note = (c: Clinic, what: string): Clinic => ({ ...c, log: [{ at: clock(c), what }, ...c.log].slice(0, 80) });
+const note = (c: Clinic, what: string, by = ""): Clinic => ({ ...c, log: [{ at: clock(c), what, ...(by ? { by } : {}) }, ...c.log].slice(0, 80) });
 
 /** Tells the clinic by email when something about how it signs in has changed. */
 export async function securityMail(email: string, what: string, more: string) { const [c] = await clinicsOf(email); if (c) tell(c, toClinic.security(c, what, more)); }
@@ -75,7 +75,9 @@ export function applyProblem(trade: TradeId, name: string, kind: string): string
 export async function apply(email: string, slug: string, a: Clinic["apply"], trade: TradeId = "clinic"): Promise<Clinic | string> {
   const bad = slugProblem(slug) ?? applyProblem(trade, a.clinic, a.kind);
   if (bad) return bad;
-  if (!(await settings()).accepting) return "Applications are closed for the moment. Please try again later.";
+  const s = await settings();
+  if (!s.accepting) return "Applications are closed for the moment. Please try again later.";
+  if (s.off.includes(trade)) return "We aren’t open for this kind of business yet. Please leave your name, and we’ll write when we are.";
   const id = newId();
   // Three sites for one email is plenty, and keeps one person from filling the queue.
   const acc = await editAccount(email, (x) => (x.clinics.length >= 3 ? null : { ...x, clinics: [...x.clinics, id] }));
@@ -119,19 +121,19 @@ export async function submit(id: string): Promise<{ c: Clinic; went: "live" | "r
 }
 
 export const stamp = (s: Site) => crypto.createHash("sha256").update(JSON.stringify(s)).digest("hex").slice(0, 24);
-export async function decide(id: string, what: "approve" | "changes" | "decline" | "hold" | "release", text: string, seen = "") {
+export async function decide(id: string, what: "approve" | "changes" | "decline" | "hold" | "release", text: string, seen = "", by = "") {
   const c = await change(id, (x) => {
     const now = clock(x);
-    const say = lines(text, 600), told = say ? [...x.talk, { at: now, from: "proveo" as const, text: say }].slice(-60) : x.talk;
+    const say = lines(text, 600), told = say ? [...x.talk, { at: now, from: "proveo" as const, text: say, ...(by ? { by } : {}) }].slice(-60) : x.talk;
     if (what === "approve") {
       // Only the version that was looked at can be approved, not one the clinic changed a second later.
       if (x.status !== "review" || seen !== stamp(x.draft) || findings(x.draft).some((f) => f.must)) return null;
       // A first approval opens nothing. The clinic turns the site on itself, and its free days start then.
-      return note({ ...x, status: "approved", live: x.draft, dueBy: null, reviewNote: "", approvedAt: x.approvedAt ?? now }, x.approvedAt ? "Changes approved" : "Approved, ready to turn on");
+      return note({ ...x, status: "approved", live: x.draft, dueBy: null, reviewNote: "", approvedAt: x.approvedAt ?? now }, x.approvedAt ? "Changes approved" : "Approved, ready to turn on", by);
     }
-    if (what === "changes") return x.status === "review" ? note({ ...x, status: "changes", dueBy: null, reviewNote: say, talk: told }, "Asked for changes") : null;
-    if (what === "decline") return x.approvedAt ? null : note({ ...x, status: "declined", dueBy: null, reviewNote: say, talk: told }, "Declined");
-    return note({ ...x, held: what === "hold", reviewNote: what === "hold" ? say : "", talk: what === "hold" ? told : x.talk }, what === "hold" ? "Site switched off by Proveo" : "Site switched on again");
+    if (what === "changes") return x.status === "review" ? note({ ...x, status: "changes", dueBy: null, reviewNote: say, talk: told }, "Asked for changes", by) : null;
+    if (what === "decline") return x.approvedAt ? null : note({ ...x, status: "declined", dueBy: null, reviewNote: say, talk: told }, "Declined", by);
+    return note({ ...x, held: what === "hold", reviewNote: what === "hold" ? say : "", talk: what === "hold" ? told : x.talk }, what === "hold" ? "Site switched off by Proveo" : "Site switched on again", by);
   });
   if (!c) return null;
   const first = c.log[0]?.what.startsWith("Approved,");
@@ -157,6 +159,22 @@ export async function turnOn(id: string): Promise<{ c: Clinic } | { error: strin
   return { c };
 }
 
+/** Gives a business more free days, or opens a paused site for some days. Only for a site that has been turned on and has no Autopay running, because Autopay already has its first payment day fixed. */
+export async function extendTrial(id: string, days: number, by = ""): Promise<{ c: Clinic } | { error: string }> {
+  if (!Number.isInteger(days) || days < 1 || days > 60) return { error: "Choose from 1 to 60 days." };
+  let why = "This site wasn't found.";
+  const c = await change(id, (x) => {
+    if (!x.trialEndsAt) { why = "Free days start when the owner turns the site on. This one isn't on yet."; return null; }
+    if (autopayOn(x.bill)) { why = "Autopay is already set up, so its first payment day can't move from here."; return null; }
+    why = "";
+    return note({ ...x, trialEndsAt: Math.max(x.trialEndsAt, x.bill.paidUntil ?? 0, clock(x)) + days * DAY }, `${days} more free ${days === 1 ? "day" : "days"} from Proveo`, by);
+  });
+  if (!c || why) return { error: why || "Please reload the page and try again." };
+  tell(c, toClinic.moreDays(c, days));
+  refresh(c.slug);
+  return { c };
+}
+
 // ---------- email ----------
 
 const later = (f: () => Promise<unknown>) => { try { after(f); } catch { void f(); } };
@@ -171,14 +189,14 @@ export function tell(c: Clinic, l: Letter) {
 export { date };
 
 /** A question or a wish from the clinic, or Proveo's answer. Both sides see the whole conversation, and each gets an email. */
-export async function write(id: string, from: "clinic" | "proveo", text: string) {
+export async function write(id: string, from: "clinic" | "proveo", text: string, by = "") {
   const say = lines(text, 1500);
   if (say.length < 2) return "Please write your message.";
   let full = false;
   const c = await change(id, (x) => {
     const now = clock(x);
     full = from === "clinic" && x.talk.filter((t) => t.from === "clinic" && now - t.at < DAY).length >= 20;
-    return full ? null : { ...x, talk: [...x.talk, { at: now, from, text: say }].slice(-60) };
+    return full ? null : { ...x, talk: [...x.talk, { at: now, from, text: say, ...(by ? { by } : {}) }].slice(-60) };
   });
   if (!c) return full ? `That is a lot of messages for one day. Please write to ${SUPPORT}.` : "This couldn't be sent. Please try again.";
   if (from === "clinic") { tell(c, toProveo.wrote(c, say)); tell(c, toClinic.asked(c, say)); } else tell(c, toClinic.answer(c, say));
@@ -233,11 +251,11 @@ export const contactOk = (v: string) => (emailOk(v.trim()) ? { email: v.trim().t
 // ---------- settings ----------
 
 /** `daysOff` are extra days when nobody checks sites, as 2027-01-14. They count in the day we promise from then on. */
-export type Settings = { priceInr: number; priceSet: boolean; accepting: boolean; daysOff: string[] };
+export type Settings = { priceInr: number; priceSet: boolean; accepting: boolean; daysOff: string[]; /** Kinds that can leave their name but not build yet. */ off: TradeId[] };
 export async function settings(): Promise<Settings> {
   const s = (await read<Partial<Settings>>("settings"))?.data ?? {};
   // The real site takes interest but no applications until someone opens it on the approvals page.
-  return { priceInr: s.priceInr ?? DEFAULT_PRICE, priceSet: s.priceSet ?? false, accepting: s.accepting ?? TEST, daysOff: (s.daysOff ?? []).filter(isoOk) };
+  return { priceInr: s.priceInr ?? DEFAULT_PRICE, priceSet: s.priceSet ?? false, accepting: s.accepting ?? TEST, daysOff: (s.daysOff ?? []).filter(isoOk), off: s.off ?? [] };
 }
 export const setSettings = (s: Partial<Settings>) => update<Partial<Settings>>("settings", (x) => ({ ...x, ...s }), () => ({}));
 
