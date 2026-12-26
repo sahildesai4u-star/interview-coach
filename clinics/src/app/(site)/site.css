@@ -39,6 +39,8 @@
 .langs button{border:0;background:none;border-radius:6px;min-height:40px;padding:2px 12px 0;font-weight:600;font-size:16px}
 .langs button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
 .hero .words{padding:clamp(24px,7vh,84px) var(--pad) 60px;max-width:calc(var(--pad) + 640px);margin-block:auto}
+/* Whatever is drawn behind the words, a soft patch of sky keeps them easy to read. */
+.words{position:relative}@media(min-width:861px){.hero:not(.o-middle) .words::before{content:"";position:absolute;z-index:-1;inset:0 -70px 10px -60px;background:var(--sky2);opacity:.86;-webkit-mask:radial-gradient(closest-side,#000 52%,transparent);mask:radial-gradient(closest-side,#000 52%,transparent)}}
 .hero .kind{font-size:20px;font-weight:600;margin-bottom:10px}
 .hero .intro{font-size:clamp(18px,1.55vw,21px);max-width:44ch;margin-top:18px;font-weight:500}
 .hero .acts{margin-top:28px}.hero .btn.two{background:color-mix(in srgb,var(--sky2) 84%,transparent)}.hero .lamp{width:max-content;max-width:100%;padding:5px 16px 5px 14px;border-radius:99px;background:color-mix(in srgb,var(--sky2) 84%,transparent)}
