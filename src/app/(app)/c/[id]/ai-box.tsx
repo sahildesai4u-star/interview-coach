@@ -28,7 +28,22 @@ function Pics({ p, label }: { p: ReturnType<typeof usePics>; label: string }) {
 }
 
 const ASK = ["What do you treat, and for whom?", "Which days and hours are you open?", "What do you charge?", "Full address, and a landmark", "Degrees and registration number"];
-const EXAMPLE = (area: string) => `We are a family clinic in ${area || "Nerul"}. We treat fever, cough, sugar, blood pressure and give vaccines.\n\nOpen Monday to Saturday, 9:30 to 1 and 5:30 to 9. Sunday morning 10 to 12:30.\n\nFirst visit 400, follow-up within 7 days 200, ECG 350, dressing 150, sugar test 60.\n\nAddress: `;
+/** A model to write over, in the words of the clinic's own kind. Prices and hours are only there to show the shape. */
+const KIND_LINES: [RegExp, string, string][] = [
+  [/child/i, "We are a children's clinic in {a}. We see newborns to teenagers for fever, cough, growth checks and vaccines.", "First visit 500, follow-up within 7 days 250, vaccine visit 200."],
+  [/women|matern/i, "We are a women's health clinic in {a}. We do pregnancy check-ups, sonography and care after birth.", "First visit 600, follow-up within 10 days 300, sonography 1200."],
+  [/dent/i, "We are a dental clinic in {a}. We do cleaning, fillings, root canals, crowns and braces.", "Check-up 300, cleaning 800, filling from 700, root canal from 3500."],
+  [/skin|hair/i, "We are a skin and hair clinic in {a}. We treat acne, rashes, hair fall and allergies.", "First visit 600, follow-up within 15 days 300."],
+  [/bone|physio/i, "We are a physiotherapy clinic in {a}. We help with back, neck and knee pain and after an operation.", "First visit 600, one session 450, session at home 800."],
+  [/eye/i, "We are an eye clinic in {a}. We test eyes for glasses, treat cataract and check eye pressure.", "First visit 500, follow-up within 10 days 250, retina photo 800."],
+  [/ayur|homeo/i, "We are an ayurveda clinic in {a}. We see patients for digestion, joint pain and skin, by appointment.", "First visit 400, follow-up 250."],
+  [/lab|scan/i, "We are a lab and scan centre in {a}. We do blood tests, X-ray, sonography and ECG.", "Blood count 250, sugar test 60, X-ray 350, ECG 350."],
+  [/hospital|poly/i, "We are a polyclinic in {a} with a physician, a children's doctor and an orthopaedic doctor.", "Consultation from 500, ECG 350, X-ray 400."],
+];
+const EXAMPLE = (area: string, kind: string) => {
+  const [, who, rates] = KIND_LINES.find(([r]) => r.test(kind)) ?? [null, "We are a family clinic in {a}. We treat fever, cough, sugar, blood pressure and give vaccines.", "First visit 400, follow-up within 7 days 200, ECG 350, dressing 150, sugar test 60."];
+  return `${who.replace("{a}", area || "Nerul")}\n\nOpen Monday to Saturday, 9:30 to 1 and 5:30 to 9. Sunday morning 10 to 12:30.\n\n${rates}\n\nAddress: `;
+};
 export function FirstBuild({ ai, area, skip, busy, id, site, edit }: { ai: Ai; area: string; skip: () => void; busy: boolean; id: string; site: Site; edit: Edit }) {
   const [text, setText] = useState(""), [err, setErr] = useState(""), [web, setWeb] = useState(""), [own, setOwn] = useState(false), p = usePics();
   async function go() {
@@ -45,7 +60,7 @@ export function FirstBuild({ ai, area, skip, busy, id, site, edit }: { ai: Ai; a
       <ul className="hints">{ASK.map((x) => <li key={x}>{x}</li>)}</ul>
       <label className="sr" htmlFor="told">About your clinic</label>
       <textarea id="told" rows={7} maxLength={7000} value={text} disabled={busy} onChange={(e) => setText(e.target.value)} />
-      {!text && <button type="button" className="link" onClick={() => setText(EXAMPLE(area.split(",")[0]))}>Start from an example</button>}
+      {!text && <button type="button" className="link" onClick={() => setText(EXAMPLE(area.split(",")[0], site.kind.en))}>Start from an example</button>}
       <Pics p={p} label="Add a photo of your rate board or card" />
       <details className="morefrom" open={Boolean(web)}><summary>Do you have a website already?</summary><div className="stack"><label>Its address<input type="url" value={web} maxLength={200} placeholder="yourclinic.in" disabled={busy} onChange={(e) => setWeb(e.target.value)} /><small>AI reads up to four pages and takes your services, doctors, rates and timings from them.</small></label>{web.trim() && <label className="tick"><input type="checkbox" checked={own} onChange={(e) => setOwn(e.target.checked)} /><span>This is my clinic’s own website.</span></label>}</div></details>
       <p className="small">Please don’t send anything with a patient’s name on it.</p>
