@@ -71,6 +71,7 @@ export function seed(at: number): Db {
   // One payment that was taken but not delivered, and one that was refunded.
   const stuck = pay(some(7), "pack_audio5", 299, now - 2.4 * HOUR);
   const backed = db.payments.find((x) => x.status === "paid" && x.purpose === "week_pass") || stuck;
+  backed.status = "refunded";
   db.refunds.push({ id: id(), payment_id: backed.id, user_id: backed.user_id, amount_inr: 299, reason: "Bought twice by mistake", status: "sent", provider_refund_id: "rfnd_practice1", by_email: PRACTICE_USER.email, created_at: iso(now - 9 * DAY) });
 
   // ---------- tickets, enquiries, privacy requests
@@ -87,10 +88,10 @@ export function seed(at: number): Db {
   ticket(some(20), "Great experience", "feedback", 100, [[false, "The Gussa Test is addictive. My whole team tried it."], [true, "That made our day. Thank you!"]], { status: "resolved", unread_by_admin: false });
   ticket(some(25), "Report took long to load", "report", 160, [[false, "It took two minutes to open."], [true, "Thank you for telling us. It should be quick now."]], { status: "resolved", unread_by_admin: false });
   for (const [name, business, needs, hours, message] of [["Dr. Leela Namuna", "Namuna Skin Clinic", ["Clinic page"], 8, "We need a simple site with our rate list before the new rules start."], ["Omkar Udaharan", "Udaharan Caterers", ["Website"], 60, "A small site with photos and a WhatsApp button."], ["Tina Sample", null, ["Not sure yet"], 220, "I run dance classes at home and want people to find me."]] as const)
-    db.studio_enquiries.push({ id: id(), created_at: iso(now - hours * HOUR), name, business, email: `${name.split(" ").at(-2)!.toLowerCase()}@example.com`, phone: "+91 00000 00000", needs: [...needs], message, page: "/enquire", emailed: true });
+    db.studio_enquiries.push({ id: id(), created_at: iso(now - hours * HOUR), name, business, email: `${name.split(" ").at(-2)!.toLowerCase()}@example.com`, phone: "+91 00000 00000", needs: [...needs], message, page: "/enquire", emailed: true, status: hours > 200 ? "contacted" : "new" });
   db.privacy_requests.push(
-    { id: id(), created_at: iso(now - 3 * DAY), email: some(12).email, user_id: some(12).id, kind: "copy", status: "open", due_at: iso(now + 27 * DAY), note: "Asked by email for a copy of everything we hold.", closed_at: null, by_email: null, source: "email" },
-    { id: id(), created_at: iso(now - 26 * DAY), email: "left-already@example.com", user_id: null, kind: "delete", status: "done", due_at: iso(now + 4 * DAY), note: "Account and CV removed.", closed_at: iso(now - 25 * DAY), by_email: PRACTICE_USER.email, source: "ticket" },
+    { id: id(), created_at: iso(now - 3 * DAY), email: some(12).email, user_id: some(12).id, kind: "copy", status: "open", due_at: iso(now + 4 * DAY), note: "Asked by email for a copy of everything we hold.", closed_at: null, by_email: null, source: "email" },
+    { id: id(), created_at: iso(now - 26 * DAY), email: "left-already@example.com", user_id: null, kind: "delete", status: "done", due_at: iso(now - 19 * DAY), note: "Account and CV removed.", closed_at: iso(now - 25 * DAY), by_email: PRACTICE_USER.email, source: "ticket" },
   );
 
   // ---------- employers

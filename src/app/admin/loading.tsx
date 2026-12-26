@@ -1,5 +1,4 @@
-import PageLoading from "@/components/page-loading";
-
+/** Shown only when a page takes a moment: the outline of a page, so nothing jumps when it arrives. */
 export default function Loading() {
-  return <PageLoading />;
+  return <div className="wait" aria-busy="true" aria-label="Loading"><i style={{ width: "38%", height: 40 }} /><i style={{ height: 150 }} /><i style={{ height: 260 }} /></div>;
 }

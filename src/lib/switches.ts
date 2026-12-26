@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { FEATURE_SWITCHES, type SwitchId } from "@/lib/config";
 import { maintenanceNow, siteSettings } from "@/lib/site-settings";
+import { freePaused } from "@/lib/budget";
 
 export type Switches = Record<SwitchId, boolean>;
 
@@ -27,6 +28,8 @@ const PAUSED: SwitchId[] = ["audio_interviews", "video_interviews", "ats_checks"
 export async function isOn(id: SwitchId) {
   const [all, s] = await Promise.all([getSwitches(), siteSettings()]);
   if (PAUSED.includes(id) && maintenanceNow(s.maintenance) === "on") return false;
+  // The free call pauses when this month's AI budget is used up, if the owner chose that.
+  if (id === "gussa_test" && (await freePaused())) return false;
   // A switch that was turned off "until" a time is on again from then.
   return all[id] || Boolean(s.switch_back[id] && Date.parse(s.switch_back[id]) <= Date.now());
 }

@@ -6,6 +6,7 @@ import { scoreGuestTry } from "@/lib/claude";
 import { tryQuestions, TRY_MAX_CHARS, TRY_MIN_CHARS } from "@/lib/guest-try";
 import { channelFor } from "@/lib/traffic";
 import { allow, clientIp, tooMany } from "@/lib/rate-limit";
+import { freePaused } from "@/lib/budget";
 
 export const maxDuration = 30;
 
@@ -37,6 +38,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Write at least a couple of sentences for each answer, the way you'd say it in the interview." }, { status: 400 });
   }
 
+  if (await freePaused()) return NextResponse.json({ error: "Free tries are taking a short break. Create a free account to practise a full chat interview instead.", signup: true }, { status: 503 });
   const admin = createAdminClient();
   const ipHash = hashIp(ip);
   const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();

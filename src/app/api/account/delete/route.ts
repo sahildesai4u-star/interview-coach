@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { allow, tooMany } from "@/lib/rate-limit";
+import { removeAccount } from "@/lib/remove-account";
 
 // A candidate deletes their own account and personal data (India DPDP Act: right to erasure).
 // Removes stored CV files, tests, CV Studio data and the sign-in account (which removes the profile, interviews,
@@ -22,26 +23,7 @@ export async function POST(request: Request) {
 
   const email = (user.email || profile?.email || "").toLowerCase();
 
-  // 1. Stored CV files (all versions) in the private cvs bucket.
-  const { data: files } = await admin.storage.from("cvs").list(user.id, { limit: 1000 });
-  if (files?.length) await admin.storage.from("cvs").remove(files.map((f) => `${user.id}/${f.name}`));
-
-  // 2. Rows that are not removed by the cascade, or that hold the email address.
-  await admin.from("assessments").delete().eq("user_id", user.id);
-  if (email) await admin.from("assessments").delete().eq("email", email);
-  await admin.from("cv_build_results").delete().eq("user_id", user.id);
-  await admin.from("cv_builds").delete().eq("user_id", user.id);
-  await admin.from("ats_checks").delete().eq("user_id", user.id);
-  await admin.from("org_members").delete().eq("user_id", user.id);
-  if (email) await admin.from("org_pending_members").delete().eq("email", email);
-  await admin.from("admin_actions").update({ target_email: null }).eq("target_user", user.id);
-
-  // 3. The sign-in account itself; the profile, interviews, reports, payments and tickets go with it.
-  const { error } = await admin.auth.admin.deleteUser(user.id);
-  if (error) {
-    console.error("Account deletion failed", error.message);
-    return NextResponse.json({ error: "Couldn't delete your account. Please contact support." }, { status: 500 });
-  }
+  if (await removeAccount(admin, user.id, email)) return NextResponse.json({ error: "Couldn't delete your account. Please contact support." }, { status: 500 });
   await admin.from("admin_actions").insert({ admin_id: null, action: "account_self_deleted", details: { at: new Date().toISOString() } });
   return NextResponse.json({ ok: true });
 }

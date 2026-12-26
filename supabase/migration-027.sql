@@ -112,13 +112,16 @@ create table if not exists public.privacy_requests (
   user_id uuid references auth.users(id) on delete set null,
   kind text not null check (kind in ('copy','delete','correct','other')),
   status text not null default 'open' check (status in ('open','done')),
-  due_at timestamptz not null default now() + interval '30 days',
+  due_at timestamptz not null default now() + interval '7 days',
   note text,
   closed_at timestamptz,
   by_email text,
   source text
 );
 create index if not exists privacy_requests_status_idx on public.privacy_requests (status, due_at);
+
+-- 9. Where a website enquiry stands.
+alter table public.studio_enquiries add column if not exists status text not null default 'new';
 
 do $$
 declare t text;
@@ -130,7 +133,7 @@ begin
   end loop;
 end $$;
 
--- 9. Old records don't pile up: called once a day by the billing job.
+-- 10. Old records don't pile up: called once a day by the billing job.
 create or replace function public.tidy_admin_records()
 returns void language sql security definer set search_path = public as $$
   delete from public.email_log where created_at < now() - interval '90 days';

@@ -1,40 +1,22 @@
-import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/admin";
-import { getPrices, formatEnds } from "@/lib/pricing";
-import { MODES, PACKS, type InterviewMode, type PackId } from "@/lib/config";
-import OfferForm from "./offer-form";
+import { admit } from "@/lib/admin";
+import { PRICE_LIST, type PriceKey } from "@/lib/config";
+import { getPromo } from "@/lib/pricing";
+import { siteSettings } from "@/lib/site-settings";
+import { DAY, dayKey, fullDay } from "@/lib/admin/ist";
+import { Act } from "@/components/admin/act";
+import { PriceForm } from "@/components/admin/price-form";
+import { Page, Say, Sheet } from "@/components/admin/ui";
 
-export default async function AdminSettings() {
-  if (!(await requireAdmin())) notFound();
-  const prices = await getPrices();
-
+export default async function Prices() {
+  const { level } = await admit(), boss = level === "super", [promo, { prices: own }] = await Promise.all([getPromo(), siteSettings()]);
+  const list = (Object.keys(PRICE_LIST) as PriceKey[]).map((k) => ({ key: k, label: PRICE_LIST[k].label, start: PRICE_LIST[k].start, now: own[k] ?? PRICE_LIST[k].start, offer: !["firstReport", "weekPass", "verified", "kit"].includes(k) }));
   return (
-    <div className="space-y-5">
-      <div className="card space-y-4">
-        <div>
-          <h2 className="font-semibold">Launch offer</h2>
-          <p className="text-sm text-muted">
-            A discount on all paid interviews and packs for a set number of days. A banner shows on the home page and dashboard, and it switches off by itself when the time is up.
-          </p>
-        </div>
-        <p className={`rounded-xl p-3 text-sm font-semibold ${prices.promo.active ? "bg-emerald-50 text-emerald-700" : "bg-paper text-muted"}`}>
-          {prices.promo.active ? `On: ${prices.promo.pct}% off until ${formatEnds(prices.promo.endsAt)} (11:59 pm IST)` : "Off: normal prices"}
-        </p>
-        <OfferForm active={prices.promo.active} />
-      </div>
-
-      <div className="card">
-        <h2 className="mb-3 font-semibold">Prices customers see right now</h2>
-        <div className="grid gap-2 text-sm sm:grid-cols-2">
-          {(Object.keys(MODES) as InterviewMode[]).filter((m) => MODES[m].priceInr > 0).map((m) => (
-            <p key={m}>{MODES[m].label}: <b>₹{prices.modes[m].price}</b>{prices.modes[m].price < prices.modes[m].full && <span className="text-muted"> (normally ₹{prices.modes[m].full})</span>}</p>
-          ))}
-          {(Object.keys(PACKS) as PackId[]).map((id) => (
-            <p key={id}>{PACKS[id].label}: <b>₹{prices.packs[id].price}</b>{prices.packs[id].price < prices.packs[id].full && <span className="text-muted"> (normally ₹{prices.packs[id].full})</span>}</p>
-          ))}
-        </div>
-        <p className="mt-3 text-xs text-muted">An interview keeps the price it was started at, even if the offer ends before the customer pays.</p>
-      </div>
-    </div>
+    <Page title="Prices and offers" sub="A change shows on the site at once and counts for the next payment. What people already bought stays as it was.">
+      {!boss && <Say>You can look here. Only a full admin can change prices.</Say>}
+      <Sheet title={promo.active ? `${promo.pct}% off is running` : "No offer is running"} sub={promo.active ? `It ends by itself on ${fullDay(promo.endsAt!)} at 11:59 pm.` : "An offer shows a banner on the home page and crosses out the old prices."}>
+        {boss && <div className="acts"><Act act="offer.start" className={promo.active ? "btn" : "btn main"} ask={{ title: promo.active ? "Change the offer" : "Start an offer", points: ["Reports, packs, the CV rewrite, ATS checks and English tests get cheaper", "The Week Pass, the certificate, the kit and the first report keep their price"], fields: [{ name: "pct", label: "Percent off", type: "number", min: 5, max: 90, value: promo.active ? promo.pct : 25, need: true }, { name: "till", label: "Last day", type: "date", need: true, min: dayKey(Date.now()), max: dayKey(Date.now() + 119 * DAY), value: dayKey(promo.active ? promo.endsAt! : Date.now() + 14 * DAY) }], yes: promo.active ? "Change it" : "Start the offer" }}>{promo.active ? "Change it" : "Start an offer"}</Act>{promo.active && <Act act="offer.stop" className="btn bad" ask={{ title: "End the offer now?", text: "Full prices come back at once.", yes: "End it", tone: "bad" }}>End now</Act>}</div>}
+      </Sheet>
+      <Sheet title="Prices" sub="In rupees. An empty box goes back to the first price."><PriceForm list={list} pct={promo.active ? promo.pct : 0} locked={!boss} /></Sheet>
+    </Page>
   );
 }

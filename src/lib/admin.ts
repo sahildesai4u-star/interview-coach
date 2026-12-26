@@ -7,9 +7,9 @@ import { PRACTICE } from "@/lib/practice/flag";
 import { adminState, hasPass, type AdminState } from "@/lib/second";
 
 export type AdminLevel = "super" | "support";
-type Ctx = { user: { id: string; email?: string | null }; admin: ReturnType<typeof createAdminClient>; level: AdminLevel; state: AdminState };
+export type Ctx = { user: { id: string; email?: string | null }; admin: ReturnType<typeof createAdminClient>; level: AdminLevel; state: AdminState };
 /** out: not signed in. no: not an admin. setup: an admin without an authenticator. code: the authenticator's code is still missing. */
-export type Gate = { step: "out" | "no" } | ({ step: "setup" | "code" | "in" } & Ctx);
+export type Gate = { step: "out" } | { step: "no" } | ({ step: "setup" | "code" | "in" } & Ctx);
 
 /** How far the person asking has come. Worked out once for each request, from the server's own records. */
 export const adminGate = cache(async (): Promise<Gate> => {
