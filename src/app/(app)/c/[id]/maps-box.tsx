@@ -30,9 +30,9 @@ export function MapsBox({ id, edit, site, seen, onWebsite }: { id: string; edit:
     setAdded(`${on.length} ${on.length === 1 ? "detail" : "details"} added to your site.${on.includes("address") ? " Press “Fill them with AI” to get the address in Marathi and Hindi." : ""}`); setFound(null); seen?.();
   }
   return (<section className="mapsbox">
-    <label htmlFor={box}>Your clinic’s Google Maps link</label>
+    <label htmlFor={box}>Your Google Maps link</label>
     <div className="join small"><input id={box} type="url" inputMode="url" value={link} maxLength={1500} placeholder="https://maps.app.goo.gl/…" onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void look(); } }} /><button type="button" className="btn" disabled={busy} onClick={look}>{busy ? "Looking" : "Look it up"}</button></div>
-    <small>In Google Maps, tap your clinic’s name, then Share, then Copy link.</small>
+    <small>In Google Maps, tap your own name, then Share, then Copy link.</small>
     <p className="err" role="alert">{err}</p>{added && <p className="reply" role="status">{added}</p>}
     {found && <div className="found" role="group" aria-label="What Google Maps shows">
       <h3>Is this you?</h3><p><b>{found.name}</b>{found.kind && `, ${found.kind.toLowerCase()}`}</p>{found.practice && <p className="testnote">A made-up answer. The real look-up needs a key from Google.</p>}{found.closed && <p className="bad">Google Maps says this place is closed. If that is wrong, correct it there too.</p>}
@@ -40,7 +40,7 @@ export function MapsBox({ id, edit, site, seen, onWebsite }: { id: string; edit:
       <ul>{has(found).map((k) => <li key={k}><label><input type="checkbox" checked={on.includes(k)} onChange={() => setOn((l) => (l.includes(k) ? l.filter((x) => x !== k) : [...l, k]))} /><b>{NAME[k]}</b></label>
         {k === "phone" || k === "address" ? <input aria-label={NAME[k]} value={val[k]} maxLength={k === "phone" ? 16 : 220} onChange={(e) => setVal({ ...val, [k]: e.target.value })} /> : k === "hours" ? <dl>{[1, 2, 3, 4, 5, 6, 0].map((d) => <div key={d}><dt>{dayName(d, "en", true)}</dt><dd>{found.hours![d].length ? found.hours![d].map((x) => slotText(x, "en")).join(", ") : "Closed"}</dd></div>)}</dl> : null}</li>)}</ul>
       <p className="gmaps" translate="no">Google Maps</p>
-      <div className="row"><button type="button" className="btn" disabled={!on.length} onClick={add}>{on.length ? `Add the ${on.length} I ticked` : "Tick what is right"}</button><button type="button" className="link" onClick={() => setFound(null)}>This isn’t my clinic</button></div>
+      <div className="row"><button type="button" className="btn" disabled={!on.length} onClick={add}>{on.length ? `Add the ${on.length} I ticked` : "Tick what is right"}</button><button type="button" className="link" onClick={() => setFound(null)}>This isn’t mine</button></div>
       <p className="small">Google’s photos and reviews can’t be copied. Add your own photos under Photos and logo.</p></div>}
   </section>);
 }

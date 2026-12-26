@@ -1,23 +1,24 @@
 "use client";
 import type React from "react";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LANGS, type Lang, type SectionId, type Site, type Tri } from "@/lib/types";
 import { GOOD_NAME, PAY_NAME, SPOKEN_NAME } from "@/lib/looks";
-import { choices, clockText, dateText, dayName, openText, say, slotText, type Word } from "@/lib/say";
+import { dateText, dayName, openText, say, slotText, type Word } from "@/lib/say";
+import { TRADE } from "@/lib/trades";
 import { india, minutes, openState, showPhone } from "@/lib/rules";
 import { vars, WORLD } from "@/lib/worlds";
 import { Scene } from "./scenes";
 import { Icon } from "./icons";
 import { Motif } from "./motif";
+import { Areas, Ask, Batches, isEvening, Menu, Offers, PraiseWall, running, SlipBar, type Bag } from "./site-parts";
 
 const LANG_NAMES: Record<Lang, string> = { en: "English", mr: "मराठी", hi: "हिंदी" };
 type Props = { site: Site; slug: string; now: number; draft?: boolean; photoBase?: string; base?: string; ahead?: number; wa?: boolean };
 
-/** Evening by the clinic's clock: after 6 and before 7 in the morning. */
-const isEvening = (min: number) => min >= 1080 || min < 420;
-
 export function SiteView({ site: s, slug, now: at, draft, photoBase = "/photo/", base = "", ahead = 0, wa: byWa = false }: Props) {
   const [picked, setPicked] = useState<Lang | null>(null), [play, setPlay] = useState(0), [big, setBig] = useState(-1);
+  // What a visitor has picked so far. It stays in this page and goes nowhere until they send it.
+  const [bag, setBag] = useState<Bag>({}), [area, setArea] = useState(""), [batch, setBatch] = useState("");
   const [now, setNow] = useState(at);
   const shift = useRef(0), root = useRef<HTMLDivElement>(null);
   const l: Lang = picked && s.langs.includes(picked) ? picked : s.langs[0];
@@ -42,28 +43,34 @@ export function SiteView({ site: s, slug, now: at, draft, photoBase = "/photo/",
     return () => { cancelAnimationFrame(frame); hero?.removeEventListener("pointermove", on); };
   }, [s.motion]);
 
-  const w = (k: Word) => say(k, l);
+  const T = TRADE[s.trade], clinic = s.trade === "clinic", w = (k: Word) => say(k, l, s.trade);
   const t = (x: Tri) => x[l] || x.en || x.mr || x.hi;
   const open = openState(s.hours, now), today = india(now), tone: 0 | 1 = s.clock ? (isEvening(today.min) ? 1 : 0) : s.tone;
   const show = (x: SectionId) => !s.hidden.includes(x);
   const has: Record<SectionId, boolean> = {
+    offers: show("offers") && running(s, now).length > 0, batches: show("batches") && s.batches.some((b) => b.days.length > 0 && b.from), areas: show("areas") && s.areas.length > 0, praise: show("praise") && s.praise.some((x) => x.ok),
     timings: show("timings") && s.hours.some((h) => h.length), services: show("services") && s.services.length > 0, rates: show("rates") && s.rates.length > 0, doctors: s.doctors.length > 0,
     photos: show("photos") && s.photos.length > 0, good: show("good") && s.good.length + s.pays.length + s.spoken.length > 0, faq: show("faq") && s.faq.length > 0, find: true,
   };
-  const ask = s.ask && has.timings;
+  const askInBatches = T.asks === "batch" && has.batches, ask = s.ask && T.asks !== "" && (askInBatches ? s.batches.some((b) => !b.full) : has.timings), menuFirst = T.shows === "counter" && has.rates;
   const wa = s.whatsapp ? `https://wa.me/${s.whatsapp.replace("+", "")}` : "";
   const opening = s.opening === "photo" && !s.photo ? "side" : s.opening;
   const pic = (f: string) => `${photoBase}${f}`;
 
   // The three ways to reach the clinic. The one the clinic prefers comes first.
-  const ways = [ask && { id: "ask", text: w("ask"), short: w("ask"), href: "#timings" }, s.phone && { id: "call", text: `${w("call")} ${showPhone(s.phone)}`, short: w("call"), href: `tel:${s.phone}` }, wa && { id: "whatsapp", text: "WhatsApp", short: "WhatsApp", href: wa }]
-    .filter((x): x is { id: string; text: string; short: string; href: string } => Boolean(x)).sort((a, b) => Number(b.id === s.first) - Number(a.id === s.first));
+  const ways = [ask && { id: "ask", text: w("ask"), short: w("ask"), href: "#ask" }, menuFirst && { id: "menu", text: w("rates"), short: w("rates"), href: "#rates" }, s.phone && { id: "call", text: `${w("call")} ${showPhone(s.phone)}`, short: w("call"), href: `tel:${s.phone}` }, wa && { id: "whatsapp", text: "WhatsApp", short: "WhatsApp", href: wa }]
+    .filter((x): x is { id: string; text: string; short: string; href: string } => Boolean(x)).sort((a, b) => Number(b.id === "menu") - Number(a.id === "menu") || Number(b.id === s.first) - Number(a.id === s.first)).slice(0, 3);
+  const form = <Ask s={s} slug={slug} l={l} now={now} draft={draft} byWa={byWa} bag={bag} area={area} setArea={setArea} batch={batch} setBatch={setBatch} />;
   const out = (href: string) => (href.startsWith("https") ? { target: "_blank", rel: "noopener noreferrer" } : {});
 
   const PART: Record<SectionId, () => React.ReactNode> = {
-    timings: () => <section key="timings" className="sec times" id="timings"><div className="in"><div><h2>{w("timings")}</h2><Week s={s} l={l} day={today.day} min={today.min} /></div>{ask && <Ask s={s} slug={slug} l={l} now={now} draft={draft} byWa={byWa} />}</div></section>,
+    timings: () => <section key="timings" className="sec times" id="timings"><div className="in"><div><h2>{w("timings")}</h2><Week s={s} l={l} day={today.day} min={today.min} /></div>{ask && !askInBatches ? form : <div className="shot"><Scene world={s.world} /></div>}</div></section>,
     services: () => <section key="services" className="sec tinted" id="services"><div className="in"><h2>{w("services")}</h2><ul className="care">{s.services.map((x) => <li key={x.id}><Icon id={x.icon} /><div><h3>{t(x.title)}</h3><p>{t(x.line)}</p></div></li>)}</ul></div></section>,
-    rates: () => <Rates key="rates" s={s} l={l} draft={draft} base={base} />,
+    rates: () => (T.shows === "board" ? <Rates key="rates" s={s} l={l} draft={draft} base={base} /> : <Menu key="rates" s={s} l={l} bag={bag} set={setBag} draft={draft} base={base} pic={pic} />),
+    offers: () => <Offers key="offers" s={s} l={l} now={now} />,
+    batches: () => <Batches key="batches" s={s} l={l} now={now} picked={batch} pick={setBatch}>{ask && askInBatches && form}</Batches>,
+    areas: () => <Areas key="areas" s={s} l={l} at={area} set={setArea} />,
+    praise: () => <PraiseWall key="praise" s={{ ...s, praise: s.praise.filter((x) => x.ok) }} l={l} />,
     doctors: () => <section key="doctors" className="sec docs" id="doctors"><div className="in"><h2>{w(s.doctors.length > 1 ? "doctors" : "doctor")}</h2>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <ul className={`plates ${s.doctors.length === 1 ? "one" : ""}`}>{s.doctors.map((d) => <li key={d.id} className={d.photo ? "faced" : ""}><i /><i /><i /><i />{d.photo && <img src={pic(d.photo)} alt="" loading="lazy" />}<div><h3>{t(d.name)}</h3>{d.quals && <p className="quals" lang="en">{d.quals}</p>}<p>{t(d.role)}</p>{d.reg && <p className="reg">{w("reg")} {d.reg}{d.council && <span lang="en">, {d.council}</span>}</p>}</div></li>)}</ul></div></section>,
@@ -77,17 +84,17 @@ export function SiteView({ site: s, slug, now: at, draft, photoBase = "/photo/",
       <div><h2>{w("find")}</h2>
         <address>{t(s.address) || t(s.name)}</address>{t(s.landmark) && <p className="near">{t(s.landmark)}</p>}
         <div className="acts">{s.map && <a className="btn" href={s.map} target="_blank" rel="noopener noreferrer">{w("map")}</a>}{s.phone && <a className={`btn ${s.map ? "two" : ""}`} href={`tel:${s.phone}`}>{w("call")}</a>}{wa && <a className="btn two" href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a>}</div>
-        {s.reviews && <p className="revs"><a href={s.reviews} target="_blank" rel="noopener noreferrer">{w("reviews")}</a></p>}
-        <p className="emer">{w("emergency")}</p></div>
+        {s.reviews && !has.praise && <p className="revs"><a href={s.reviews} target="_blank" rel="noopener noreferrer">{w("reviews")}</a></p>}
+        {clinic && <p className="emer">{w("emergency")}</p>}</div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {s.photo && opening !== "photo" ? <img className="shot" src={pic(s.photo)} alt={`${w("photo")}: ${t(s.name)}`} loading="lazy" /> : <div className="shot"><Scene world={s.world} /></div>}
     </div></section>,
   };
-  const parts = s.order.filter((x) => has[x]), menu = parts.filter((x) => ["timings", "services", "rates", "doctors", "photos", "find"].includes(x)).slice(0, 5);
+  const parts = s.order.filter((x) => has[x]), menu = parts.filter((x) => ["batches", "rates", "timings", "services", "areas", "doctors", "photos", "find"].includes(x)).slice(0, 5);
   const label = (x: SectionId) => (x === "doctors" ? w(s.doctors.length > 1 ? "doctors" : "doctor") : x === "photos" ? w("photo") : w(x as Word));
 
   return (
-    <div ref={root} className={`site ${s.world} ${s.motion} ${s.corners}`} style={vars(s.world, tone, s)} lang={l}>
+    <div ref={root} className={`site ${s.world} ${s.motion} ${s.corners} k-${s.trade}`} style={vars(s.world, tone, s)} lang={l}>
       <section className={`hero o-${opening}`} id="top">
         <div className="scenewrap" onClick={() => setPlay((n) => n + 1)}><Scene key={`${s.world}${play}`} world={s.world} className="scene" /></div>
         <header className="bar0">
@@ -111,12 +118,13 @@ export function SiteView({ site: s, slug, now: at, draft, photoBase = "/photo/",
       {parts.map((x) => PART[x]())}
 
       <footer><div className="edge"><Motif world={s.world} a="currentColor" b="currentColor" /></div><div className="in">
-        <div><b>{t(s.name)}</b>{s.clinicReg && <p>{w("clinicReg")}: {s.clinicReg}</p>}<p>{w("ai")}</p></div>
+        <div><b>{t(s.name)}</b>{s.clinicReg && <p>{w("clinicReg")}: {s.clinicReg}</p>}{s.fssai && <p>{w("fssai")} {s.fssai}</p>}<p>{w("ai")}</p></div>
         {(s.links.instagram || s.links.facebook || s.links.youtube) && <p className="made">{(["instagram", "facebook", "youtube"] as const).map((x) => s.links[x] && <a key={x} href={s.links[x]} target="_blank" rel="noopener noreferrer">{{ instagram: "Instagram", facebook: "Facebook", youtube: "YouTube" }[x]}</a>)}</p>}
         <details id="privacy"><summary>{w("privacy")}</summary><p>{w("privacyText")}</p></details>
-        <p className="made"><a href="https://clinics.proveo.in" rel="noopener">{w("made")}</a><a href={`mailto:support@proveo.in?subject=${encodeURIComponent(`Report: ${slug}.proveo.in`)}`}>{w("report")}</a></p>
+        <p className="made"><a href="https://proveo.in" rel="noopener">{w("made")}</a><a href={`mailto:support@proveo.in?subject=${encodeURIComponent(`Report: ${slug}.proveo.in`)}`}>{w("report")}</a></p>
       </div></footer>
 
+      <SlipBar s={s} l={l} bag={bag} />
       <div className="dock">{[...ways].reverse().map((x, i, all) => <a key={x.id} className={i === all.length - 1 ? "main" : ""} href={x.href} {...out(x.href)}>{x.short}</a>)}</div>
       {big >= 0 && s.photos[big] && <Look src={pic(s.photos[big].file)} text={t(s.photos[big].caption)} close={w("close")} done={() => setBig(-1)} />}
     </div>
@@ -140,54 +148,14 @@ function Week({ s, l, day, min }: { s: Site; l: Lang; day: number; min: number }
     </li>))}</ol>);
 }
 
-function Ask({ s, slug, l, now, draft, byWa }: { s: Site; slug: string; l: Lang; now: number; draft?: boolean; byWa: boolean }) {
-  const hourNow = Math.floor(now / 600_000);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const days = useMemo(() => choices(s.hours, now), [s.hours, hourNow]);
-  const [iso, setIso] = useState(""), [time, setTime] = useState(""), [state, setState] = useState<"" | "busy" | "sent" | "failed" | "fix" | "how" | "draft">(""), [how, setHow] = useState<"" | "wa" | "call">("");
-  const w = (k: Word) => say(k, l), d = days.find((x) => x.iso === iso) || days[0], tm = d?.times.includes(time) ? time : d?.times[0];
-  const done = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (state === "sent") done.current?.focus(); }, [state]);
-  if (!d) return null;
-  async function send(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget), name = String(f.get("name") || "").trim(), phone = String(f.get("phone") || "").replace(/\D/g, "");
-    if (name.length < 2 || phone.replace(/^(91|0)(?=\d{10}$)/, "").length !== 10) return setState("fix");
-    if (byWa && !how) return setState("how");
-    if (draft) return setState("draft");
-    setState("busy");
-    const r = await fetch("/api/enquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, name, phone, day: d!.iso, time: tm, wa: byWa && how === "wa", lang: l, website: f.get("website") }) }).catch(() => null);
-    setState(r?.ok ? "sent" : "failed");
-  }
-  if (state === "sent") return (<div className="ask" ref={done} tabIndex={-1} role="status"><h3>{w("sentTitle")}</h3><Ticket s={s} l={l} iso={d.iso} time={tm!} /><p>{w(how === "wa" && byWa ? "sentWa" : "sentText")}</p><button type="button" className="btn two" onClick={() => setState("")}>{w("another")}</button></div>);
-  return (
-    <form className="ask" onSubmit={send} noValidate>
-      <h3>{w("ask")}</h3><p>{w(byWa ? "askLead2" : "askLead")}</p><Ticket s={s} l={l} iso={d.iso} time={tm!} />
-      <fieldset><legend>{w("day")}</legend><div className="chips">{days.map((x) => <label key={x.iso}><input type="radio" name="day" checked={x.iso === d.iso} onChange={() => { setIso(x.iso); setTime(""); }} /><span><b>{dayName(x.day, l, true)}</b>{dateText(x.iso, l, { day: "numeric", month: "short" })}</span></label>)}</div></fieldset>
-      <fieldset><legend>{w("time")}</legend><div className="chips slim">{d.times.map((x) => <label key={x}><input type="radio" name="time" checked={x === tm} onChange={() => setTime(x)} /><span>{clockText(x, l)}</span></label>)}</div></fieldset>
-      <div className="two-up"><label>{w("yourName")}<input name="name" autoComplete="name" maxLength={60} /></label><label>{w("yourPhone")}<input name="phone" type="tel" inputMode="tel" autoComplete="tel-national" maxLength={16} /></label></div>
-      {byWa && <fieldset><legend>{w("how")}</legend><div className="chips slim">{(["wa", "call"] as const).map((x) => <label key={x}><input type="radio" name="how" checked={how === x} onChange={() => { setHow(x); if (state === "how") setState(""); }} /><span>{w(x === "wa" ? "byWa" : "byCall")}</span></label>)}</div>{how === "wa" && <p className="fine wanote">{w("waNote")}</p>}</fieldset>}
-      <input className="hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-      <button className="btn" disabled={state === "busy"}>{state === "busy" ? w("sending") : w("send")}</button>
-      <p className="msg" role="alert">{state === "fix" ? w("fix") : state === "how" ? w("pickHow") : state === "failed" ? w("failed") : state === "draft" ? w("draftAsk") : ""}</p>
-      <p className="fine">{w("noHealth")}</p>
-    </form>);
-}
-
-/** The chosen day and hour over the clinic's own drawing, which turns to evening for an evening visit. */
-function Ticket({ s, l, iso, time }: { s: Site; l: Lang; iso: string; time: string }) {
-  const m = minutes(time), late = isEvening(m) ? 1 : 0, along = Math.min(1, Math.max(0, (m - 420) / 840));
-  return (<div className="ticket" style={{ ...vars(s.world, late, s), "--sun": along.toFixed(3) } as React.CSSProperties}><Scene world={s.world} /><i aria-hidden="true" /><p aria-live="polite">{dateText(iso, l, { weekday: "long", day: "numeric", month: "long" })}<b>{clockText(time, l)}</b></p></div>);
-}
-
 function Rates({ s, l, draft, base }: { s: Site; l: Lang; draft?: boolean; base: string }) {
   const [q, setQ] = useState("");
-  const w = (k: Word) => say(k, l), others = s.langs.filter((x) => x !== l);
+  const w = (k: Word) => say(k, l, s.trade), others = s.trade === "clinic" ? s.langs.filter((x) => x !== l) : [];
   const list = s.rates.filter((r) => !q.trim() || s.langs.some((x) => r.name[x].toLowerCase().includes(q.trim().toLowerCase())));
   return (
     <section className="sec board" id="rates"><div className="edge"><Motif world={s.world} a="currentColor" b="currentColor" /></div><div className="in">
       <div className="head"><h2>{w("rates")}</h2>{s.rates.length > 10 && <label className="find"><span>{w("search")}</span><input type="search" value={q} onChange={(e) => setQ(e.target.value)} /></label>}</div>
-      {list.length ? <ul>{list.map((r) => <li key={r.id} className={r.check ? "check" : ""}><div><b>{r.name[l] || r.name.en}</b>{others.map((x) => r.name[x] && <span key={x} lang={x}>{r.name[x]}</span>)}</div><strong>{r.price === null ? w("onAsk") : <>{r.from && l === "en" && <small>{w("from")} </small>}₹{r.price.toLocaleString("en-IN")}{r.from && l !== "en" && <small> {w("from")}</small>}</>}</strong></li>)}</ul> : <p className="none">{w("none")}</p>}
+      {list.length ? <ul>{list.map((r) => <li key={r.id} className={r.check ? "check" : ""}><div><b>{r.name[l] || r.name.en}</b>{others.map((x) => r.name[x] && <span key={x} lang={x}>{r.name[x]}</span>)}{r.line && <span>{r.line[l] || r.line.en}</span>}</div><strong>{r.price === null ? w("onAsk") : <>{r.from && l === "en" && <small>{w("from")} </small>}₹{r.price.toLocaleString("en-IN")}{r.from && l !== "en" && <small> {w("from")}</small>}</>}</strong></li>)}</ul> : <p className="none">{w("none")}</p>}
       <p className="foot"><span>{w("bill")}</span>{s.ratesOn && <span>{w("asOn")} {dateText(s.ratesOn, l)}</span>}{!draft && <a href={`${base}/rates`}>{w("print")}</a>}</p>
     </div></section>);
 }
@@ -199,7 +167,7 @@ export function Resting({ site: s }: { site: Site }) {
   return (
     <div className="site resting" style={vars(s.world, s.tone, s)} lang={l}>
       <div className="langs" role="group" aria-label={say("lang", l)}>{s.langs.map((x) => <button key={x} type="button" lang={x} aria-pressed={x === l} onClick={() => setL(x)}>{x === "en" ? "EN" : LANG_NAMES[x]}</button>)}</div>
-      <main><div className="signboard"><b>{t(s.name)}</b><span>{t(s.kind)}</span></div><div className="slats"><div><h1>{say("resting", l)}</h1><p>{say("restingText", l)}</p>{s.phone && <a className="btn" href={`tel:${s.phone}`}>{say("call", l)} {showPhone(s.phone)}</a>}{t(s.address) && <p>{t(s.address)}</p>}</div></div></main>
+      <main><div className="signboard"><b>{t(s.name)}</b><span>{t(s.kind)}</span></div><div className="slats"><div><h1>{say("resting", l, s.trade)}</h1><p>{say("restingText", l, s.trade)}</p>{s.phone && <a className="btn" href={`tel:${s.phone}`}>{say("call", l)} {showPhone(s.phone)}</a>}{t(s.address) && <p>{t(s.address)}</p>}</div></div></main>
     </div>);
 }
 export const worldName = (id: Site["world"]) => WORLD[id].name;

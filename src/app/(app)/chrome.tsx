@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BRAND, SUPPORT } from "@/lib/config";
+import { BRAND, INTERVIEW, STUDIO, SUPPORT } from "@/lib/config";
 import { SignOut } from "./sign-out";
 import type { Session } from "@/lib/session";
 
@@ -9,11 +9,11 @@ export function Mark() {
 export const Head = ({ who, children }: { who?: Session | null; children?: React.ReactNode }) => (
   <header className="head">
     <Link className="logo" href="/"><Mark />{BRAND}</Link>
-    <nav aria-label="Main">{children}{who ? <>{who.admin && <Link href="/desk">Approvals</Link>}<Link href="/my">My clinics</Link><Link href="/my/security">Security</Link><SignOut /></> : who === null ? <Link href="/login">Sign in</Link> : null}</nav>
+    <nav aria-label="Main">{children}<a className="side" href={INTERVIEW}>Interview practice</a>{who ? <>{who.admin && <Link href="/desk">Approvals</Link>}<Link href="/my">My sites</Link><Link href="/my/security">Security</Link><SignOut /></> : who === null ? <Link href="/login">Sign in</Link> : null}</nav>
   </header>);
 export const Foot = () => (
   <footer className="foot"><div>
     <p><Link className="logo" href="/"><Mark />{BRAND}</Link></p>
-    <nav aria-label="More"><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><a href={`mailto:${SUPPORT}`}>{SUPPORT}</a><a href="https://studio.proveo.in" rel="noopener">Websites for other businesses</a></nav>
-    <p className="small">Made by Proveo in Navi Mumbai. We build clinic websites. We don’t give medical or legal advice.</p>
+    <nav aria-label="More"><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><a href={`mailto:${SUPPORT}`}>{SUPPORT}</a><Link href="/interest">Leave your name</Link><a href={STUDIO}>Proveo Studio</a><a href={INTERVIEW}>Interview practice</a></nav>
+    <p className="small">Made by Proveo in Navi Mumbai. We build websites for small businesses. We don’t give medical or legal advice.</p>
   </div></footer>);

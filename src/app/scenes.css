@@ -58,3 +58,43 @@
 @keyframes rain{from{transform:translate(0,0)}to{transform:translate(-20px,700px)}}
 @keyframes ripple{from{transform:scale(.1);opacity:.8}to{transform:scale(1.15);opacity:0}}
 @keyframes drip{0%{transform:none;opacity:0}15%{opacity:.9}100%{transform:translateY(128px);opacity:.6}}
+/* movements of the other businesses' drawings */
+.pose{opacity:0}.pose:first-child{opacity:1}
+@media(prefers-reduced-motion:no-preference){
+ :is(.site:not(.still),.alive){
+  & .bulb{animation:bulb 4.8s ease-in-out infinite}
+  & .steam{animation:steam 4.2s ease-in-out infinite}
+  & .cloth{animation:cloth 7s ease-in-out infinite alternate}
+  & .sheen{animation:sheen 7s ease-in-out infinite}
+ }
+ :is(.site:not(.still,.calm),.alive){
+  & .snipa{animation:snipa 1.5s ease-in-out infinite}& .snipb{animation:snipb 1.5s ease-in-out infinite}
+  & .pose{animation:pose 14.4s linear infinite;opacity:0}
+  & .lift{animation:lift 3.4s cubic-bezier(.5,0,.3,1) infinite}
+  & .liftarm{animation:liftarm 3.4s cubic-bezier(.5,0,.3,1) infinite}
+  & .needle{animation:needle .28s linear infinite alternate}
+  & .leaf{animation:leaf 7s cubic-bezier(.6,0,.4,1) infinite}
+  & .turn{animation:spin 9s linear infinite}& .turn.back{animation-direction:reverse}& .turn.slow{animation-duration:36s}
+  & .sprinkle{animation:sprinkle 5.5s linear infinite}
+  & .chalkrun{animation:chalkrun 9s ease-in-out infinite}
+  & .rollup{animation:rollup 3.2s ease-in-out infinite alternate}
+  & .paintup{animation:paintup 3.2s ease-in-out infinite alternate}
+  & .fall{animation:drop 2.4s cubic-bezier(.6,0,.9,.5) infinite}
+ }
+}
+@keyframes bulb{0%,60%,100%{opacity:1}76%{opacity:.35}}
+@keyframes steam{0%{transform:translateY(14px) scaleY(.7);opacity:0}35%{opacity:.85}100%{transform:translateY(-34px) scaleY(1.25);opacity:0}}
+@keyframes cloth{from{transform:skewX(-2.4deg) scaleY(.99)}to{transform:skewX(3deg) scaleY(1.012)}}
+@keyframes sheen{0%,55%{transform:translateX(-340px)}85%,100%{transform:translateX(340px)}}
+@keyframes snipa{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(-4deg)}}
+@keyframes snipb{0%,100%{transform:rotate(22deg)}50%{transform:rotate(4deg)}}
+@keyframes pose{0%{opacity:0}2.5%,14%{opacity:1}16.6%,100%{opacity:0}}
+@keyframes lift{0%,12%,100%{transform:translateY(0)}42%,62%{transform:translateY(-104px)}}
+@keyframes liftarm{0%,12%,100%{transform:scaleY(.42)}42%,62%{transform:scaleY(1)}}
+@keyframes needle{from{transform:translateY(-7px)}to{transform:translateY(7px)}}
+@keyframes leaf{0%,55%{transform:scaleX(1)}78%,100%{transform:scaleX(-1)}}
+@keyframes sprinkle{0%{transform:translateY(-160px) rotate(0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateY(420px) rotate(340deg);opacity:0}}
+@keyframes chalkrun{0%{stroke-dashoffset:1}45%,82%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes rollup{from{transform:translateY(0)}to{transform:translateY(-118px)}}
+@keyframes paintup{from{transform:scaleY(.12)}to{transform:scaleY(1)}}
+@keyframes drop{0%{transform:translateY(0);opacity:0}12%{opacity:1}92%{opacity:1}100%{transform:translateY(150px);opacity:0}}
