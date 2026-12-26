@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import "../fonts.css";
 import "../letters.css";
 import "../scenes.css";
+import "../rich-move.css";
 import "./app.css";
 import { APP_HOST, BRAND, TEST } from "@/lib/config";
 import { TestStrip } from "./test-strip";

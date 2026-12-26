@@ -22,7 +22,7 @@ export function questions(trade: TradeId, p: Price): [string, string][] {
     ["Who can see the requests people send me?", "Only you. They are deleted after 90 days. If you use WhatsApp, the messages also pass through WhatsApp."]];
 }
 /** What the pages for every kind share, from the four steps down to the last button. */
-export function Rest({ trade, price, front }: { trade: TradeId; price: Price; front?: boolean }) {
+export function Rest({ trade, price, front, open }: { trade: TradeId; price: Price; front?: boolean; open: boolean }) {
   const m = priceText(price), qs = questions(trade, price);
   return (<>
     <section className="band white" id="how"><div className="in">
@@ -40,8 +40,8 @@ export function Rest({ trade, price, front }: { trade: TradeId; price: Price; fr
     </div></section>
     <section className="band white"><div className="in"><h2>Open for as long as Autopay is on</h2><p className="lead">You approve it once in your UPI app or with a card. No card is asked for during the free days.</p><Months /></div></section>
     <section className="band white faq0"><div className="in faq"><h2>Questions people ask</h2><div>{qs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></div></section>
-    <section className="band yellowish" id="interest"><div className="in later"><div><h2>Not ready yet? Leave your name</h2><p>No account and no payment. Someone at Proveo writes or calls once, around the time you pick. We don’t pass your details on. We delete them after a year.</p></div><InterestForm trade={trade} /></div></section>
-    <section className="band blue last"><div className="in"><h2>See your name on the board</h2><Link className="btn yellow" href={`/register?trade=${trade}`}>Start building</Link><p>Already built yours? <Link href="/login">Sign in to turn it on</Link>. Questions? Write to <a href={`mailto:${SUPPORT}`}>{SUPPORT}</a>.</p></div></section>
+    <section className="band yellowish" id="interest"><div className="in later"><div><h2>{open ? "Not ready yet? Leave your name" : "Building opens soon. Leave your name"}</h2><p>No account and no payment. {open ? "Someone at Proveo writes or calls once, around the time you pick." : "We write to you on the day you can build yours."} We don’t pass your details on. We delete them after a year.</p></div><InterestForm trade={trade} soon={!open} /></div></section>
+    <section className="band blue last"><div className="in"><h2>See your name on the board</h2>{open ? <Link className="btn yellow" href={`/register?trade=${trade}`}>Start building</Link> : <Link className="btn yellow" href={`/interest?trade=${trade}`}>Tell me when it opens</Link>}<p>{open && <>Already built yours? <Link href="/login">Sign in to turn it on</Link>. </>}Questions? Write to <a href={`mailto:${SUPPORT}`}>{SUPPORT}</a>.</p></div></section>
     <section className="band next"><div className="in">
       <a href={STUDIO}><h3>Want it built for you?</h3><p>Proveo Studio designs and builds bigger websites by hand, for hospitals, chains and anyone who would rather not do it themselves.</p><span>Go to Proveo Studio</span></a>
       <a href={INTERVIEW}><h3>Have an interview coming up?</h3><p>Proveo began as interview practice, and it still is. Answer real questions out loud and get a report on how you did.</p><span>Go to interview practice</span></a>

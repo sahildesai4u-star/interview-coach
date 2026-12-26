@@ -63,7 +63,7 @@ export function seed(at: number): Db {
     if (rnd() < 0.07) pay(p, "tl_kit", 149, Math.min(now - 2 * HOUR, born + 2 * DAY));
     if (rnd() < 0.06) pay(p, "pack_video5", 549, Math.min(now - 3 * HOUR, born + 3 * DAY));
     if (rnd() < 0.05) pay(p, "verified", 149, Math.min(now - 5 * HOUR, born + 4 * DAY));
-    if (rnd() < 0.18) pay(p, of(["unlock", "week_pass", "cv_build"]), of([79, 149, 299, 99]), Math.min(now - 30 * 60_000, born + 0.5 * DAY), { status: "created", provider_payment_id: null });
+    if (rnd() < 0.18) { const [what, price] = of<[string, number]>([["unlock", 149], ["unlock", 79], ["week_pass", 299], ["cv_build", 99]]); pay(p, what, price, Math.min(now - 30 * 60_000, born + 0.5 * DAY), { status: "created", provider_payment_id: null }); }
   }
   db.profiles.push(...people);
   const some = (k: number) => people[Math.max(0, people.length - k)];

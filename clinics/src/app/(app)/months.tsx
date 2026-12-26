@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { Front } from "@/components/front";
-import { Mini } from "@/components/mini";
+import { RichMini } from "@/components/mini";
+import { richForKind } from "@/lib/rich";
 const CASES = [
   { tab: "Autopay stays on", up: 1, title: "Your site stays open, month after month", text: "The first payment is taken when the free days end, and then once a month. Your bank tells you a day before each one." },
   { tab: "A payment fails", up: 1, title: "Your site stays open for 7 more days", text: "The bank tries again over the next 3 days. We write to you too, so a low balance for one day never closes your site." },
@@ -13,6 +14,6 @@ export function Months() {
     <div className="months">
       <div><div className="seg" role="group" aria-label="What happens when">{CASES.map((x, n) => <button key={x.tab} type="button" aria-pressed={n === i} onClick={() => setI(n)}>{x.tab}</button>)}</div>
         <div aria-live="polite"><h3>{c.title}</h3><p>{c.text}</p></div></div>
-      <Front name="Kadak Chai Room" up={c.up}><Mini world="chai" line="Chai, coffee and something warm" first="See the menu" /></Front>
+      <Front name="Kadak Chai Room" up={c.up}><RichMini rich={richForKind("food", 0)} trade="food" line="Chai, coffee and something warm" first="See the menu" id="months" /></Front>
     </div>);
 }

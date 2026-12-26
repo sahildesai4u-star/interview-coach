@@ -1,6 +1,6 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
-import { GOOD, LETTERS, MOTIONS, OPENINGS, PAINTS, PAYS, PERS, SPOKEN, type Clinic, type Site, type TradeId } from "./types";
+import { GOOD, LETTERS, MOTIONS, OPENINGS, PAINTS, PAYS, PERS, SPOKEN, type Clinic, type Rich, type Site, type TradeId } from "./types";
 import { TRADE } from "./trades";
 import { GOOD_NAME } from "./looks";
 import { WORLD } from "./worlds";
@@ -9,6 +9,8 @@ import { guardBatch, guardOffers, guardRate, keysIn, said, saidParts, siteFrom, 
 import { changes, pickItem } from "./diff";
 import { partial } from "./partial";
 import { book, price } from "./spend";
+import { applyDesign, designGuide, designSchema, siteFor } from "./design";
+import { hash, richFor } from "./rich";
 
 const MODEL = (process.env.CLAUDE_MODEL || "claude-sonnet-5-5").trim();
 /** Used once when the main model's safety filter declines, for example over a medical word. */
@@ -76,8 +78,6 @@ const HAS = (t: TradeId = "clinic") => ({ good: t === "clinic" ? some(TRADE.clin
 /** Both schemas keep to a few shapes used again and again, so that the service can hold the answer to them. */
 const BUILD = obj({
   texts: list(obj({ field: pick(["name", "kind", "tagline", "intro", "address", "landmark"]), value: three("The text for this field") }), `One entry for each field, in this order. name: the clinic's name. kind: kind of place in 2 to 4 words, for example Children's clinic. tagline: the page's headline, 5 to 9 words, a plain statement that helps the right patient recognise the place. intro: 1 or 2 sentences, under 32 words, on who they see, where, and anything useful to know before coming. address: full address without the clinic's name, left out if not told. landmark: if told, for example Near the post office, else left out`),
-  world: pick(TRADE.clinic.worlds, WORLD_GUIDE),
-  tone: { type: "integer", description: "0 is a day scene, 1 is an evening scene. Choose 1 only if the clinic is mostly open in the evening" },
   hours: list(obj({ days: list({ type: "integer" }, "0 is Sunday, 6 is Saturday"), open: text("24-hour HH:MM"), close: text("24-hour HH:MM") }), "One entry for each sitting. Empty if not told"),
   items: list(obj({ list: pick(["doctors", "services", "rates", "faq"]), ...ITEM }), "In this order: every doctor; 4 to 8 services the clinic says it offers or that plainly follow from what it says it treats; every charge the clinic gave, in its order; then 0 to 4 practical questions (faq) that the clinic's own words answer, for example what to bring or whether to book. Leave out questions the other fields already answer, and any about an illness"),
   ...HAS(),
@@ -116,11 +116,12 @@ const schemas = new Map<string, Schema>();
 const once = (k: string, make: () => Schema) => schemas.get(k) ?? (schemas.set(k, make()), schemas.get(k)!);
 const buildFor = (t: TradeId): Schema => t === "clinic" ? BUILD : once(`b${t}`, () => { const T = TRADE[t]; return obj({
   texts: list(obj({ field: pick(["name", "kind", "tagline", "intro", "address", "landmark"]), value: three("The text for this field") }), `One entry for each field, in this order. name: the business's name. kind: kind of place in 2 to 4 words. tagline: the page's headline, 4 to 9 words, a plain statement that only this place could make from what you were told, about what someone gets here. intro: 1 or 2 sentences, under 34 words, on what they do, for whom, where, and anything useful to know before coming. address: full address without the name, left out if not told. landmark: if told, for example Near the post office, else left out`),
-  world: pick(T.worlds, guideOf(t)), tone: { type: "integer", description: "0 is a day scene, 1 is an evening scene. Choose 1 only if the place is mostly open in the evening" },
   hours: list(obj({ days: list({ type: "integer" }, "0 is Sunday, 6 is Saturday"), open: text("24-hour HH:MM"), close: text("24-hour HH:MM") }), "When the place is open. One entry for each sitting. Empty if not told"),
   items: list(obj({ list: pick(listsOf(t)), ...itemOf(t as "salon") }), `Everything the owner gave, in this order: ${listsOf(t).join(", ")}. Keep the owner's order inside each. faq: 0 to 4 practical questions that the owner's own words answer; leave out what the other fields already say`),
   ...HAS(t), questions: list(text(), "Up to 4 short questions in the one language that the request names, for facts that customers need and that are missing"),
 }); });
+/** A drawn page has one yes-or-no in place of the old look: anything about its look, headings or tools goes to the designer. */
+const changeRich = (t: TradeId): Schema => once(`r${t}`, () => { const { look: _l, ...p } = (changeFor(t) as { properties: Record<string, Schema> }).properties; void _l; return obj({ ...p, design: { type: "boolean", description: "true if any part of the request is about the look, the drawing, colours, lettering, movement, corners, the order of sections, a section's heading, the headline, the question that sorts visitors, the plan that counts back from a day, or prices by size. Leave those parts to the next step and say nothing about them in reply" } }); });
 const changeFor = (t: TradeId): Schema => t === "clinic" ? CHANGE : once(`c${t}`, () => { const p = (CHANGE as { properties: Record<string, Schema> }).properties; return obj({
   ...p, look: list(obj({ ...((p.look as { items: { properties: Record<string, Schema> } }).items.properties), world: text(`One of the designs. ${guideOf(t)}`) }), "At most one. Keep what the request doesn't mention as it is now"),
   facts: list(obj(HAS(t)), "At most one, only if the request changes any of these three. Give all three in full, as they should be after the change"),
@@ -199,9 +200,11 @@ const lists = (o: Record<string, unknown>) => {
     ...("good" in o ? { good: keysIn(o.good, GOOD) } : {}), ...("pays" in o ? { pays: keysIn(o.pays, PAYS) } : {}), ...("spoken" in o ? { spoken: keysIn(o.spoken, SPOKEN) } : {}),
   };
 };
+/** What a site's own facts say, for a later change that has none of the first words to go by. */
+const told0 = (c: Clinic) => JSON.stringify([c.apply.clinic, c.apply.kind, c.apply.area, c.draft.intro.en, c.draft.rates.map((r) => [r.price, r.mins, r.at]), c.draft.batches.map((b) => b.fee), c.draft.plan.steps.map((x) => `${x.before} days before`)]);
 /** The clinic is asked back in the language it wrote in. Marathi and Hindi share their letters, so there the AI looks at the words. */
 const asked = (told: string) => (/[\u0900-\u097f]/.test(told) ? "the language of <clinic_says>, Marathi or Hindi" : "plain English");
-export async function build(c: Clinic, told: string, pictures: Picture[], show: (s: Site) => void, web: { host: string; text: string } | null = null) {
+export async function build(c: Clinic, told: string, pictures: Picture[], show: (s: Site, drawing?: boolean) => void, web: { host: string; text: string } | null = null, taken: Rich[] = []) {
   const source = `${c.apply.clinic} ${c.apply.doctor} ${c.apply.kind} ${c.apply.area} ${told}`;
   // A price from a photo or from the old website waits for the clinic's own tick.
   const unsure = pictures.length > 0 || Boolean(web);
@@ -215,14 +218,29 @@ export async function build(c: Clinic, told: string, pictures: Picture[], show: 
   const photoText = pictures.length ? JSON.stringify([ops(out.items).filter((x) => x.list === "doctors" || x.list === "people")]) : "";
   const site = decent(siteFrom(lists(out), c.draft, source, unsure, `${photoText} ${web?.text ?? ""}`));
   const questions = (Array.isArray(out.questions) ? out.questions : []).map((q) => words(q, 160)).filter(Boolean).slice(0, 4);
-  return { site, questions, cost: cost() };
+  const looked = await design(c, site, source, taken, { unsure, onSite: (x) => show(x, true) });
+  return { site: looked.site, why: looked.why, questions, cost: cost() + looked.cost };
+}
+
+/** The second step: the page's own idea, headings and tools. If it can't be done now, the page still has a drawing of its own, picked by our code. */
+async function design(c: Clinic, s: Site, source: string, taken: Rich[], o: { unsure?: boolean; ask?: string; onSite?: (s: Site) => void } = {}) {
+  const seed = s.rich?.seed ?? hash(c.id) % 900, first: Site = s.rich ? s : { ...s, rich: richFor(c.trade, c.id) };
+  o.onSite?.(first);
+  try {
+    const { out, cost } = await run({
+      rules: rulesFor(c.trade), pictures: [], schema: designSchema(c.trade), max: 14000, effort: "low",
+      prompt: `${designGuide(c.trade, taken, o.ask ? s.rich : null, o.ask ? guard(o.ask, 2000) : "")}\n\n<application>\n${about(c)}\n</application>\n\n<clinic_says>\n${guard(source, 8000)}\n</clinic_says>\n\n<site>\n${guard(JSON.stringify(siteFor(s)), 40000)}\n</site>\n\nWrite "why" in ${asked(source)}.`,
+    });
+    const r = applyDesign(out, first, source, taken, { unsure: o.unsure, seed, keepLook: Boolean(o.ask) });
+    return { site: decent(r.site), why: r.why, cost: cost(), ok: true };
+  } catch (e) { console.warn("The design step failed:", (e as Error).message.slice(0, 200)); return { site: first, why: "", cost: 0, ok: false }; }
 }
 
 export async function edit(c: Clinic, ask: string, pictures: Picture[]) {
   const s = c.draft;
   const { out, cost } = await run({
-    rules: rulesFor(c.trade), prompt: `Make the change the ${c.trade === "clinic" ? "clinic" : "owner"} asks for on ${c.trade === "clinic" ? "its" : "their"} website.${c.trade === "clinic" ? "" : ` Today is ${new Date().toISOString().slice(0, 10)}.`} Change only what the request needs and leave every other list empty. For an update, give the whole item with the parts that stay the same copied as they are. Match new items to the style of those already there. If the request asks for something the rules don't allow, or a fact you don't have, change nothing for it and say so in "reply".\n\n<site>\n${guard(JSON.stringify({ name: s.name, kind: s.kind, tagline: s.tagline, intro: s.intro, world: s.world, tone: s.tone, address: s.address, landmark: s.landmark, notice: s.notice, paint: s.paint, letters: s.letters, motion: s.motion, opening: s.opening, good: s.good, pays: s.pays, spoken: s.spoken, faq: s.faq, hours: s.hours, services: s.services, ...(c.trade === "clinic" ? { doctors: s.doctors } : { people: s.doctors.map((d) => ({ id: d.id, name: d.name, role: d.role, quals: d.quals })), batches: s.batches, offers: s.offers, areas: s.areas }), rates: s.rates }), 60000)}\n</site>\n\n<request>\n${guard(ask, 2000)}\n</request>`,
-    pictures, schema: changeFor(c.trade), max: 12000, effort: "low",
+    rules: rulesFor(c.trade), prompt: `Make the change the ${c.trade === "clinic" ? "clinic" : "owner"} asks for on ${c.trade === "clinic" ? "its" : "their"} website.${c.trade === "clinic" ? "" : ` Today is ${new Date().toISOString().slice(0, 10)}.`} Change only what the request needs and leave every other list empty. For an update, give the whole item with the parts that stay the same copied as they are. Match new items to the style of those already there. If the request asks for something the rules don't allow, or a fact you don't have, change nothing for it and say so in "reply".\n\n<site>\n${guard(JSON.stringify({ name: s.name, kind: s.kind, tagline: s.tagline, intro: s.intro, ...(s.rich ? {} : { world: s.world, tone: s.tone, paint: s.paint, letters: s.letters, motion: s.motion, opening: s.opening }), address: s.address, landmark: s.landmark, notice: s.notice, good: s.good, pays: s.pays, spoken: s.spoken, faq: s.faq, hours: s.hours, services: s.services, ...(c.trade === "clinic" ? { doctors: s.doctors } : { people: s.doctors.map((d) => ({ id: d.id, name: d.name, role: d.role, quals: d.quals })), batches: s.batches, offers: s.offers, areas: s.areas }), rates: s.rates }), 60000)}\n</site>\n\n<request>\n${guard(ask, 2000)}\n</request>`,
+    pictures, schema: s.rich ? changeRich(c.trade) : changeFor(c.trade), max: 12000, effort: "low",
   });
   const source = `${ask} ${JSON.stringify([s.rates.map((r) => [r.price, r.mins]), s.batches.map((b) => b.fee), s.offers, s.doctors])} ${pictures.length ? JSON.stringify(ops(out.items).filter((x) => x.list === "doctors" || x.list === "people")) : ""}`;
   const n: Site = structuredClone(s);
@@ -260,6 +278,7 @@ export async function edit(c: Clinic, ask: string, pictures: Picture[]) {
   clean.offers = guardOffers(clean.offers, source);
   clean.praise = s.praise;
   clean.doctors = clean.doctors.map((d) => ({ ...d, quals: saidParts(d.quals, source), reg: said(d.reg, source) ? d.reg : "" }));
-  const site = decent(clean);
-  return { site, reply: lost ? `${words(out.reply, 260)} One item couldn't be matched, so please check the list below.` : words(out.reply, 300), did: changes(s, site).slice(0, 14), cost: cost() };
+  let site = decent(clean), extra = 0, redone = true;
+  if (s.rich && out.design === true) { const d = await design(c, site, `${told0(c)} ${ask}`, [], { ask }); site = d.site; extra = d.cost; redone = d.ok; }
+  return { site, reply: !redone ? "The look couldn’t be changed just now. Please try once more." : lost ? `${words(out.reply, 260)} One item couldn't be matched, so please check the list below.` : words(out.reply, 300), did: changes(s, site).slice(0, 14), cost: cost() + extra };
 }

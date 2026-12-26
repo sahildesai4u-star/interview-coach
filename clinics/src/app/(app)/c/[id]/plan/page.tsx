@@ -8,7 +8,7 @@ import { mode, testPayments } from "@/lib/pay";
 import { stateOf } from "@/lib/view";
 import { subjectOf } from "@/lib/letters";
 import { Front } from "@/components/front";
-import { Mini } from "@/components/mini";
+import { SiteMini } from "@/components/mini";
 import { Shell, siteUrl } from "../shell";
 import { TurnOn } from "../turn-on";
 import { Autopay, Erase } from "./actions";
@@ -42,7 +42,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <ul className="log">{c.log.slice(0, 12).map((x, i) => <li key={i}><span>{date(x.at)}</span>{x.what}</li>)}</ul>
       {c.email === who.email && <Erase id={id} slug={c.slug} />}
     </div>
-    <div><Front name={c.draft.name.en || c.apply.clinic} up={stateOf(c, now).up} plate={addressOf(c.slug)}><Mini world={c.draft.world} tone={c.draft.tone} line={c.draft.tagline.en || c.apply.kind} /></Front>
+    <div><Front name={c.draft.name.en || c.apply.clinic} up={stateOf(c, now).up} plate={addressOf(c.slug)}><SiteMini site={c.draft} line={c.draft.tagline.en || c.apply.kind} id={c.id} /></Front>
       {TEST && <TestTools id={id} now={date(now)} days={Math.round((c.shift || 0) / 86_400_000)} bank={b.status} practice={b.provider === "practice"} outbox={c.outbox.map((x) => ({ at: x.at, to: x.to, went: x.went, subject: subjectOf(x.letter) }))} live={Boolean(c.live)} />}</div>
   </main></Shell>;
 }

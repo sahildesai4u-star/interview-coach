@@ -1,7 +1,9 @@
 import { clockText, dateText, dayName } from "./say.ts";
 import { GOOD_NAME, LETTER, PAINT, PAY_NAME, SPOKEN_NAME } from "./looks.ts";
 import { WORLD } from "./worlds.ts";
-import type { Site, Slot, Tri } from "./types.ts";
+import { FAMILIES } from "../rich/colours.ts";
+import { IDEAS } from "../rich/ideas.ts";
+import type { HeadId, Site, Slot, Tri } from "./types.ts";
 export type Change = { what: string; was: string; now: string };
 const t = (x?: Tri) => (x ? [x.en, x.mr, x.hi].filter(Boolean).join(" / ") : "");
 const h = (s: Slot[]) => s.map(([a, b]) => `${clockText(a, "en")} to ${clockText(b, "en")}`).join(", ") || "Closed";
@@ -29,11 +31,17 @@ export function changes(a: Site, b: Site): Change[] {
   pair(a.doctors, b.doctors, b.trade === "clinic" ? "Doctor" : "Person", (d) => [t(d.name), t(d.role), d.quals, d.reg, d.council, d.photo && `photo ${d.photo.slice(0, 4)}`].filter(Boolean).join(", "));
   pair(a.photos, b.photos, "Photo in the gallery", (x) => `${t(x.caption) || "No words"} (picture ${x.file.slice(0, 4)})`);
   pair(a.faq, b.faq, "Question", (x) => `${t(x.q)} ${t(x.a)}`);
-  pair(a.rates, b.rates, b.trade === "clinic" ? "Rate" : "Item", (r) => `${t(r.name)}: ${r.price === null ? "no price" : `${r.from ? "from " : ""}₹${r.price}`}${[r.line && t(r.line), r.group && t(r.group), r.mins && `${r.mins} minutes`, r.mark && { veg: "veg", egg: "egg", nonveg: "non-veg" }[r.mark], r.photo && `photo ${r.photo.slice(0, 4)}`, r.out && "sold out"].filter(Boolean).map((x) => `, ${x}`).join("")}`);
+  pair(a.rates, b.rates, b.trade === "clinic" ? "Rate" : "Item", (r) => `${t(r.name)}: ${r.price === null ? "no price" : `${r.from ? "from " : ""}₹${r.price}`}${[r.line && t(r.line), r.group && t(r.group), r.mins && `${r.mins} minutes`, r.mark && { veg: "veg", egg: "egg", nonveg: "non-veg" }[r.mark], r.photo && `photo ${r.photo.slice(0, 4)}`, r.out && "sold out", r.at && `by size ${r.at.map((n) => (n === null ? "none" : `₹${n}`)).join(" ")}`].filter(Boolean).map((x) => `, ${x}`).join("")}`);
   pair(a.batches, b.batches, "Batch", (x) => `${t(x.name)}${t(x.who) && `, ${t(x.who)}`}, ${x.days.map((d) => dayName(d, "en", true)).join(" ")}, ${x.from ? clockText(x.from, "en") : "?"} to ${x.to ? clockText(x.to, "en") : "?"}, ${x.fee === null ? "no fee" : `₹${x.fee} per ${x.per}`}${x.full ? ", full" : ""}`);
   pair(a.offers, b.offers, "Offer", (x) => `${t(x.text)}, until ${x.till ? dateText(x.till, "en") : "no date"}`);
   pair(a.praise, b.praise, "Customer’s words", (x) => `“${x.text}” ${x.by}${x.when && `, ${x.when}`}${x.ok ? "" : " (not confirmed)"}`);
   pair(a.areas, b.areas, "Area", (x) => t(x.name));
+  const R = (r: Site["rich"]) => (r ? [IDEAS[r.idea].name, r.cast, r.place, r.light, FAMILIES[r.family].name, r.frame, r.shape, r.dress].join(", ") : "");
+  add("How the page is drawn", R(a.rich), R(b.rich));
+  add("The question that changes prices", [t(a.sizes.ask), ...a.sizes.steps.map(t)].filter(Boolean).join("; "), [t(b.sizes.ask), ...b.sizes.steps.map(t)].filter(Boolean).join("; "));
+  add("Question to visitors", t(a.finder.ask), t(b.finder.ask)); pair(a.finder.ways, b.finder.ways, "Answer to pick", (x) => [t(x.text), t(x.note)].filter(Boolean).join(": "));
+  add("Plan before a date", t(a.plan.title), t(b.plan.title)); pair(a.plan.steps, b.plan.steps, "Step in the plan", (x) => `${t(x.text)}, ${x.before} days before`);
+  for (const k of new Set([...Object.keys(a.heads), ...Object.keys(b.heads)]) as Set<HeadId>) add(`Heading of “${k}”`, a.heads[k] ? `${t(a.heads[k]!.h)}. ${t(a.heads[k]!.p)}` : "", b.heads[k] ? `${t(b.heads[k]!.h)}. ${t(b.heads[k]!.p)}` : "");
   for (let d = 0; d < 7; d++) add(dayName(d, "en"), h(a.hours[d]), h(b.hours[d]));
   return out;
 }

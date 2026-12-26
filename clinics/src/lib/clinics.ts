@@ -6,6 +6,7 @@ import { DEFAULT_PRICE, DAY, TEST, TRIAL_DAYS, APP_HOST, SUPPORT } from "./confi
 import { access, autopayOn, dueMails, emptyBill, isOn, readyToTurnOn } from "./billing";
 import { cleanSite, emailOk, emptySite, findings, nameProblem, onlyFactsChanged, lines, phoneNumber, slugProblem, words } from "./rules";
 import { kindIn, leftOut, TRADE, tradeOf } from "./trades";
+import { apartFrom, hash, richForKind } from "./rich";
 import { dueAfter, isoOk } from "./workdays";
 import { emailKey } from "./keys";
 import { create, keys, read, remove, update } from "./store";
@@ -14,7 +15,7 @@ import { account, editAccount } from "./account";
 import { post } from "./mail";
 import { subjectOf } from "./letters";
 import { date, toClinic, toProveo } from "./notices";
-import type { Clinic, Interest, Letter, Site, TradeId, WaSetup } from "./types";
+import type { Clinic, Interest, Letter, Rich, Site, TradeId, WaSetup } from "./types";
 
 const K = (id: string) => `clinic/${id}`;
 export const idOk = (id: string) => /^[a-f0-9]{24}$/.test(id);
@@ -65,6 +66,20 @@ export async function everyone() {
   return out.sort((a, b) => b.createdAt - a.createdAt);
 }
 
+type LookBook = Record<string, { r: Rich; area: string; at: number }>;
+const place = (area: string) => area.toLowerCase().split(",")[0].replace(/[^\p{L}\p{N}]/gu, "");
+/** What other sites of a kind look like: the ones from the same area first, then the newest. One small file for each kind, so that a build doesn't have to read every site. */
+export async function looks(trade: TradeId, area: string, not = ""): Promise<Rich[]> {
+  const book = (await read<LookBook>(`looks/${trade}`).catch(() => null))?.data ?? {}, here = place(area);
+  return Object.entries(book).filter(([id]) => id !== not).map(([, x]) => x).sort((a, b) => Number(b.area === here) - Number(a.area === here) || b.at - a.at).slice(0, 40).map((x) => x.r);
+}
+/** Kept to the newest 400 of each kind. A look that can't be noted is no reason to stop a build. */
+export async function noteLook(c: Clinic) {
+  const r = c.draft.rich; if (!r) return;
+  await update<LookBook>(`looks/${c.trade}`, (b) => { if (JSON.stringify(b[c.id]?.r) === JSON.stringify(r)) return null; const n = { ...b, [c.id]: { r, area: place(c.apply.area), at: Date.now() } }; return Object.fromEntries(Object.entries(n).sort((x, y) => y[1].at - x[1].at).slice(0, 400)); }, () => ({})).catch(() => null);
+}
+export const dropLook = (c: Clinic) => update<LookBook>(`looks/${c.trade}`, (b) => { if (!b[c.id]) return null; const n = { ...b }; delete n[c.id]; return n; }).catch(() => null);
+
 export const slugFree = async (slug: string) => !slugProblem(slug) && !(await read(`slug/${slug}`));
 
 /** Kinds we leave out and names that aren't theirs, said before anyone spends time on building. Null when all is well. */
@@ -87,6 +102,7 @@ export async function apply(email: string, slug: string, a: Clinic["apply"], tra
   const draft = emptySite(trade);
   draft.name.en = words(a.clinic, 70);
   draft.world = kindIn(trade, a.kind).world;
+  draft.rich = apartFrom({ ...richForKind(trade, Math.max(0, TRADE[trade].kinds.indexOf(kindIn(trade, a.kind)))), seed: hash(id) % 900 }, await looks(trade, a.area), trade);
   draft.phone = draft.whatsapp = phoneNumber(a.phone);
   const now = Date.now();
   const c: Clinic = {
@@ -94,6 +110,7 @@ export async function apply(email: string, slug: string, a: Clinic["apply"], tra
     bill: emptyBill(), ai: { steps: 0, day: "", today: 0, micro: 0 }, sent: {}, log: [{ at: now, what: "Applied" }], outbox: [], mails: [], shift: 0, talk: [], place: "", wa: noWa(),
   };
   await create(K(id), c);
+  await noteLook(c);
   await cameFrom(c);
   tell(c, toClinic.received(c));
   tell(c, toProveo.applied(c));
@@ -234,7 +251,7 @@ export async function addInterest(n: NewInterest): Promise<Interest | null> {
   const made = await update<Interest>(k, (x) => { first = !x.at; return { ...x, ...n, at: x.at || now, done: false, status: undefined }; }, () => ({ id, at: 0, ...n, done: false, clinic: "", mails: [] }));
   if (!made) return null;
   if (first) later(async () => {
-    const letters = [toProveo.interest(made), ...(made.email ? [toClinic.interest(made)] : [])], mails: Clinic["mails"] = [];
+    const letters = [toProveo.interest(made), ...(made.email ? [toClinic.interest(made, (await settings()).accepting)] : [])], mails: Clinic["mails"] = [];
     for (const l of letters) mails.push({ at: Date.now(), to: l.to, subject: subjectOf(l), went: await post(l, made.email) });
     await update<Interest>(k, (x) => ({ ...x, mails: [...mails, ...x.mails].slice(0, 20) }));
   });
@@ -269,6 +286,7 @@ export const setSettings = (s: Partial<Settings>) => update<Partial<Settings>>("
 export async function erase(c: Clinic) {
   await editAccount(c.email, (x) => ({ ...x, clinics: x.clinics.filter((y) => y !== c.id) }));
   await Promise.all([`enquiries/${c.id}`, `slug/${c.slug}`, `wapractice/${c.id}`, ...photos(c).map((p) => `photo/${p}`)].map((k) => remove(k).catch(() => null)));
+  await dropLook(c);
   await remove(K(c.id));
   tell(c, toProveo.deleted(c));
   refresh(c.slug);
@@ -281,5 +299,5 @@ export function publicView(c: Clinic): PublicView | null {
   if (!c.live || a.why === "hidden" || a.why === "held") return null;
   if (a.open) return { slug: c.slug, site: c.live, open: true, why: a.why };
   const l = c.live, bare = emptySite(c.trade);
-  return { slug: c.slug, open: false, why: a.why, site: { ...bare, name: l.name, kind: l.kind, world: l.world, tone: l.tone, letters: l.letters, paint: l.paint, corners: l.corners, langs: l.langs, phone: l.phone, address: l.address } };
+  return { slug: c.slug, open: false, why: a.why, site: { ...bare, name: l.name, kind: l.kind, world: l.world, rich: l.rich, tone: l.tone, letters: l.letters, paint: l.paint, corners: l.corners, langs: l.langs, phone: l.phone, address: l.address } };
 }

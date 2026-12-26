@@ -1,3 +1,5 @@
+import type { Frame, Light, Place } from "../rich/kit.ts";
+import type { FamilyId } from "../rich/colours.ts";
 export type Lang = "en" | "mr" | "hi";
 export const LANGS: Lang[] = ["en", "mr", "hi"];
 export type Tri = Record<Lang, string>;
@@ -12,7 +14,7 @@ export type IconId = (typeof ICONS)[number];
 export type Slot = [string, string];
 
 /** The parts of the page a clinic can put in its own order. The opening and the footer always stay where they are. */
-export const SECTIONS = ["offers", "timings", "batches", "services", "rates", "areas", "doctors", "photos", "praise", "good", "faq", "find"] as const;
+export const SECTIONS = ["offers", "timings", "batches", "services", "rates", "areas", "doctors", "photos", "praise", "good", "faq", "finder", "plan", "find"] as const;
 export type SectionId = (typeof SECTIONS)[number];
 /** Parts that must stay on every site: who the doctor is, and how to reach the clinic. */
 export const ALWAYS: SectionId[] = ["doctors", "find"];
@@ -39,6 +41,8 @@ export type Rate = {
   id: string; name: Tri; price: number | null; from?: boolean; check?: boolean;
   /** Not used by clinics: the heading it stands under, a line about it, how long it takes, its food mark, a photo, and "not today". */
   group?: Tri; line?: Tri; mins?: number; mark?: "veg" | "nonveg" | "egg"; photo?: string; out?: boolean;
+  /** One price for each step of the site's own scale: hair length, size of cake, size of home. */
+  at?: (number | null)[];
 };
 /** One batch of a class: its days, hours and fee. */
 export type Batch = { id: string; name: Tri; who: Tri; days: number[]; from: string; to: string; fee: number | null; per: (typeof PERS)[number]; check?: boolean; full?: boolean };
@@ -48,8 +52,25 @@ export type Offer = { id: string; text: Tri; till: string };
 /** A customer's own words, typed in by the business. AI never writes one. */
 export type Praise = { id: string; by: string; text: string; when: string; ok: boolean };
 
+export const IDEA_IDS = ["hair", "hand", "mirror", "kites", "pour", "rep", "shutter", "house", "tree", "road", "rain"] as const;
+export type IdeaId = (typeof IDEA_IDS)[number];
+export const SHAPES = ["round", "leaf", "square", "arch"] as const;
+export const DRESSES = ["fields", "paper", "bold"] as const;
+/** How a page is drawn. Every value is one word from a fixed list, so nothing in it can break a page or carry code. */
+export type Rich = { idea: IdeaId; cast: string; place: Place; light: Light; family: FamilyId; frame: Frame; shape: (typeof SHAPES)[number]; dress: (typeof DRESSES)[number]; seed: number };
+/** The one question that changes many prices, like "How long is your hair?", with its answers from small to large. */
+export type Sizes = { ask: Tri; steps: Tri[] };
+/** "What are you here for?" Each way leads to things that are already on the site's own lists. `room` is used where the page shows a house. */
+export type Way = { id: string; text: Tri; note: Tri; picks: string[]; room: string };
+/** Steps counted back from a day the visitor picks, like a wedding or an exam. Only what the owner said. */
+export type Plan = { title: Tri; what: Tri; steps: { id: string; text: Tri; before: number }[] };
+export type HeadId = SectionId | "open";
+export type Head = { h: Tri; p: Tri };
+
 export type Site = {
   trade: TradeId;
+  /** The drawn page. Sites from before it existed have none and keep their old design. */
+  rich: Rich | null; sizes: Sizes; finder: { ask: Tri; ways: Way[] }; plan: Plan; heads: Partial<Record<HeadId, Head>>;
   name: Tri;
   kind: Tri;
   tagline: Tri;
