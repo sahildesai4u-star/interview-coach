@@ -38,40 +38,31 @@ const WORLD_GUIDE = `rangoli: a rangoli that draws itself, for women's health, s
 const NOTE = { good: "What the clinic said it has. Only what it said: parking, lift, ground (ground floor), wheelchair (can come in), waiting (seating), water, toilet, ladydoctor (a woman doctor), medicine (medicine shop inside), lab (samples taken here), xray, ambulance, allday (emergency care day and night), babyroom", pays: "Ways to pay that the clinic said it takes. Empty if not told", spoken: "Languages the clinic said its people speak. Empty if not told" };
 /** Lists of fixed words are asked for as one line of text and checked here: the service refuses a schema with too many choices in it. */
 const some = (values: readonly string[], description: string): Schema => text(`${description}. Give only these words, with commas between: ${values.join(", ")}`);
-const F = {
-  faq: () => ({ q: three("A question patients ask, under 12 words"), a: three("The answer in 1 or 2 plain sentences, only from what the clinic told you. No medical advice") }),
-  service: () => ({ icon: pick(ICONS), title: three("Service name, 1 to 4 words"), line: three("One plain sentence under 14 words on what it covers") }),
-  rate: () => ({ name: three("Name of the charge as a patient would look for it"), price: whole("Rupees, only if the clinic gave it, else null"), from: { type: "boolean", description: "True only if the clinic said the price starts from this amount" } }),
-  doctor: () => ({ name: three("Name with Dr."), role: three("What kind of doctor, 1 to 4 words"), quals: text("Degrees exactly as the clinic wrote them, else empty"), reg: text("Medical council registration number exactly as written, else empty"), council: text("Name of the council if given, else empty") }),
+const ITEM = {
+  a: three("services: its name, 1 to 4 words. rates: the charge as a patient would look for it. doctors: the name with Dr. faq: a question patients ask, under 12 words"),
+  b: three("services: one plain sentence under 14 words on what it covers. doctors: what kind of doctor, 1 to 4 words. faq: the answer in 1 or 2 plain sentences, only from what the clinic told you, no medical advice. rates: empty"),
+  icon: text(`services: one of ${ICONS.join(", ")}. Else empty`), price: whole("rates: rupees, only if the clinic gave it. Else null"), from: { type: "boolean", description: "rates: true only if the clinic said the price starts from this amount" } as Schema,
+  quals: text("doctors: degrees exactly as the clinic wrote them, else empty"), reg: text("doctors: medical council registration number exactly as written, else empty"), council: text("doctors: name of the council if given, else empty"),
 };
+const HAS = () => ({ good: some(GOOD, NOTE.good), pays: some(PAYS, NOTE.pays), spoken: some(SPOKEN, NOTE.spoken) });
+/** Both schemas keep to a few shapes used again and again, so that the service can hold the answer to them. */
 const BUILD = obj({
-  name: three("The clinic's name"),
-  kind: three("Kind of place in 2 to 4 words, for example Children's clinic"),
-  tagline: three("The page's headline: 5 to 9 words, a plain statement that helps the right patient recognise the place"),
-  intro: three("1 or 2 sentences, under 32 words: who they see, where, and anything useful to know before coming"),
+  texts: list(obj({ field: pick(["name", "kind", "tagline", "intro", "address", "landmark"]), value: three("The text for this field") }), `One entry for each field, in this order. name: the clinic's name. kind: kind of place in 2 to 4 words, for example Children's clinic. tagline: the page's headline, 5 to 9 words, a plain statement that helps the right patient recognise the place. intro: 1 or 2 sentences, under 32 words, on who they see, where, and anything useful to know before coming. address: full address without the clinic's name, left out if not told. landmark: if told, for example Near the post office, else left out`),
   world: pick(WORLDS, WORLD_GUIDE),
-  tone: { type: "integer", enum: [0, 1], description: "0 is a day scene, 1 is an evening scene. Choose 1 if the clinic is mostly open in the evening" },
+  tone: { type: "integer", description: "0 is a day scene, 1 is an evening scene. Choose 1 only if the clinic is mostly open in the evening" },
   hours: list(obj({ days: list({ type: "integer" }, "0 is Sunday, 6 is Saturday"), open: text("24-hour HH:MM"), close: text("24-hour HH:MM") }), "One entry for each sitting. Empty if not told"),
-  address: three("Full address without the clinic's name. Empty if not told"),
-  landmark: three("A landmark if told, for example Near the post office, else empty"),
-  doctors: list(obj(F.doctor())),
-  services: list(obj(F.service()), "4 to 8 services the clinic says it offers or that plainly follow from what it says it treats"),
-  rates: list(obj(F.rate()), "Every charge the clinic gave, in its order. Empty if none"),
-  good: some(GOOD, NOTE.good), pays: some(PAYS, NOTE.pays), spoken: some(SPOKEN, NOTE.spoken),
-  faq: list(obj(F.faq()), "0 to 4 practical questions that the clinic's own words answer, for example what to bring or whether to book. Leave out anything the other fields already show, and anything about an illness"),
+  items: list(obj({ list: pick(["doctors", "services", "rates", "faq"]), ...ITEM }), "In this order: every doctor; 4 to 8 services the clinic says it offers or that plainly follow from what it says it treats; every charge the clinic gave, in its order; then 0 to 4 practical questions (faq) that the clinic's own words answer, for example what to bring or whether to book. Leave out questions the other fields already answer, and any about an illness"),
+  ...HAS(),
   questions: list(text(), "Up to 4 short questions, in the language the clinic wrote in, for facts that patients need and that are missing"),
 });
 const CHANGE = obj({
   reply: text("One or two short sentences in the language of the request: what you changed, or why you couldn't"),
   texts: list(obj({ field: pick(["name", "kind", "tagline", "intro", "address", "landmark", "notice"]), value: three("New text. Empty in all three to clear it") })),
   look: list(obj({ world: text(`One of the designs. ${WORLD_GUIDE}`), tone: { type: "integer", description: "0 is day, 1 is evening" }, paint: some(PAINTS.filter(Boolean), "Colour of buttons and boards. One word, or empty for the design's own"), letters: some(LETTERS.filter(Boolean), "Lettering of headings. One word, or empty for the design's own"), motion: some(MOTIONS, "How much the page moves. One word"), opening: some(OPENINGS, "One word. side: words beside the drawing. middle: words above the drawing. photo: the clinic's own photo in an archway") }), "At most one. Keep what the request doesn't mention as it is now"),
-  facts: list(obj({ good: some(GOOD, NOTE.good), pays: some(PAYS, NOTE.pays), spoken: some(SPOKEN, NOTE.spoken) }), "At most one, only if the request changes any of these three. Give all three in full, as they should be after the change"),
+  facts: list(obj(HAS()), "At most one, only if the request changes any of these three. Give all three in full, as they should be after the change"),
   items: list(obj({
     list: pick(["services", "rates", "doctors", "faq"]), action: pick(["add", "update", "remove"]), id: text("The id for update or remove, else empty"), was: text("For update or remove: the English name or question this item has now, copied exactly. Else empty"),
-    a: three("services: its name, 1 to 4 words. rates: the charge as a patient would look for it. doctors: the name with Dr. faq: the question, under 12 words"),
-    b: three("services: one plain sentence under 14 words. doctors: what kind of doctor, 1 to 4 words. faq: the answer in 1 or 2 plain sentences. rates: empty"),
-    icon: text(`services: one of ${ICONS.join(", ")}. Else empty`), price: whole("rates: rupees, only if the clinic gave it. Else null"), from: { type: "boolean", description: "rates: true only if the price starts from this amount" },
-    quals: text("doctors: degrees exactly as the clinic wrote them, else empty"), reg: text("doctors: registration number exactly as written, else empty"), council: text("doctors: name of the council if given, else empty"),
+    ...ITEM,
   }), "One entry for each service, charge, doctor or question to add, update or remove"),
   hours: list(obj({ days: list({ type: "integer" }, "0 is Sunday"), sittings: list(obj({ open: text("24-hour HH:MM"), close: text("24-hour HH:MM") }), "All sittings on those days. Empty means closed") })),
 });
@@ -124,9 +115,23 @@ function decent(s: Site): Site {
   return { ...s, tagline: t(s.tagline), intro: t(s.intro), services: s.services.map((x) => ({ ...x, line: t(x.line) })), faq: s.faq.filter((x) => ![x.q, x.a].some((y) => claimIn(y.en) || claimIn(y.mr) || claimIn(y.hi))) };
 }
 
+type Op = Record<string, unknown> & { action?: string; id?: string };
+const ops = (v: unknown) => (Array.isArray(v) ? (v as Op[]) : []);
 const about = (c: Clinic) => `Clinic: ${guard(c.apply.clinic, 80)}\nDoctor: ${guard(c.apply.doctor, 80)}\nKind of clinic: ${guard(c.apply.kind, 60)}\nArea: ${guard(c.apply.area, 80)}\nPhone: already on the site, don't ask for it`;
 
-const lists = (o: Record<string, unknown>) => ({ ...o, ...("good" in o ? { good: keysIn(o.good, GOOD) } : {}), ...("pays" in o ? { pays: keysIn(o.pays, PAYS) } : {}), ...("spoken" in o ? { spoken: keysIn(o.spoken, SPOKEN) } : {}) });
+/** One entry of the AI's single list, in the shape its own list uses. */
+const shape = ({ list: l, a, b, icon, price: rs, from, quals, reg, council, ...x }: Op) => ({ l, op: { ...x, ...(l === "services" ? { icon, title: a, line: b } : l === "rates" ? { name: a, price: rs, from } : l === "doctors" ? { name: a, role: b, quals, reg, council } : { q: a, a: b }) } as Op });
+/** What the AI sends back, sorted into the site's own fields. Also used on a half-written answer while it streams. */
+const lists = (o: Record<string, unknown>) => {
+  const items = ops(o.items).filter((x) => x && typeof x === "object").map(shape);
+  const of = (l: string) => (items.some((x) => x.l === l) ? { [l]: items.filter((x) => x.l === l).map((x) => x.op) } : {});
+  return {
+    ...Object.fromEntries(ops(o.texts).filter((t) => t && ["name", "kind", "tagline", "intro", "address", "landmark"].includes(String(t.field))).map((t) => [String(t.field), t.value])),
+    ...("world" in o ? { world: o.world } : {}), ...("tone" in o ? { tone: o.tone } : {}), ...("hours" in o ? { hours: o.hours } : {}),
+    ...of("doctors"), ...of("services"), ...of("rates"), ...of("faq"),
+    ...("good" in o ? { good: keysIn(o.good, GOOD) } : {}), ...("pays" in o ? { pays: keysIn(o.pays, PAYS) } : {}), ...("spoken" in o ? { spoken: keysIn(o.spoken, SPOKEN) } : {}),
+  };
+};
 export async function build(c: Clinic, told: string, pictures: Picture[], show: (s: Site) => void, web: { host: string; text: string } | null = null) {
   const source = `${c.apply.clinic} ${c.apply.doctor} ${c.apply.kind} ${c.apply.area} ${told}`;
   // A price from a photo or from the old website waits for the clinic's own tick.
@@ -138,14 +143,12 @@ export async function build(c: Clinic, told: string, pictures: Picture[], show: 
     onText: (all) => { if (Date.now() - last < 700) return; last = Date.now(); const p = partial(all); if (p) show(siteFrom(lists(p), c.draft, source, unsure, web?.text)); },
   });
   // Degrees and numbers read from a photo can't be compared with typed words, so the clinic is asked to check them.
-  const photoText = pictures.length ? JSON.stringify([out.doctors]) : "";
+  const photoText = pictures.length ? JSON.stringify([ops(out.items).filter((x) => x.list === "doctors")]) : "";
   const site = decent(siteFrom(lists(out), c.draft, source, unsure, `${photoText} ${web?.text ?? ""}`));
   const questions = (Array.isArray(out.questions) ? out.questions : []).map((q) => words(q, 160)).filter(Boolean).slice(0, 4);
   return { site, questions, cost: cost() };
 }
 
-type Op = Record<string, unknown> & { action?: string; id?: string };
-const ops = (v: unknown) => (Array.isArray(v) ? (v as Op[]) : []);
 export async function edit(c: Clinic, ask: string, pictures: Picture[]) {
   const s = c.draft;
   const { out, cost } = await run({
@@ -174,7 +177,7 @@ export async function edit(c: Clinic, ask: string, pictures: Picture[]) {
       if (action === "remove") items.splice(i, 1); else items[i] = { ...items[i], ...x, check: false } as unknown as T;
     }
   };
-  const items = ops(out.items).map(({ list: l, a, b, icon, price: rs, from, quals, reg, council, ...x }) => ({ l, op: { ...x, ...(l === "services" ? { icon, title: a, line: b } : l === "rates" ? { name: a, price: rs, from } : l === "doctors" ? { name: a, role: b, quals, reg, council } : { q: a, a: b }) } as Op }));
+  const items = ops(out.items).map(shape);
   const of = (l: string) => items.filter((x) => x.l === l).map((x) => x.op);
   apply(n.services, of("services"), (x) => x.title.en); apply(n.rates, of("rates"), (x) => x.name.en); apply(n.doctors, of("doctors"), (x) => x.name.en); apply(n.faq, of("faq"), (x) => x.q.en);
   for (const h of ops(out.hours)) for (const d of Array.isArray(h.days) ? (h.days as number[]) : []) if (d >= 0 && d <= 6) n.hours[d] = slots(ops(h.sittings).map((x) => [x.open, x.close]));

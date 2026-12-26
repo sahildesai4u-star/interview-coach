@@ -8,7 +8,8 @@ import { render, subjectOf } from "../src/lib/letters.ts";
 import { toClinic, toProveo } from "../src/lib/notices.ts";
 import { cleanSite, emptySite, findings, onlyFactsChanged, reviewLink, socialLink } from "../src/lib/rules.ts";
 import { SAMPLES } from "../src/lib/samples.ts";
-import type { Clinic, Enquiry, Site } from "../src/lib/types.ts";
+import { PAINTS, WORLDS, type Clinic, type Enquiry, type Site } from "../src/lib/types.ts";
+import { apart, vars } from "../src/lib/worlds.ts";
 
 test("authenticator codes match RFC 6238", () => {
   const s = Buffer.from("12345678901234567890");
@@ -87,4 +88,12 @@ test("a line of words from the AI becomes only the words we know", async () => {
   assert.deepEqual(keysIn("parking, wheelchair; best in town", ["parking", "lift", "wheelchair"]), ["parking", "wheelchair"]);
   assert.deepEqual(keysIn(["upi", 3], ["cash", "upi"]), ["upi"]);
   assert.deepEqual(keysIn(null, ["cash"]), []);
+});
+
+test("the main button can be seen on every design's sky, in every colour", () => {
+  for (const w of WORLDS) for (const tone of [0, 1] as const) for (const paint of PAINTS) {
+    const v = vars(w, tone, { paint, letters: "" }) as Record<string, string>;
+    assert.ok(Math.min(apart(v["--hbtn"], v["--sky1"]), apart(v["--hbtn"], v["--sky2"])) >= 3, `${w} ${tone} ${paint} button on sky`);
+    assert.ok(apart(v["--hbtn"], v["--hbtnink"]) >= 4.5, `${w} ${tone} ${paint} words on button`);
+  }
 });
