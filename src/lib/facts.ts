@@ -35,6 +35,9 @@ export function hoursFrom(list: unknown): Slot[][] {
   return out.map(slots);
 }
 
+/** The words from `values` that a list or a line of text holds, in the order of `values`. */
+export const keysIn = <T extends string>(v: unknown, values: readonly T[]): T[] => { const l = Array.isArray(v) ? v.map(String) : String(v ?? "").split(/[^A-Za-z]+/); return values.filter((x) => l.includes(x)); };
+
 /** `more` holds words from a photo or the clinic's old website: good enough for a degree, but a price from there still waits for a tick.
     Turns the AI's answer (whole, or still being written) into a site, on top of what the clinic already gave. */
 export function siteFrom(v: Record<string, unknown>, before: Site, source: string, unsure: boolean, more = ""): Site {

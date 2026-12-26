@@ -81,3 +81,10 @@ test("odd input is cleaned", () => {
   assert.ok(reviewLink("https://g.page/r/abc/review")); assert.equal(socialLink.facebook("javascript:1"), "");
   assert.ok(findings(cleanSite({ ...SAMPLES.sunrise, faq: [{ id: "a", q: { en: "Are you the best clinic?", mr: "x", hi: "x" }, a: { en: "Yes, 100% cure", mr: "x", hi: "x" } }] })).some((f) => f.must));
 });
+
+test("a line of words from the AI becomes only the words we know", async () => {
+  const { keysIn } = await import("../src/lib/facts.ts");
+  assert.deepEqual(keysIn("parking, wheelchair; best in town", ["parking", "lift", "wheelchair"]), ["parking", "wheelchair"]);
+  assert.deepEqual(keysIn(["upi", 3], ["cash", "upi"]), ["upi"]);
+  assert.deepEqual(keysIn(null, ["cash"]), []);
+});
