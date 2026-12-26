@@ -253,7 +253,7 @@ export const contactOk = (v: string) => (emailOk(v.trim()) ? { email: v.trim().t
 /** `daysOff` are extra days when nobody checks sites, as 2027-01-14. They count in the day we promise from then on. */
 export type Settings = { priceInr: number; priceSet: boolean; accepting: boolean; daysOff: string[]; /** What each extra day off is for. */ dayNames: Record<string, string>; /** Kinds that may leave their interest but not start building for now. */ kindsOff: TradeId[] };
 export async function settings(): Promise<Settings> {
-  const s = (await read<Partial<Settings>>("settings"))?.data ?? {};
+  const s: Partial<Settings> = { priceSet: true, ...(await read<Partial<Settings>>("settings"))?.data };
   // The real site takes interest but no applications until someone opens it on the approvals page.
   return { priceInr: s.priceInr ?? DEFAULT_PRICE, priceSet: s.priceSet ?? false, accepting: s.accepting ?? TEST, daysOff: (s.daysOff ?? []).filter(isoOk), dayNames: s.dayNames ?? {}, kindsOff: (s.kindsOff ?? []).filter((t) => Object.hasOwn(TRADE, t)) };
 }

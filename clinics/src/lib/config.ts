@@ -10,7 +10,7 @@ export const SUPPORT = "support@proveo.in";
 export const TRIAL_DAYS = 14;
 /** Days a site stays up after a first failed charge. Razorpay itself tries again on the next 3 days. */
 export const GRACE_DAYS = 7;
-/** Suggested price only, until Sahil sets one. */
+/** The monthly price, decided on 26 December 2026. A price saved on the approvals page wins over it. */
 export const DEFAULT_PRICE = 999;
 
 /** A test copy: practice payments, no emails, a clock that can be moved. Never true on the public site. */
