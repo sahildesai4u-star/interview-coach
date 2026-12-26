@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { fireConversion } from "@/lib/analytics";
 import { sendRequest } from "@/lib/client/send-request";
+import { SUPPORT_EMAIL } from "@/lib/config";
 
 type RazorpayResponse = {
   razorpay_order_id: string;
@@ -13,7 +14,7 @@ type RazorpayResponse = {
 
 declare global {
   interface Window {
-    Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
+    Razorpay?: new (options: Record<string, unknown>) => { open: () => void; on: (event: string, done: () => void) => void };
   }
 }
 
@@ -95,6 +96,8 @@ export default function PayButton({
       },
       modal: { ondismiss: () => setBusy(false) },
     });
+    // Razorpay's own window says why. This stays on the page after it is closed, so nobody is left without a next step.
+    rzp.on("payment.failed", () => setError(`The payment didn't go through. Please try again${SUPPORT_EMAIL ? `, or write to ${SUPPORT_EMAIL} and we'll sort it out` : ""}.`));
     rzp.open();
   }
 

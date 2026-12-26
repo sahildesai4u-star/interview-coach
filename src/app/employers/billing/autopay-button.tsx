@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { sendRequest } from "@/lib/client/send-request";
+import { SUPPORT_EMAIL } from "@/lib/config";
 
 declare global {
   interface Window {
-    Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
+    Razorpay?: new (options: Record<string, unknown>) => { open: () => void; on: (event: string, done: () => void) => void };
   }
 }
 
@@ -39,7 +40,7 @@ export default function AutopayButton() {
       setError("Couldn't load the payment window. Check your connection.");
       return setBusy(false);
     }
-    new window.Razorpay({
+    const rzp = new window.Razorpay({
       key: sub.keyId,
       subscription_id: sub.subscriptionId,
       name: "Proveo",
@@ -53,7 +54,9 @@ export default function AutopayButton() {
         setBusy(false);
       },
       modal: { ondismiss: () => setBusy(false) },
-    }).open();
+    });
+    rzp.on("payment.failed", () => setError(`Autopay wasn't set up. Please try again${SUPPORT_EMAIL ? `, or write to ${SUPPORT_EMAIL} and we'll sort it out` : ""}.`));
+    rzp.open();
   }
 
   return (

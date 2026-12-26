@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { LogoMark } from "@/components/logo";
 import { safeNext } from "@/lib/safe-next";
-import { authReturn } from "@/lib/site";
+import { MOVE_NOTE_UNTIL, authReturn } from "@/lib/site";
 
 type Tab = "signin" | "signup" | "forgot" | "link";
 
@@ -132,6 +132,9 @@ export function AuthCard({ next: nextProp, initialTab, embedded = false }: { nex
               New here?{" "}
               <button type="button" className="-my-1 py-1 font-semibold text-brand hover:underline" onClick={() => switchTab("signup")}>Create an account</button>
             </p>
+          )}
+          {tab === "signin" && Date.now() < MOVE_NOTE_UNTIL && (
+            <p className="mt-3 rounded-[10px] bg-deep/60 px-3 py-2 text-sm text-ink/85">Interview practice has moved here from proveo.in. Your account is the same, so sign in as you did before.</p>
           )}
           {tab === "signup" && (
             <p className="mt-1 text-sm text-muted">
