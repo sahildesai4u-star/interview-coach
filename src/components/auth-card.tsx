@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { LogoMark } from "@/components/logo";
 import { safeNext } from "@/lib/safe-next";
+import { authReturn } from "@/lib/site";
 
 type Tab = "signin" | "signup" | "forgot" | "link";
 
@@ -30,7 +31,7 @@ export function AuthCard({ next: nextProp, initialTab, embedded = false }: { nex
   const microsoftEnabled = process.env.NEXT_PUBLIC_MICROSOFT_LOGIN === "true";
   const linkedinEnabled = process.env.NEXT_PUBLIC_LINKEDIN_LOGIN === "true";
 
-  const callback = (to: string) => `${window.location.origin}/auth/callback?next=${encodeURIComponent(to)}`;
+  const callback = (to: string) => authReturn(window.location.origin, to);
 
   function switchTab(t: Tab) {
     setTab(t);

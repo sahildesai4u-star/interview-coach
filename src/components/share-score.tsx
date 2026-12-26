@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { SITE } from "@/lib/site";
 
-const LINK = "https://proveo.in/?utm_source=share&utm_medium=social&utm_campaign=score_card";
+const LINK = `${SITE}/?utm_source=share&utm_medium=social&utm_campaign=score_card`;
 
 /** One tap to share a score card image (WhatsApp, Instagram, LinkedIn…). Falls back to download + WhatsApp text. */
 export default function ShareScore({ kind, id, label = "Share my score", className = "btn-ghost", text }: { kind: "interview" | "english"; id: string; label?: string; className?: string; text: string }) {

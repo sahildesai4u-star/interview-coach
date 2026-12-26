@@ -4,6 +4,7 @@ import { ORG_GST_PERCENT, ORG_PLANS, type OrgPlan } from "@/lib/config";
 import { computeOverage, razorpay, type BillingOrg } from "@/lib/org-billing";
 import { emailConfigured, sendEmail } from "@/lib/email";
 import { fmtDate } from "@/lib/billing";
+import { SITE } from "@/lib/site";
 
 type Admin = ReturnType<typeof createAdminClient>;
 
@@ -102,7 +103,6 @@ async function emailBill(admin: Admin, o: BillingOrg, b: { plan_inr: number; pla
   const ids = (owners || []).map((x) => x.user_id);
   if (!ids.length) return;
   const { data: profiles } = await admin.from("profiles").select("email").in("id", ids);
-  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://proveo.in").replace(/\/$/, "");
   const plan = ORG_PLANS[o.plan as OrgPlan];
   const u = b.usage as { interviews: number; included_interviews: number; screens: number; included_screens: number };
   const lines = [
@@ -114,8 +114,8 @@ async function emailBill(admin: Admin, o: BillingOrg, b: { plan_inr: number; pla
       : `Autopay will charge ${inr(b.total_inr)} for the plan on ${fmtDate(o.period_end)}. Your autopay method can't add the extra usage, so please pay ${inr(b.extra_inr + b.extra_gst_inr)} from Plan & usage before then.`,
     "Usage after today appears on next month's bill. If the total is above ₹15,000, your bank may ask you to approve the payment.",
   ];
-  const text = `Your Proveo bill for ${o.name}\n\n${lines.join("\n")}\n\nSee it any time: ${site}/employers/billing`;
-  const html = `<p>Your Proveo bill for <b>${o.name.replace(/</g, "&lt;")}</b></p><ul>${lines.map((l) => `<li>${l}</li>`).join("")}</ul><p><a href="${site}/employers/billing">Open Plan &amp; usage</a></p>`;
+  const text = `Your Proveo bill for ${o.name}\n\n${lines.join("\n")}\n\nSee it any time: ${SITE}/employers/billing`;
+  const html = `<p>Your Proveo bill for <b>${o.name.replace(/</g, "&lt;")}</b></p><ul>${lines.map((l) => `<li>${l}</li>`).join("")}</ul><p><a href="${SITE}/employers/billing">Open Plan &amp; usage</a></p>`;
   let sent = false;
   for (const p of profiles || []) {
     if (!p.email) continue;

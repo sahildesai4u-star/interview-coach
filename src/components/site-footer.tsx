@@ -4,10 +4,10 @@ import { BrandIcon, type BRAND_PATHS } from "@/components/brand-icons";
 import CopyEmail from "@/components/copy-email";
 import { APP_NAME, SUPPORT_EMAIL } from "@/lib/config";
 import { SOCIAL } from "@/lib/seo";
+import { SITE, SITE_HOST } from "@/lib/site";
 
-const SITE = "https://proveo.in";
 const SHARE_TEXT = "Practise real interviews with an AI interviewer and test your spoken English and typing, free to start:";
-const ASK = "What is Proveo (proveo.in) and how does it help with job interviews and hiring in India?";
+const ASK = `What is Proveo (${SITE_HOST}) and how does it help with job interviews and hiring in India?`;
 
 type IconName = keyof typeof BRAND_PATHS;
 

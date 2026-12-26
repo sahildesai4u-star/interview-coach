@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { emailConfigured, sendEmail } from "@/lib/email";
+import { SITE } from "@/lib/site";
 
 export type MailStatus = "sent" | "link_only" | "failed";
 
@@ -42,5 +43,5 @@ export async function sendInviteEmail(raw: { email: string; org: string; note: s
 export function siteOrigin(request: Request) {
   // Never build email links from the request's Host header (it can be forged): use the configured site address.
   void request;
-  return (process.env.NEXT_PUBLIC_SITE_URL || "https://proveo.in").replace(/\/$/, "");
+  return SITE;
 }
