@@ -35,7 +35,7 @@ export default async function Home() {
         <ul className="ratewall" aria-label="Example rate list">{RATES.map(([en, mr, hi, p]) => <li key={en}><div><b>{en}</b><span lang="mr">{mr}</span><span lang="hi">{hi}</span></div><strong>₹{p}</strong></li>)}</ul>
       </div></section>
 
-      <section className="band blue"><div className="in">
+      <section className="band blue" id="designs"><div className="in">
         <h2>Twelve designs, drawn for clinics here</h2><p className="lead">AI picks the one that suits your clinic, and you can change it with a tap. Each one moves, and has a day and an evening. Then choose your colours, your lettering, your photos and the order of the page.</p>
         <WorldsRow />
       </div></section>

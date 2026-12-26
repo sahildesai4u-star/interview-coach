@@ -15,5 +15,5 @@ export function WorldsRow() {
   }, []);
   return (<>
     <div className="seg" role="group" aria-label="Time of day"><button type="button" aria-pressed={tone === 0} onClick={() => setTone(0)}>Day</button><button type="button" aria-pressed={tone === 1} onClick={() => setTone(1)}>Evening</button></div>
-    <ul className="worlds" ref={list} tabIndex={0} aria-label="Twelve designs">{WORLDS.map((w, i) => <li key={w} data-i={i} onPointerEnter={(e) => { if (e.pointerType === "mouse") setOn(i); }}><Mini world={w} tone={tone} line={LINES[w]} alive={on === i} /><h3>{WORLD[w].name}</h3><p>{WORLD[w].for}</p></li>)}</ul></>);
+    <ul className="worlds" ref={list} tabIndex={0} aria-label="Twelve designs">{WORLDS.map((w, i) => <li key={w} data-i={i} onPointerEnter={(e) => { if (e.pointerType === "mouse") setOn(i); }}><a href={`/design/${w}`}><Mini world={w} tone={tone} line={LINES[w]} alive={on === i} /><h3>{WORLD[w].name}</h3><p>{WORLD[w].for}</p><span>See it full size</span></a></li>)}</ul></>);
 }
