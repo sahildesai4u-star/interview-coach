@@ -13,7 +13,7 @@ export default async function Approvals() {
   await admit();
   const o = await overview();
   if ("error" in o) return <Away title="Approvals" why={o.error} />;
-  const wait = o.sites.filter((s) => s.waiting).sort((a, b) => (a.dueAt ?? 0) - a.now - ((b.dueAt ?? 0) - b.now)), back = o.sites.filter((s) => s.state === "changes"), ready = o.sites.filter((s) => s.state === "ready"), late = wait.filter((s) => s.dueAt && s.dueAt < s.now).length, n = o.settings.approvalDays;
+  const wait = o.sites.filter((s) => s.waiting).sort((a, b) => (a.dueAt ?? 0) - a.now - ((b.dueAt ?? 0) - b.now)), back = o.sites.filter((s) => s.back), ready = o.sites.filter((s) => s.state === "ready"), late = wait.filter((s) => s.dueAt && s.dueAt < s.now).length, n = o.settings.approvalDays;
   return (
     <Page title={wait.length ? `${wait.length} site${wait.length > 1 ? "s" : ""} to check` : "Nothing to check"} sub={`You promise an answer within ${n} working days. The clock on each line counts Monday to Friday, without public holidays and your own days off.`}>
       {late > 0 && <div className="say" data-tone="bad"><b>{late === 1 ? "One is late." : `${late} are late.`}</b> A line to the owner today helps, even before you decide.</div>}

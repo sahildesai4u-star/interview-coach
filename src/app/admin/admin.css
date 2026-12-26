@@ -65,6 +65,7 @@
 /* the practice copy says what it is, on every page */
 .adm .practice { background: repeating-linear-gradient(-45deg, var(--mark) 0 14px, color-mix(in srgb, var(--mark) 82%, #fff) 14px 28px); color: var(--ink); font-size: .95rem; }
 .adm .practice div { max-width: 1440px; margin: 0 auto; padding: 7px 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 16px; }
+.adm .practice .acts { gap: 4px 18px; }
 .adm .practice button { border: 0; background: none; padding: 4px 0; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---------- menu and page ---------- */

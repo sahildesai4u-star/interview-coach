@@ -49,6 +49,7 @@ const JOBS: Record<string, () => Promise<{ GET: (r: Request) => Promise<Response
 };
 
 export const ACTS: Record<string, Do> = {
+  "practice.level": { run: async (c, i) => { if (!PRACTICE) throw new Refuse("This is the real site."); const to = i.level === "support" ? "support" : "super"; ok(await c.admin.from("profiles").update({ admin_level: to }).eq("id", c.user.id)); return { say: to === "support" ? "You now see what a helper sees" : "You have full access again" }; } },
   "practice.reset": { run: async () => { if (!PRACTICE) throw new Refuse("This is the real site."); await resetPractice(); for (const t of ["site-settings", "prices", "switches"]) revalidateTag(t); await web({ act: "samples" }); return { say: "The practice copy is back at the start" }; } },
 
   // ---------- alerts
@@ -97,7 +98,7 @@ export const ACTS: Record<string, Do> = {
 
   // ---------- money
   "payment.refund": { super: true, run: async (c, i) => { const p = await refund(c, uuid(i.id), need(i.reason, "Write why, for the log.", 200, 4), i.back === true); return { say: `${inr(p.amount_inr)} is on its way back` }; } },
-  "payment.deliver": { run: async (c, i) => { const p = await deliverAgain(c, uuid(i.id)); return { say: `${PURPOSE[p.purpose] || "The purchase"} is delivered` }; } },
+  "payment.deliver": { run: async (c, i) => { const p = await deliverAgain(c, uuid(i.id)); return { say: `Delivered: ${PURPOSE[p.purpose] || "the purchase"}` }; } },
   "payment.ask": { run: async (c, i) => ({ say: await askRazorpay(c, uuid(i.id)) }) },
 
   // ---------- tickets and enquiries
@@ -185,8 +186,8 @@ export const ACTS: Record<string, Do> = {
   "web.approve": { super: true, run: async (c, i) => { const r = await named({ act: "approve", id: i.id, seen: i.seen, by: c.user.email }); await log(c, "web_approve", { site: i.id, name: r.name }); return { say: `${r.name} is approved` }; } },
   "web.changes": { run: async (c, i) => { const r = await named({ act: "changes", id: i.id, note: need(i.note, "Write what they should change.", 600, 5), by: c.user.email }); await log(c, "web_changes", { site: i.id, name: r.name }); return { say: "Sent. They get it by email" }; } },
   "web.decline": { super: true, run: async (c, i) => { const r = await named({ act: "decline", id: i.id, note: need(i.note, "Write a line that they will read.", 600, 5), by: c.user.email }); await log(c, "web_decline", { site: i.id, name: r.name }); return { say: "Declined. They get your words by email" }; } },
-  "web.hold": { super: true, run: async (c, i) => { const r = await named({ act: "hold", id: i.id, note: need(i.note, "Write a line that they will read.", 600, 5), by: c.user.email }); await log(c, "web_hold", { site: i.id, name: r.name }); return { say: `${r.name} is paused` }; } },
-  "web.release": { super: true, run: async (c, i) => { const r = await named({ act: "release", id: i.id, by: c.user.email }); await log(c, "web_release", { site: i.id, name: r.name }); return { say: `${r.name} is back on` }; } },
+  "web.hold": { super: true, run: async (c, i) => { const r = await named({ act: "hold", id: i.id, note: need(i.note, "Write a line that they will read.", 600, 5), by: c.user.email }); await log(c, "web_hold", { site: i.id, name: r.name }); return { say: `${r.name} is switched off` }; } },
+  "web.release": { super: true, run: async (c, i) => { const r = await named({ act: "release", id: i.id, by: c.user.email }); await log(c, "web_release", { site: i.id, name: r.name }); return { say: `${r.name} is on again` }; } },
   "web.message": { run: async (c, i) => { const r = await named({ act: "message", id: i.id, note: need(i.note, "Write your message.", 1500, 2) }); await log(c, "web_message", { site: i.id, name: r.name }); return { say: "Sent by email, and kept with the site" }; } },
   "web.days": { super: true, run: async (c, i) => { const days = int(i.days, 1, 60, "Choose from 1 to 60 days."), r = await named({ act: "days", id: i.id, days, by: c.user.email }); await log(c, "web_days", { site: i.id, name: r.name, days }); return { say: `${days} more free days` }; } },
   "web.second": { super: true, run: async (c, i) => { const r = await named({ act: "second-off", id: i.id }); await log(c, "web_second_off", { site: i.id, name: r.name }); return { say: "Their authenticator is off. We told them by email" }; } },

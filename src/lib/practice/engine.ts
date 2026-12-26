@@ -228,6 +228,7 @@ async function answer(input: RequestInfo | URL, init?: RequestInit): Promise<Res
     await write(["profiles", "interviews", "payments", "support_tickets", "interview_feedback"], (d) => { d.profiles = d.profiles.filter((p) => p.id !== gone[1]); for (const t of ["interviews", "payments", "support_tickets", "interview_feedback"]) d[t] = (d[t] || []).filter((r) => r.user_id !== gone[1]); });
     return json({});
   }
+  if (gone) return json({ id: gone[1], aud: "authenticated", app_metadata: {}, user_metadata: {}, created_at: "" });
   if (url.pathname.startsWith("/storage/v1/")) return json([]);
   return json({ message: "Not part of the practice copy" }, 404);
 }

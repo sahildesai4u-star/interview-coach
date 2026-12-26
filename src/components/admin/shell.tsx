@@ -9,7 +9,7 @@ import { NAV, THUMB, bestOf, sideOf, type Side } from "./nav";
 import { Toasts } from "./toast";
 
 export type Badges = Record<string, number>;
-export type Me = { name: string; email: string; level: "super" | "support"; practice: boolean; second: boolean };
+export type Me = { name: string; email: string; level: "super" | "support"; practice: boolean; second: boolean; /** Where the website builder opens. */ front: string };
 export type AlertLine = { id: string; title: string; text: string; href: string; fresh: boolean };
 /** The counts and alerts arrive after the frame, so a slow answer never holds up a page. */
 export type Live = Promise<{ badges: Badges; alerts: AlertLine[] }>;
@@ -36,12 +36,12 @@ export default function Shell({ me, live, first, children }: { me: Me; live: Liv
             <button type="button" className="find" onClick={openFind} aria-label="Search everything"><Ic n="find" size={20} /><span>Search everything</span><kbd>Ctrl K</kbd></button>
             <Suspense fallback={<span className="round"><Ic n="bell" /></span>}><Bell live={live} /></Suspense>
             <Drop label="Your account" button={<span className="face">{(me.name || me.email || "?")[0].toUpperCase()}</span>} className="round">
-              {(close) => <><p><b>{me.name || "Admin"}</b><span>{me.email}<br />{me.level === "super" ? "Full access" : "Support access"}</span></p><Link href="/admin/security" onClick={close}>Security{!me.second && <span className="pill" data-tone="wait" style={{ marginLeft: "auto" }}>Authenticator off</span>}</Link><a href="/" target="_blank" rel="noopener">Open the interview site</a>{!me.practice && <form action="/auth/signout" method="post"><button>Sign out</button></form>}</>}
+              {(close) => <><p><b>{me.name || "Admin"}</b><span>{me.email}<br />{me.level === "super" ? "Full access" : "Support access"}</span></p><Link href="/admin/security" onClick={close}>Security{!me.second && <span className="pill" data-tone="wait" style={{ marginLeft: "auto" }}>Authenticator off</span>}</Link>{me.front !== "/" && <a href="/" target="_blank" rel="noopener">Open the interview site</a>}<a href={me.front} target="_blank" rel="noopener noreferrer">Open the website builder</a>{!me.practice && <form action="/auth/signout" method="post"><button>Sign out</button></form>}</>}
             </Drop>
           </div>
         </div>
       </header>
-      {me.practice && <div className="practice"><div><span><b>Practice copy.</b> Everyone here is made up, and no email or payment leaves it.</span><Act act="practice.reset" className="" ask={{ title: "Start the practice copy again?", text: "Everything you changed on both tabs goes back to how it was at the start.", yes: "Start again" }}>Start again</Act></div></div>}
+      {me.practice && <div className="practice"><div><span><b>Practice copy.</b> Everyone here is made up, and no email or payment leaves it.</span><span className="acts"><Act act="practice.level" data={{ level: me.level === "super" ? "support" : "super" }} className="">{me.level === "super" ? "See it as a helper" : "Back to full access"}</Act><Act act="practice.reset" className="" ask={{ title: "Start the practice copy again?", text: "Everything you changed on both tabs goes back to how it was at the start.", yes: "Start again" }}>Start again</Act></span></div></div>}
       <div className="floor">
         <nav className="menu" aria-label={side === "websites" ? "Websites" : "Interviews"}>{menu()}</nav>
         <main id="main" className="page" tabIndex={-1} style={{ outline: 0 }}><div className="arrive" key={path}>{children}</div></main>

@@ -11,6 +11,8 @@ export type SiteRow = {
   state: SiteState; label: string; open: boolean;
   /** Waiting for approval, but visitors already see an older version. */
   update: boolean; waiting: boolean;
+  /** Asked for a change, and the owner hasn't sent it again. A site that is open stays open meanwhile. */
+  back: boolean;
   createdAt: number; submittedAt: number | null; dueAt: number | null; approvedAt: number | null; openedAt: number | null; trialEndsAt: number | null; paidUntil: number | null; nextCharge: number | null;
   autopay: "on" | "off" | "failed" | "stopping"; priceInr: number; charges: { at: number; inr: number; id: string }[];
   ai: { steps: number; micro: number };

@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { admit } from "@/lib/admin";
 import { pulse } from "@/lib/admin/pulse";
 import { PRACTICE } from "@/lib/practice/flag";
+import { openAt } from "@/lib/websites";
 import Shell from "@/components/admin/shell";
 import "./admin.css";
 
@@ -16,7 +17,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     (e) => { console.error("Admin counts", (e as Error).message); return { badges: {}, alerts: [] }; },
   );
   return (
-    <Shell me={{ name: me?.full_name || "", email: ctx.user.email || "", level: ctx.level, practice: PRACTICE, second: Boolean(ctx.state.second?.on) }} live={live} first={jar.get("adm-side")?.value === "websites" ? "websites" : "interviews"}>
+    <Shell me={{ name: me?.full_name || "", email: ctx.user.email || "", level: ctx.level, practice: PRACTICE, second: Boolean(ctx.state.second?.on), front: openAt("/") }} live={live} first={jar.get("adm-side")?.value === "websites" ? "websites" : "interviews"}>
       {children}
     </Shell>
   );

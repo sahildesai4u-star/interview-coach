@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { DAY, HOUR, within } from "@/lib/admin/ist";
+import { ago, DAY, HOUR, within } from "@/lib/admin/ist";
 import type { SiteRow, SiteState, Trade } from "@/lib/websites-types";
 import { Page, Pill, Say, type Tone } from "./ui";
 
@@ -22,10 +22,13 @@ export function Due({ s }: { s: SiteRow }) {
   return (
     <span className="due" data-tone={tone}>
       <svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r={r} fill="none" stroke="var(--calm-bg)" strokeWidth="4" /><circle cx="11" cy="11" r={r} fill="none" stroke="currentColor" strokeWidth="4" strokeDasharray={`${part * round} ${round}`} transform="rotate(-90 11 11)" /></svg>
-      {left < 0 ? `Late, was due ${within(s.dueAt, s.now)}` : `Due ${within(s.dueAt, s.now)}`}
+      {left < 0 ? `Late, was due ${ago(s.dueAt, s.now)}` : `Due ${within(s.dueAt, s.now)}`}
     </span>
   );
 }
+
+/** "+910000000102" as "00000 00102": how people here read a number. */
+export const tel = (n: string) => { const d = n.replace(/\D/g, "").slice(-10); return d.length === 10 ? `${d.slice(0, 5)} ${d.slice(5)}` : n; };
 
 /** Every site is a shopfront in its own colours. A shutter half down is still being built or checked. */
 export function Street({ sites }: { sites: SiteRow[] }) {

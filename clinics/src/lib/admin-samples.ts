@@ -20,8 +20,9 @@ export async function plant(again = false) {
   if (!TEST) return;
   if (!again && (await read(`clinic/${id(6)}`))) return;
   await seed(again);
+  if (again) await update<object>("settings", () => ({}), () => ({}));
   const now = Date.now(), S = TRADE_SAMPLES as Record<string, Site>;
-  const named = (t: string, name: string, more: Partial<Site> = {}): Site => ({ ...S[t], ...more, name: { en: name, mr: "", hi: "" } });
+  const named = (t: string, name: string, more: Partial<Site> = {}, mr = "", hi = mr): Site => ({ ...S[t], ...more, name: { en: name, mr, hi } });
   const bill = (b: Partial<Bill>): Bill => ({ ...emptyBill(), provider: "practice", sub: `practice_${newId()}`, priceInr: 999, ...b });
   const paid = (n: number, first: number) => Array.from({ length: n }, (_, i) => ({ at: first + (n - 1 - i) * 30 * DAY, inr: 999, id: `pay_practice_s${n}${i}` }));
   const make = (n: number, slug: string, site: Site, who: string, area: string, kind: string, more: Partial<Clinic>): Clinic => ({
@@ -29,7 +30,7 @@ export async function plant(again = false) {
     submittedAt: null, dueBy: null, approvedAt: null, reviewNote: "", onAt: null, trialEndsAt: null, bill: emptyBill(), ai: { steps: 4, day: "", today: 0, micro: 41_000 + n * 3700 }, sent: {}, log: [{ at: now - 6 * DAY, what: "Applied" }], outbox: [], mails: [], shift: 0, demo: true, talk: [], place: "", wa: noWa(), ...more,
   });
   const m = (at: number, subject: string, went: "test" | "failed" = "test", to: "clinic" | "proveo" = "clinic") => ({ at, to, subject, went });
-  const akhada = named("gym", "Namuna Akhada"), rasoi = named("food", "Udaharan Rasoi"), rasoiNew: Site = { ...rasoi, rates: rasoi.rates.map((r, i) => (i === 0 ? { ...r, price: (r.price ?? 0) + 20 } : r)), offers: [{ id: "new1", text: { en: "Free chai with every breakfast plate", mr: "", hi: "" }, till: new Date(now + 20 * DAY).toISOString().slice(0, 10) }] };
+  const akhada = named("gym", "Namuna Akhada", {}, "नमुना आखाडा", "नमूना अखाड़ा"), rasoi = named("food", "Udaharan Rasoi", {}, "उदाहरण रसोई"), rasoiNew: Site = { ...rasoi, rates: rasoi.rates.map((r, i) => (i === 0 ? { ...r, price: (r.price ?? 0) + 20 } : r)), offers: [{ id: "new1", text: { en: "Free chai with every breakfast plate", mr: "प्रत्येक नाश्त्यासोबत चहा मोफत", hi: "हर नाश्ते के साथ चाय मुफ़्त" }, till: new Date(now + 20 * DAY).toISOString().slice(0, 10) }] };
   const varga = named("classes", "Drishtant Classes"), dukan = named("shop", "Sample Saree Centre"), ghar = named("home", "Namuna Pest Care"), photo = named("other", "Example Mandap Decorators"), nails = named("salon", "Sample Nail Studio");
   const all = [
     make(1, "namuna-akhada", akhada, "Vikram Namuna", "Kharghar, Navi Mumbai", "Gym", {
