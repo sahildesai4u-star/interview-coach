@@ -16,8 +16,8 @@ export default async function Home() {
     <main className="home"><Shopfront root={ROOT} h1="Put your shop’s board up on the internet" start="salon" /><Rest trade="salon" price={{ inr: s.priceInr, set: s.priceSet }} front /></main>
     <Foot />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@graph": [
-      { "@type": "Organization", "@id": `https://${APP_HOST}/#proveo`, name: "Proveo", url: `https://${APP_HOST}/`, email: SUPPORT, areaServed: "IN", address: { "@type": "PostalAddress", addressLocality: "Navi Mumbai", addressRegion: "Maharashtra", addressCountry: "IN" } },
-      { "@type": "WebSite", name: BRAND, url: `https://${APP_HOST}/`, publisher: { "@id": `https://${APP_HOST}/#proveo` }, inLanguage: "en-IN" },
-      { "@type": "Service", name: "Websites for small businesses", provider: { "@id": `https://${APP_HOST}/#proveo` }, areaServed: "IN", description: "A website in English, Marathi and Hindi at its own address, built by AI from the owner’s prices and timings and checked by a person." }] }) }} />
+      { "@type": "Organization", "@id": `https://${APP_HOST}/#organization`, name: "Proveo", url: `https://${APP_HOST}/`, email: SUPPORT, areaServed: "IN", address: { "@type": "PostalAddress", addressLocality: "Navi Mumbai", addressRegion: "Maharashtra", addressCountry: "IN" } },
+      { "@type": "WebSite", name: BRAND, url: `https://${APP_HOST}/`, publisher: { "@id": `https://${APP_HOST}/#organization` }, inLanguage: "en-IN" },
+      { "@type": "Service", name: "Websites for small businesses", provider: { "@id": `https://${APP_HOST}/#organization` }, areaServed: "IN", description: "A website in English, Marathi and Hindi at its own address, built by AI from the owner’s prices and timings and checked by a person." }] }) }} />
   </>);
 }

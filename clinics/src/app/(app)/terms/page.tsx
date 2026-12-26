@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { APPROVAL_DAYS } from "@/lib/workdays";
-import { BRAND, GRACE_DAYS, ROOT, SUPPORT, TEST, TRIAL_DAYS } from "@/lib/config";
+import { BRAND, GRACE_DAYS, INTERVIEW, ROOT, SUPPORT, TEST, TRIAL_DAYS } from "@/lib/config";
 import { LEFT_OUT } from "@/lib/trades";
 import { Foot, Head } from "../chrome";
 export const metadata: Metadata = { title: "Terms", alternates: { canonical: "/terms" } };
 export default function Terms() {
   return (<><Head /><main className="narrow prose"><h1>Terms</h1>{TEST && <p className="tell">Draft wording. A lawyer should read it before anyone can build.</p>}
-    <p>These terms are between your business and Proveo, which runs {BRAND}.</p>
+    <p>These terms are between your business and Proveo, which runs {BRAND}. Interview practice has <a href={`${INTERVIEW}/terms`}>its own terms</a>.</p>
     <h2>Who can build a site</h2><p>You may build one for a business in India that you own or run, or when its owner has asked you to. We check each one before it opens. We call the phone number, and for a clinic we look in the medical council’s public register. For a food business we look up the FSSAI number. We aim to answer within {APPROVAL_DAYS} working days, Monday to Friday, public holidays left out. We may decline, and we tell you why.</p>
     <h2>Businesses we don’t open sites for yet</h2><p>Some work has its own advertising rules or licences, which we can’t check yet: {LEFT_OUT.map((x) => x.what).join(", ")}.</p>
     <h2>What you give us</h2><p>The facts on your site are yours: names, degrees, prices, timings and everything you sell or offer. You confirm that they are true, and you keep them up to date. What you tick from Google Maps becomes something you say yourself, so check each line. Only name a website that is your own. Only send photos that you may use. Ask first before you show someone’s face, and ask the parents before you show a child. Never send one that shows a patient or a patient’s papers.</p>

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { BRAND, SUPPORT, TEST } from "@/lib/config";
+import { BRAND, INTERVIEW, SUPPORT, TEST } from "@/lib/config";
 import { Foot, Head } from "../chrome";
 export const metadata: Metadata = { title: "Privacy", alternates: { canonical: "/privacy" } };
 export default function Privacy() {
   return (<><Head /><main className="narrow prose"><h1>Privacy</h1>{TEST && <p className="tell">Draft wording. A lawyer should read it before anyone can build.</p>}
+    <p>This page is about {BRAND}. Interview practice has <a href={`${INTERVIEW}/privacy`}>its own privacy page</a>.</p>
     <h2>If you leave your name</h2><p>We keep the name, area, kind of business and the email or phone number you gave, to write to you once about building a site. We don’t pass them on. We delete them after a year, or as soon as you ask.</p>
     <h2>If you build a site</h2><p>We keep your email, your business’s details, the site you build and a record of your payments. We use them to run your site and to write to you about it. We don’t sell them, and we don’t send newsletters.</p>
     <p>You sign in with Google or with a code sent to your email. If you use Google, it tells us only your email address. If you add an authenticator, we keep its key locked with a second key that is stored elsewhere.</p>
