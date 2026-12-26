@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { TL_KIT } from "@/lib/config";
 import { sendEmail } from "@/lib/email";
+import { SITE } from "@/lib/site";
 
 /** A paid payment for the kit is the right to download it. A refund marked "failed" in payments takes it away again. */
 export async function hasBoughtKit(userId: string) {
@@ -20,8 +21,9 @@ export async function emailKitLink(admin: ReturnType<typeof createAdminClient>, 
     const { data } = await admin.auth.admin.getUserById(userId);
     const to = data.user?.email;
     if (!to) return;
-    const url = `${(process.env.NEXT_PUBLIC_SITE_URL || "https://proveo.in").replace(/\/$/, "")}/team-leader-kit#buy`;
+    const url = `${SITE}/team-leader-kit#buy`;
     await sendEmail({
+      kind: "kit",
       to,
       subject: "Your Team Leader Interview Kit",
       text: `Thanks for buying the Team Leader Interview Kit.\n\nDownload the two PDFs and the Excel test here: ${url}\n\nSign in with this email address. The files stay in your account, so you can come back for them.\n\nIf a file doesn't open, reply through ${url.replace("/team-leader-kit#buy", "/support")} and we'll sort it out.\n\nGood luck with the interview.\nProveo`,

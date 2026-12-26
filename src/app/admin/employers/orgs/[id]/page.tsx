@@ -1,128 +1,54 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/admin";
+import { admit } from "@/lib/admin";
 import { ORG_PLANS, type OrgPlan } from "@/lib/config";
-import { OrgSettings, Members, BillingPanel } from "./org-actions";
-import { billingState, fmtDate, isRecurring } from "@/lib/billing";
+import { billingState, isRecurring } from "@/lib/billing";
 import { seatInfo } from "@/lib/orgs";
+import { ago, dayKey, fullDay, inr } from "@/lib/admin/ist";
+import { sayLog } from "@/lib/admin/say-log";
+import { Act } from "@/components/admin/act";
+import { Notes } from "@/components/admin/notes";
+import { Facts, Meter, None, Page, Pill, Say, Sheet } from "@/components/admin/ui";
 
-// Read-only view of an employer workspace for support, plus plan and member management.
-export default async function OrgDetail({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const ctx = await requireAdmin();
-  if (!ctx) notFound();
-  const { admin } = ctx;
-  const { data: org } = await admin.from("organizations").select("*").eq("id", id).maybeSingle();
-  if (!org) notFound();
-
-  const [{ data: members }, { data: pending }, { data: roles }, { data: req }] = await Promise.all([
-    admin.from("org_members").select("user_id, role").eq("org_id", id),
-    admin.from("org_pending_members").select("id, email, role").eq("org_id", id),
-    admin.from("org_roles").select("id, title, questions_locked, interview_mode, created_at").eq("org_id", id).order("created_at", { ascending: false }),
-    admin.from("employer_requests").select("contact_name, email, created_at").eq("org_id", id).maybeSingle(),
+export default async function Org({ params }: { params: Promise<{ id: string }> }) {
+  const { admin, level } = await admit(), { id } = await params, boss = level === "super";
+  if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
+  const { data: o } = await admin.from("organizations").select("*").eq("id", id).maybeSingle();
+  if (!o) notFound();
+  const [{ data: ms }, { data: wait }, { data: roles }, { data: bill }, { data: pays }, { data: did }, seats] = await Promise.all([
+    admin.from("org_members").select("user_id, role").eq("org_id", id), admin.from("org_pending_members").select("id, email, role").eq("org_id", id), admin.from("org_roles").select("id, title, questions_locked, closed_at, created_at").eq("org_id", id).order("created_at", { ascending: false }).limit(40),
+    admin.from("org_billing_admin").select("*").eq("org_id", id).maybeSingle(), admin.from("org_payments").select("id, plan, amount_inr, gst_inr, status, created_at").eq("org_id", id).order("created_at", { ascending: false }).limit(10), admin.from("admin_actions").select("id, action, details, created_at").eq("details->>org_id", id).order("created_at", { ascending: false }).limit(10), seatInfo(admin, id, o.plan),
   ]);
-  const ids = (members || []).map((m) => m.user_id);
-  const { data: profiles } = ids.length ? await admin.from("profiles").select("id, email, full_name").in("id", ids) : { data: [] };
-  const roleIds = (roles || []).map((r) => r.id);
-  const [{ data: screens }, { data: reports }] = roleIds.length
-    ? await Promise.all([
-        admin.from("cv_screens").select("org_role_id, status, decision").in("org_role_id", roleIds),
-        admin.from("org_interview_reports").select("org_role_id").in("org_role_id", roleIds),
-      ])
-    : [{ data: [] }, { data: [] }];
-  const plan = ORG_PLANS[org.plan as OrgPlan];
-  const { data: bill } = await admin.from("org_billing_admin").select("*").eq("org_id", id).maybeSingle();
-  const bstate = billingState(org, bill?.override_until);
-  const ownerProfile = (profiles || []).find((p) => p.id === ((members || []).find((m) => m.role === "owner") || (members || [])[0])?.user_id);
-  const pendingPlan = org.pending_plan ? ORG_PLANS[org.pending_plan as OrgPlan] : null;
-
+  const ids = (ms || []).map((m) => m.user_id), { data: who } = ids.length ? await admin.from("profiles").select("id, email, full_name").in("id", ids) : { data: [] }, rids = (roles || []).map((r) => r.id), { data: cvs } = rids.length ? await admin.from("cv_screens").select("org_role_id, status, decision").in("org_role_id", rids) : { data: [] };
+  const plan = ORG_PLANS[o.plan as OrgPlan], monthly = isRecurring(o.plan) && o.plan !== "trial", st = billingState(o, bill?.override_until), queued = o.pending_plan ? ORG_PLANS[o.pending_plan as OrgPlan] : null, today = dayKey(Date.now()), open = o.status === "active";
+  const change = (body: Record<string, unknown>, done: string) => ({ id, change: body, done });
   return (
-    <div className="space-y-6">
-      <Link href="/admin/employers/orgs" className="text-sm text-muted hover:text-ink">← Organizations</Link>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="font-serif text-3xl font-bold">{org.name}</h2>
-          <p className="text-sm text-muted">
-            {plan?.label} · {org.status} · since {new Date(org.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
-            {req && <> · requested by {req.contact_name} ({req.email})</>}
-          </p>
+    <Page back={["/admin/employers/orgs", "Workspaces"]} title={o.name} sub={<>{plan?.label} plan, since {fullDay(o.created_at)} {open ? <Pill tone="good">Open</Pill> : <Pill tone="bad">{o.status === "pending" ? "Waiting for approval" : "Closed"}</Pill>}</>}
+      actions={<>{open && <Act act="org.plan" data={{ id }} className="btn main" ask={{ title: "Change the plan", text: `Now on ${plan?.label}.`, fields: [{ name: "plan", label: "New plan", type: "select", value: o.plan, options: (Object.keys(ORG_PLANS) as OrgPlan[]).filter((k) => boss || (ORG_PLANS[k].selfServe && k !== "trial")).map((k): [string, string] => [k, ORG_PLANS[k].label]) }, { name: "when", label: "From", type: "choice", value: monthly && o.period_end ? "date" : "now", options: [["now", "Today"], ["date", "A date"]] }, { name: "date", label: "Date", type: "date", min: today, value: o.period_end ? dayKey(o.period_end) : today, hint: "Used only when you choose “A date”. The next bill's date is what employers normally get." }], yes: "Change plan" }}>Change plan</Act>}{open ? <Act act="org.change" className="btn bad" data={change({ deactivate: true }, "Workspace closed")} ask={{ title: `Close ${o.name}?`, text: "Nobody there can start new work. Their data stays, and you can open it again.", yes: "Close it", tone: "bad" }}>Close</Act> : <Act act="org.change" className="btn main" data={change({ activate: true }, "Workspace open")}>Open again</Act>}</>}>
+      {o.cancel_at && open && <Say tone="wait"><p>They asked to leave. Access ends {fullDay(o.cancel_at)}.</p><p style={{ marginTop: 8 }}><Act act="org.change" className="btn slim" data={change({ retain: true }, "Kept. The cancellation is gone")} ask={{ title: "They are staying?", yes: "Keep the workspace" }}>They are staying</Act></p></Say>}
+      {queued && <Say><p>A change to {queued.label} is planned for {fullDay(o.pending_effective)}.</p><p style={{ marginTop: 8 }}><Act act="org.change" className="btn slim" data={change({ clearPending: true }, "Plan change withdrawn")} ask={{ title: "Withdraw the plan change?", yes: "Withdraw it" }}>Withdraw it</Act></p></Say>}
+      <Sheet><Facts of={[["Price", plan?.priceInr || bill?.price_override_inr ? <>{inr(bill?.price_override_inr ?? plan.priceInr)}<small>{bill?.price_override_inr != null ? "their own price" : `a ${plan.period}`}, before GST</small></> : "Free"], [o.plan === "trial" ? "Trial ends" : "Next payment", o.period_end ? fullDay(o.period_end) : "None"], ["Payment", !monthly ? "Nothing monthly" : st === "overdue" ? "Overdue, stopped for new work" : st === "overridden" ? `Overdue, kept open until ${fullDay(bill!.override_until!)}` : o.payment_status, st === "overdue"], ["Autopay", !monthly ? "Not needed" : o.autopay ? "On" : "Off, pays by hand"], ["Last paid", o.last_paid_at ? fullDay(o.last_paid_at) : "Never"], ["Logins", `${seats.used} of ${seats.limit}`]]} />
+        <div className="cols even" style={{ marginTop: 20 }}>{([["Interviews", o.used_interviews, o.included_interviews], ["CVs screened", o.used_screens, o.included_screens]] as const).map(([l, u, n]) => <div key={l}><p className="acts" style={{ justifyContent: "space-between", marginBottom: 5 }}><b>{l}</b><span className="num quiet">{u} of {n}</span></p><Meter part={n ? u / n : 0} tone={n && u >= n ? "bad" : n && u / n > 0.9 ? "wait" : undefined} label={`${l}: ${u} of ${n}`} /></div>)}</div></Sheet>
+      <div className="cols">
+        <div className="stack">
+          <Sheet flat title="People" action={<Act act="org.member.add" data={{ id }} className="btn slim" disabled={seats.used >= seats.limit} ask={{ title: `Add someone to ${o.name}`, fields: [{ name: "email", label: "Work email", type: "email", need: true }, { name: "role", label: "They are", type: "choice", options: [["recruiter", "Recruiter"], ["owner", "Owner"]] }], yes: "Add them" }}>Add someone</Act>}>{ms?.length || wait?.length ? <table className="tbl stackable"><tbody>{ms?.map((m) => { const p = who?.find((x) => x.id === m.user_id); return <tr key={m.user_id}><td><b>{p?.full_name || p?.email}</b><small>{p?.email}</small></td><td data-l="Role">{m.role === "owner" ? "Owner" : "Recruiter"}</td><td><div className="acts"><Act act="org.member.remove" data={{ id, userId: m.user_id }} className="btn slim bad" ask={{ title: `Remove ${p?.email}?`, text: "They lose access to this workspace at once.", yes: "Remove", tone: "bad" }}>Remove</Act></div></td></tr>; })}{wait?.map((m) => <tr key={m.id}><td><b>{m.email}</b><small>Invited, hasn&apos;t signed in yet</small></td><td data-l="Role">{m.role === "owner" ? "Owner" : "Recruiter"}</td><td><div className="acts"><Act act="org.member.remove" data={{ id, pendingId: m.id }} className="btn slim" ask={{ title: `Take back the invitation for ${m.email}?`, yes: "Take it back" }}>Take back</Act></div></td></tr>)}</tbody></table> : <None title="Nobody yet" />}</Sheet>
+          <Sheet flat title="Job openings" sub="Candidates' CVs and answers stay with the employer and are never shown here.">{roles?.length ? <table className="tbl stackable"><thead><tr><th>Opening</th><th className="r">CVs</th><th className="r">Invited</th><th className="r">Interviewed</th><th className="r">Chosen</th></tr></thead><tbody>{roles.map((r) => { const c = (cvs || []).filter((x) => x.org_role_id === r.id); return <tr key={r.id}><td><b>{r.title}</b><small>{r.closed_at ? "Closed" : r.questions_locked ? "Running" : "Being set up"}</small></td><td className="r" data-l="CVs">{c.length}</td><td className="r" data-l="Invited">{c.filter((x) => x.status !== "screened").length}</td><td className="r" data-l="Interviewed">{c.filter((x) => x.status === "completed").length}</td><td className="r" data-l="Chosen">{c.filter((x) => ["shortlisted", "hired"].includes(x.decision || "")).length}</td></tr>; })}</tbody></table> : <None title="No openings yet" />}</Sheet>
         </div>
-        <p className="text-sm">
-          <b>{org.used_screens}</b>/{org.included_screens} screens · <b>{org.used_interviews}</b>/{org.included_interviews} interviews · period from {new Date(org.period_start).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
-        </p>
+        <div className="stack">
+          {boss && <Sheet title="Billing by hand" sub="The employer is never told about these."><div className="acts">
+            {monthly && <Act act="org.change" data={change({ recordPayment: true }, "Payment recorded")} ask={{ title: "Record a payment?", text: "For money that came in outside Razorpay, like a bank transfer. It starts the next month.", yes: "Record it" }}>Record payment</Act>}
+            {monthly && <Act act="org.change" data={change({ waive: true }, "This month is waived")} ask={{ title: "Waive this month?", text: "They keep working and this month isn't charged.", yes: "Waive it" }}>Waive month</Act>}
+            {monthly && <Act act="org.past" data={{ id }} ask={{ title: "Keep them open past the due date", fields: [{ name: "until", label: "Until", type: "date", min: today, need: true }, { name: "reason", label: "Why (for the log)", need: true }], yes: "Keep open" }}>Give more time</Act>}
+            {bill?.override_until && <Act act="org.change" data={change({ override: { until: null } }, "Extra time ended")}>End extra time</Act>}
+            <Act act="org.numbers" data={{ id }} ask={{ title: "Their own price", text: "Autopay is switched off when the price changes, so they set it up again.", fields: [{ name: "price", label: "Rupees a month, before GST", type: "number", min: 0, value: bill?.price_override_inr ?? "", hint: "Leave it empty for the list price." }], yes: "Save price" }}>Own price</Act>
+            <Act act="org.numbers" data={{ id }} ask={{ title: "Allowance this month", fields: [{ name: "interviews", label: "Interviews", type: "number", min: 0, value: o.included_interviews }, { name: "screens", label: "CVs", type: "number", min: 0, value: o.included_screens }], yes: "Save" }}>Allowance</Act>
+            <Act act="org.numbers" data={{ id }} ask={{ title: "How many people can sign in", fields: [{ name: "seats", label: "Logins", type: "number", min: 1, max: 500, value: bill?.seats_override ?? "", hint: `Leave it empty for the plan's ${plan?.seats}.` }], yes: "Save" }}>Logins</Act>
+            <Act act="org.change" data={change({ resetPeriod: true }, "A new month has started")} ask={{ title: "Start a new month today?", text: "What they used goes back to zero.", yes: "Start it" }}>New month</Act>
+          </div></Sheet>}
+          {Boolean(pays?.length) && <Sheet title="Payments"><ul className="line">{pays!.map((x) => <li key={x.id}><b>{inr(x.amount_inr + (x.gst_inr || 0))}</b>, {ORG_PLANS[x.plan as OrgPlan]?.label || x.plan.replace("_", " ")}<small>{x.status}, {fullDay(x.created_at)}</small></li>)}</ul></Sheet>}
+          <Notes admin={admin} about={`org:${id}`} />
+          {Boolean(did?.length) && <Sheet title="What happened"><ul className="line">{did!.map((a) => { const x = sayLog(a); return <li key={a.id}>{x.title}{x.more && `: ${x.more}`}<small>{ago(a.created_at)}</small></li>; })}</ul></Sheet>}
+        </div>
       </div>
-
-      <section className="card">
-        <h3 className="mb-4 font-semibold">Billing at a glance</h3>
-        <dl className="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
-          <div><dt className=" text-xs text-muted">Account email</dt><dd className="font-medium">{ownerProfile?.email || req?.email || "–"}</dd></div>
-          <div><dt className=" text-xs text-muted">Current plan</dt><dd className="font-medium">{plan?.label}{plan && plan.priceInr > 0 && <span className="text-muted"> · ₹{(bill?.price_override_inr ?? plan.priceInr).toLocaleString("en-IN")}/{plan.period}{bill?.price_override_inr != null ? " (custom)" : ""}</span>}</dd></div>
-          <div><dt className=" text-xs text-muted">{org.plan === "trial" ? "Trial ends" : "Next payment due"}</dt><dd className="font-medium">{fmtDate(org.period_end)}</dd></div>
-          <div><dt className=" text-xs text-muted">Expiry (if cancelling)</dt><dd className={`font-medium ${org.cancel_at ? "text-red-600" : ""}`}>{org.cancel_at ? fmtDate(org.cancel_at) : "Not cancelling"}</dd></div>
-          <div><dt className=" text-xs text-muted">Payment</dt><dd className="font-medium">{isRecurring(org.plan) && org.plan !== "trial" ? <>{org.payment_status}{bstate === "overdue" && <span className="text-red-600"> · blocked for new work</span>}{bstate === "overridden" && <span className="text-amber-700"> · override until {fmtDate(bill?.override_until)}</span>}</> : "n/a"}</dd></div>
-          <div><dt className=" text-xs text-muted">Autopay</dt><dd className="font-medium">{org.autopay ? "On" : isRecurring(org.plan) && org.plan !== "trial" ? "Off, pays manually" : "n/a"}</dd></div>
-          <div><dt className=" text-xs text-muted">Last paid</dt><dd className="font-medium">{fmtDate(org.last_paid_at)}</dd></div>
-          <div><dt className=" text-xs text-muted">Plan change queued</dt><dd className="font-medium">{pendingPlan ? `${pendingPlan.label} from ${fmtDate(org.pending_effective)}` : "None"}</dd></div>
-        </dl>
-        <p className="mt-3 text-xs text-muted"><Link href="/admin/employers/plans" className="text-brand">Plan guide</Link>: what each plan includes, how billing, changes and cancellation work.</p>
-      </section>
-
-      <section className="card">
-        <h3 className="mb-4 font-semibold">Plan changes and billing controls</h3>
-        <BillingPanel org={org} bill={bill ? { override_until: bill.override_until, override_reason: bill.override_reason, price_override_inr: bill.price_override_inr, seats_override: bill.seats_override } : null} isSuper={ctx.level === "super"} />
-      </section>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="card">
-          <h3 className="mb-4 font-semibold">Allowance and status</h3>
-          <OrgSettings org={org} isSuper={ctx.level === "super"} />
-        </section>
-        <section className="card">
-          <h3 className="mb-4 font-semibold">Members</h3>
-          <Members
-            orgId={id}
-            members={(members || []).map((m) => {
-              const p = (profiles || []).find((x) => x.id === m.user_id);
-              return { user_id: m.user_id, role: m.role, email: p?.email || null, name: p?.full_name || null };
-            })}
-            pending={pending || []}
-            seats={await seatInfo(admin, id, org.plan)}
-            planLabel={ORG_PLANS[org.plan as OrgPlan]?.label || org.plan}
-          />
-        </section>
-      </div>
-
-      <section className="card">
-        <h3 className="mb-3 font-semibold">Job openings (read-only)</h3>
-        {!roles?.length ? <p className="text-sm text-muted">No job openings yet.</p> : (
-          <div className="relative overflow-x-auto"><table className="w-full min-w-[460px] text-left text-sm">
-            <thead>
-              <tr className="border-b border-line text-xs text-muted">
-                <th className="py-2 pr-4 font-semibold">Role</th>
-                <th className="py-2 pr-4 font-semibold">CVs</th>
-                <th className="py-2 pr-4 font-semibold">Invited</th>
-                <th className="py-2 pr-4 font-semibold">Interviewed</th>
-                <th className="py-2 pr-4 font-semibold">Shortlisted</th>
-              </tr>
-            </thead>
-            <tbody>
-              {roles.map((r) => {
-                const s = (screens || []).filter((x) => x.org_role_id === r.id);
-                return (
-                  <tr key={r.id} className="border-b border-line last:border-0">
-                    <td className="py-2.5">{r.title} <span className="text-xs text-muted">· {r.interview_mode} · {r.questions_locked ? "locked" : "draft"}</span></td>
-                    <td className="py-2.5">{s.length}</td>
-                    <td className="py-2.5">{s.filter((x) => x.status !== "screened").length}</td>
-                    <td className="py-2.5">{(reports || []).filter((x) => x.org_role_id === r.id).length}</td>
-                    <td className="py-2.5">{s.filter((x) => x.decision === "shortlisted" || x.decision === "hired").length}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table></div>
-        )}
-        <p className="mt-3 text-xs text-muted">Candidate CVs and interview answers stay with the employer and aren&apos;t shown in the admin view.</p>
-      </section>
-    </div>
+    </Page>
   );
 }

@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import sitemap from "@/app/sitemap";
 import { cronAllowed } from "@/lib/cron";
+import { job } from "@/lib/watch";
 import { SITE, STUDIO } from "@/lib/seo";
+import { OLD_SITE } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -30,13 +32,18 @@ async function submit(site: string, urls: string[]) {
 }
 
 /** Once a day: sends only the pages whose sitemap date is from the last two days, so most days it sends nothing. */
-export async function GET(request: Request) {
+async function run(request: Request) {
   if (!cronAllowed(request, 5, 0)) return NextResponse.json({ error: "Not allowed" }, { status: 401 });
   if (process.env.VERCEL_ENV !== "production") return NextResponse.json({ skipped: "not the live site" });
   const since = Date.now() - RECENT_DAYS * 86400_000;
   const recent = (pages: { url: string; lastModified?: string | Date }[]) => pages.filter((p) => p.lastModified && new Date(p.lastModified).getTime() >= since).map((p) => p.url);
-  const results = await Promise.allSettled([submit(SITE, recent(sitemap())), studioPages().then((pages) => submit(STUDIO, recent(pages)))]);
+  const pages = recent(sitemap());
+  // The same pages at the old address now redirect. Search engines that hear about it move their result to the new one sooner.
+  const moved = SITE === OLD_SITE ? [] : pages.map((url) => url.replace(SITE, OLD_SITE)).filter((url) => url !== OLD_SITE);
+  const results = await Promise.allSettled([submit(SITE, pages), submit(OLD_SITE, moved), studioPages().then((all) => submit(STUDIO, recent(all)))]);
   const report = results.map((r) => (r.status === "fulfilled" ? r.value : { error: String(r.reason).slice(0, 200) }));
   console.log("indexnow", JSON.stringify(report));
   return NextResponse.json({ report });
 }
+
+export const GET = job("indexnow", run);

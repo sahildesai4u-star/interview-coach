@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { change, clock, date, erase, mine, saveDraft, submit, turnOn, write } from "@/lib/clinics";
+import { change, clock, date, erase, mine, saveDraft, submit, talkOut, turnOn, write } from "@/lib/clinics";
 import { changeWa, clinicAnswers, enquiries, markEnquiry, setWa } from "@/lib/requests";
 import { lookUp } from "@/lib/maps";
 import { stopAutopay } from "@/lib/pay";
@@ -62,7 +62,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       if ("found" in r && r.found.place) await change(id, (x) => ({ ...x, place: r.found.place }));
       return "error" in r ? oops(r.error) : json(r);
     }
-    case "message": { const r = await write(id, m.who.admin && m.who.email !== m.c.email ? "proveo" : "clinic", String(b.text || "")); return typeof r === "string" ? oops(r) : json({ talk: r.talk }); }
+    case "message": { const r = await write(id, m.who.admin && m.who.email !== m.c.email ? "proveo" : "clinic", String(b.text || "")); return typeof r === "string" ? oops(r) : json({ talk: talkOut(r) }); }
     case "wa-number": {
       if (m.c.email !== m.who.email) return oops("Only the owner can choose where requests go.", 403);
       const n = phoneNumber(b.number), lang = (["en", "mr", "hi"].includes(String(b.lang)) ? b.lang : "en") as Lang;

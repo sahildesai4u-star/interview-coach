@@ -4,12 +4,13 @@ import { sendInviteEmail, siteOrigin } from "@/lib/invite-mail";
 import { REMIND_AFTER_DAYS } from "@/lib/config";
 import { runNudges } from "@/lib/nudges";
 import { cronAllowed } from "@/lib/cron";
+import { job } from "@/lib/watch";
 
 export const maxDuration = 60;
 
 // Daily (vercel.json): one reminder to candidates who were emailed an invite REMIND_AFTER_DAYS+ days ago and haven't
 // started. Safe to call any time: it only ever sends one reminder per invite, and only to people already invited.
-export async function GET(request: Request) {
+async function run(request: Request) {
   if (!cronAllowed(request, 4, 30)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const admin = createAdminClient();
@@ -45,3 +46,5 @@ export async function GET(request: Request) {
   const nudges = await runNudges(origin).catch((e) => ({ error: (e as Error).message }));
   return NextResponse.json({ checked: due?.length || 0, sent, nudges });
 }
+
+export const GET = job("reminders", run);

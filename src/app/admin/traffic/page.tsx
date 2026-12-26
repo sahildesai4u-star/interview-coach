@@ -1,148 +1,29 @@
-import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/admin";
+import { admit } from "@/lib/admin";
+import { all, per } from "@/lib/admin/all";
+import { dayKey, dayStart, fullDay, inr, lastDays, shortDay } from "@/lib/admin/ist";
+import { Bars } from "@/components/admin/bars";
+import { Down, Filter, None, Num, Page, Rows, Sheet } from "@/components/admin/ui";
 
-export const dynamic = "force-dynamic";
-
-type Row = { source: string; visits: number; views: number; signups: number; payers: number; revenue: number };
-
-export default async function TrafficPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
-  const ctx = await requireAdmin();
-  if (!ctx) notFound();
-  const { admin } = ctx;
-  const days = [7, 30, 90].includes(Number((await searchParams).days)) ? Number((await searchParams).days) : 30;
-  const since = new Date(Date.now() - days * 86400000).toISOString();
-
-  const [{ data: views }, { data: signups }, { data: pays }, { data: guests }] = await Promise.all([
-    admin.from("page_views").select("created_at, path, landing, source, device").gte("created_at", since).order("created_at", { ascending: false }).limit(50000),
-    admin.from("profiles").select("id, signup_source, created_at").gte("created_at", since).eq("is_admin", false),
-    admin.from("payments").select("user_id, amount_inr").eq("status", "paid").gte("created_at", since),
-    admin.from("guest_tries").select("role, score, user_id").gte("created_at", since).limit(50000),
+const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "–");
+export default async function Visitors({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
+  const { admin } = await admit(), q = (await searchParams).days || "", n = ["7", "90"].includes(q) ? Number(q) : 30, keys = lastDays(n), from = new Date(dayStart(keys[0])).toISOString();
+  const [views, people, pays, tries] = await Promise.all([
+    all<{ created_at: string; path: string; landing: boolean; source: string; device: string }>(() => admin.from("page_views").select("created_at, path, landing, source, device").gte("created_at", from).order("id")),
+    all<{ id: string; signup_source: string | null }>(() => admin.from("profiles").select("id, signup_source").gte("created_at", from).eq("is_admin", false).order("id")),
+    all<{ user_id: string; amount_inr: number }>(() => admin.from("payments").select("user_id, amount_inr").eq("status", "paid").gte("created_at", from).order("id")),
+    all<{ role: string; score: number | null; user_id: string | null }>(() => admin.from("guest_tries").select("role, score, user_id").gte("created_at", from).order("id")),
   ]);
-
   // One table holds both kinds of free try: two written questions, and Gussa Test calls ("call:<customer>:<language>").
-  const tries = (guests || []).filter((t) => !String(t.role).startsWith("call:"));
-  const calls = (guests || []).filter((t) => String(t.role).startsWith("call:"));
-  const finished = calls.filter((t) => t.score !== null);
-  const pv = views || [];
-  const sourceOf = new Map((signups || []).map((p) => [p.id, p.signup_source || "unknown"]));
-  const rows = new Map<string, Row>();
-  const row = (s: string) => rows.get(s) || (rows.set(s, { source: s, visits: 0, views: 0, signups: 0, payers: 0, revenue: 0 }), rows.get(s)!);
-  for (const v of pv) { const r = row(v.source); r.views += 1; if (v.landing) r.visits += 1; }
-  for (const p of signups || []) row(p.signup_source || "unknown").signups += 1;
-  const payers = new Map<string, number>();
-  for (const p of pays || []) if (sourceOf.has(p.user_id)) payers.set(p.user_id, (payers.get(p.user_id) || 0) + p.amount_inr);
-  for (const [uid, amt] of payers) { const r = row(sourceOf.get(uid)!); r.payers += 1; r.revenue += amt; }
-  const table = [...rows.values()].sort((a, b) => b.visits - a.visits || b.signups - a.signups);
-
-  const visits = pv.filter((v) => v.landing).length;
-  const mobile = pv.filter((v) => v.landing && v.device === "mobile").length;
-  const totalSignups = (signups || []).length;
-  const tryCount = tries.length;
-  const triedThenSigned = tries.filter((t) => t.user_id).length;
-  const avgTry = tryCount ? Math.round(tries.reduce((a, t) => a + (t.score || 0), 0) / tryCount) : 0;
-
-  const landingPages = new Map<string, number>();
-  for (const v of pv) if (v.landing) landingPages.set(v.path, (landingPages.get(v.path) || 0) + 1);
-  const topPages = [...landingPages.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
-
-  const span = Math.min(days, 30);
-  const daily = Array.from({ length: span }, (_, i) => {
-    const d = new Date(Date.now() - (span - 1 - i) * 86400000).toISOString().slice(0, 10);
-    return { d, n: pv.filter((v) => v.landing && v.created_at.slice(0, 10) === d).length };
-  });
-  const peak = Math.max(1, ...daily.map((x) => x.n));
-  const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "–");
-  const tab = (d: number) => `rounded-full px-3 py-1 text-xs font-semibold ${d === days ? "bg-ink text-white" : "text-muted hover:text-ink"}`;
-
+  const calls = tries.filter((t) => t.role.startsWith("call:")), written = tries.filter((t) => !t.role.startsWith("call:")), done = calls.filter((t) => t.score !== null), land = views.filter((v) => v.landing), day = per(land, (v) => dayKey(v.created_at)), from_ = new Map(people.map((p) => [p.id, p.signup_source || "unknown"]));
+  const src = new Map<string, { visits: number; joined: number; paid: Set<string>; money: number }>(), row = (s: string) => src.get(s) || (src.set(s, { visits: 0, joined: 0, paid: new Set(), money: 0 }), src.get(s)!);
+  for (const v of land) row(v.source || "unknown").visits++; for (const p of people) row(p.signup_source || "unknown").joined++; for (const p of pays) { const s = from_.get(p.user_id); if (s) { const r = row(s); r.paid.add(p.user_id); r.money += p.amount_inr; } }
+  const payers = new Set(pays.filter((p) => from_.has(p.user_id)).map((p) => p.user_id)).size, pages = [...per(land, (v) => v.path)].map(([label, l]) => ({ label, value: l.length })).sort((a, b) => b.value - a.value).slice(0, 10), way: [string, number][] = [["Visited", land.length], ["Tried something free", tries.length], ["Made an account", people.length], ["Paid", payers]];
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="font-serif text-2xl font-bold">Traffic</h2>
-          <p className="text-sm text-muted">Where visitors and sign-ups come from. No cookies; a visit is one browser tab session.</p>
-        </div>
-        <div className="flex gap-1 rounded-full border border-line bg-white p-1">
-          {[7, 30, 90].map((d) => <a key={d} href={`/admin/traffic?days=${d}`} className={tab(d)}>{d} days</a>)}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {[["Visits", visits, `${pv.length} page views`], ["Sign-ups", totalSignups, `${pct(totalSignups, visits)} of visits`], ["Paying customers", payers.size, `₹${[...payers.values()].reduce((a, b) => a + b, 0).toLocaleString("en-IN")}`], ["On mobile", pct(mobile, visits), `${mobile} visits`]].map(([l, v, s]) => (
-          <div key={String(l)} className="rounded-[14px] border border-line bg-white p-5 shadow-sm">
-            <p className="text-xs font-semibold text-muted">{l}</p>
-            <p className="mt-2 text-3xl font-bold">{v}</p>
-            <p className="mt-1 text-xs text-muted">{s}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="card">
-        <h3 className="font-serif text-lg font-bold">Funnel</h3>
-        <div className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-          {[["Visits", visits, ""], ["Tried 2 questions", tryCount, `${pct(tryCount, visits)} of visits · avg score ${avgTry || "–"}`], ["Signed up after a try", triedThenSigned, `${pct(triedThenSigned, tryCount)} of tries`], ["Paying customers", payers.size, `${pct(payers.size, totalSignups)} of sign-ups`]].map(([l, v, s2]) => (
-            <div key={String(l)} className="rounded-[10px] bg-surface p-4">
-              <p className="text-xs font-semibold text-muted">{l}</p>
-              <p className="mt-1 text-2xl font-bold">{v}</p>
-              {s2 && <p className="mt-1 text-xs text-muted">{s2}</p>}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="card">
-        <h3 className="font-serif text-lg font-bold">The Gussa Test</h3>
-        <div className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-          {[["Calls picked up", calls.length, `${pct(calls.length, visits)} of visits`], ["Stayed to the score", finished.length, `${pct(finished.length, calls.length)} of calls`], ["Average score", finished.length ? Math.round(finished.reduce((a, t) => a + (t.score || 0), 0) / finished.length) : "–", "out of 100"], ["From a friend's challenge", calls.filter((t) => String(t.role).endsWith(":challenge")).length, "opened a shared link and played"]].map(([l, v, s2]) => (
-            <div key={String(l)} className="rounded-[10px] bg-surface p-4">
-              <p className="text-xs font-semibold text-muted">{l}</p>
-              <p className="mt-1 text-2xl font-bold">{v}</p>
-              <p className="mt-1 text-xs text-muted">{s2}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="card">
-        <h3 className="font-serif text-lg font-bold">Visits per day</h3>
-        <div className="mt-5 flex h-32 items-end gap-1">
-          {daily.map((x) => (
-            <div key={x.d} title={`${x.d}: ${x.n}`} className="flex-1 rounded-t bg-ink" style={{ height: `${Math.max(x.n ? 5 : 2, (x.n / peak) * 100)}%`, opacity: x.n ? 1 : 0.25 }} />
-          ))}
-        </div>
-      </div>
-
-      <div className="relative overflow-x-auto rounded-[14px] border border-line bg-white shadow-sm">
-        <table className="w-full min-w-[640px] text-left text-sm">
-          <thead>
-            <tr className="border-b border-line bg-deep/60 text-xs text-muted">
-              <th className="px-5 py-3">Source</th><th className="px-3 py-3">Visits</th><th className="px-3 py-3">Page views</th><th className="px-3 py-3">Sign-ups</th><th className="px-3 py-3">Sign-up rate</th><th className="px-3 py-3">Paying</th><th className="px-5 py-3">Revenue</th>
-            </tr>
-          </thead>
-          <tbody>
-            {table.length === 0 && <tr><td colSpan={7} className="px-5 py-6 text-center text-muted">No visits recorded yet.</td></tr>}
-            {table.map((r) => (
-              <tr key={r.source} className="border-b border-line last:border-0">
-                <td className="px-5 py-3 font-semibold">{r.source}</td>
-                <td className="px-3 py-3">{r.visits}</td>
-                <td className="px-3 py-3">{r.views}</td>
-                <td className="px-3 py-3">{r.signups}</td>
-                <td className="px-3 py-3">{pct(r.signups, r.visits)}</td>
-                <td className="px-3 py-3">{r.payers}</td>
-                <td className="px-5 py-3">₹{r.revenue.toLocaleString("en-IN")}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="card">
-        <h3 className="font-serif text-lg font-bold">Top landing pages</h3>
-        <ul className="mt-3 divide-y divide-line text-sm">
-          {topPages.length === 0 && <li className="py-2 text-muted">Nothing yet.</li>}
-          {topPages.map(([p, n]) => <li key={p} className="flex justify-between py-2"><span className="truncate">{p}</span><b>{n}</b></li>)}
-        </ul>
-      </div>
-      <p className="text-xs text-muted">Sign-up source is saved when someone signs up within two days of their first visit on the same browser. Accounts that existed before 3 Dec show as &ldquo;unknown&rdquo;. Tag your links with ?utm_source=… (for example utm_source=whatsapp) to see each channel separately.</p>
-    </div>
+    <Page title="Visitors" sub="Where people come from and how far they get. No cookies are used; one visit is one browser tab." actions={<><Filter base="/admin/traffic" name="days" now={q} of={[["7", "7 days"], ["", "30 days"], ["90", "90 days"]]} /><Down what="visitors" q={`&days=${n}`}>Excel</Down></>}>
+      <Sheet title="From first visit to paying"><ol className="funnel">{way.map(([l, v], i) => <li key={l}><span className="fl">{l}</span><span className="fb"><i style={{ width: `${Math.max(1.2, (v / Math.max(1, way[0][1])) * 100)}%` }} /></span><b className="num">{v.toLocaleString("en-IN")}</b><small>{i ? `${pct(v, way[0][1])} of visits` : `${pct(land.filter((x) => x.device === "mobile").length, land.length)} on a phone`}</small></li>)}</ol></Sheet>
+      <div className="cols"><Sheet title="Visits each day"><Bars what="each day" days={keys.map((d) => ({ label: shortDay(dayStart(d)), long: fullDay(dayStart(d)), value: day.get(d)?.length || 0 }))} /></Sheet><Sheet title="First page they see">{pages.length ? <Rows of={pages} /> : <None title="No visits yet" />}</Sheet></div>
+      <Sheet flat title="Where they come from" sub="Add ?utm_source=whatsapp (or any name) to a link you share, and it gets its own line here.">{src.size ? <table className="tbl stackable"><thead><tr><th>Source</th><th className="r">Visits</th><th className="r">Joined</th><th className="r">Joined per 100</th><th className="r">Paid</th><th className="r">Money</th></tr></thead><tbody>{[...src].sort((a, b) => b[1].visits - a[1].visits).map(([k, r]) => <tr key={k}><td><b>{k}</b></td><td className="r" data-l="Visits">{r.visits}</td><td className="r" data-l="Joined">{r.joined}</td><td className="r" data-l="Joined per 100">{r.visits ? ((r.joined / r.visits) * 100).toFixed(1) : "–"}</td><td className="r" data-l="Paid">{r.paid.size}</td><td className="r" data-l="Money">{inr(r.money)}</td></tr>)}</tbody></table> : <None title="No visits yet" />}</Sheet>
+      <Sheet title="The free things"><div className="week"><Num label="Gussa Test calls" value={calls.length} more={`${pct(done.length, calls.length)} stayed to the score`} /><Num label="Average Gussa score" value={done.length ? Math.round(done.reduce((a, t) => a + (t.score || 0), 0) / done.length) : "–"} more="out of 100" /><Num label="From a friend's challenge" value={calls.filter((t) => t.role.split("#")[0].endsWith(":challenge")).length} /><Num label="Tried two questions" value={written.length} more={`${written.filter((t) => t.user_id).length} then made an account`} /></div></Sheet>
+    </Page>
   );
 }

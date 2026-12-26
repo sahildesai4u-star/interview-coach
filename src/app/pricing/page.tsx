@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Tick } from "@/components/ui";
 import type { Metadata } from "next";
-import { ANNUAL_MONTHS_CHARGED, APP_NAME, ATS_FREE_PER_MONTH, FIRST_REPORT_PRICE, MODES, ORG_PLANS, PACKS, TEST_PACK, VERIFIED_PRICE, WEEK_PASS, type InterviewMode, type OrgPlan, type PackId } from "@/lib/config";
+import { ANNUAL_MONTHS_CHARGED, APP_NAME, ATS_FREE_PER_MONTH, MODES, ORG_PLANS, PACKS, TEST_PACK, WEEK_PASS, type InterviewMode, type OrgPlan, type PackId } from "@/lib/config";
 import { getPrices } from "@/lib/pricing";
 import { Price } from "@/components/price";
 import JsonLd from "@/components/json-ld";
@@ -65,7 +65,7 @@ async function CandidatePricing() {
           return (
             <div key={key} className={`flex flex-col p-7 ${i ? "border-t border-line md:border-l md:border-t-0" : ""}`}>
               <h2 className="text-xl font-bold">{m.label}</h2>
-              <p className="mt-4 text-5xl font-bold" style={BIG}><Price price={prices.modes[key].price} full={m.priceInr} /></p>
+              <p className="mt-4 text-5xl font-bold" style={BIG}><Price price={prices.modes[key].price} full={prices.modes[key].full} /></p>
               <p className="mt-1 text-sm text-muted">{key === "text" ? "Always free" : "Per full report. Your overall score is always free."}</p>
               <p className="mt-4 text-ink/85">{m.blurb}</p>
               <ul className="mt-5 flex-1 space-y-2 text-[0.95rem]">{m.features.map((f) => <li key={f} className="flex gap-2.5"><Tick />{f}</li>)}</ul>
@@ -77,7 +77,7 @@ async function CandidatePricing() {
 
       <p className="-mt-8 text-[1.05rem]">
         <span className="hand mr-2 inline-block -rotate-1 text-xl text-brand">first one&apos;s cheaper:</span>
-        your first paid report is just <b className="hl">{inr(FIRST_REPORT_PRICE)}</b>, voice or video, once per account.
+        your first paid report is just <b className="hl">{inr(prices.firstReport)}</b>, voice or video, once per account.
       </p>
 
       <section id="pass" className="scroll-mt-24 grid items-center gap-10 rounded-[14px] bg-ink p-8 text-white sm:p-12 lg:grid-cols-[1.3fr_1fr]">
@@ -93,8 +93,8 @@ async function CandidatePricing() {
         </div>
         <div className="rounded-[10px] bg-surface p-7 text-ink">
           <p className="text-muted">One payment</p>
-          <p className="text-6xl font-bold" style={BIG}>{inr(WEEK_PASS.priceInr)}</p>
-          <p className="mt-2 text-sm text-muted">Worth {inr(MODES.audio.priceInr * WEEK_PASS.reports + prices.cvBuild.full + prices.englishTest.full)} or more if bought separately</p>
+          <p className="text-6xl font-bold" style={BIG}>{inr(prices.weekPass)}</p>
+          <p className="mt-2 text-sm text-muted">Worth {inr(prices.modes.audio.full * WEEK_PASS.reports + prices.cvBuild.full + prices.englishTest.full)} or more if bought separately</p>
           <Link href="/start/practice" className="btn-primary mt-6 w-full !py-3">Get the Week Pass</Link>
           <p className="mt-3 text-center text-sm text-muted">You buy it from your dashboard after signing in.</p>
         </div>
@@ -107,7 +107,7 @@ async function CandidatePricing() {
             { name: "Spoken English test", price: <>Free</>, unit: <>first test, then <Price price={prices.englishTest.price} full={prices.englishTest.full} /> per retest</>, d: "Read, repeat and speak. A score out of 100, your band and what to fix. Tests an employer sends you are always free." },
             { name: "Typing test", price: <>Free</>, unit: <>up to 10 a day</>, d: "Words per minute and accuracy on a real office passage, in 1, 3 or 5 minutes." },
             { name: "CV Studio", price: <Price price={prices.cvBuild.price} full={prices.cvBuild.full} />, unit: <>per ATS-friendly rewrite</>, d: <>{ATS_FREE_PER_MONTH} free ATS check every month, then <Price price={prices.atsCheck.price} full={prices.atsCheck.full} /> each. See your new score and a preview before you pay.</> },
-            { name: "Proveo Verified", price: <>{inr(VERIFIED_PRICE)}</>, unit: <>per certificate</>, d: "A shareable link to your English band and best interview score, for your CV and LinkedIn." },
+            { name: "Proveo Verified", price: <>{inr(prices.verified)}</>, unit: <>per certificate</>, d: "A shareable link to your English band and best interview score, for your CV and LinkedIn." },
           ].map((r) => (
             <li key={r.name} className="grid gap-x-8 gap-y-2 border-b border-ink/15 py-6 md:grid-cols-[14rem_12rem_1fr] md:items-baseline">
               <h3 className="text-xl font-bold">{r.name}</h3>

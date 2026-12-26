@@ -1,12 +1,15 @@
 import type { NextConfig } from "next";
+import { PRACTICE } from "./src/lib/practice/flag";
 
 // Security headers for every page and API response.
 // The enforced Content-Security-Policy blocks clickjacking, plugin content, <base> hijacking and
 // off-site form posts. Script, style and connection rules are sent as Report-Only first (browsers
 // log violations in the console without blocking), so Razorpay, Supabase and the video
 // interview's face tracking can be checked before those rules are enforced.
+// A practice copy frames its own pages at a phone's width, to check them. The real site is never framed.
+const framed = PRACTICE ? "frame-ancestors 'self'" : "frame-ancestors 'none'";
 const enforcedCsp = [
-  "frame-ancestors 'none'",
+  framed,
   "base-uri 'self'",
   "object-src 'none'",
   "form-action 'self'",
@@ -22,8 +25,9 @@ const reportOnlyCsp = [
   "media-src 'self' blob:",
   "worker-src 'self' blob:",
   "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.razorpay.com https://lumberjack.razorpay.com https://storage.googleapis.com https://www.facebook.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.g.doubleclick.net https://www.google.com",
-  "frame-src https://api.razorpay.com https://checkout.razorpay.com https://www.googletagmanager.com https://td.doubleclick.net",
-  "frame-ancestors 'none'",
+  // proveo.in: the admin shows a business's site beside its approval buttons.
+  "frame-src 'self' https://proveo.in https://api.razorpay.com https://checkout.razorpay.com https://www.googletagmanager.com https://td.doubleclick.net",
+  framed,
   "base-uri 'self'",
   "object-src 'none'",
   "form-action 'self'",
@@ -32,7 +36,7 @@ const reportOnlyCsp = [
 const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
   { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Frame-Options", value: PRACTICE ? "SAMEORIGIN" : "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   // Camera and microphone are needed for audio/video interviews and the English test, on our own pages only.
   { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=(), payment=(self \"https://checkout.razorpay.com\" \"https://api.razorpay.com\"), usb=()" },
@@ -43,6 +47,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // On the shared test site the website builder's files live under the same address, so this app's files get a prefix there.
+  ...(process.env.VERCEL_GIT_COMMIT_REF === "clinic-sites-preview" ? { assetPrefix: "/_iv" } : {}),
   // The Gussa Test's voice: a native module and its model files, needed only by its own function.
   serverExternalPackages: ["sherpa-onnx-node"],
   outputFileTracingIncludes: { "/api/gussa": ["./.voice/**/*", "./node_modules/sherpa-onnx-linux-x64/**/*"], "/p/**": ["./unlisted/**"] },

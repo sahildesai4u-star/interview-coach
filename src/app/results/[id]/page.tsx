@@ -138,7 +138,7 @@ export default async function ResultsPage({ params }: { params: Promise<{ id: st
                   {firstOffer && <p className="mt-2 text-xs text-muted"><s>₹{interview.price_inr}</s> · ₹{price} on your first report only</p>}
                 </div>
                 <div className="mt-4 rounded-2xl border border-line bg-white p-3 text-left text-xs">
-                  <b>Interview coming up?</b> The <b>Interview Week Pass</b> gives you {WEEK_PASS.reports} reports, a CV rewrite and an English retest for ₹{WEEK_PASS.priceInr} over {WEEK_PASS.days} days. <Link href="/pricing#pass" className="font-semibold text-brand">See the pass</Link>
+                  <b>Interview coming up?</b> The <b>Interview Week Pass</b> gives you {WEEK_PASS.reports} reports, a CV rewrite and an English retest for ₹{prices.weekPass} over {WEEK_PASS.days} days. <Link href="/pricing#pass" className="font-semibold text-brand">See the pass</Link>
                 </div>
                 <p className="mt-3 text-xs text-muted">UPI, cards and net banking · secure payment by Razorpay</p>
               </div>

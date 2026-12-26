@@ -2,7 +2,9 @@ import "server-only";
 import { after } from "next/server";
 import { sendEmail } from "@/lib/email";
 import { allow } from "@/lib/rate-limit";
+import { SITE } from "@/lib/site";
 import { NOTIFY_HEADER, SUPPORT_INBOX } from "@/lib/ticket-mail";
+import { noteError } from "@/lib/watch";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -13,9 +15,10 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
  */
 export function alertTeam(problem: string, detail: string) {
   if (process.env.VERCEL_ENV === "preview") return; // test builds are not real visitors
+  noteError(`alert:${problem}`, problem, detail);
   if (!allow(`alert:${problem}`, 1, 1800)) return;
   const when = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
-  const health = `${(process.env.NEXT_PUBLIC_SITE_URL || "https://proveo.in").replace(/\/$/, "")}/admin/health`;
+  const health = `${SITE}/admin/health`;
   const text = `${problem}\n\nThis happened on ${when} (India time) and may be affecting everyone who uses it.\n\n${detail}\n\nRun the AI health check: ${health}\n\nRepeats of the same problem are held back for 30 minutes.`;
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:auto;color:#0f1330;line-height:1.55">
 <p><b>${esc(problem)}</b></p>
@@ -25,7 +28,7 @@ export function alertTeam(problem: string, detail: string) {
 <p style="font-size:12px;color:#566083">Repeats of the same problem are held back for 30 minutes.</p></div>`;
   const send = async () => {
     // The header stops a forwarded copy from being turned into a support ticket.
-    const sent = await sendEmail({ to: SUPPORT_INBOX, subject: `Proveo alert: ${problem}`.slice(0, 150), text, html, headers: { [NOTIFY_HEADER]: "1" } });
+    const sent = await sendEmail({ to: SUPPORT_INBOX, subject: `Proveo alert: ${problem}`.slice(0, 150), text, html, kind: "team", headers: { [NOTIFY_HEADER]: "1" } });
     if (sent !== "sent") console.error("Alert email not sent", sent, problem);
   };
   try {
@@ -44,6 +47,7 @@ export async function mailTeam(subject: string, lines: string[]) {
     subject: subject.replace(/[\r\n]+/g, " ").slice(0, 150),
     text: all.join("\n\n"),
     html: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:auto;color:#0f1330;line-height:1.55">${all.map((l) => `<p>${esc(l)}</p>`).join("")}</div>`,
+    kind: "team",
     headers: { [NOTIFY_HEADER]: "1" },
   }).catch(() => "failed" as const);
   if (sent !== "sent") console.error("Team email not sent", sent);

@@ -1,44 +1,15 @@
-import { notFound } from "next/navigation";
-import { requireAdmin } from "@/lib/admin";
-import { AddAdmin, RemoveAdmin } from "./team-actions";
-
-export default async function TeamPage() {
-  const ctx = await requireAdmin();
-  if (!ctx) notFound();
-  const { data } = await ctx.admin.from("profiles").select("id, email, full_name, admin_level").eq("is_admin", true).order("email");
-  const isSuper = ctx.level === "super";
-
+import { admit } from "@/lib/admin";
+import { ago, fullDay } from "@/lib/admin/ist";
+import { Act } from "@/components/admin/act";
+import { Page, Pill, Say, Sheet } from "@/components/admin/ui";
+export default async function Team() {
+  const { admin, user, level } = await admit(), boss = level === "super", { data } = await admin.from("profiles").select("id, full_name, email, admin_level, created_at").eq("is_admin", true).order("created_at"), { data: st } = data?.length ? await admin.from("admin_state").select("user_id, second, last_in_at").in("user_id", data.map((p) => p.id)) : { data: [] };
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-      <section className="relative card overflow-x-auto !p-0">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-line text-xs text-muted">
-              <th className="px-5 py-3 font-semibold">Admin</th>
-              <th className="px-3 py-3 font-semibold">Level</th>
-              <th className="px-5 py-3"><span className="sr-only">Actions</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            {(data || []).map((p) => (
-              <tr key={p.id} className="border-b border-line last:border-0">
-                <td className="px-5 py-3">{p.full_name || "–"} <span className="block text-xs text-muted">{p.email}{p.id === ctx.user.id ? " · you" : ""}</span></td>
-                <td className="px-3 py-3"><span className={`chip ${p.admin_level === "super" ? "!bg-brand-dark !text-white" : ""}`}>{p.admin_level === "super" ? "Super admin" : "Support admin"}</span></td>
-                <td className="px-5 py-3 text-right">{isSuper && p.id !== ctx.user.id && <RemoveAdmin userId={p.id} />}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-      <aside className="card h-fit space-y-3">
-        <h2 className="font-semibold">Add an admin</h2>
-        <ul className="space-y-1 text-xs text-muted">
-          <li><b className="text-ink">Super admin:</b> everything, including plans, the team and feature switches.</li>
-          <li><b className="text-ink">Support admin:</b> accounts, tickets, payments, access requests and members.</li>
-          <li>Admins can&apos;t take interviews or belong to an employer workspace.</li>
-        </ul>
-        {isSuper ? <AddAdmin /> : <p className="text-sm text-muted">Only a super admin can change the team.</p>}
-      </aside>
-    </div>
+    <Page title="Team" sub="Who can open this admin." actions={boss ? <Act act="team.add" className="btn main" ask={{ title: "Give someone admin access", text: "They need to have signed in to Proveo once. They set up their own authenticator on their first visit here.", fields: [{ name: "email", label: "Their email", type: "email", need: true }, { name: "level", label: "What they can do", type: "choice", options: [["support", "Support"], ["super", "Everything"]], hint: "Support can help people, answer tickets and look at everything. Money, prices, switches, approvals and the team stay with you." }], yes: "Give access" }}>Add someone</Act> : undefined}>
+      {!boss && <Say>You have support access: you can help people, answer tickets and look at everything. Refunds, prices, switches, site approvals and the team are for a full admin.</Say>}
+      <Sheet flat><table className="tbl stackable"><thead><tr><th>Person</th><th>Access</th><th>Authenticator</th><th>Last here</th><th /></tr></thead><tbody>{(data || []).map((p) => { const s = st?.find((x) => x.user_id === p.id), on = Boolean((s?.second as { on?: boolean } | null)?.on), me = p.id === user.id; return (
+        <tr key={p.id}><td><b>{p.full_name || p.email}</b>{me && " (you)"}<small>{p.email}</small></td><td data-l="Access">{p.admin_level === "super" ? "Everything" : "Support"}</td><td data-l="Authenticator">{on ? <Pill tone="good">On</Pill> : <Pill tone="wait">Not set up</Pill>}</td><td data-l="Last here">{s?.last_in_at ? <span title={fullDay(s.last_in_at)}>{ago(s.last_in_at)}</span> : "Not yet"}</td>
+          <td><div className="acts">{boss && !me && <><Act act="team.add" data={{ email: p.email, level: p.admin_level === "super" ? "support" : "super" }} className="btn slim" ask={{ title: p.admin_level === "super" ? "Change to support access?" : "Give access to everything?", text: p.admin_level === "super" ? "They can no longer refund, change prices, approve sites or manage the team." : "They could refund money, change prices and manage the team, like you.", yes: "Change it" }}>{p.admin_level === "super" ? "Make support" : "Give everything"}</Act>{on && <Act act="team.reset" data={{ id: p.id }} className="btn slim" ask={{ title: "Reset their authenticator?", text: "For a lost phone. Make sure it is really them who asked. They set up a new one at their next visit.", yes: "Reset it" }}>Reset authenticator</Act>}<Act act="team.remove" data={{ id: p.id }} className="btn slim bad" ask={{ title: `Take away ${p.full_name || p.email}'s access?`, text: "They are signed out of the admin at once. Their ordinary account stays.", yes: "Take it away", tone: "bad" }}>Remove</Act></>}</div></td></tr>); })}</tbody></table></Sheet>
+    </Page>
   );
 }

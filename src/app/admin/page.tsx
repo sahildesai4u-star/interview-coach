@@ -1,109 +1,40 @@
-import { notFound as __nf } from "next/navigation";
-import { requireAdmin as __ra } from "@/lib/admin";
 import Link from "next/link";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { StatusBadge } from "@/components/status-badge";
+import { admit } from "@/lib/admin";
+import { all, sum } from "@/lib/admin/all";
+import { ago, clock, dayKey, dayStart, fullDay, inr, lastDays, shortDay } from "@/lib/admin/ist";
+import { interviewWeeks } from "@/lib/admin/numbers";
+import { pulse } from "@/lib/admin/pulse";
+import { PURPOSE } from "@/lib/admin/refund";
+import { Bars } from "@/components/admin/bars";
+import { Ledger, Needs, None, Page, Sheet } from "@/components/admin/ui";
 
-const TONE: Record<string, string> = { indigo: "bg-ink", emerald: "bg-brand", violet: "bg-ink-soft", amber: "bg-accent", sky: "bg-muted", rose: "bg-pen" };
-function Stat({ label, value, sub, tone = "indigo" }: { label: string; value: string | number; sub?: string; tone?: string }) {
-  return (
-    <div className="relative overflow-hidden rounded-[14px] border border-line bg-surface p-5 pl-6">
-      <span className={`absolute inset-y-0 left-0 w-1 ${TONE[tone]}`} aria-hidden="true" />
-      <p className="text-sm font-semibold text-muted">{label}</p>
-      <p className="mt-2 text-3xl font-bold" style={{ fontStretch: "118%" }}>{value}</p>
-      {sub && <p className="mt-1 text-xs text-muted">{sub}</p>}
-    </div>
-  );
-}
-
-export default async function AdminOverview() {
-  if (!(await __ra())) __nf();
-  const admin = createAdminClient();
-  const dayAgo = new Date(Date.now() - 86400000).toISOString();
-  const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString();
-  const head = { count: "exact" as const, head: true };
-
-  const [users, usersToday, employerAccounts, ivAll, ivToday, ivDone, ivAudio, ivVideo, unpaidDone, openTickets, payments, tickets] = await Promise.all([
-    admin.from("profiles").select("id", head),
-    admin.from("profiles").select("id", head).gte("created_at", dayAgo),
-    admin.from("org_members").select("id", head),
-    admin.from("interviews").select("id", head).is("org_id", null),
-    admin.from("interviews").select("id", head).gte("created_at", dayAgo).is("org_id", null),
-    admin.from("interviews").select("id", head).eq("status", "completed").is("org_id", null),
-    admin.from("interviews").select("id", head).eq("mode", "audio").is("org_id", null),
-    admin.from("interviews").select("id", head).eq("mode", "video").is("org_id", null),
-    admin.from("interviews").select("id", head).eq("status", "completed").gt("price_inr", 0).eq("paid", false),
-    admin.from("support_tickets").select("id", head).neq("status", "resolved"),
-    admin.from("payments").select("amount_inr, created_at, purpose").eq("status", "paid"),
-    admin.from("support_tickets").select("id, subject, email, status, unread_by_admin, updated_at").neq("status", "resolved").order("updated_at", { ascending: false }).limit(6),
+export default async function Today() {
+  const ctx = await admit(), { admin } = ctx, now = Date.now(), days = lastDays(14, now), from = new Date(dayStart(days[0])).toISOString();
+  const [p, weeks, pays, people, ivs, talk] = await Promise.all([
+    pulse(ctx), interviewWeeks(admin),
+    all<{ id: string; created_at: string; amount_inr: number; purpose: string; user_id: string; status: string }>(() => admin.from("payments").select("id, created_at, amount_inr, purpose, user_id, status").in("status", ["paid", "refunded"]).gte("created_at", from).order("created_at", { ascending: false })),
+    admin.from("profiles").select("id, full_name, email, created_at").eq("is_admin", false).order("created_at", { ascending: false }).limit(8),
+    admin.from("interviews").select("id, user_id, mode, status, overall_score, created_at, completed_at, org_id").is("org_id", null).order("created_at", { ascending: false }).limit(10),
+    admin.from("support_tickets").select("id, subject, email, created_at").order("created_at", { ascending: false }).limit(4),
   ]);
-
-  const paid = payments.data || [];
-  const revenue = paid.reduce((s, p) => s + p.amount_inr, 0);
-  const revenueWeek = paid.filter((p) => p.created_at >= weekAgo).reduce((s, p) => s + p.amount_inr, 0);
-  const unlocks = paid.filter((p) => p.purpose === "unlock").length;
-  const conv = unlocks + (unpaidDone.count ?? 0) ? Math.round((unlocks / (unlocks + (unpaidDone.count ?? 0))) * 100) : 0;
-  const passes = paid.filter((p) => p.purpose === "week_pass").length;
-  const certs = paid.filter((p) => p.purpose === "verified").length;
-  const days = Array.from({ length: 14 }, (_, i) => {
-    const d = new Date(Date.now() - (13 - i) * 86400000);
-    const key = d.toISOString().slice(0, 10);
-    return { label: d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }), total: paid.filter((p) => p.created_at.slice(0, 10) === key).reduce((s, p) => s + p.amount_inr, 0) };
-  });
-  const peak = Math.max(1, ...days.map((d) => d.total));
-  const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
-
+  const needs = p.alerts.filter((a) => a.side !== "websites"), other = p.alerts.filter((a) => a.side === "websites").length;
+  const ids = [...new Set([...pays.slice(0, 8).map((x) => x.user_id), ...(ivs.data || []).map((x) => x.user_id)])], { data: names } = ids.length ? await admin.from("profiles").select("id, full_name, email").in("id", ids) : { data: [] };
+  const who = (id: string) => { const x = names?.find((n) => n.id === id); return x?.full_name || x?.email || "Someone"; };
+  const happened = [
+    ...pays.slice(0, 8).map((x) => ({ at: x.created_at, href: `/admin/payments?q=${x.id}`, title: `${who(x.user_id)} paid ${inr(x.amount_inr)}`, text: PURPOSE[x.purpose] || x.purpose })),
+    ...(people.data || []).map((x) => ({ at: x.created_at, href: `/admin/customers/${x.id}`, title: `${x.full_name || x.email || "Someone"} joined`, text: "" })),
+    ...(ivs.data || []).filter((x) => x.status === "completed").map((x) => ({ at: x.completed_at || x.created_at, href: `/admin/interviews/${x.id}`, title: `${who(x.user_id)} finished ${x.mode === "audio" ? "an audio" : x.mode === "text" ? "a chat" : "a video"} interview`, text: x.overall_score ? `Scored ${x.overall_score}` : "" })),
+    ...(talk.data || []).map((x) => ({ at: x.created_at, href: `/admin/tickets/${x.id}`, title: "New ticket", text: x.subject })),
+  ].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 9);
+  const money = days.map((d) => ({ label: shortDay(dayStart(d)), long: fullDay(dayStart(d)), value: sum(pays.filter((x) => dayKey(x.created_at) === d), (x) => x.amount_inr) }));
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Revenue (all time)" value={inr(revenue)} sub={`${inr(revenueWeek)} in the last 7 days · ${paid.length} payments`} tone="emerald" />
-        <Stat label="Customers" value={Math.max(0, (users.count ?? 0) - (employerAccounts.count ?? 0))} sub={`+${usersToday.count ?? 0} today`} tone="indigo" />
-        <Stat label="Interviews" value={ivAll.count ?? 0} sub={`${ivToday.count ?? 0} today · ${ivDone.count ?? 0} finished`} tone="violet" />
-        <Stat label="Report unlock rate" value={`${conv}%`} sub={`${unlocks} unlocked · ${unpaidDone.count ?? 0} finished but not paid`} tone="amber" />
+    <Page title={needs.length ? `${needs.length} thing${needs.length > 1 ? "s" : ""} need${needs.length > 1 ? "" : "s"} you` : "All clear today"} hand={`${fullDay(now)}, ${clock(now)}`} sub={other ? <Link href="/admin/websites" className="link">{other} more on the Websites tab</Link> : undefined}>
+      <Needs of={needs.map((a) => ({ n: a.n, title: a.title, text: a.text, href: a.href, go: a.go, tone: a.tone }))} clear="No tickets, stuck payments or problems are waiting. Enjoy it." />
+      <Sheet flat title="This week" action={<Link href="/admin/weekly" className="link">All weeks, Excel and picture</Link>}><Ledger rows={weeks.metrics.filter((m) => ["income", "visits", "signups", "started", "finished", "ai"].includes(m.key))} /></Sheet>
+      <div className="cols">
+        <Sheet title="Money in, last 14 days" action={<span className="num quiet">{inr(sum(money, (d) => d.value))}</span>}><Bars days={money} money what="each day" /></Sheet>
+        <Sheet title="Just now">{happened.length ? <ul className="line">{happened.map((h, i) => <li key={i}><Link href={h.href} style={{ fontWeight: 620, textDecoration: "none" }}>{h.title}</Link><small>{[h.text, ago(h.at, now)].filter(Boolean).join(", ")}</small></li>)}</ul> : <None title="Nothing yet today" />}</Sheet>
       </div>
-
-      <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
-        <div className="card">
-          <div className="flex items-baseline justify-between"><h2 className="font-serif text-xl font-bold">Revenue, last 14 days</h2><span className="text-sm text-muted">{inr(days.reduce((s, d) => s + d.total, 0))}</span></div>
-          <div className="mt-6 flex h-40 gap-1.5" role="img" aria-label={`Revenue per day, ${days[0].label} to ${days[13].label}`}>
-            {days.map((d) => (
-              <div key={d.label} className="group relative flex flex-1 flex-col items-center justify-end">
-                <span className="pointer-events-none absolute -top-6 hidden whitespace-nowrap rounded-md bg-ink px-2 py-0.5 text-xs text-white group-hover:block">{d.label}: {inr(d.total)}</span>
-                <div className="w-full rounded-t-md bg-ink" style={{ height: `${Math.max(d.total ? 6 : 2, (d.total / peak) * 100)}%`, opacity: d.total ? 1 : 0.25 }} />
-              </div>
-            ))}
-          </div>
-          <div className="mt-2 flex justify-between text-xs text-muted"><span>{days[0].label}</span><span>{days[13].label}</span></div>
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          <Stat label="Week Passes sold" value={passes} tone="violet" />
-          <Stat label="Certificates sold" value={certs} tone="sky" />
-          <Stat label="Audio / video" value={`${ivAudio.count ?? 0} / ${ivVideo.count ?? 0}`} tone="indigo" />
-          <Stat label="Open tickets" value={openTickets.count ?? 0} sub={process.env.RAZORPAY_KEY_ID ? "Payments live" : "Payments not set up"} tone="rose" />
-        </div>
-      </div>
-
-      <div className="card">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="font-serif text-xl font-bold">Tickets needing attention</h2>
-          <Link href="/admin/tickets" className="text-sm text-brand">All tickets</Link>
-        </div>
-        {!tickets.data?.length ? (
-          <p className="text-sm text-muted">No open tickets.</p>
-        ) : (
-          <div className="divide-y divide-line">
-            {tickets.data.map((t) => (
-              <Link key={t.id} href={`/admin/tickets/${t.id}`} className="flex items-center justify-between gap-3 py-2.5 hover:bg-raised">
-                <div>
-                  <p className="text-sm font-medium">{t.unread_by_admin && <span className="mr-2 text-brand">●</span>}{t.subject}</p>
-                  <p className="text-xs text-muted">{t.email}</p>
-                </div>
-                <StatusBadge status={t.status} />
-              </Link>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+    </Page>
   );
 }

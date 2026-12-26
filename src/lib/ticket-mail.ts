@@ -1,5 +1,7 @@
 import "server-only";
 import { sendEmail } from "@/lib/email";
+import { words } from "@/lib/wording";
+import { SITE } from "@/lib/site";
 
 /** Where ticket notifications go (the team mailbox). */
 export const SUPPORT_INBOX = (process.env.SUPPORT_INBOX || process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@proveo.in").trim().toLowerCase();
@@ -8,7 +10,6 @@ export const INBOUND_DOMAIN = (process.env.INBOUND_EMAIL_DOMAIN || "reply.proveo
 /** Header on every ticket notification we send, so a forwarded copy is never turned into a new ticket. */
 export const NOTIFY_HEADER = "X-Proveo-Ticket-Notice";
 
-const site = () => (process.env.NEXT_PUBLIC_SITE_URL || "https://proveo.in").replace(/\/$/, "");
 export const ticketRef = (id: string) => id.replace(/-/g, "").slice(0, 6).toUpperCase();
 export const replyAddress = (token: string) => `t-${token}@${INBOUND_DOMAIN}`;
 
@@ -31,7 +32,7 @@ export async function notifySupport(t: T, message: string, kind: "new" | "reply"
   const { text, html } = wrap(
     [kind === "new" ? `New ticket from ${who}${via === "email" ? " (by email)" : ""}.` : `${who} replied${via === "email" ? " by email" : " on the website"}.`],
     message,
-    { href: `${site()}/admin/tickets/${t.id}`, label: "Open the ticket" },
+    { href: `${SITE}/admin/tickets/${t.id}`, label: "Open the ticket" },
     "To answer, open the ticket and write your reply there. It is emailed to the customer. Replies to this email don't reach them.",
   );
   return sendEmail({
@@ -40,6 +41,8 @@ export async function notifySupport(t: T, message: string, kind: "new" | "reply"
     text,
     html,
     replyTo: SUPPORT_INBOX,
+    kind: "team",
+    ref: t.id,
     headers: { [NOTIFY_HEADER]: t.id },
   });
 }
@@ -52,9 +55,9 @@ export async function notifyCustomer(t: T, message: string, opts: { hasAccount: 
   if (!t.email) return "not_configured" as const;
   const first = t.contact_name ? `Hi ${t.contact_name.split(" ")[0]},` : "Hi,";
   const { text, html } = wrap(
-    [first, opts.acknowledgement ? `Thanks for writing to Proveo. We've opened ticket #${ticketRef(t.id)} and will reply soon.` : `We've replied to your ticket #${ticketRef(t.id)}:`],
+    [first, await words(opts.acknowledgement ? "ticket.received" : "ticket.reply", { ticket: ticketRef(t.id) })],
     opts.acknowledgement ? null : message,
-    opts.hasAccount ? { href: `${site()}/support/${t.id}`, label: "View the ticket" } : null,
+    opts.hasAccount ? { href: `${SITE}/support/${t.id}`, label: "View the ticket" } : null,
     "You can reply to this email directly. Your reply goes straight to our support team.",
   );
   return sendEmail({
@@ -63,6 +66,8 @@ export async function notifyCustomer(t: T, message: string, opts: { hasAccount: 
     text,
     html,
     replyTo: replyAddress(t.email_token),
+    kind: "ticket",
+    ref: t.id,
     headers: { [NOTIFY_HEADER]: t.id },
   });
 }

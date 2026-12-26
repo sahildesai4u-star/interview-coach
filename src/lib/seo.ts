@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { APP_NAME, SUPPORT_EMAIL } from "@/lib/config";
+import { OLD_SITE, SITE } from "@/lib/site";
 
-export const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://proveo.in").replace(/\/$/, "");
+export { SITE };
 export const STUDIO = "https://studio.proveo.in";
 
 /** Proveo's own pages, used in the footer and in the site's structured data. Never add a personal profile here. */
@@ -37,15 +38,16 @@ export function seo({ title, description, path, type = "website", ownImage = fal
 
 /* ---------- structured data: only facts the pages themselves show. No ratings or reviews. ---------- */
 
-const ORG_ID = `${SITE}/#organization`;
+// Proveo, the organisation, is described at proveo.in. This site is one of the things it runs.
+const ORG_ID = `${OLD_SITE}/#organization`;
 
 export const organization = {
   "@type": "Organization",
   "@id": ORG_ID,
   name: APP_NAME,
-  url: SITE,
+  url: OLD_SITE,
   logo: { "@type": "ImageObject", url: `${SITE}/proveo-logo.png`, width: 512, height: 512 },
-  description: "Proveo is an AI interview practice platform for job seekers in India, with a spoken English test, a typing test and a CV check, and a first-round hiring tool for employers.",
+  description: "Proveo runs AI interview practice for job seekers in India, a first-round hiring tool for employers, and a website service for small businesses.",
   ...(SUPPORT_EMAIL ? { email: SUPPORT_EMAIL } : {}),
   address: { "@type": "PostalAddress", addressLocality: "Navi Mumbai", addressRegion: "Maharashtra", addressCountry: "IN" },
   areaServed: { "@type": "Country", name: "India" },

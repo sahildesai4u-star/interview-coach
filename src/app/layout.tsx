@@ -9,7 +9,8 @@ import SiteFooter from "@/components/site-footer";
 import AppShell, { type Who } from "@/components/app-shell";
 import VisitTracker from "@/components/visit-tracker";
 import AdTags from "@/components/ad-tags";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { bannerNow, maintenanceNow, siteSettings } from "@/lib/site-settings";
+import { words } from "@/lib/wording";
 
 const DESC = "Practise real interviews with AI feedback and take a spoken English test, or screen, test and interview candidates fairly at scale.";
 export const metadata: Metadata = {
@@ -40,20 +41,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       ])
     : [{ data: null }, { count: 0 }, { count: 0 }];
 
-  let adminBadges: Who["adminBadges"];
-  if (me?.is_admin) {
-    const svc = createAdminClient();
-    const head = { count: "exact" as const, head: true };
-    const [t, r, o] = await Promise.all([
-      svc.from("support_tickets").select("id", head).eq("unread_by_admin", true).neq("status", "resolved"),
-      svc.from("employer_requests").select("id", head).eq("status", "new"),
-      svc.from("organizations").select("id", head).eq("status", "pending"),
-    ]);
-    adminBadges = { tickets: t.count || 0, requests: r.count || 0, orgs: o.count || 0 };
-  }
-
   const who: Who = {
-    adminBadges,
     name: me?.full_name || "",
     email: user?.email || "",
     signedIn: Boolean(user),
@@ -65,6 +53,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     initial: ((me?.full_name || user?.email || "?").trim()[0] || "?").toUpperCase(),
   };
 
+  const { banner, maintenance } = await siteSettings();
+  const notice = bannerNow(banner) ? { text: banner.text, link: banner.link, linkLabel: banner.linkLabel, tone: banner.tone, who: banner.who } : null;
+  const paused = !who.isAdmin && maintenanceNow(maintenance) === "on" ? { heading: await words("site.maintenance"), text: maintenance.text, till: maintenance.till } : null;
+
   return (
     <html lang="en-IN">
       <body className="flex min-h-screen flex-col font-sans antialiased">
@@ -73,7 +65,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </a>
         <VisitTracker signedIn={who.signedIn} />
         {!who.isAdmin && <AdTags />}
-        <AppShell who={who} footer={<SiteFooter />}>
+        <AppShell who={who} notice={notice} paused={paused} footer={<SiteFooter />}>
           {children}
         </AppShell>
       </body>

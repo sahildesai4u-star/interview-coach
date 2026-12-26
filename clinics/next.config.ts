@@ -34,6 +34,8 @@ const config: NextConfig = {
     return [
       // Not on /p/: those pages come from the interview site with headers of their own.
       { source: "/((?!c/|p/).*)", headers: [...common, quiet, { key: "Content-Security-Policy", value: base({ ancestors: "'self'" }) }] },
+      // Proveo's admin, at the interview site's address, shows a site beside its approval buttons.
+      { source: "/draft/:path*", headers: [{ key: "Content-Security-Policy", value: base({ ancestors: "'self' https://interview.proveo.in" }) }] },
       {
         source: "/c/:path*",
         headers: [

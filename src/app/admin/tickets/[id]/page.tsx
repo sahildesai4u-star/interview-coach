@@ -1,89 +1,46 @@
-import { notFound as __nf } from "next/navigation";
-import { requireAdmin as __ra } from "@/lib/admin";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { ReplyBox } from "@/components/support-forms";
-import { StatusBadge } from "@/components/status-badge";
-import { TicketThread } from "@/components/ticket-thread";
-import { ticketRef } from "@/lib/ticket-mail";
-import { TICKET_CATEGORIES } from "@/lib/admin";
+import { admit, TICKET_CATEGORIES } from "@/lib/admin";
 import { MODES, ORG_PLANS, type InterviewMode, type OrgPlan } from "@/lib/config";
-import { fmtDate } from "@/lib/billing";
-import TicketOrgActions from "./ticket-org-actions";
+import { siteSettings } from "@/lib/site-settings";
+import { ticketRef } from "@/lib/ticket-mail";
+import { ago, dayTime, fullDay, inr } from "@/lib/admin/ist";
+import { PURPOSE } from "@/lib/admin/refund";
+import { Act } from "@/components/admin/act";
+import { Notes } from "@/components/admin/notes";
+import { PayState } from "@/components/admin/pay-bits";
+import { Reply } from "@/components/admin/reply";
+import { Facts, Page, Pill, Sheet } from "@/components/admin/ui";
 
-export default async function AdminTicket({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  if (!(await __ra())) __nf();
-  const admin = createAdminClient();
-  const { data: ticket } = await admin.from("support_tickets").select("*").eq("id", id).maybeSingle();
-  if (!ticket) notFound();
-
-  const [{ data: messages }, { data: profile }, { data: interview }, { data: payments }] = await Promise.all([
-    admin.from("ticket_messages").select("id, is_admin, body, created_at, source, author_email").eq("ticket_id", id).order("created_at"),
-    admin.from("profiles").select("full_name, credits_audio, credits_video, blocked").eq("id", ticket.user_id || "00000000-0000-0000-0000-000000000000").maybeSingle(),
-    ticket.interview_id
-      ? admin.from("interviews").select("id, mode, status, overall_score, paid, price_inr, created_at").eq("id", ticket.interview_id).maybeSingle()
-      : Promise.resolve({ data: null }),
-    admin.from("payments").select("amount_inr, status, purpose, provider_payment_id, created_at").eq("user_id", ticket.user_id || "00000000-0000-0000-0000-000000000000").order("created_at", { ascending: false }).limit(5),
+export default async function Ticket({ params }: { params: Promise<{ id: string }> }) {
+  const { admin } = await admit(), { id } = await params;
+  if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
+  const { data: t } = await admin.from("support_tickets").select("*").eq("id", id).maybeSingle();
+  if (!t) notFound();
+  const none = "00000000-0000-0000-0000-000000000000", [{ data: talk }, { data: p }, { data: iv }, { data: pays }, { data: org }, { saved_replies: saved }] = await Promise.all([
+    admin.from("ticket_messages").select("id, is_admin, body, created_at, source").eq("ticket_id", id).order("created_at"), admin.from("profiles").select("full_name, credits_audio, credits_video, blocked").eq("id", t.user_id || none).maybeSingle(),
+    t.interview_id ? admin.from("interviews").select("id, mode, status, overall_score, paid, price_inr").eq("id", t.interview_id).maybeSingle() : Promise.resolve({ data: null }), admin.from("payments").select("*").eq("user_id", t.user_id || none).order("created_at", { ascending: false }).limit(5),
+    t.org_id ? admin.from("organizations").select("id, name, plan, status, cancel_at, pending_plan, pending_effective").eq("id", t.org_id).maybeSingle() : Promise.resolve({ data: null }), siteSettings(),
   ]);
-
-  const { data: org } = ticket.org_id
-    ? await admin.from("organizations").select("id, name, plan, status, cancel_at, pending_plan, pending_effective, period_end").eq("id", ticket.org_id).maybeSingle()
-    : { data: null };
-
-  if (ticket.unread_by_admin) await admin.from("support_tickets").update({ unread_by_admin: false }).eq("id", id);
-  const category = TICKET_CATEGORIES.find((c) => c.value === ticket.category)?.label || (ticket.category === "plan_change" ? "Plan change" : ticket.category === "cancellation" ? "Cancellation request" : ticket.category);
-
+  const about = TICKET_CATEGORIES.find((c) => c.value === t.category)?.label || (t.category === "plan_change" ? "Plan change" : t.category === "cancellation" ? "Wants to cancel" : t.category);
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
-      <div className="space-y-4">
-        <Link href="/admin/tickets" className="text-sm text-muted hover:text-ink">← Tickets</Link>
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h2 className="text-xl font-bold">{ticket.subject}</h2>
-            <p className="text-sm text-muted">#{ticketRef(id)} · {ticket.source === "email" ? "opened by email · " : ""}{category} · opened {new Date(ticket.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p>
-          </div>
-          <StatusBadge status={ticket.status} />
+    <Page back={["/admin/tickets", "Tickets"]} title={t.subject} sub={<>Number {ticketRef(id)}, {about.toLowerCase()}, {t.source === "email" ? "by email" : "from the Help page"}, {ago(t.created_at)} {t.status === "resolved" ? <Pill tone="good">Done</Pill> : t.unread_by_admin ? <Pill tone="wait">For you</Pill> : <Pill>Waiting for them</Pill>}</>}>
+      <div className="cols">
+        <div className="stack">
+          <Sheet><ul className="talk">{(talk || []).map((m) => <li key={m.id} className={m.is_admin ? "us" : undefined}>{m.body}<small>{m.is_admin ? "Proveo" : t.contact_name || p?.full_name || t.email}, {dayTime(m.created_at)}</small></li>)}</ul></Sheet>
+          <Sheet><Reply id={id} saved={saved} email={t.email} done={t.status === "resolved"} /></Sheet>
+          <Notes admin={admin} about={`ticket:${id}`} />
         </div>
-        <TicketThread messages={messages || []} viewer="admin" />
-        <ReplyBox endpoint={`/api/admin/tickets/${id}`} admin currentStatus={ticket.status === "open" ? "in_progress" : ticket.status} />
+        <div className="stack">
+          <Sheet title={p?.full_name || t.contact_name || t.email || "Someone"} action={t.user_id ? <Link className="link" href={`/admin/customers/${t.user_id}`}>Open their page</Link> : undefined}><Facts of={[["Email", t.email], t.user_id ? ["Prepaid", `${p?.credits_video ?? 0} video, ${p?.credits_audio ?? 0} audio`] : ["Account", "None with this email"], p?.blocked ? ["Access", "Blocked", true] : null]} /></Sheet>
+          {iv && <Sheet title="The interview" action={<Link className="link" href={`/admin/interviews/${iv.id}`}>Open</Link>}><p>{MODES[iv.mode as InterviewMode].label}, {iv.status === "completed" ? `scored ${iv.overall_score ?? "nothing"}` : "not finished"}, {iv.price_inr ? (iv.paid ? "paid" : "not paid") : "free"}</p></Sheet>}
+          {Boolean(pays?.length) && <Sheet title="Latest payments" action={<Link className="link" href={`/admin/payments?q=${encodeURIComponent(t.email || "")}`}>All</Link>}><ul className="line">{pays!.map((x) => <li key={x.id}>{inr(x.amount_inr)}, {PURPOSE[x.purpose] || x.purpose} <PayState p={x} /><small>{dayTime(x.created_at)}</small></li>)}</ul></Sheet>}
+          {org && <Sheet title={org.name} action={<Link className="link" href={`/admin/employers/orgs/${org.id}`}>Open workspace</Link>} sub={`${ORG_PLANS[org.plan as OrgPlan]?.label}, ${org.status}`}>
+            {t.kind === "plan_change" && (org.pending_plan ? <div className="form"><p>A change to {ORG_PLANS[org.pending_plan as OrgPlan]?.label} is planned for {fullDay(org.pending_effective)}. It happens even if you do nothing.</p><Act act="org.change" data={{ id: org.id, change: { clearPending: true }, done: "Plan change withdrawn" }} ask={{ title: "Withdraw the plan change?", yes: "Withdraw it" }}>Withdraw the change</Act></div> : <p className="quiet">No plan change is planned any more.</p>)}
+            {t.kind === "cancellation" && <div className="form"><p>{org.cancel_at ? `They keep access until ${fullDay(org.cancel_at)}, then the workspace closes.` : "No cancellation is planned."}</p><div className="acts">{org.cancel_at && org.status === "active" && <Act act="org.change" className="btn main" data={{ id: org.id, change: { retain: true }, done: "Kept. The cancellation is gone" }} ask={{ title: "They are staying?", text: "This clears the cancellation and closes the ticket.", yes: "Keep the workspace" }}>They are staying</Act>}{org.status === "active" ? <Act act="org.change" className="btn bad" data={{ id: org.id, change: { deactivate: true }, done: "Workspace closed" }} ask={{ title: "Close the workspace now?", text: "Nobody there can start new work. You can open it again.", yes: "Close it", tone: "bad" }}>Close now</Act> : <Act act="org.change" data={{ id: org.id, change: { activate: true }, done: "Workspace open again" }}>Open again</Act>}</div></div>}
+          </Sheet>}
+        </div>
       </div>
-
-      <aside className="card h-fit space-y-3 text-sm">
-        <h3 className="font-semibold">Customer</h3>
-        <p>{profile?.full_name || ticket.contact_name || "–"}{!ticket.user_id && <span className="chip ml-2">No account</span>}<br /><span className="text-muted">{ticket.email}</span></p>
-        <p className="text-xs">Credits: {profile?.credits_audio ?? 0} audio · {profile?.credits_video ?? 0} video{profile?.blocked && <b className="text-red-600"> · BLOCKED</b>}</p>
-        <Link href={`/admin/customers?q=${encodeURIComponent(ticket.email || "")}`} className="btn-ghost w-full !py-1.5">Open customer & actions</Link>
-        {org && ticket.kind && (
-          <div className="space-y-2 border-t border-line pt-3">
-            <p className="font-semibold">Employer workspace</p>
-            <p className="text-xs">
-              <Link href={`/admin/employers/orgs/${org.id}`} className="font-semibold text-brand">{org.name}</Link><br />
-              {ORG_PLANS[org.plan as OrgPlan]?.label} · {org.status}<br />
-              Next due {fmtDate(org.period_end)}
-              {org.pending_plan && <><br />Queued: {ORG_PLANS[org.pending_plan as OrgPlan]?.label} from {fmtDate(org.pending_effective)}</>}
-              {org.cancel_at && <><br /><b className="text-red-600">Access ends {fmtDate(org.cancel_at)}</b></>}
-            </p>
-            <TicketOrgActions orgId={org.id} kind={ticket.kind} active={org.status === "active"} hasPending={Boolean(org.pending_plan)} cancelling={Boolean(org.cancel_at)} />
-          </div>
-        )}
-        {interview && (
-          <div className="border-t border-line pt-3">
-            <p className="font-semibold">Linked interview</p>
-            <p className="text-xs text-muted">
-              {MODES[interview.mode as InterviewMode].label} · {interview.status} · score {interview.overall_score ?? "–"} · {interview.price_inr ? (interview.paid ? "paid" : "NOT paid") : "free"}
-            </p>
-          </div>
-        )}
-        <div className="border-t border-line pt-3">
-          <p className="font-semibold">Recent payments</p>
-          {!payments?.length && <p className="text-xs text-muted">None</p>}
-          {payments?.map((p, i) => (
-            <p key={i} className="text-xs">₹{p.amount_inr} · {p.purpose} · <b>{p.status}</b>{p.provider_payment_id ? ` · ${p.provider_payment_id}` : ""}</p>
-          ))}
-        </div>
-      </aside>
-    </div>
+    </Page>
   );
 }

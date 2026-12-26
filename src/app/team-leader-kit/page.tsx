@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Tick } from "@/components/ui";
 import PayButton from "@/components/pay-button";
 import { TL_KIT, type KitFile } from "@/lib/config";
+import { getPrices } from "@/lib/pricing";
 import { isAdminUser } from "@/lib/admin";
 import { hasBoughtKit } from "@/lib/kit";
 import { getUser } from "@/lib/supabase/server";
@@ -19,7 +20,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const PRICE = `₹${TL_KIT.priceInr}`;
 const BIG = { fontStretch: "118%" } as const;
 const delay = (d: string) => ({ ["--d" as string]: d });
 
@@ -87,7 +87,8 @@ function Downloads({ access }: { access: Access }) {
 }
 
 export default async function TeamLeaderKit({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
-  const [{ user }, onSale, { view }] = await Promise.all([getUser(), isOn("kit_sales"), searchParams]);
+  const [{ user }, onSale, { view }, { kit }] = await Promise.all([getUser(), isOn("kit_sales"), searchParams, getPrices()]);
+  const PRICE = `₹${kit}`;
   let access: Access = null;
   if (user) access = (await hasBoughtKit(user.id)) ? "buyer" : (await isAdminUser(user.id)) ? "admin" : null;
   // On a private preview only, ?view=bought shows the page as a buyer sees it. The downloads still check who is asking.

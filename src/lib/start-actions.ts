@@ -1,4 +1,4 @@
-import { ATS_FREE_PER_MONTH, FIRST_REPORT_PRICE, MODES, ORG_PLANS, WEEK_PASS } from "@/lib/config";
+import { ATS_FREE_PER_MONTH, MODES, ORG_PLANS, WEEK_PASS } from "@/lib/config";
 
 // "How it works" pages shown to signed-out visitors before they sign up for a specific action.
 export type StartAction = {
@@ -20,7 +20,7 @@ export type StartAction = {
   faq: [question: string, answer: string][];
 };
 
-export function startActions(prices: { audio: number; video: number; english: number; cv: number; ats: number }): StartAction[] {
+export function startActions(prices: { audio: number; video: number; english: number; cv: number; ats: number; first: number; pass: number }): StartAction[] {
   const t = ORG_PLANS.trial;
   return [
     {
@@ -37,13 +37,13 @@ export function startActions(prices: { audio: number; video: number; english: nu
         { title: "See your score straight away", body: "Your overall score and verdict are always free. Unlock the full report for answer-by-answer feedback and a 7-day plan." },
       ],
       free: ["Chat interview with full feedback", "Overall score for every audio and video interview"],
-      paid: [`Audio report ₹${prices.audio}, video report ₹${prices.video}`, `Your first paid report is just ₹${FIRST_REPORT_PRICE}`, `Interview Week Pass ₹${WEEK_PASS.priceInr}: ${WEEK_PASS.reports} reports in ${WEEK_PASS.days} days`],
+      paid: [`Audio report ₹${prices.audio}, video report ₹${prices.video}`, `Your first paid report is just ₹${prices.first}`, `Interview Week Pass ₹${prices.pass}: ${WEEK_PASS.reports} reports in ${WEEK_PASS.days} days`],
       youGet: ["Scores on structure, role knowledge and clarity", "Feedback and a stronger answer for every question", ...(MODES.video ? ["On audio and video: pace, pauses, filler words; on video, eye contact and posture"] : [])],
       cta: "Create free account",
       meta: { title: "AI mock interview online, free score · Proveo", description: "Take a mock interview with an AI interviewer that reads your CV and asks about your target job. Chat, voice or video. Your overall score is always free." },
       faq: [
         ["What is an AI mock interview?", "It is a practice interview run by software instead of a person. On Proveo, the interviewer reads your CV and the job you want, asks six questions, follows up when an answer is vague, and scores what you said."],
-        ["Is it really free?", `The chat interview is free, with full feedback. Voice and video interviews show your overall score free. The full report is ₹${prices.audio} for voice or ₹${prices.video} for video, and your first paid report is ₹${FIRST_REPORT_PRICE}.`],
+        ["Is it really free?", `The chat interview is free, with full feedback. Voice and video interviews show your overall score free. The full report is ₹${prices.audio} for voice or ₹${prices.video} for video, and your first paid report is ₹${prices.first}.`],
         ["Which jobs can I practise for?", "Any job you can describe. The questions come from your CV and the role you type in, so it works for support, sales, back office, banking, software and fresher roles alike."],
         ["How long does an interview take?", "About 10 to 15 minutes for six questions."],
         ["Is my video recorded?", "No. Your camera picture is analysed on your own device and is never uploaded. We keep the words of your answers and your scores."],

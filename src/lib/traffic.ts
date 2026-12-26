@@ -1,3 +1,5 @@
+import { SITE_HOST } from "@/lib/site";
+
 /** Turns a UTM source or a referrer host into one simple channel name. Shared by the browser tracker and the server. */
 export function channelFor(utmSource: string | null | undefined, refHost: string | null | undefined): string {
   const u = (utmSource || "").trim().toLowerCase().slice(0, 40);
@@ -17,6 +19,7 @@ export function channelFor(utmSource: string | null | undefined, refHost: string
   if (/quora\.com$/.test(h)) return "quora";
   if (/youtube\.com$|youtu\.be$/.test(h)) return "youtube";
   if (/(^|\.)t\.co$|twitter\.com$|x\.com$/.test(h)) return "x";
+  if (h !== SITE_HOST && /^(studio\.)?proveo\.in$/.test(h)) return h; // our other sites
   if (/proveo\.in$|vercel\.app$/.test(h)) return "direct";
   return h.slice(0, 60);
 }

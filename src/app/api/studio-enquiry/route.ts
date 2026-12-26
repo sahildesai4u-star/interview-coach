@@ -94,7 +94,7 @@ export async function POST(request: Request) {
 <div style="border-left:3px solid #12a877;background:#f2fbf7;padding:12px 16px;margin:16px 0;white-space:pre-wrap">${esc(row.message)}</div>
 <p style="font-size:12px;color:#566083">Reply to this email to answer ${esc(row.name)} directly.</p></div>`;
 
-  const sent = await sendEmail({ to: SUPPORT_INBOX, subject, text, html, replyTo: row.email });
+  const sent = await sendEmail({ to: SUPPORT_INBOX, subject, text, html, replyTo: row.email, kind: "team", ref: data.id });
   if (sent === "sent") await admin.from("studio_enquiries").update({ emailed: true }).eq("id", data.id);
   else console.error("Studio enquiry email not sent", sent, data.id);
 

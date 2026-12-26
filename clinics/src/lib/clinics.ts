@@ -183,8 +183,11 @@ export async function extendTrial(id: string, days: number, by = ""): Promise<{ 
   const c = await change(id, (x) => {
     if (!x.trialEndsAt) { why = "Free days start when the owner turns the site on. This one isn't on yet."; return null; }
     if (autopayOn(x.bill)) { why = "Autopay is already set up, so its first payment day can't move from here."; return null; }
+    if (x.held) { why = "Proveo has switched this site off. Switch it on first."; return null; }
     why = "";
-    return note({ ...x, trialEndsAt: Math.max(x.trialEndsAt, x.bill.paidUntil ?? 0, clock(x)) + days * DAY }, `${days} more free ${days === 1 ? "day" : "days"} from Proveo`, by);
+    // A checkout that was opened but never finished has the old day in it, so the next one starts afresh.
+    const bill = x.bill.status === "created" ? { ...x.bill, status: "none" as const, sub: "", startAt: null } : x.bill;
+    return note({ ...x, bill, trialEndsAt: Math.max(x.trialEndsAt, x.bill.paidUntil ?? 0, clock(x)) + days * DAY }, `${days} more free ${days === 1 ? "day" : "days"} from Proveo`, by);
   });
   if (!c || why) return { error: why || "Please reload the page and try again." };
   tell(c, toClinic.moreDays(c, days));
@@ -204,6 +207,9 @@ export function tell(c: Clinic, l: Letter) {
   });
 }
 export { date };
+
+/** The conversation as the business may see it: never which person at Proveo wrote a line. */
+export const talkOut = (c: Clinic) => c.talk.map(({ at, from, text }) => ({ at, from, text }));
 
 /** A question or a wish from the clinic, or Proveo's answer. Both sides see the whole conversation, and each gets an email. */
 export async function write(id: string, from: "clinic" | "proveo", text: string, by = "") {
@@ -242,7 +248,7 @@ export async function addInterest(n: NewInterest): Promise<Interest | null> {
   let full = false, first = false;
   await update<{ n: number }>(`interestcap/${day}`, (x) => { full = x.n >= 300; return full ? null : { n: x.n + 1 }; }, () => ({ n: 0 }));
   if (full) return null;
-  const made = await update<Interest>(k, (x) => { first = !x.at; return { ...x, ...n, at: x.at || now, done: false }; }, () => ({ id, at: 0, ...n, done: false, clinic: "", mails: [] }));
+  const made = await update<Interest>(k, (x) => { first = !x.at; return { ...x, ...n, at: x.at || now, done: false, status: undefined }; }, () => ({ id, at: 0, ...n, done: false, clinic: "", mails: [] }));
   if (!made) return null;
   if (first) later(async () => {
     const letters = [toProveo.interest(made), ...(made.email ? [toClinic.interest(made, (await settings()).accepting)] : [])], mails: Clinic["mails"] = [];
@@ -259,7 +265,7 @@ export async function interests(): Promise<Interest[]> {
   return out.sort((a, b) => b.at - a.at);
 }
 const interestKey = async (id: string) => { const x = (await interests()).find((y) => y.id === id); return x ? I(x.email || x.phone) : null; };
-export async function markInterest(id: string, done: boolean) { const k = await interestKey(id); return k ? update<Interest>(k, (x) => ({ ...x, done })) : null; }
+export async function markInterest(id: string, to: Pick<Interest, "status" | "remark">) { const k = await interestKey(id); return k ? update<Interest>(k, (x) => ({ ...x, ...(to.status ? { status: to.status, done: to.status !== "new" } : {}), ...(to.remark !== undefined ? { remark: lines(to.remark, 1000) } : {}) })) : null; }
 export async function dropInterest(id: string) { const k = await interestKey(id); if (k) await remove(k); return Boolean(k); }
 /** Kept for a year, as the privacy page says. */
 export async function sweepInterest() { for (const x of await interests()) if (Date.now() - x.at > 365 * DAY) await remove(I(x.email || x.phone)); for (const k of await keys("interestcap/")) if (k.slice(12) < new Date(Date.now() - 3 * DAY).toISOString().slice(0, 10)) await remove(k); }

@@ -5,6 +5,7 @@ import { APP_NAME, BUSINESS_ADDRESS, WEEK_PASS } from "@/lib/config";
 import { GUIDES } from "@/lib/interview-guides";
 import { getPrices } from "@/lib/pricing";
 import { SITE, SOCIAL, breadcrumbs, graph, organization, seo } from "@/lib/seo";
+import { SITE_HOST } from "@/lib/site";
 import { serverTranscribeEnabled } from "@/lib/transcribe";
 
 export const metadata = seo({
@@ -22,7 +23,7 @@ export default async function About() {
     ["What it is", <>A website for practising job interviews with an AI interviewer, and for hiring teams to run their first round</>],
     ["For job seekers", <><Link href="/start/practice">Mock interviews</Link> by chat, voice or video, a <Link href="/start/english-test">spoken English test</Link>, a <Link href="/start/typing-test">typing test</Link>, a <Link href="/start/cv-studio">CV check</Link> and <Link href="/interview-questions">{GUIDES.length} free interview guides</Link></>],
     ["For employers", <><Link href="/hire">CV ranking, tests by email and AI interviews</Link>, with a 14-day free trial</>],
-    ["What it costs", <>Chat interviews and your overall score are free. Full reports are ₹{prices.modes.audio.price} (voice) and ₹{prices.modes.video.price} (video), or ₹{WEEK_PASS.priceInr} for {WEEK_PASS.reports} reports in a week. <Link href="/pricing">All prices</Link></>],
+    ["What it costs", <>Chat interviews and your overall score are free. Full reports are ₹{prices.modes.audio.price} (voice) and ₹{prices.modes.video.price} (video), or ₹{prices.weekPass} for {WEEK_PASS.reports} reports in a week. <Link href="/pricing">All prices</Link></>],
     ["Where", <>Online across India. Based in {BUSINESS_ADDRESS}</>],
     ["Contact", <ContactLink key="c" />],
   ];
@@ -74,7 +75,7 @@ export default async function About() {
       <h2 id="press" className="scroll-mt-24">Writing about {APP_NAME}?</h2>
       <p>You&apos;re welcome to use this description and the logo.</p>
       <blockquote className="border-l-[3px] border-accent bg-deep/60 px-5 py-4 text-ink/85">
-        Proveo (proveo.in) is an AI interview practice platform for job seekers in India. It reads a candidate&apos;s CV, asks
+        Proveo ({SITE_HOST}) is an AI interview practice platform for job seekers in India. It reads a candidate&apos;s CV, asks
         the questions a hiring manager for that role would ask, and marks up every answer. It also has a spoken English
         test, a typing test and a CV check, and a hiring workspace where employers can rank CVs, send tests and run
         consistent AI interviews.
