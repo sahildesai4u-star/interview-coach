@@ -10,7 +10,7 @@ import { ORG_PLANS, type OrgPlan } from "@/lib/config";
 import { overview } from "@/lib/websites";
 import type { Overview } from "@/lib/websites-types";
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 type Admin = Ctx["admin"];
 type Row = Record<string, string & number & null>;
 const weeks = (w: Weeks): Tab[] => [{ name: "Week by week", head: ["What", ...w.labels], rows: w.metrics.map((m) => [m.label + (m.money ? " (rupees)" : ""), ...m.values]) }];

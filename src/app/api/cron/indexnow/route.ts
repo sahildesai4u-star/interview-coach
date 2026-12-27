@@ -6,7 +6,7 @@ import { SITE, STUDIO } from "@/lib/seo";
 import { OLD_SITE } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 30;
+export const maxDuration = 300;
 
 // IndexNow tells Bing and the other search engines that take part which pages changed. The key is public by design:
 // each site serves it at /<key>.txt to show that the list comes from the site itself.

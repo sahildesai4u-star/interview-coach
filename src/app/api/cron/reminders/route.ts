@@ -6,7 +6,7 @@ import { runNudges } from "@/lib/nudges";
 import { cronAllowed } from "@/lib/cron";
 import { job } from "@/lib/watch";
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 // Daily (vercel.json): one reminder to candidates who were emailed an invite REMIND_AFTER_DAYS+ days ago and haven't
 // started. Safe to call any time: it only ever sends one reminder per invite, and only to people already invited.

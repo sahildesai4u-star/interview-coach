@@ -7,7 +7,7 @@ import { issueUpcomingBills } from "@/lib/org-bills";
 import { cronAllowed } from "@/lib/cron";
 import { job } from "@/lib/watch";
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 // Daily job (see vercel.json). Only the scheduler may run it (lib/cron.ts).
 //  1. Apply queued plan changes whose date has arrived.

@@ -32,3 +32,5 @@ export async function POST(req: Request) {
   }
   return no("Unknown step. Please reload the page.");
 }
+
+export const maxDuration = 300;

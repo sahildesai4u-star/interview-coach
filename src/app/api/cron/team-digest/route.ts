@@ -4,7 +4,7 @@ import { cronAllowed } from "@/lib/cron";
 import { job } from "@/lib/watch";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 const HOUR = 3600000;
 const BATCH = 50;

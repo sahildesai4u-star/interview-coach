@@ -28,3 +28,5 @@ export async function GET(req: Request) {
   ].filter((g) => g.hits.length);
   return NextResponse.json({ groups }, { headers: { "Cache-Control": "no-store" } });
 }
+
+export const maxDuration = 300;

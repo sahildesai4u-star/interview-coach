@@ -34,3 +34,5 @@ export async function GET(req: Request) {
     { width: 1080, height: 1080, fonts: [{ name: "text", data: text, weight: 500 }, { name: "display", data: display, weight: 800 }], headers: { "Cache-Control": "private, no-store" } },
   );
 }
+
+export const maxDuration = 300;

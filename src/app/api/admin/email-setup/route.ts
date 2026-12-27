@@ -27,3 +27,5 @@ export async function POST() {
   await logAdminAction(ctx.admin, { adminId: ctx.user.id, action: "email_inbound_setup", details: { domain: INBOUND_DOMAIN } });
   return NextResponse.json({ ok: true, message: "Inbound email is connected." });
 }
+
+export const maxDuration = 300;

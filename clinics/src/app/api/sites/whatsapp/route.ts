@@ -1,6 +1,6 @@
 import { fromMeta } from "@/lib/requests";
 import { same } from "@/lib/session";
-export const maxDuration = 60;
+export const maxDuration = 300;
 /** Meta checks once that this address is ours, with a word that only we and the app's settings know. */
 export function GET(req: Request) {
   const q = new URL(req.url).searchParams, word = (process.env.WHATSAPP_VERIFY_WORD || "").trim();
