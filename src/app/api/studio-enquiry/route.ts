@@ -4,7 +4,7 @@ import { allow, clientIp } from "@/lib/rate-limit";
 import { sendEmail } from "@/lib/email";
 import { SUPPORT_INBOX } from "@/lib/ticket-mail";
 
-// Public enquiry form on the Proveo Studio site (studio.proveo.in/enquire). Saves the enquiry and emails it to
+// Public enquiry form of Proveo Studio (proveo.in/enquire, and studio.proveo.in/enquire until that address moves there). Saves the enquiry and emails it to
 // the support inbox with Reply-To set to the visitor, so a reply from the inbox goes straight to them.
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -14,13 +14,13 @@ const clip = (v: unknown, n: number) => String(v ?? "").replace(/\r/g, "").trim(
 const oneLine = (v: unknown, n: number) => clip(v, n).replace(/\s+/g, " ");
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-// The studio site and its Vercel previews.
+// The front at proveo.in, its host's own address for testing, the studio site and its Vercel previews.
 function allowedOrigin(origin: string | null) {
   if (!origin) return null;
   try {
     const { protocol, hostname } = new URL(origin);
     if (protocol !== "https:") return null;
-    if (hostname === "studio.proveo.in") return origin;
+    if (hostname === "proveo.in" || hostname === "proveo-in.netlify.app" || hostname === "studio.proveo.in") return origin;
     if (hostname === "proveo-studio.vercel.app" || /^proveo-studio-[a-z0-9-]+-sahil-ea86\.vercel\.app$/.test(hostname)) return origin;
   } catch {}
   return null;
@@ -87,9 +87,10 @@ export async function POST(request: Request) {
     ["Interested in", needs.length ? needs.join(", ") : "Not chosen"],
   ];
   const subject = `Studio enquiry: ${row.business || row.name}${needs.length ? ` (${needs.join(", ")})` : ""}`.slice(0, 150);
-  const text = `New enquiry from studio.proveo.in.\n\n${lines.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n----\n${row.message}\n----\n\nReply to this email to answer ${row.name} directly.`;
+  const from = new URL(origin!).hostname === "studio.proveo.in" ? "studio.proveo.in" : "proveo.in";
+  const text = `New enquiry from ${from}.\n\n${lines.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n----\n${row.message}\n----\n\nReply to this email to answer ${row.name} directly.`;
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:auto;color:#0f1330;line-height:1.55">
-<p>New enquiry from studio.proveo.in.</p>
+<p>New enquiry from ${from}.</p>
 <table style="border-collapse:collapse;font-size:14px">${lines.map(([k, v]) => `<tr><td style="padding:4px 14px 4px 0;color:#566083">${esc(k)}</td><td style="padding:4px 0"><b>${esc(v)}</b></td></tr>`).join("")}</table>
 <div style="border-left:3px solid #12a877;background:#f2fbf7;padding:12px 16px;margin:16px 0;white-space:pre-wrap">${esc(row.message)}</div>
 <p style="font-size:12px;color:#566083">Reply to this email to answer ${esc(row.name)} directly.</p></div>`;
