@@ -5,7 +5,7 @@ import { answer } from "@/lib/admin";
 
 // The shared admin panel lives in the interview app. It reaches this app only from server to server, and every request
 // carries a signature made with a key that both servers hold. There is no page here and no cookie counts.
-export const maxDuration = 60;
+export const maxDuration = 300;
 const KEY = () => {
   const own = (process.env.CLINICS_ADMIN_KEY || "").trim();
   if (own.length >= 32) return own;

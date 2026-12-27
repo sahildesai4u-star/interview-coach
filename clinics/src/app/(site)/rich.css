@@ -131,3 +131,4 @@
 @media(max-width:390px){.rich .brand{font-size:19px}.rich h2{font-size:32px}}
 @media(prefers-reduced-motion:reduce){.rich *,.rich .mv{animation:none!important;transition:none!important}}
 @media print{.rich .side,.rich .dock,.rich .slipbar,.rich .hint{display:none!important}}
+.rich.i-kites .band button .bit{margin-bottom:13px}.rich.i-kites .card>.bit{margin-bottom:26px}
