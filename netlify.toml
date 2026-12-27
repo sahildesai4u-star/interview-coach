@@ -1,0 +1,4 @@
+# Netlify runs only the website maker, which lives in clinics/ and has its own netlify.toml there.
+# The interview site in this folder stays on Vercel and must never be built here.
+[build]
+  base = "clinics"
