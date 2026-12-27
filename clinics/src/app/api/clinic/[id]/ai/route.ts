@@ -1,5 +1,5 @@
-import { AiBusy, build, deadline, draw, edit, type Picture } from "@/lib/ai";
-import { change, clock, looks, mine, noteLook } from "@/lib/clinics";
+import { AiBusy, build, deadline, draw, edit, turnedAway, type Picture } from "@/lib/ai";
+import { aiDown, change, clock, looks, mine, noteLook } from "@/lib/clinics";
 import { readSite, siteUrl } from "@/lib/website";
 import type { Clinic, Site } from "@/lib/types";
 import { access, isOn } from "@/lib/billing";
@@ -81,9 +81,10 @@ function answer(work: (send: (o: unknown) => void) => Promise<void>) {
       const send = (o: unknown) => { try { ctl.enqueue(enc.encode(`${JSON.stringify(o)}\n`)); } catch { /* the page was closed; the result is still saved */ } };
       const beat = setInterval(() => send({ t: "wait" }), 5000);
       try { await work(send); } catch (e) {
-        const busy = e instanceof AiBusy;
+        const busy = e instanceof AiBusy, down = turnedAway(e);
+        if (down) await aiDown((e as Error).message).catch(() => null);
         if (!busy) console.error("AI step failed:", (e as Error).message.slice(0, 300));
-        send({ t: "error", error: busy ? "The AI has reached its limit for today. You can edit by hand now, and it is back tomorrow." : "The AI couldn't finish. Nothing was changed. Please try once more." });
+        send({ t: "error", error: busy ? "The AI has reached its limit for today. You can edit by hand now, and it is back tomorrow." : down ? "The AI isn't working right now. Nothing was changed, and we have been told. You can edit by hand until it is back." : "The AI couldn't finish. Nothing was changed. Please try once more." });
       } finally { clearInterval(beat); try { ctl.close(); } catch { /* already closed */ } }
     },
   }), { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no" } });

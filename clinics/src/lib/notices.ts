@@ -54,6 +54,9 @@ export const toClinic = {
   security: (c: C, what: string, more: string) => them(c, { subject: "about your sign-in", preview: what, heading: what, tone: "wait", button: { label: "Open sign-in settings", path: "/my/security" }, paras: [more, "If this wasn't you, reply to this email now."] }),
 };
 
+/** About the service itself, not about one business. */
+export const aiDownLetter = (said: string): Letter => ({ to: "proveo", clinic: "AI", address: ROOT, ref: "PS-AI", subject: "the AI has stopped working", preview: "Nobody can build a site until this is put right.", heading: "The AI has stopped working", tone: "stop", button: { label: "Open the site", path: "/" }, rows: [["The AI answered", said]],
+  paras: ["Businesses can still edit by hand, but the AI turns every build away. The usual reasons are a deleted key, a key that isn't tied to a workspace, or no credit left in the Claude Console.", "A new key goes into Netlify's environment variables as CLINICS_ANTHROPIC_KEY, and the site then needs one new release. Credit works again by itself. This email comes once a day at most."] });
 export const toProveo = {
   applied: (c: C) => us(c, { subject: `new application from ${c.apply.clinic}`, preview: `${T(c).label}, ${c.apply.area}`, heading: `${T(c).one === "clinic" ? "A clinic" : "A business"} has applied`, step: 1, tone: "plain", button: desk(c), paras: ["It is building its site now. There is nothing for you to do until it sends the site for approval."],
     rows: [["Kind", `${T(c).label}: ${c.apply.kind}`], [T(c).head, c.apply.doctor], ["Area", c.apply.area], ["Applied by", `${c.apply.role}, ${c.email}`], ["Phone", c.apply.phone]] }),

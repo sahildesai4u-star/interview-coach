@@ -1,6 +1,6 @@
 # Proveo Studio on Netlify, from this folder of the branch netlify-live. Each push to that branch is one release and uses 15 credits of the free plan's 300 a month.
 [build]
-  command = "npm run build"
+  command = "node scripts/key-check.mjs && npm run build"
   publish = ".next"
 [build.environment]
   NODE_VERSION = "22"

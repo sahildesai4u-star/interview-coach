@@ -15,7 +15,7 @@ import { newId, session, type Session } from "./session";
 import { account, editAccount } from "./account";
 import { post } from "./mail";
 import { subjectOf } from "./letters";
-import { date, toClinic, toProveo } from "./notices";
+import { aiDownLetter, date, toClinic, toProveo } from "./notices";
 import type { Clinic, Interest, Letter, Rich, Site, TradeId, WaSetup } from "./types";
 
 const K = (id: string) => `clinic/${id}`;
@@ -216,6 +216,10 @@ export function tell(c: Clinic, l: Letter) {
     // The list of emails keeps the subject and not the words. Only a test copy keeps the whole letter, to show it on the page.
     await update<Clinic>(K(c.id), (x) => ({ ...x, mails: [{ at: clock(x), to: l.to, subject: l.subject, went }, ...(x.mails ?? [])].slice(0, 60), ...(TEST ? { outbox: [{ at: clock(x), to: l.to === "proveo" ? SUPPORT : x.email, letter: l, went }, ...(x.outbox ?? [])].slice(0, 40) } : {}) }));
   });
+}
+/** Tells Proveo, once a day, that the AI turns every request away. */
+export async function aiDown(said: string) {
+  if (await create(`alert/ai-${new Date().toISOString().slice(0, 10)}`, { at: Date.now() })) await post(aiDownLetter(said.replace(/sk-ant-\S+/g, "[key]").slice(0, 160)), SUPPORT);
 }
 export { date };
 

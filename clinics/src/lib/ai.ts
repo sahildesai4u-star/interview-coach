@@ -133,6 +133,8 @@ const changeFor = (t: TradeId): Schema => t === "clinic" ? CHANGE : once(`c${t}`
 
 export type Picture = { type: "image/jpeg" | "image/png" | "image/webp"; data: string };
 export class AiBusy extends Error {}
+/** The key was turned away or the account is out of credit. Trying again can't help: Proveo has to put it right. */
+export const turnedAway = (e: unknown) => e instanceof Anthropic.APIError && (e.status === 401 || e.status === 403 || (e.status === 400 && /api key|workspace|credit balance/i.test(e.message)));
 const guard = (s: string, max: number) => s.slice(0, max).replace(/</g, "‹").replace(/>/g, "›");
 
 /**
@@ -172,7 +174,7 @@ async function run(o: { till: number; rules: string; prompt: string; pictures: P
   try {
     return { out: await once(MODEL), cost: () => cost };
   } catch (e) {
-    if (e instanceof AiBusy || till - Date.now() < 20_000) throw e;
+    if (e instanceof AiBusy || turnedAway(e) || till - Date.now() < 20_000) throw e;
     console.warn("AI step failed, trying once more:", (e as Error).message.slice(0, 200));
     // The service can turn down a schema that is too large to enforce. The same fields are then asked for in words; everything is checked again afterwards anyway.
     const large = e instanceof Anthropic.BadRequestError && /grammar|schema/i.test(e.message);
