@@ -20,7 +20,8 @@ export function Shell({ c, who, at, open, children }: { c: Clinic; who: Session;
           <Link href={`/c/${c.id}`} aria-current={at === "site" ? "page" : undefined}>Site</Link>
           <Link href={`/c/${c.id}/requests`} aria-current={at === "requests" ? "page" : undefined}>Requests{open ? <em>{open}</em> : null}</Link>
           <Link href={`/c/${c.id}/messages`} aria-current={at === "messages" ? "page" : undefined}>Messages</Link>
-          <Link href={`/c/${c.id}/plan`} aria-current={at === "plan" ? "page" : undefined}>Plan</Link>
+          {/* A full page load on purpose: only a page opened at /c/ itself may load Razorpay's payment window (next.config.ts). */}
+          <a href={`/c/${c.id}/plan`} aria-current={at === "plan" ? "page" : undefined}>Plan</a>
         </nav>
         {live && <a className="visit" href={siteUrl(c.slug)} target="_blank" rel="noopener">Open the live site</a>}
       </header>
