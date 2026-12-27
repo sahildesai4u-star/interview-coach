@@ -38,7 +38,7 @@ export function figure(p: Pose, w: Wear, o: { hand?: string; hand2?: string; sta
 }
 /** A head in profile, 0,0 at its middle. */
 function headOf(w: Wear, skin: string, skin2: string, hair: string, sec: string) {
-  const face = `<path d="M-17-6C-17-22 14-24 17-8 18-3 17-1 18 1L23 7C24 9 22 10 19 10 20 14 19 21 12 22 2 24-10 20-14 8Z" fill="${skin}"/>${dot(11, 11, 4.4, V("a"), ` opacity=".22"`)}${dot(13, 0, 2.3, V("deep"))}${line("M12 16q3 1 5-1", V("deep"), 1.9)}${line("M8-6q4-3 8-1", hair, 2.2)}`;
+  const face = `<path d="M-17-6C-17-22 14-24 17-8 18-3 17-1 18 1L23 7C24 9 22 10 19 10 20 14 19 21 12 22 2 24-10 20-14 8Z" fill="${skin}"/>${dot(11, 11, 4.4, "#e8604c", ` opacity=".26"`)}${dot(13, 0, 2.3, V("deep"))}${line("M12 16q3 1 5-1", V("deep"), 1.9)}${line("M8-6q4-3 8-1", hair, 2.2)}`;
   const ear = `${dot(-3, 5, 4.6, skin2)}`;
   const cap = "M-19 6C-25-14-12-29 3-28 16-28 22-18 19-10 12-15 4-14-1-10-3-4-6 0-7 6-10 14-16 14-19 6Z";
   const H: Record<Wear["hair"], string> = {

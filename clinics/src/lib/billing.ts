@@ -84,7 +84,8 @@ export function applyEvent(bill: Bill, e: SubEvent, now: number): Bill {
     case "subscription.halted":
       if (over) return bill;
       b.status = e.type === "subscription.halted" ? "halted" : b.status === "halted" ? "halted" : "pending";
-      b.failedAt ??= now;
+      // A failure from before the last paid month is an old one. The days of patience count from this failure, not from that.
+      if (b.failedAt === null || (b.paidUntil !== null && b.failedAt < b.paidUntil)) b.failedAt = now;
       return b;
     case "subscription.cancelled":
       b.status = "cancelled";

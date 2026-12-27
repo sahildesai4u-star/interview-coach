@@ -111,7 +111,7 @@ const MORE: Record<TradeId, SampleLook[]> = {
   ],
   gym: [
     S("iron", "Counting the reps", rich("rep", "gym", "towers", "dusk", "haldi", "right", "square", "bold", 29), T("Loha Lane Gym", "लोहा लेन जिम", "लोहा लेन जिम"), T("Heavy things, light company", "वजन जड, सोबत हलकीफुलकी", "वज़न भारी, साथ हल्का-फुल्का")),
-    S("dance", "Everybody dance", rich("rep", "dance", "garden", "day", "jamun", "middle", "leaf", "fields", 30), T("Thumka Studio", "ठुमका स्टुडिओ", "ठुमका स्टूडियो"), T("Two left feet are welcome", "पाय जमत नसले तरी या", "क़दम न मिलें तो भी आइए")),
+    S("dance", "Everybody dance", rich("rep", "dance", "garden", "day", "jamun", "left", "leaf", "fields", 30), T("Thumka Studio", "ठुमका स्टुडिओ", "ठुमका स्टूडियो"), T("Two left feet are welcome", "पाय जमत नसले तरी या", "क़दम न मिलें तो भी आइए")),
   ],
   shop: [
     S("books", "The bookshop", rich("shutter", "books", "sea", "dusk", "samudra", "right", "arch", "paper", 34), T("Paan Paan Books", "पान पान बुक्स", "पन्ना पन्ना बुक्स"), T("Sit on the step and read a chapter", "पायरीवर बसा, एक प्रकरण वाचा", "सीढ़ी पर बैठें, एक अध्याय पढ़ें")),

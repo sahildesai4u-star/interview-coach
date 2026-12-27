@@ -136,7 +136,8 @@ export const emptySite = (trade: TradeId = "clinic"): Site => ({
 /** Rebuilds a site from anything sent to us, keeping only known fields, plain words and sensible sizes. */
 export function cleanSite(v: unknown): Site {
   const s = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
-  const arr = (x: unknown) => (Array.isArray(x) ? (x as Record<string, unknown>[]).filter((y) => y && typeof y === "object") : []);
+  // No two items of a list share an id: a second one gets a new id below. Otherwise a price given for one would show on all of them.
+  const arr = (x: unknown) => { const seen = new Set<unknown>(); return Array.isArray(x) ? (x as Record<string, unknown>[]).filter((y) => y && typeof y === "object").map((y) => { if (!y.id || !seen.has(y.id)) { seen.add(y.id); return y; } return { ...y, id: "" }; }) : []; };
   // The kind of business is chosen once, when applying. Records from before there were other kinds are clinics.
   const trade = tradeOf(s.trade), T = TRADE[trade], own = trade !== "clinic";
   const iso = (x: unknown) => (/^20\d\d-\d\d-\d\d$/.test(String(x)) ? String(x) : "");
@@ -188,7 +189,7 @@ export function cleanSite(v: unknown): Site {
 
 // ---------- is it ready? ----------
 
-export type Finding = { where: "words" | "services" | "doctors" | "rates" | "hours" | "contact" | "photos" | "good" | "batches" | "offers" | "praise" | "areas"; text: string; must: boolean };
+export type Finding = { where: "words" | "services" | "doctors" | "rates" | "hours" | "contact" | "photos" | "good" | "batches" | "offers" | "praise" | "areas" | "heads"; text: string; must: boolean };
 const NAMES = { en: "English", mr: "Marathi", hi: "Hindi" };
 
 const WHY: Partial<Record<TradeId, string>> = { classes: "India’s coaching rules of 2024 don’t allow promises of results, ranks or a false hurry.", salon: "Medical treatment and promises about skin don’t belong on a salon’s page.", gym: "Promises about weight or illness aren’t allowed.", food: "Food may not be sold with health claims or alcohol." };
@@ -232,6 +233,7 @@ export function findings(s: Site): Finding[] {
   if (twice) add("rates", `“${twice.name.en}” is in the list twice. Rename or remove one.`);
   if (clinic && !s.rates.length) add("rates", "You have no rate list yet. Patients look for it, and the new Maharashtra bill asks for one once it is in force.", false);
   if (!s.map && s.trade !== "home") add("contact", `Add your Google Maps link so ${T.people} can find the door.`, false);
+  if (s.rich) for (const x of oldTimes(s)) add("heads", `The heading “${s.heads.timings!.h.en}” says ${x}, but your hours don’t. Please check it.`, false);
   s.faq.forEach((f) => { const n = f.q.en || f.q.mr || f.q.hi || "A question"; if (missing(f.q) || missing(f.a)) add("good", `“${n}”: the question or its answer is missing in ${missing(f.q) || missing(f.a)}.`); });
   if (!s.photo && !s.photos.length) add("photos", clinic ? "Add a photo or two of the front door and the waiting room. Patients like to know the place." : `Add a few photos. A ${one} with its own photos gets asked more.`, false);
   if (s.opening === "photo" && !s.photo) add("photos", "Your opening is set to show your photo, but there is no main photo yet. The drawing is shown until then.", false);
@@ -241,10 +243,23 @@ export function findings(s: Site): Finding[] {
   return out;
 }
 
+/** Times and closed days in the heading over the hours that the hours themselves no longer have. */
+export function oldTimes(s: Site): string[] {
+  const t = s.heads.timings ? `${s.heads.timings.h.en}. ${s.heads.timings.p.en}` : "", out: string[] = [];
+  if (!t || !s.hours.some((h) => h.length)) return out;
+  const have = new Set(s.hours.flat().flat().map((x) => `${+x.slice(0, 2) % 12 || 12}:${x.slice(3)}`));
+  for (const m of t.matchAll(/\b(\d{1,2})(?::(\d\d))?\s*(am|pm|noon)?\b/gi)) if ((m[2] || m[3] || /\b(to|till|until|from|open)\s*$/i.test(t.slice(0, m.index))) && +m[1] <= 24 && !have.has(`${+m[1] % 12 || 12}:${m[2] ?? "00"}`)) out.push(m[0].trim());
+  const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  for (const m of t.matchAll(/closed (?:on )?((?:sun|mon|tues|wednes|thurs|fri|satur)day)/gi)) { const d = days.findIndex((x) => x.toLowerCase() === m[1].toLowerCase()); if (s.hours[d]?.length) out.push(`closed ${days[d]}`); }
+  return out;
+}
+/** A heading with its times, numbers and days taken out, so that "Open 11 to 8" and "Open 11 to 9" count as the same words. */
+const bare = (x: string) => x.replace(/[\d०-९:.,]+/g, "").replace(/\b(am|pm|noon|(sun|mon|tues|wednes|thurs|fri|satur)days?)\b/gi, "").replace(/(रविवार|सोमवार|मंगळवार|मंगलवार|बुधवार|गुरुवार|गुरूवार|शुक्रवार|शनिवार)/g, "").replace(/\s+/g, " ").trim();
+
 /** Changes that can go live without a new approval: prices, hours, batches, a notice, plain facts from the fixed lists, and how the site looks.
     A new photo, new wording, an offer or a customer's words are looked at first. */
 export function onlyFactsChanged(a: Site, b: Site) {
-  const rest = (s: Site) => { const { rates: _r, ratesOn: _o, hours: _h, notice: _n, ask: _a, world: _w, tone: _t, letters: _l, paint: _p, corners: _c, motion: _m, opening: _op, clock: _cl, first: _f, langs: _la, order: _or, hidden: _hi, pays: _pa, good: _g, spoken: _sp, batches: _b, areas: _ar, rich: _ri, ...x } = s; return JSON.stringify(x); };
+  const rest = (s: Site) => { const { rates: _r, ratesOn: _o, hours: _h, notice: _n, ask: _a, world: _w, tone: _t, letters: _l, paint: _p, corners: _c, motion: _m, opening: _op, clock: _cl, first: _f, langs: _la, order: _or, hidden: _hi, pays: _pa, good: _g, spoken: _sp, batches: _b, areas: _ar, rich: _ri, heads, ...x } = s; return JSON.stringify([x, Object.entries(heads).sort(([p], [q]) => (p < q ? -1 : 1)).map(([k, v]) => [k, ...[v!.h, v!.p].flatMap((t) => [t.en, t.mr, t.hi].map(bare))])]); };
   const had = new Set(a.rates.map((r) => r.photo));
   return rest(a) === rest(b) && b.rates.every((r) => !r.photo || had.has(r.photo));
 }
