@@ -16,7 +16,17 @@ export const DEFAULT_PRICE = 999;
 /** A test copy: practice payments, no emails, a clock that can be moved. Never true on the public site. */
 export const TEST = (process.env.PLACE || process.env.VERCEL_ENV) === "preview" || (!process.env.VERCEL && process.env.NODE_ENV !== "production") || process.env.CLINICS_LOCAL_TEST === "1";
 
+/** Where the site runs and keeps its records. Said on the privacy page, so it has to be true. */
+export const ON_NETLIFY = process.env.HOST_NAME === "netlify";
+/** WhatsApp isn't set up yet: requests come by email, and no page promises more. */
+export const WA_OFF = process.env.WA_OFF === "yes";
+/**
+ * The AI's key. Netlify fills in ANTHROPIC_API_KEY by itself when nobody has, and then every AI step would use up the hosting
+ * plan's credits until all its sites stop. So there only a key under our own name counts, and it goes straight to Anthropic.
+ */
+export const aiKey = () => (process.env.CLINICS_ANTHROPIC_KEY || (ON_NETLIFY ? "" : process.env.ANTHROPIC_API_KEY) || "").trim();
+
 export const DAY = 86_400_000;
 export const addressOf = (slug: string) => `${slug}.${ROOT}`;
 /** Proveo's one admin, for interviews and websites. It is part of the interview site; on a test copy it stands beside this app. */
-export const ADMIN = process.env.VERCEL_ENV === "production" ? `${INTERVIEW}/admin` : process.env.VERCEL ? "/admin" : "http://localhost:4020/admin";
+export const ADMIN = (process.env.PLACE || process.env.VERCEL_ENV) === "production" ? `${INTERVIEW}/admin` : process.env.VERCEL ? "/admin" : "http://localhost:4020/admin";

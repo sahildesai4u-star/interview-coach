@@ -76,9 +76,11 @@ export function Builder(p: Props) {
     if (version.current && !(await save())) return { error: "Your last change couldn't be saved, so the AI hasn’t started. Please try again." };
     if (body.mode === "build") { setDrawing(false); setPainting(latest.current); setPane("see"); }
     let end: AiEnd = { error: "The connection dropped. Reload the page in a minute to see whether the AI finished." };
-    try {
-      const r = await fetch(`/api/clinic/${p.id}/ai`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      if (!r.ok || !r.body) end = { error: ((await r.json().catch(() => ({}))) as { error?: string }).error || "The AI couldn’t start. Please try again." };
+    // A first build comes in two answers: the facts, then the drawing. If the drawing fails, the facts are there all the same.
+    let next: object | null = body;
+    while (next) { const ask = next; next = null; try {
+      const r = await fetch(`/api/clinic/${p.id}/ai`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ask) });
+      if (!r.ok || !r.body) { if (ask === body) end = { error: ((await r.json().catch(() => ({}))) as { error?: string }).error || "The AI couldn’t start. Please try again." }; }
       else {
         const reader = r.body.pipeThrough(new TextDecoderStream()).getReader(); let rest = "";
         for (;;) {
@@ -87,13 +89,15 @@ export function Builder(p: Props) {
           for (const line of lines) {
             const m = JSON.parse(line) as { t: string; why?: string; draw?: boolean; site?: Site; error?: string; reply?: string; questions?: string[]; did?: Change[]; read?: string };
             if (m.t === "part" && m.site) { setPainting(m.site); if (m.draw) setDrawing(true); }
-            if (m.t === "error") end = { error: m.error };
-            if (m.t === "done" && m.site) { latest.current = m.site; version.current = 0; setSite(m.site); setSaved("saved"); setBuilt(true); if (m.questions) setQuestions(m.questions); if (m.why) setWhy(m.why); if (m.read) setToast(`AI read ${m.read}. Compare the marked lines before you go on.`); end = { reply: m.reply, did: m.did }; }
+            if (m.t === "error" && ask === body) end = { error: m.error };
+            if (m.t === "half" && m.site) { setPainting(m.site); setDrawing(true); next = { mode: "draw" }; }
+            if ((m.t === "done" || m.t === "half") && m.site) { latest.current = m.site; version.current = 0; setSite(m.site); setSaved("saved"); if (m.questions) setQuestions(m.questions); if (m.why) setWhy(m.why); if (m.read) setToast(`AI read ${m.read}. Compare the marked lines before you go on.`); end = { reply: m.reply, did: m.did }; }
           }
         }
       }
-    } catch { /* the message above stands */ }
+    } catch { /* the message above stands */ } }
     setPainting(null);
+    if (!end.error) setBuilt(true);
     // The questions after a first build stand at the top of the panel.
     if (!end.error && body.mode === "build") requestAnimationFrame(() => panel.current?.scrollTo({ top: 0 }));
     if (end.error && body.mode === "build") setPane("edit");

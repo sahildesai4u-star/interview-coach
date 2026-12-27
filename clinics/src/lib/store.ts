@@ -10,11 +10,11 @@ import crypto from "node:crypto";
 // On a developer's machine the same records are files in .data/.
 
 // On Netlify the same records live in its own private storage, which every function of the site can open without a key.
-const NETLIFY = process.env.HOST_NAME === "netlify";
+const NETLIFY = process.env.HOST_NAME === "netlify"; // test copies share the site's storage there, so theirs has a name of its own
 // Next.js keeps a second copy of every answer, and the storage library then waits for ever when it drops the body of a "not there".
 // So such an answer is handed on without a body.
 const bare = async (u: RequestInfo | URL, i?: RequestInit) => { const r = await fetch(u, { ...i, cache: "no-store" }); return r.ok ? r : new Response(null, { status: r.status, headers: r.headers }); };
-const store = (): Store => getStore({ name: "records", consistency: "strong", fetch: bare });
+const store = (): Store => getStore({ name: process.env.PLACE === "production" ? "records" : "test-records", consistency: "strong", fetch: bare });
 
 type Rec<T> = { data: T; rev: string };
 const REMOTE = !NETLIFY && Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);

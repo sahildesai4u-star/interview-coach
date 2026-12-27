@@ -1,8 +1,7 @@
-# Proveo Sites on Netlify, from this folder. Pushes build nothing by themselves: a release is started by hand.
+# Proveo Studio on Netlify, from this folder. It isn't tied to GitHub, so a push builds nothing: a release is started by hand.
 [build]
   command = "npm run build"
   publish = ".next"
-  ignore = "exit 0"
 [build.environment]
   NODE_VERSION = "22"
   HOST_NAME = "netlify"

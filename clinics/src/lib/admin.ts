@@ -6,7 +6,7 @@ import { account, turnOff } from "./account";
 import type { Interest as Leaf, Mail, Overview, SiteFull, SiteRow, SiteState } from "./admin-types";
 import { access, autopayOn, readyToTurnOn } from "./billing";
 import { clock, date, decide, erase, everyone, extendTrial, interests, load, markInterest, securityMail, setSettings, settings, stamp, write } from "./clinics";
-import { addressOf, DAY, GRACE_DAYS, TEST, TRIAL_DAYS } from "./config";
+import { addressOf, aiKey, DAY, GRACE_DAYS, ON_NETLIFY, TEST, TRIAL_DAYS } from "./config";
 import { changes } from "./diff";
 import { googleMode } from "./google";
 import { lookFor } from "./look";
@@ -70,7 +70,7 @@ async function overview(): Promise<Overview> {
     trades: TRADES.map((t) => ({ id: t, label: TRADE[t].label, on: !s.kindsOff.includes(t), designs: IDEAS_FOR[t].length, kinds: TRADE[t].kinds.map((k) => k.label), asks: { time: "A time", batch: "A place in a batch", table: "A table", visit: "A home visit", "": "Nothing, it shows phone and WhatsApp" }[TRADE[t].asks], checks: TRADE[t].check })),
     settings: { priceInr: s.priceInr, priceSet: s.priceSet, accepting: s.accepting, trialDays: TRIAL_DAYS, approvalDays: APPROVAL_DAYS, graceDays: GRACE_DAYS, holidays: [...HOLIDAYS.map((day) => ({ day, name: "Public holiday", ours: false })), ...s.daysOff.map((day) => ({ day, name: s.dayNames[day] || "Day off", ours: true }))].filter((h) => h.day >= isoOf(Date.now())).sort((a, b) => a.day.localeCompare(b.day)) },
     ai: { cap: DAILY, days },
-    health: { pay: mode() === "off" ? "off" : mode() === "practice" ? "practice" : testPayments() ? "test" : "live", mail: TEST ? "test" : canSend() ? "on" : "off", whatsapp: waMode() === "meta" ? "on" : waMode() === "practice" ? "practice" : "off", storage: Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID), maps: on(mapsMode()), google: on(googleMode()), ai: Boolean(process.env.ANTHROPIC_API_KEY) },
+    health: { pay: mode() === "off" ? "off" : mode() === "practice" ? "practice" : testPayments() ? "test" : "live", mail: TEST ? "test" : canSend() ? "on" : "off", whatsapp: waMode() === "meta" ? "on" : waMode() === "practice" ? "practice" : "off", storage: ON_NETLIFY || Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID), maps: on(mapsMode()), google: on(googleMode()), ai: Boolean(aiKey()) },
     test: TEST,
   };
 }

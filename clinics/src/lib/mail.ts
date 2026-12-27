@@ -30,7 +30,7 @@ async function brevo(m: { to: string; subject: string; html: string; text: strin
 
 const hide = (email: string) => email.replace(/^(.{2}).*(@.*)$/, "$1***$2");
 export async function post(l: Letter, clinicEmail: string): Promise<"sent" | "failed" | "test"> {
-  const base = `https://${TEST ? process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL || "localhost:4010" : APP_HOST}`;
+  const base = `https://${TEST ? process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL || process.env.DEPLOY_PRIME_URL?.replace("https://", "") || "localhost:4010" : APP_HOST}`;
   const m = render(l, { base, support: SUPPORT, ...(TEST ? { test: `Test email. On the real site this goes to ${l.to === "proveo" ? SUPPORT : hide(clinicEmail)}.` } : {}) });
   if (!KEY()) { if (!TEST) console.error("Email is not set up"); return TEST ? "test" : "failed"; }
   const thread = `<${l.ref.toLowerCase()}@sites.proveo.in>`;

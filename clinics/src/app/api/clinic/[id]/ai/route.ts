@@ -1,7 +1,7 @@
-import { AiBusy, build, edit, type Picture } from "@/lib/ai";
+import { AiBusy, build, deadline, draw, edit, type Picture } from "@/lib/ai";
 import { change, clock, looks, mine, noteLook } from "@/lib/clinics";
 import { readSite, siteUrl } from "@/lib/website";
-import type { Site } from "@/lib/types";
+import type { Clinic, Site } from "@/lib/types";
 import { access, isOn } from "@/lib/billing";
 import { india } from "@/lib/rules";
 import { TRADE } from "@/lib/trades";
@@ -19,6 +19,18 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!m) return oops("Please sign in again.", 401);
   if (Number(req.headers.get("content-length") || 0) > 4_300_000) return oops("The photos are too large. Please send fewer.");
   const b = (await req.json().catch(() => ({}))) as { mode?: string; text?: string; pictures?: { type?: string; data?: string }[]; website?: string; own?: boolean };
+  // The second half of a first build. It belongs to a step that was counted already, and can be asked for once.
+  if (b.mode === "draw") {
+    let half: { told: string; unsure: boolean } | null = null;
+    const c = await change(id, (x) => { half = x.ai.half && x.ai.half.till > Date.now() ? x.ai.half : null; return x.ai.half ? { ...x, ai: { ...x.ai, half: null } } : null; });
+    if (!c || !half) return oops("The page has been drawn already. Please reload it.", 409);
+    const { told, unsure } = half as { told: string; unsure: boolean };
+    return answer(async (send) => {
+      const r = await draw(c, told, unsure, (site) => send({ t: "part", site, draw: true }), await looks(c.trade, c.apply.area, c.id));
+      const saved = await keep(id, c, r.site, r.cost, true);
+      send({ t: "done", site: saved?.draft, why: r.why });
+    });
+  }
   const text = String(b.text || "").trim();
   const pictures = (Array.isArray(b.pictures) ? b.pictures : []).slice(0, 3).filter((p): p is Picture => ["image/jpeg", "image/png", "image/webp"].includes(String(p.type)) && /^[A-Za-z0-9+/]+=*$/.test(String(p.data)) && String(p.data).length < 1_900_000);
   const web = b.mode !== "edit" && b.website ? siteUrl(String(b.website).slice(0, 300)) : null;
@@ -36,21 +48,39 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   });
   if (!c) return oops(full || "Please try again.", 429);
 
+  return answer(async (send) => {
+        const till = deadline();
+        const page = web ? await readSite(web.toString()) : null;
+        if (web && !page && text.length < 20 && !pictures.length) { send({ t: "error", error: "Your website couldn't be read. Please write a few lines instead, or send a photo of your price list." }); return; }
+        if (b.mode === "edit") {
+          const r = await edit(c, text, pictures), saved = await keep(id, c, r.site, r.cost, false);
+          send({ t: "done", site: saved?.draft, reply: r.reply, did: r.did });
+          return;
+        }
+        const r = await build(c, text, pictures, (site) => send({ t: "part", site }), page, till);
+        // The facts are safe now. The page asks for the drawing next, as a request of its own.
+        const saved = await keep(id, c, r.site, r.cost, true, { till: Date.now() + 10 * 60_000, told: text.slice(0, 8000), unsure: pictures.length > 0 || Boolean(web) });
+        send({ t: "half", site: saved?.draft, questions: r.questions, ...(web ? { read: page ? `${page.pages} ${page.pages === 1 ? "page" : "pages"} of ${page.host}` : "" } : {}) });
+  });
+}
+
+/** Saves what the AI made, without touching what the owner changed by hand meanwhile. */
+async function keep(id: string, was: Clinic, site: Site, cost: number, first: boolean, half: Clinic["ai"]["half"] = null) {
+  // The designer may set the order of the page, unless the owner has moved something by hand meanwhile or before.
+  const untouched = (x: Site) => JSON.stringify(x.order) === JSON.stringify(first ? TRADE[was.trade].sections : was.draft.order);
+  const saved = await change(id, (x) => ({ ...x, draft: { ...site, ...(Object.fromEntries(HAND.map((k) => [k, x.draft[k]])) as Partial<Site>), ...(untouched(x.draft) ? { order: site.order } : {}) }, ai: { ...x.ai, micro: x.ai.micro + cost, half } }));
+  if (saved) await noteLook(saved);
+  return saved;
+}
+
+/** Sends news line by line while the work goes on, so that the page can show the site as it grows. */
+function answer(work: (send: (o: unknown) => void) => Promise<void>) {
   const enc = new TextEncoder();
   return new Response(new ReadableStream({
     async start(ctl) {
       const send = (o: unknown) => { try { ctl.enqueue(enc.encode(`${JSON.stringify(o)}\n`)); } catch { /* the page was closed; the result is still saved */ } };
       const beat = setInterval(() => send({ t: "wait" }), 5000);
-      try {
-        const page = web ? await readSite(web.toString()) : null;
-        if (web && !page && text.length < 20 && !pictures.length) { send({ t: "error", error: "Your website couldn't be read. Please write a few lines instead, or send a photo of your price list." }); return; }
-        const r = b.mode === "edit" ? await edit(c, text, pictures) : await build(c, text, pictures, (site, draw) => send({ t: "part", site, ...(draw ? { draw: true } : {}) }), page, await looks(c.trade, c.apply.area, c.id));
-        // The designer may set the order of the page, unless the owner has moved something by hand meanwhile or before.
-        const untouched = (x: Site) => (b.mode === "edit" ? JSON.stringify(x.order) === JSON.stringify(c.draft.order) : JSON.stringify(x.order) === JSON.stringify(TRADE[c.trade].sections));
-        const saved = await change(id, (x) => ({ ...x, draft: { ...r.site, ...(Object.fromEntries(HAND.map((k) => [k, x.draft[k]])) as Partial<Site>), ...(untouched(x.draft) ? { order: r.site.order } : {}) }, ai: { ...x.ai, micro: x.ai.micro + r.cost } }));
-        if (saved) await noteLook(saved);
-        send({ t: "done", site: saved?.draft, ...("why" in r ? { why: r.why } : {}), ...("reply" in r ? { reply: r.reply, did: r.did } : { questions: r.questions, ...(web ? { read: page ? `${page.pages} ${page.pages === 1 ? "page" : "pages"} of ${page.host}` : "" } : {}) }) });
-      } catch (e) {
+      try { await work(send); } catch (e) {
         const busy = e instanceof AiBusy;
         if (!busy) console.error("AI step failed:", (e as Error).message.slice(0, 300));
         send({ t: "error", error: busy ? "The AI has reached its limit for today. You can edit by hand now, and it is back tomorrow." : "The AI couldn't finish. Nothing was changed. Please try once more." });

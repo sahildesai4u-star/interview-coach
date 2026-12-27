@@ -1,8 +1,9 @@
+import { WA_OFF } from "./config.ts";
 import type { TradeId } from "./types.ts";
 // What proveo.in says to each kind of business: on its own page, and on the front page when it is picked.
 export type FrontWords = { path: string; title: string; h1: string; desc: string; does: [string, string][]; rules: { h: string; p: string; list: [string, string][] }; faq: [string, string][] };
 const FAIR: [string, string] = ["Invented reviews", "Customers’ words go up only when you type them in and confirm that a real person said them. AI never writes one."];
-export const FRONT: Record<TradeId, FrontWords> = {
+const WORDS: Record<TradeId, FrontWords> = {
   clinic: {
     path: "clinics", title: "A website for your clinic, with a searchable rate list", h1: "Put your clinic’s board up on the internet",
     desc: "Your clinic’s rate list, timings and doctors in English, Marathi and Hindi, at your own address. AI builds it, a person checks it, and the 14 free days start when you turn it on.",
@@ -60,4 +61,21 @@ export const FRONT: Record<TradeId, FrontWords> = {
     faq: [["How much does it cost?", "PRICE"], ["My kind of business isn’t on the list. Can I still start?", "Yes, unless it’s one of the few that we leave out. You get a general page now, and it can move to its own kind of page later."]],
   },
 };
+/** Until WhatsApp is set up, requests come by email and the owner calls back. Orders are not touched: those go from the customer's own WhatsApp. */
+const BY_MAIL: [string, string][] = [
+  ["Requests for a time, on WhatsApp", "Requests for a time, by email"],
+  ["One number of yours gets each request. Confirm it with one tap and the patient is told.", "An email tells you about each request. The name and number are on your own page, so you can call and confirm."],
+  ["requests for a chair on your WhatsApp", "requests for a chair by email"],
+  ["requests for a time on your WhatsApp", "requests for a time by email"],
+  ["The request reaches your WhatsApp.", "The request reaches you by email."],
+  ["You get their name and number on WhatsApp.", "An email tells you, and their name and number are on your page."],
+  ["when you confirm it on WhatsApp", "when you call and confirm it"],
+  ["You confirm on WhatsApp", "You call to confirm"],
+  ["requests on WhatsApp", "requests by email"],
+  ["Requests on WhatsApp", "Requests by email"],
+];
+export const byMail = (s: string, off = WA_OFF) => (off ? BY_MAIL.reduce((t, [a, b]) => t.replaceAll(a, b), s) : s);
+const each = <T,>(x: T, f: (s: string) => string): T => (typeof x === "string" ? f(x) : Array.isArray(x) ? x.map((y) => each(y, f)) : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, each(v, f)])) : x) as T;
+export const wordsFor = (off: boolean) => each(WORDS, (s) => byMail(s, off));
+export const FRONT = wordsFor(WA_OFF);
 export const tradeAt = (path: string) => (Object.keys(FRONT) as TradeId[]).find((t) => FRONT[t].path === path);

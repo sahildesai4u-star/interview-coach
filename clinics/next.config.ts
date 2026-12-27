@@ -26,18 +26,24 @@ const common = [
 ];
 const quiet = { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" };
 
+const PLACE = process.env.PLACE || "";
+/** The public site before WhatsApp is set up: the front then says that requests come by email. Known while building, so that every page agrees. */
+const WA_OFF = (PLACE || process.env.VERCEL_ENV) === "production" && !(process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_ID && process.env.WHATSAPP_APP_SECRET) ? "yes" : "";
+
 const config: NextConfig = {
   outputFileTracingRoot: process.cwd(),
   poweredByHeader: false,
   experimental: { globalNotFound: true }, // app/global-not-found.tsx, because there is more than one root layout
   // The front pages' script gets a new address whenever it changes, so browsers may keep each version for a year.
   // Fixed while building (netlify.toml sets them), because a host may not repeat its settings when a page is asked for.
-  env: { MOTION_V: createHash("sha256").update(readFileSync("public/front/motion.js")).digest("hex").slice(0, 10), PLACE: process.env.PLACE || "", HOST_NAME: process.env.HOST_NAME || "" },
+  env: { MOTION_V: createHash("sha256").update(readFileSync("public/front/motion.js")).digest("hex").slice(0, 10), PLACE, HOST_NAME: process.env.HOST_NAME || "", WA_OFF },
   // proveo.in was the interview site's address: see src/lib/moved.ts.
   async redirects() { return movedRedirects(); },
   async rewrites() { return { beforeFiles: movedPasses(), afterFiles: [], fallback: [] }; },
   async headers() {
     return [
+      // The host's own address shows the same pages as proveo.in. Search engines should only ever know the real one.
+      { source: "/:path*", has: [{ type: "host", value: ".*\\.netlify\\.app" }], headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       // Not on /p/: those pages come from the interview site with headers of their own.
       { source: "/((?!c/|p/).*)", headers: [...common, quiet, { key: "Content-Security-Policy", value: base({ ancestors: "'self'" }) }] },
       { source: "/front/:kind(motion\\.js|fonts/.*)", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },

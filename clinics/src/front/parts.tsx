@@ -1,4 +1,4 @@
-import { ROOT, SUPPORT, TEST, TRIAL_DAYS } from "@/lib/config";
+import { ROOT, SUPPORT, TEST, TRIAL_DAYS, WA_OFF } from "@/lib/config";
 import { FRONT } from "@/lib/front-words";
 import { TRADE } from "@/lib/trades";
 import { TRADES, type TradeId } from "@/lib/types";
@@ -24,7 +24,7 @@ export function questions(trade: TradeId, p: Price, home = false): [string, stri
     ["What if AI gets something wrong?", "It may only use what you tell it, and it asks when something is missing. Prices read from a photo need your tick. Then you check the site, and so do we."],
     ["Can I change my prices later?", "Yes, any time, and prices, hours and the notice line go live at once. New wording or a new photo is checked first."],
     ["How do I sign in?", "With Google, or with a code we send to your email. There is no password. You can add an authenticator app as a second step."],
-    ["Who can see the requests people send me?", "Only you. They are deleted after 90 days. If you use WhatsApp, the messages also pass through WhatsApp."]];
+    ["Who can see the requests people send me?", `Only you. They are deleted after 90 days.${WA_OFF ? "" : " If you use WhatsApp, the messages also pass through WhatsApp."}`]];
 }
 export const faqLd = (qs: [string, string][]) => ({ "@type": "FAQPage", mainEntity: qs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
 
@@ -37,7 +37,7 @@ export function Ways({ open, price }: { open: boolean; price: Price }) {
 <div class="work-head"><div><p class="label" data-reveal>Two ways to get it</p><h2 id="ways-h" data-reveal style="--d:80ms">You build it, ${it("or we do.")}</h2></div><p data-reveal style="--d:160ms">One shop, class, clinic or kitchen is quickest to build yourself. Bigger or custom work comes to us.</p></div>
 <div class="ways-in">
 <article class="way way-self" data-reveal><p class="way-n">01</p><h3>Build it yourself</h3><p class="way-price">${m ? `<b>${rupees(price)}</b><span>a month, after ${TRIAL_DAYS} free days</span>` : `<b>${TRIAL_DAYS} days free</b><span>then one monthly price, shown before you say yes</span>`}</p>
-${li(["Say what you do, or photograph your price list", "AI writes it in English, Marathi and Hindi, and draws it for your kind of business", "Change anything by asking, or by hand", `A person at Proveo checks it within ${APPROVAL_DAYS} working days`, `Your own address, like <b>yourname.${ROOT}</b>`, "Requests reach your WhatsApp, or your email"])}
+${li(["Say what you do, or photograph your price list", "AI writes it in English, Marathi and Hindi, and draws it for your kind of business", "Change anything by asking, or by hand", `A person at Proveo checks it within ${APPROVAL_DAYS} working days`, `Your own address, like <b>yourname.${ROOT}</b>`, WA_OFF ? "Requests reach you by email" : "Requests reach your WhatsApp, or your email"])}
 <div class="actions">${open ? `<a class="btn btn-light" href="/register" data-magnet>Start building ${ARROW}</a><a class="btn btn-ghost" data-signin href="/login">Sign in</a>` : `<a class="btn btn-light" href="/interest" data-magnet>Tell me when it opens ${ARROW}</a>`}</div>
 <p class="way-note">The free days start on the day your site goes live. Building it uses none of them.</p></article>
 <article class="way" data-reveal style="--d:110ms"><p class="way-n">02</p><h3>We build it for you</h3><p class="way-price"><b>A written quote</b><span>before any work starts</span></p>
@@ -71,7 +71,10 @@ ${ask("hands", "hands", "Would you like to build it yourself?")}${ask("pay", "pa
 <div class="fit-box"><div data-fit-out aria-live="polite"><p class="fit-empty">Pick your kind of business to see where we would start.</p></div><a class="btn btn-light fit-mail" data-fit-mail hidden href="/enquire">Send these answers ${ARROW}</a></div></div></div></section>`} />;
 
 /** Someone asks, the owner taps once. */
-export const Tap = () => <Raw html={`<section class="tap-sec" aria-labelledby="tap-h"><div class="wrap split"><div><p class="label" data-reveal>When a customer asks</p><h2 id="tap-h" data-reveal style="--d:80ms">Someone asks. ${it("You tap once.")}</h2>
+const TapMail = () => <Raw html={`<section class="tap-sec" aria-labelledby="tap-h"><div class="wrap split"><div><p class="label" data-reveal>When a customer asks</p><h2 id="tap-h" data-reveal style="--d:80ms">Someone asks. ${it("You call back.")}</h2>
+<p class="lead" data-reveal style="--d:140ms">People pick a day and a time you’re open. An email tells you at once, and their name and number are on your own page.</p><p class="muted" data-reveal style="--d:180ms;margin-top:14px">Answering with one tap on WhatsApp isn’t open yet. We’ll write to you when it is.</p></div>
+<div class="chat" data-reveal style="--d:160ms" role="img" aria-label="Example: a business is told about a request by email and calls the customer back."><p class="in"><b>To you, by email</b>Someone asked for Monday, 10:30 am.<span class="taps"><i class="yes">See who asked</i></span></p><p class="out"><b>On your page</b>Meera Namuna, with a number to call.</p></div></div></section>`} />;
+export const Tap = () => WA_OFF ? <TapMail /> : <Raw html={`<section class="tap-sec" aria-labelledby="tap-h"><div class="wrap split"><div><p class="label" data-reveal>When a customer asks</p><h2 id="tap-h" data-reveal style="--d:80ms">Someone asks. ${it("You tap once.")}</h2>
 <p class="lead" data-reveal style="--d:140ms">Each request reaches one WhatsApp number that you choose. Confirm it, offer another time, or say that you’ll call. The answer goes back on WhatsApp too.</p><p class="muted" data-reveal style="--d:180ms;margin-top:14px">Not on WhatsApp? The request comes by email, and people can always ask for a phone call.</p></div>
 <div class="chat" data-reveal style="--d:160ms" role="img" aria-label="Example: a business confirms a request with one tap, and the customer is told."><p class="in"><b>To you</b>Meera Namuna has asked for Monday, 10:30 am.<span class="taps"><i class="yes">Confirm</i><i>Another time</i><i>We will call</i></span></p><p class="out"><b>To Meera</b>Your visit on Monday at 10:30 am is confirmed.</p></div></div></section>`} />;
 
@@ -83,7 +86,7 @@ ${m ? `<p class="big-price" data-reveal style="--d:140ms"><b>${rupees(price)}</b
 <ol class="line-up" data-reveal style="--d:160ms"><li><b>You build it</b><span>Free, for as long as it takes</span></li><li><b>We check it</b><span>Up to ${APPROVAL_DAYS} working days. Uses none of your free days</span></li><li class="on"><b>You turn it on</b><span>Day 1 of ${TRIAL_DAYS} free days</span></li><li><b>Autopay starts</b><span>${m ? `${rupees(price)} on day ${TRIAL_DAYS + 1}, then once a month` : `On day ${TRIAL_DAYS + 1}, then once a month`}. You approve it once in your UPI app or with a card</span></li><li><b>If a payment fails</b><span>Your site stays open for 7 more days while the bank tries again</span></li><li><b>If you stop</b><span>Your name, address and phone number stay up. Nothing you made is deleted</span></li></ol></div></section>`} />;
 }
 
-export const Marquee = () => { const row = (w: string[], c = "") => `<div class="mq-row${c}">${[...w, ...w].map((x) => `<span>${x}</span>`).join("")}</div>`; return <Raw html={`<div class="marquee" aria-hidden="true">${row(["Price lists in 3 languages", "Requests on WhatsApp", "Open or closed, live", "Menus with a basket", "Batches by day", "Printed rate boards", "Drawn for you", "Changed in a tap"])}${row(["Clinics", "Salons", "Coaching classes", "Cafes", "Home bakers", "Yoga studios", "Boutiques", "Repairs", "Photographers"], " rev")}</div>`} />; };
+export const Marquee = () => { const row = (w: string[], c = "") => `<div class="mq-row${c}">${[...w, ...w].map((x) => `<span>${x}</span>`).join("")}</div>`; return <Raw html={`<div class="marquee" aria-hidden="true">${row(["Price lists in 3 languages", WA_OFF ? "Requests by email" : "Requests on WhatsApp", "Open or closed, live", "Menus with a basket", "Batches by day", "Printed rate boards", "Drawn for you", "Changed in a tap"])}${row(["Clinics", "Salons", "Coaching classes", "Cafes", "Home bakers", "Yoga studios", "Boutiques", "Repairs", "Photographers"], " rev")}</div>`} />; };
 
 export const Faq = ({ qs, h = `Before you ${it("start.")}` }: { qs: [string, string][]; h?: string }) => <Raw html={`<section class="faq-sec" aria-labelledby="faq-h"><div class="wrap faq-grid"><div><p class="label" data-reveal>Questions</p><h2 id="faq-h" data-reveal style="--d:80ms">${h}</h2></div>${faqHtml(qs)}</div></section>`} />;
 

@@ -1,6 +1,7 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { GOOD, LETTERS, MOTIONS, OPENINGS, PAINTS, PAYS, PERS, SPOKEN, type Clinic, type Rich, type Site, type TradeId } from "./types";
+import { aiKey, ON_NETLIFY } from "./config";
 import { TRADE } from "./trades";
 import { GOOD_NAME } from "./looks";
 import { WORLD } from "./worlds";
@@ -16,7 +17,7 @@ const MODEL = (process.env.CLAUDE_MODEL || "claude-sonnet-5-5").trim();
 /** Used once when the main model's safety filter declines, for example over a medical word. */
 const BACKUP = "claude-sonnet-5";
 let client: Anthropic | null = null;
-const api = () => (client ??= new Anthropic({ apiKey: (process.env.ANTHROPIC_API_KEY || "").trim(), maxRetries: 1, timeout: 240_000 }));
+const api = () => (client ??= new Anthropic({ apiKey: aiKey(), baseURL: (process.env.CLINICS_LOCAL_TEST === "1" && process.env.CLINICS_AI_URL) || "https://api.anthropic.com", maxRetries: 1, timeout: 240_000 }));
 
 type Schema = Record<string, unknown>;
 const obj = (properties: Record<string, Schema>): Schema => ({ type: "object", properties, required: Object.keys(properties), additionalProperties: false });
@@ -134,21 +135,26 @@ export type Picture = { type: "image/jpeg" | "image/png" | "image/webp"; data: s
 export class AiBusy extends Error {}
 const guard = (s: string, max: number) => s.slice(0, max).replace(/</g, "‹").replace(/>/g, "›");
 
-async function run(o: { rules: string; prompt: string; pictures: Picture[]; schema: Schema; max: number; effort: "low" | "medium"; onText?: (all: string) => void }) {
+/**
+ * Netlify ends a request after 60 seconds, whatever it is doing. So each AI step gets less than that, ends by itself with a clear
+ * answer, and a second try starts only when it can still finish. A first build is two requests: the facts, then the drawing.
+ */
+export const deadline = () => Date.now() + (ON_NETLIFY ? 52_000 : 230_000);
+async function run(o: { till: number; rules: string; prompt: string; pictures: Picture[]; schema: Schema; max: number; effort: "low" | "medium"; onText?: (all: string) => void }) {
   const RULES = o.rules, input = Math.ceil((RULES.length + o.prompt.length + JSON.stringify(o.schema).length) / 2) + o.pictures.length * 2500;
   let cost = 0;
+  const { till } = o;
   const once = async (model: string, loose = false) => {
     const settle = await book(price(model, input, o.max));
     if (!settle) throw new AiBusy("Today's AI limit is used up");
-    let spent = price(model, input, o.max);
+    let spent = price(model, input, o.max), all = "";
     try {
       const stream = api().messages.stream({
         model, max_tokens: o.max, system: loose ? `${RULES}\n\nAnswer with one JSON object that fits this JSON Schema, with every field present, and nothing before or after it:\n${JSON.stringify(o.schema)}` : RULES,
         output_config: { effort: o.effort, ...(loose ? {} : { format: { type: "json_schema" as const, schema: o.schema } }) },
         messages: [{ role: "user", content: [...o.pictures.map((p) => ({ type: "image" as const, source: { type: "base64" as const, media_type: p.type, data: p.data } })), { type: "text" as const, text: o.prompt }] }],
-      });
-      let all = "";
-      if (o.onText) stream.on("text", (t) => { all += t; o.onText!(all.slice(Math.max(0, all.indexOf("{")))); });
+      }, { signal: AbortSignal.timeout(Math.max(1000, till - Date.now())) });
+      stream.on("text", (t) => { all += t; o.onText?.(all.slice(Math.max(0, all.indexOf("{")))); });
       const m = await stream.finalMessage();
       spent = price(model, m.usage.input_tokens + (m.usage.cache_read_input_tokens || 0) + (m.usage.cache_creation_input_tokens || 0), m.usage.output_tokens);
       if (m.stop_reason !== "end_turn") throw Object.assign(new Error(`AI stopped: ${m.stop_reason}`), { refused: m.stop_reason === "refusal" });
@@ -158,13 +164,15 @@ async function run(o: { rules: string; prompt: string; pictures: Picture[]; sche
     } catch (e) {
       // Nothing was used when the request itself was turned away.
       if (e instanceof Anthropic.APIError && e.status && e.status >= 400) spent = 0;
+      // Stopped half-way: what was written so far is paid for, and no letter is more than one unit of text or so.
+      else if (e instanceof Anthropic.APIUserAbortError) spent = Math.min(spent, price(model, input, all.length + 500));
       throw e;
     } finally { cost += spent; await settle(spent); }
   };
   try {
     return { out: await once(MODEL), cost: () => cost };
   } catch (e) {
-    if (e instanceof AiBusy) throw e;
+    if (e instanceof AiBusy || till - Date.now() < 20_000) throw e;
     console.warn("AI step failed, trying once more:", (e as Error).message.slice(0, 200));
     // The service can turn down a schema that is too large to enforce. The same fields are then asked for in words; everything is checked again afterwards anyway.
     const large = e instanceof Anthropic.BadRequestError && /grammar|schema/i.test(e.message);
@@ -206,13 +214,13 @@ const lists = (o: Record<string, unknown>) => {
 const told0 = (c: Clinic) => JSON.stringify([c.apply.clinic, c.apply.kind, c.apply.area, c.draft.intro.en, c.draft.rates.map((r) => [r.price, r.mins, r.at]), c.draft.batches.map((b) => b.fee), c.draft.plan.steps.map((x) => `${x.before} days before`)]);
 /** The clinic is asked back in the language it wrote in. Marathi and Hindi share their letters, so there the AI looks at the words. */
 const asked = (told: string) => (/[\u0900-\u097f]/.test(told) ? "the language of <clinic_says>, Marathi or Hindi" : "plain English");
-export async function build(c: Clinic, told: string, pictures: Picture[], show: (s: Site, drawing?: boolean) => void, web: { host: string; text: string } | null = null, taken: Rich[] = []) {
+export async function build(c: Clinic, told: string, pictures: Picture[], show: (s: Site, drawing?: boolean) => void, web: { host: string; text: string } | null = null, till = deadline()) {
   const source = `${c.apply.clinic} ${c.apply.doctor} ${c.apply.kind} ${c.apply.area} ${told}`;
   // A price from a photo or from the old website waits for the clinic's own tick.
   const unsure = pictures.length > 0 || Boolean(web);
   let last = 0;
   const { out, cost } = await run({
-    rules: rulesFor(c.trade), prompt: `Prepare the website for this ${c.trade === "clinic" ? "clinic" : "business"}.${c.trade === "clinic" ? "" : ` Today is ${new Date().toISOString().slice(0, 10)}.`}\n\n<application>\n${about(c)}\n</application>\n\n<clinic_says>\n${guard(told, 8000) || "(nothing more yet)"}\n</clinic_says>${web ? `\n\n<clinic_website address="${guard(web.host, 80)}">\n${guard(web.text, 14000)}\n</clinic_website>\n\nThe clinic says this is its present website. ${c.trade === "clinic" ? "Take services, doctors, degrees, registration numbers, charges, timings, address and practical details from it." : "Take what they sell or teach, people, prices, timings, address and practical details from it."} Where it and <clinic_says> differ, <clinic_says> is right. Leave out its reviews, praise, promises${c.trade === "clinic" ? ", offers and advice about illness" : " and offers"}, and write everything afresh.` : ""}${pictures.length ? c.trade !== "clinic" ? "\n\nThe photos show the owner's price list, menu, timetable, products or visiting card. Copy names, prices, days, times and address from them exactly. If a number can't be read clearly, use null." : "\n\nThe photos show the clinic's rate board, visiting card or prescription pad. Copy charges, timings, address, degrees and registration numbers from them exactly. If a number can't be read clearly, use null. Never copy a patient's name or details." : ""}\n\nWrite "questions" in ${asked(told)}.`,
+    till, rules: rulesFor(c.trade), prompt: `Prepare the website for this ${c.trade === "clinic" ? "clinic" : "business"}.${c.trade === "clinic" ? "" : ` Today is ${new Date().toISOString().slice(0, 10)}.`}\n\n<application>\n${about(c)}\n</application>\n\n<clinic_says>\n${guard(told, 8000) || "(nothing more yet)"}\n</clinic_says>${web ? `\n\n<clinic_website address="${guard(web.host, 80)}">\n${guard(web.text, 14000)}\n</clinic_website>\n\nThe clinic says this is its present website. ${c.trade === "clinic" ? "Take services, doctors, degrees, registration numbers, charges, timings, address and practical details from it." : "Take what they sell or teach, people, prices, timings, address and practical details from it."} Where it and <clinic_says> differ, <clinic_says> is right. Leave out its reviews, praise, promises${c.trade === "clinic" ? ", offers and advice about illness" : " and offers"}, and write everything afresh.` : ""}${pictures.length ? c.trade !== "clinic" ? "\n\nThe photos show the owner's price list, menu, timetable, products or visiting card. Copy names, prices, days, times and address from them exactly. If a number can't be read clearly, use null." : "\n\nThe photos show the clinic's rate board, visiting card or prescription pad. Copy charges, timings, address, degrees and registration numbers from them exactly. If a number can't be read clearly, use null. Never copy a patient's name or details." : ""}\n\nWrite "questions" in ${asked(told)}.`,
     pictures, schema: buildFor(c.trade), max: 16000, effort: "low",
     onText: (all) => { if (Date.now() - last < 700) return; last = Date.now(); const p = partial(all); if (p) show(siteFrom(lists(p), c.draft, source, unsure, web?.text)); },
   });
@@ -225,17 +233,20 @@ export async function build(c: Clinic, told: string, pictures: Picture[], show: 
   // A home baker or a tiffin kitchen has no tables to ask for.
   if (c.trade === "food" && /home[- ]?(bak|kitchen|cook|chef|made)|cloud kitchen|tiffin|pick ?-?up only|only (delivery|pick)|घरगुती|घर से|टिफिन|डबा|डब्बा/i.test(source) && !/\b(table|seat|sit|dine|caf[eé]|restaurant)|बसण्या|बैठ/i.test(source)) site.ask = false;
   const questions = (Array.isArray(out.questions) ? out.questions : []).map((q) => words(q, 160)).filter(Boolean).slice(0, 4);
-  const looked = await design(c, site, source, taken, { unsure, onSite: (x) => show(x, true) });
-  return { site: looked.site, why: looked.why, questions, cost: cost() + looked.cost };
+  return { site, questions, cost: cost() };
+}
+/** The other half of a first build, asked for in a request of its own once the facts are saved. */
+export function draw(c: Clinic, told: string, unsure: boolean, show: (s: Site) => void, taken: Rich[] = []) {
+  return design(c, c.draft, `${c.apply.clinic} ${c.apply.doctor} ${c.apply.kind} ${c.apply.area} ${told}`, taken, { unsure, onSite: show });
 }
 
 /** The second step: the page's own idea, headings and tools. If it can't be done now, the page still has a drawing of its own, picked by our code. */
-async function design(c: Clinic, s: Site, source: string, taken: Rich[], o: { unsure?: boolean; ask?: string; onSite?: (s: Site) => void } = {}) {
+async function design(c: Clinic, s: Site, source: string, taken: Rich[], o: { till?: number; unsure?: boolean; ask?: string; onSite?: (s: Site) => void } = {}) {
   const seed = s.rich?.seed ?? hash(c.id) % 900, first: Site = s.rich ? s : { ...s, rich: richFor(c.trade, c.id) };
   o.onSite?.(first);
   try {
     const { out, cost } = await run({
-      rules: rulesFor(c.trade), pictures: [], schema: designSchema(c.trade), max: 14000, effort: "low",
+      till: o.till ?? deadline(), rules: rulesFor(c.trade), pictures: [], schema: designSchema(c.trade), max: 14000, effort: "low",
       prompt: `${designGuide(c.trade, taken, o.ask ? s.rich : null, o.ask ? guard(o.ask, 2000) : "")}\n\n<application>\n${about(c)}\n</application>\n\n<clinic_says>\n${guard(source, 8000)}\n</clinic_says>\n\n<site>\n${guard(JSON.stringify(siteFor(s)), 40000)}\n</site>\n\nWrite "why" in ${asked(source)}.`,
     });
     const r = applyDesign(out, first, source, taken, { unsure: o.unsure, seed, keepLook: Boolean(o.ask) });
@@ -244,9 +255,9 @@ async function design(c: Clinic, s: Site, source: string, taken: Rich[], o: { un
 }
 
 export async function edit(c: Clinic, ask: string, pictures: Picture[]) {
-  const s = c.draft;
+  const s = c.draft, till = deadline();
   const { out, cost } = await run({
-    rules: rulesFor(c.trade), prompt: `Make the change the ${c.trade === "clinic" ? "clinic" : "owner"} asks for on ${c.trade === "clinic" ? "its" : "their"} website.${c.trade === "clinic" ? "" : ` Today is ${new Date().toISOString().slice(0, 10)}.`} Change only what the request needs and leave every other list empty. When a fact changes, put it right everywhere it is written on the site: tagline, intro, headings, notes, questions and items, so that the page never says two different things. For an update, give the whole item with the parts that stay the same copied as they are. Match new items to the style of those already there. If the request asks for something the rules don't allow, or a fact you don't have, change nothing for it and say so in "reply".\n\n<site>\n${guard(JSON.stringify({ name: s.name, kind: s.kind, tagline: s.tagline, intro: s.intro, ...(s.rich ? { heads: s.heads, finder: s.finder.ways.map((w) => ({ id: w.id, text: w.text.en, note: w.note })) } : { world: s.world, tone: s.tone, paint: s.paint, letters: s.letters, motion: s.motion, opening: s.opening }), address: s.address, landmark: s.landmark, notice: s.notice, good: s.good, pays: s.pays, spoken: s.spoken, faq: s.faq, hours: s.hours, services: s.services, ...(c.trade === "clinic" ? { doctors: s.doctors } : { people: s.doctors.map((d) => ({ id: d.id, name: d.name, role: d.role, quals: d.quals })), batches: s.batches, offers: s.offers, areas: s.areas }), rates: s.rates }), 60000)}\n</site>\n\n<request>\n${guard(ask, 2000)}\n</request>`,
+    till, rules: rulesFor(c.trade), prompt: `Make the change the ${c.trade === "clinic" ? "clinic" : "owner"} asks for on ${c.trade === "clinic" ? "its" : "their"} website.${c.trade === "clinic" ? "" : ` Today is ${new Date().toISOString().slice(0, 10)}.`} Change only what the request needs and leave every other list empty. When a fact changes, put it right everywhere it is written on the site: tagline, intro, headings, notes, questions and items, so that the page never says two different things. For an update, give the whole item with the parts that stay the same copied as they are. Match new items to the style of those already there. If the request asks for something the rules don't allow, or a fact you don't have, change nothing for it and say so in "reply".\n\n<site>\n${guard(JSON.stringify({ name: s.name, kind: s.kind, tagline: s.tagline, intro: s.intro, ...(s.rich ? { heads: s.heads, finder: s.finder.ways.map((w) => ({ id: w.id, text: w.text.en, note: w.note })) } : { world: s.world, tone: s.tone, paint: s.paint, letters: s.letters, motion: s.motion, opening: s.opening }), address: s.address, landmark: s.landmark, notice: s.notice, good: s.good, pays: s.pays, spoken: s.spoken, faq: s.faq, hours: s.hours, services: s.services, ...(c.trade === "clinic" ? { doctors: s.doctors } : { people: s.doctors.map((d) => ({ id: d.id, name: d.name, role: d.role, quals: d.quals })), batches: s.batches, offers: s.offers, areas: s.areas }), rates: s.rates }), 60000)}\n</site>\n\n<request>\n${guard(ask, 2000)}\n</request>`,
     pictures, schema: s.rich ? changeRich(c.trade) : changeFor(c.trade), max: 12000, effort: "low",
   });
   const source = `${ask} ${JSON.stringify([s.rates.map((r) => [r.price, r.mins]), s.batches.map((b) => b.fee), s.offers, s.doctors])} ${pictures.length ? JSON.stringify(ops(out.items).filter((x) => x.list === "doctors" || x.list === "people")) : ""}`;
@@ -287,6 +298,6 @@ export async function edit(c: Clinic, ask: string, pictures: Picture[]) {
   clean.praise = s.praise;
   clean.doctors = clean.doctors.map((d) => ({ ...d, quals: saidParts(d.quals, source), reg: said(d.reg, source) ? d.reg : "" }));
   let site = decent(clean), extra = 0, redone = true;
-  if (s.rich && out.design === true) { const d = await design(c, site, `${told0(c)} ${ask}`, [], { ask }); site = d.site; extra = d.cost; redone = d.ok; }
+  if (s.rich && out.design === true) { const d = await design(c, site, `${told0(c)} ${ask}`, [], { ask, till }); site = d.site; extra = d.cost; redone = d.ok; }
   return { site, reply: !redone ? "The look couldn’t be changed just now. Please try once more." : lost ? `${words(out.reply, 260)} One item couldn't be matched, so please check the list below.` : words(out.reply, 300), did: changes(s, site).slice(0, 14), cost: cost() + extra };
 }

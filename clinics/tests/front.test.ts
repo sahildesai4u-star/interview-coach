@@ -30,3 +30,10 @@ test("no front page still speaks of studio.proveo.in or of being the interview s
   const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(dir, e.name)) : [join(dir, e.name)]));
   for (const f of [...files(at("src/front")), ...files(at("src/app/(front)"))]) assert.ok(!readFileSync(f, "utf8").includes("studio.proveo.in"), f);
 });
+
+test("before WhatsApp is set up, no page promises requests on WhatsApp, and orders keep theirs", async () => {
+  const { wordsFor } = await import("../src/lib/front-words.ts");
+  const off = JSON.stringify(wordsFor(true)), on = JSON.stringify(wordsFor(false));
+  assert.match(on, /requests on WhatsApp/); assert.doesNotMatch(off, /requests? [^."]{0,30}WhatsApp|confirm[^."]{0,12} on WhatsApp|number on WhatsApp/i);
+  assert.match(off, /send you the order on WhatsApp/); assert.match(off, /bag that writes the WhatsApp order/);
+});

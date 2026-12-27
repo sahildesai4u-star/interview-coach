@@ -164,7 +164,7 @@ export type Clinic = {
   onAt: number | null;
   trialEndsAt: number | null;
   bill: Bill;
-  ai: { steps: number; day: string; today: number; micro: number };
+  ai: { steps: number; day: string; today: number; micro: number; /** A first build whose facts are saved and whose drawing is still to be asked for: until when, and what it was told. */ half?: { till: number; told: string; unsure: boolean } | null };
   /** Reminders already sent, so none goes twice. */
   sent: Record<string, number>;
   /** `by` names the person at Proveo who did it. It is never shown to the business. */

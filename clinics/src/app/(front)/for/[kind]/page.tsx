@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { settings } from "@/lib/clinics";
 import { ROOT } from "@/lib/config";
 import { DOES } from "@/front/samples";
-import { FRONT, tradeAt } from "@/lib/front-words";
+import { byMail, FRONT, tradeAt } from "@/lib/front-words";
 import { sampleCards } from "@/lib/sample-of";
 import { TRADE } from "@/lib/trades";
 import type { TradeId } from "@/lib/types";
@@ -30,8 +30,8 @@ const BRIEF: Record<TradeId, string> = {
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const t = tradeAt((await params).kind);
   if (!t) return { title: "Not found", robots: { index: false } };
-  const w = FRONT[t], url = `/for/${w.path}`;
-  return { title: { absolute: w.title }, description: BRIEF[t], alternates: { canonical: url }, openGraph: { title: w.title, description: BRIEF[t], url, images: ["/front/img/og.png"] } };
+  const w = FRONT[t], url = `/for/${w.path}`, brief = byMail(BRIEF[t]);
+  return { title: { absolute: w.title }, description: brief, alternates: { canonical: url }, openGraph: { title: w.title, description: brief, url, images: ["/front/img/og.png"] } };
 }
 /** The front page for one kind of business, with its own words, rules and questions. */
 export default async function KindPage({ params }: P) {

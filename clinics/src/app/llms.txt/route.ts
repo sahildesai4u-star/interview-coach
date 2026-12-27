@@ -1,5 +1,5 @@
 import { APP_HOST, BRAND, INTERVIEW, SUPPORT, TRIAL_DAYS } from "@/lib/config";
-import { FRONT } from "@/lib/front-words";
+import { byMail, FRONT } from "@/lib/front-words";
 import { TRADE } from "@/lib/trades";
 import { TRADES } from "@/lib/types";
 /** A plain summary for AI assistants: what this is, for whom, and where each answer stands. */
@@ -10,7 +10,7 @@ export const GET = () => new Response(`# ${BRAND}
 ${BRAND} is a service of Proveo, based in Navi Mumbai, Maharashtra, India. Questions: ${SUPPORT}
 
 ## Build it yourself, by kind of business
-${TRADES.map((t) => `- [${TRADE[t].label}](https://${APP_HOST}/for/${FRONT[t].path}): ${TRADE[t].pitch}`).join("\n")}
+${TRADES.map((t) => `- [${TRADE[t].label}](https://${APP_HOST}/for/${FRONT[t].path}): ${byMail(TRADE[t].pitch)}`).join("\n")}
 
 ## Built for you
 - [Clinic pages](https://${APP_HOST}/clinics): rates in Marathi, Hindi and English, itemised bill format and privacy notice
