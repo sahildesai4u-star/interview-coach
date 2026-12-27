@@ -50,7 +50,7 @@ export const NAV: Record<Side, NavGroup[]> = {
     { label: "Money and messages", items: [
       { href: "/admin/websites/money", label: "Free days and Autopay", words: "trials payments failed" },
       { href: "/admin/websites/whatsapp", label: "WhatsApp", words: "numbers messages" },
-      { href: "/admin/websites/messages", label: "Emails sent", words: "log approval emails" },
+      { href: "/admin/websites/messages", label: "Emails sent", words: "log approval emails studio" },
       { href: "/admin/websites/weekly", label: "Week by week", words: "report excel numbers" },
     ] },
     { label: "Change the set-up", items: [
