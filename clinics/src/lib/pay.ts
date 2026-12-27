@@ -22,11 +22,13 @@ export const testPayments = () => mode() !== "razorpay" || !LIVE_KEY;
 /** What one business meets. With test keys on the public site only Proveo's own test businesses can try Autopay. */
 export const modeFor = (id: string) => (mode() === "razorpay" && testPayments() && !TEST && !trySite(id) ? "off" : mode());
 
-async function rzp<T>(path: string, body?: unknown, method = body ? "POST" : "GET"): Promise<T> {
+async function rzp<T>(path: string, body?: unknown, method = body ? "POST" : "GET", again = 2): Promise<T> {
   const r = await fetch(`https://api.razorpay.com/v1${path}`, {
     method, headers: { "Content-Type": "application/json", Authorization: `Basic ${Buffer.from(`${KEY}:${SECRET}`).toString("base64")}` },
     body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(20000),
   });
+  // Our host's addresses are shared, so Razorpay now and then says "too many requests". Nothing was done then, and asking again is safe.
+  if (r.status === 429 && again) { await new Promise((ok) => setTimeout(ok, (3 - again) * 900 + Math.random() * 400)); return rzp<T>(path, body, method, again - 1); }
   const data = (await r.json().catch(() => ({}))) as T & { error?: { description?: string } };
   if (!r.ok) { console.error("Razorpay", r.status, path.replace(/sub_\w+/, "sub"), data.error?.description?.slice(0, 200)); throw new Error("Razorpay refused"); }
   return data;
