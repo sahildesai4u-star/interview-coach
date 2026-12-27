@@ -63,7 +63,7 @@ export default async function Site({ params }: { params: Promise<{ id: string }>
           </Sheet>
           <div className="cols even">
             <Sheet title="What has happened">{s.log.length ? <ul className="line">{s.log.slice(0, 20).map((l, i) => <li key={i}>{l.what}<small>{dayTime(l.at)}{l.by && `, by ${l.by}`}</small></li>)}</ul> : <None title="Nothing yet" />}</Sheet>
-            <Sheet title="Emails about it" sub="Subject and day. The words aren't kept.">{s.emails.length ? <ul className="line">{s.emails.slice(0, 20).map((m, i) => <li key={i}>{m.subject}{m.went === "failed" && <> <Pill tone="bad">Didn&apos;t go out</Pill></>}<small>{m.to === "owner" ? "To the owner" : "To you"}, {dayTime(m.at)}</small></li>)}</ul> : <None title="No emails yet" />}</Sheet>
+            <Sheet title="Emails about it" sub="Subject and day. The words aren't kept.">{s.emails.length ? <ul className="line">{s.emails.slice(0, 20).map((m, i) => <li key={i}>{m.subject[0]?.toUpperCase() + m.subject.slice(1)}{m.went === "failed" && <> <Pill tone="bad">Didn&apos;t go out</Pill></>}<small>{m.to === "owner" ? "To the owner" : "To you"}, {dayTime(m.at)}</small></li>)}</ul> : <None title="No emails yet" />}</Sheet>
           </div>
           <p className="quiet small">Applied {fullDay(s.createdAt)}. <Runs s={s} />. {s.sample ? "This is a made-up business for testing." : ""} <Link className="link" href="/admin/activity?show=website">Change log</Link>{s.now - Date.now() > DAY / 2 && `. This test site's clock is ${Math.round((s.now - Date.now()) / DAY)} days ahead.`}</p>
         </div>

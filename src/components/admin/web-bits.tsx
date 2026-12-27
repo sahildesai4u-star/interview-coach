@@ -13,7 +13,7 @@ export const shortOf = (t: { id: string; label: string } | Trade) => SHORT[t.id]
 
 export const State = ({ s }: { s: SiteRow }) => <Pill tone={TONE[s.state]}>{s.label}</Pill>;
 /** What they run, with their own words when it is none of our kinds. */
-export const Runs = ({ s }: { s: { group: string; kind?: string; other: string } }) => <>{s.other ? <>{s.group}: <b>“{s.other}”</b></> : s.kind || s.group}</>;
+export const Runs = ({ s }: { s: { group: string; kind?: string; other: string } }) => <span>{s.other ? <>{s.group}: <b>“{s.other}”</b></> : s.kind || s.group}</span>;
 
 /** The promise as a small clock: it fills up as the promised day comes nearer. */
 export function Due({ s }: { s: SiteRow }) {

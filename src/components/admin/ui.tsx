@@ -16,8 +16,10 @@ export function Sheet({ title, sub, action, children, flat, bare, id }: { title?
 export const Pill = ({ tone = "calm", children }: { tone?: Tone; children: ReactNode }) => <span className="pill" data-tone={tone}>{children}</span>;
 export const None = ({ title, children }: { title: string; children?: ReactNode }) => <p className="none"><b>{title}</b>{children}</p>;
 export const Say = ({ tone, children }: { tone?: Tone; children: ReactNode }) => <div className="say" data-tone={tone}>{children}</div>;
+/** A long email address breaks before the @, not one letter from its end. */
+const mail = (v: ReactNode) => (typeof v === "string" && /^[^\s@]+@[^\s@]+$/.test(v) ? <>{v.split("@")[0]}<wbr />@{v.split("@")[1]}</> : v);
 export function Facts({ of }: { of: ([string, ReactNode, boolean?] | null | false)[] }) {
-  return <dl className="facts">{of.flatMap((x) => (x ? [x] : [])).map(([l, v, warn]) => <div key={l} className={warn ? "warn" : undefined}><dt>{l}</dt><dd>{v}</dd></div>)}</dl>;
+  return <dl className="facts">{of.flatMap((x) => (x ? [x] : [])).map(([l, v, warn]) => <div key={l} className={warn ? "warn" : undefined}><dt>{l}</dt><dd>{mail(v)}</dd></div>)}</dl>;
 }
 export type Need = { n: number | string; title: string; text: string; href: string; go: string; tone?: Tone };
 /** The list that opens each day: what waits, most pressing first. */

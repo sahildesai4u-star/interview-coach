@@ -58,6 +58,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // Studio's enquiries moved to the admin's Websites tab.
+  async redirects() {
+    return [{ source: "/admin/enquiries", destination: "/admin/websites/enquiries", permanent: false }];
+  },
   // Clean addresses for the employer pages. The old ?for=employers ones are redirected to these in src/middleware.ts.
   async rewrites() {
     return {
