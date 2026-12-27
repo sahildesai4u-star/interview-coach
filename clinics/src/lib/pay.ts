@@ -137,7 +137,8 @@ async function handle(e: SubEvent, clinicId: string) {
   if (c && before) {
     const was = before as Clinic;
     if (e.type === "subscription.charged" && c.bill.charges.length > was.bill.charges.length) tell(c, toClinic.paid(c, e.payment!.inr));
-    if (e.type === "subscription.authenticated" && was.bill.status !== "authenticated") tell(c, toClinic.autopayOn(c, c.bill.startAt ?? clock(c)));
+    // When the first payment is taken at once, Razorpay's notices arrive together and in any order. Whichever comes first says that Autopay is on.
+    if (["none", "created"].includes(was.bill.status) && autopayOn(c.bill)) tell(c, toClinic.autopayOn(c, c.bill.startAt ?? clock(c)));
     if (e.type === "subscription.cancelled" && was.bill.status !== "cancelled") { tell(c, toClinic.autopayOff(c)); tell(c, toProveo.stopped(c)); }
     // A payment that didn't go through is said at once, not with the next morning's reminders. Each failure is written about only once.
     if (e.type === "subscription.pending" || e.type === "subscription.halted") await remind(c).catch(() => console.error("The email about a failed payment waits for the daily job"));
