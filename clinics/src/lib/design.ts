@@ -2,6 +2,7 @@ import { FAMILIES } from "../rich/colours.ts";
 import { IDEAS } from "../rich/ideas.ts";
 import { LIGHTS, PLACES } from "../rich/kit.ts";
 import { ROOMS } from "../rich/idea-house.ts";
+import { clockText } from "./say.ts";
 import { guardPlan, guardSizes, keysIn, numbersIn, ownRows, tidyFinder } from "./facts.ts";
 import { LETTER } from "./looks.ts";
 import { apartFrom, castsOf, cleanRich, framesOf, IDEAS_FOR } from "./rich.ts";
@@ -69,11 +70,11 @@ export const siteFor = (s: Site) => ({ name: s.name.en, kind: s.kind.en, tagline
 const o = (v: unknown) => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {}), a = (v: unknown) => (Array.isArray(v) ? v.map(o) : []);
 /** Puts the AI's design on the site. Every word is held against the same rules as the rest, every number against what the owner said. */
 export function applyDesign(out: Record<string, unknown>, s: Site, source: string, taken: Rich[], o1: { unsure?: boolean; seed?: number; keepLook?: boolean } = {}): { site: Site; why: string } {
-  const look = o(out.look), sizes = o(out.sizes), have = numbersIn(`${source} ${JSON.stringify([s.rates.map((r) => [r.price, r.mins, r.at]), s.batches.map((b) => [b.fee, b.from, b.to]), s.hours, s.intro, s.landmark, s.address, s.tagline, s.services, s.batches.map((b) => [b.name, b.who]), s.doctors.length])}`);
+  const look = o(out.look), sizes = o(out.sizes), have = numbersIn(`${source} ${JSON.stringify([s.rates.map((r) => [r.price, r.mins, r.at]), s.batches.map((b) => [b.fee, b.from, b.to]), s.hours, s.intro, s.landmark, s.address, s.tagline, s.services, s.batches.map((b) => [b.name, b.who]), s.doctors.length, s.faq, [...s.hours.flat(2), ...s.batches.flatMap((b) => [b.from, b.to])].filter(Boolean).map((x) => clockText(x, "en"))])}`);
   const fine = (v: unknown) => { const t = o(v) as Partial<Tri>, all = [t.en, t.mr, t.hi].map((x) => String(x ?? "")); return Boolean(all[0].trim()) && !all.some((x) => claimIn(x, s.trade)) && [...numbersIn(all[0])].every((n) => have.has(n)); }, none = { en: "", mr: "", hi: "" }, keep = (v: unknown) => (fine(v) ? v : none);
   const steps = (Array.isArray(sizes.steps) ? sizes.steps : []).slice(0, 5), at = new Map(a(sizes.prices).map((p) => [String(p.id), Array.isArray(p.at) ? p.at : []]));
   const priced = ownRows(steps.length > 1 ? s.rates.map((r) => { const l = at.get(r.id); return l?.length === steps.length ? guardSizes({ ...r, at: l.map((n) => (Number.isInteger(n) && (n as number) > 0 ? (n as number) : null)) }, source, Boolean(o1.unsure)) : r; }) : s.rates.map((r): Rate => { const { at: _at, ...x } = r; void _at; return x; }), steps.map((x) => o(x) as unknown as Tri)), scaled = priced.some((r) => r.at);
-  const ways = a(o(out.finder).ways).filter((w) => fine(w.text)).map((w) => ({ ...w, id: "", note: keep(w.note) })), plan = o(out.plan), idea = String(look.idea ?? "");
+  const ways = a(o(out.finder).ways).filter((w) => fine(w.text)).map((w) => ({ ...w, id: s.finder.ways.find((x) => x.text.en === o(w.text).en)?.id ?? "", note: keep(w.note) })), plan = o(out.plan), idea = String(look.idea ?? "");
   let r = cleanRich({ ...look, seed: o1.seed ?? s.rich?.seed ?? 7 }, s.trade)!;
   if (!o1.keepLook) r = apartFrom(r, taken, s.trade);
   const order = keysInOrder(out.order), n = cleanSite({

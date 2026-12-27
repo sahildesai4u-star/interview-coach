@@ -82,3 +82,10 @@ test("what changed always shows the word that differs", async () => {
   const s = TRADE_SAMPLES.home, h = (en: string) => ({ ...s, heads: { good: { h: { en, mr: "", hi: "" }, p: { en: "", mr: "", hi: "" } } } });
   assert.ok(!changes(h("30 days"), h("90 days"))[0].what.includes("“good”"));
 });
+test("a new drawing keeps headings that say what the site already says", async () => {
+  const { applyDesign } = await import("../src/lib/design.ts"), { TRADE_SAMPLES } = await import("../src/lib/samples-trades.ts"), { cleanSite } = await import("../src/lib/rules.ts");
+  const T = (en: string) => ({ en, mr: "म", hi: "ह" }), base = TRADE_SAMPLES.home, hours = base.hours.map((h, i) => (i ? h : [["08:00", "18:00"] as [string, string]]));
+  const s = cleanSite({ ...base, hours, faq: [{ id: "q", q: T("Is there a warranty?"), a: T("Yes, 90 days.") }], finder: { ask: T("What is wrong?"), ways: [{ id: "w1", text: T("A tap drips"), note: T("We change it."), picks: [base.services[0].id] }, { id: "w2", text: T("A leak"), note: T("We find it."), picks: [base.services[1].id] }] } });
+  const { site: n } = applyDesign({ look: {}, heads: [{ part: "timings", h: T("Sunday till 6"), p: T("") }, { part: "good", h: T("90 days warranty"), p: T("") }, { part: "rates", h: T("Over 5437 homes"), p: T("") }], finder: s.finder }, s, "", []);
+  assert.deepEqual([n.heads.timings?.h.en, n.heads.good?.h.en, n.heads.rates], ["Sunday till 6", "90 days warranty", undefined]); assert.deepEqual(n.finder.ways.map((w) => w.id), s.finder.ways.map((w) => w.id));
+});
