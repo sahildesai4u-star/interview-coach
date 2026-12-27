@@ -71,7 +71,7 @@ html.sweeping .st-panel, html.sweeping .st-art { opacity: 0; }
 .wordmark { font-weight: 720; font-stretch: 118%; font-size: 1.46rem; letter-spacing: -0.06em; line-height: 1; display: inline-flex; align-items: baseline; }
 .wordmark svg { display: inline-block; width: .56em; height: .56em; margin-left: .05em; }
 .ring-o circle:first-child { stroke: rgba(255, 255, 255, .3); }
-.ring-o circle:last-child { stroke: var(--accent); transform-origin: 20px 20px; }
+.ring-o circle:last-child { stroke: var(--accent); transform: rotate(-90deg); transform-origin: 20px 20px; }
 .brand:hover .ring-o circle:last-child { animation: ring-spin .9s var(--ease); }
 @keyframes ring-spin { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
 .studio-tag { font-family: var(--mono); font-size: .66rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); padding: 3px 7px; border: 1px solid currentColor; border-radius: 6px; line-height: 1.2; }
@@ -109,7 +109,7 @@ a:hover .arrow, button:hover .arrow { transform: translateX(4px); }
 /* ---------------- Labels ---------------- */
 .label, .eyebrow { display: inline-flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: .78rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 20px; }
 .label::before, .eyebrow::before { content: ""; width: 22px; height: 1px; background: currentColor; }
-.eyebrow .sn { color: var(--muted); padding-right: 12px; margin-right: 0; border-right: 1px solid var(--line-2); }
+.eyebrow .sn { flex: none; white-space: nowrap; color: var(--muted); padding-right: 12px; margin-right: 0; border-right: 1px solid var(--line-2); }
 
 /* ---------------- The liquid stage ---------------- */
 .lstage { position: relative; background: var(--bg); display: flex; flex-direction: column; }
@@ -460,7 +460,7 @@ a:hover .arrow, button:hover .arrow { transform: translateX(4px); }
 /* ---------------- Which service fits ---------------- */
 .fit-sec { padding: clamp(90px, 12vw, 140px) 0; background: radial-gradient(1000px 600px at 85% 20%, rgba(62, 230, 168, .09), transparent 60%), var(--bg-2); border-top: 1px solid var(--line); }
 .fit { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(24px, 4vw, 48px); align-items: start; }
-@media (max-width: 900px) { .fit { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 900px) { .fit { grid-template-columns: minmax(0, 1fr); } .fit .fit-box { min-height: 0; } }
 .fit-q { font-weight: 560; margin-bottom: 14px; }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
 .chips button, .yn-b button { font: inherit; cursor: pointer; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .03); color: #fff; border-radius: 999px; transition: background-color .25s, border-color .25s, color .25s, transform .3s var(--spring), box-shadow .3s; }

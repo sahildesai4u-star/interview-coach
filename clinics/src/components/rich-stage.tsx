@@ -16,7 +16,7 @@ const sky = (id: string, R: Room) => `<defs><linearGradient id="${id}" x1="0" x2
 
 /** One scene. Everything in it comes from our own drawing code; nothing an owner typed or an AI wrote is ever put into the markup. */
 export const Stage = memo(function Stage({ rich, trade, tall = false, light, moving, gust, label, id, className = "", onTap }: { rich: Rich; trade: TradeId; tall?: boolean; light?: Light; moving?: boolean; gust?: number; label?: string; id: string; className?: string; onTap?: (el: Element) => void }) {
-  const ref = useRef<SVGSVGElement>(null), R = useMemo(() => roomOf(rich, tall, trade, light ?? rich.light), [rich, tall, trade, light]), html = useMemo(() => sky(id, R) + inner(rich, R), [id, rich, R]), blow = useRef(0);
+  const ref = useRef<SVGSVGElement>(null), R = useMemo(() => roomOf(rich, tall, trade, light ?? rich.light), [rich, tall, trade, light]), html = useMemo(() => ({ __html: sky(id, R) + inner(rich, R) }), [id, rich, R]) /* the same object each time, or React 19 draws it all again */, blow = useRef(0);
   useEffect(() => { if (gust) { blow.current = performance.now(); const el = ref.current; el?.classList.remove("gust"); void el?.getBoundingClientRect(); el?.classList.add("gust"); const t = setTimeout(() => el?.classList.remove("gust"), 2600); return () => clearTimeout(t); } }, [gust]);
   useEffect(() => {
     const el = ref.current, live = IDEAS[rich.idea].live;
@@ -33,7 +33,7 @@ export const Stage = memo(function Stage({ rich, trade, tall = false, light, mov
     return () => { cancelAnimationFrame(frame); io.disconnect(); document.removeEventListener("visibilitychange", go); };
   }, [R, rich.idea, moving]);
   const anchor = tall ? "xMidYMax" : rich.frame === "left" ? "xMinYMax" : rich.frame === "middle" ? "xMidYMax" : "xMaxYMax";
-  return <svg ref={ref} className={`stage ${className}`} viewBox={`0 0 ${R.W} ${R.H}`} preserveAspectRatio={`${anchor} slice`} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })} onClick={onTap ? (e) => onTap(e.target as Element) : undefined} dangerouslySetInnerHTML={{ __html: html }} />;
+  return <svg ref={ref} className={`stage ${className}`} viewBox={`0 0 ${R.W} ${R.H}`} preserveAspectRatio={`${anchor} slice`} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })} onClick={onTap ? (e) => onTap(e.target as Element) : undefined} dangerouslySetInnerHTML={html} />;
 });
 /** The place alone, as a wide strip beside the address. */
 export const PlaceStrip = memo(function PlaceStrip({ rich, trade, id, light }: { rich: Rich; trade: TradeId; id: string; light: Light }) {

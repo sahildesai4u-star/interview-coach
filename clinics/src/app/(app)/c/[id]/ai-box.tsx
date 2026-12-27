@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState, type ChangeEvent } from "react";
-import type { Change } from "@/lib/diff";
+import { around, type Change } from "@/lib/diff";
 import { shrink } from "@/components/picture";
 import { TRADE } from "@/lib/trades";
 import type { Site, TradeId } from "@/lib/types";
@@ -71,7 +71,6 @@ export function FirstBuild({ ai, area, skip, busy, id, site, edit }: { ai: Ai; a
     </div>);
 }
 
-const short = (s: string) => (s.length > 110 ? `${s.slice(0, 108)}…` : s);
 /** Things to try, in the words of this very site: its own items, and dates that still lie ahead. */
 export function tries(s: Site, now = Date.now()): string[] {
   const day = (n: number) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" }).format(now + n * 86_400_000), low = (x: string) => (/^[A-Z][a-z]/.test(x) ? x[0].toLowerCase() + x.slice(1) : x);
@@ -99,6 +98,6 @@ export function AskAi({ ai, site, questions, clear }: { ai: Ai; site: Site; ques
       <Pics p={p} label="Add a photo" />
       <div className="row"><button type="button" className="btn" disabled={busy} onClick={go}>{busy ? "Making the change" : questions.length ? "Add my answers" : "Change it"}</button>{questions.length > 0 && <button type="button" className="link" onClick={clear}>Skip these</button>}</div>
       <p className="reply" role="status">{reply}</p>
-      {did.length > 0 && <ul className="did" aria-label="What changed">{did.map((x, i) => <li key={i}><b>{x.what}</b>{x.was && <del>{short(x.was)}</del>}{x.now ? <ins>{short(x.now)}</ins> : <i>Removed</i>}</li>)}</ul>}<p className="err" role="alert">{err}</p>
+      {did.length > 0 && <ul className="did" aria-label="What changed">{did.map((x, i) => { const [was, now] = around(x.was, x.now); return <li key={i}><b>{x.what}</b>{was && <del>{was}</del>}{now ? <ins>{now}</ins> : <i>Removed</i>}</li>; })}</ul>}<p className="err" role="alert">{err}</p>
     </div>);
 }

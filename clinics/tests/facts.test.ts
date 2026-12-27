@@ -65,3 +65,20 @@ test("a change to a fact also reaches the headings, and an old time in a heading
   assert.ok(onlyFactsChanged(s, { ...m, heads: { timings: { h: T("Open 11 to 8"), p: s.heads.timings!.p } } }) === false, "dropping words is new wording");
   assert.ok(onlyFactsChanged(s, { ...m, heads: { timings: { h: T("Open 11 to 8, closed Monday"), p: s.heads.timings!.p } } }), "a new time in the same words goes live at once");
 });
+test("a size with its own row keeps its own price, and two sizes of one thing are no slip", async () => {
+  const { ownRows } = await import("../src/lib/facts.ts"), { findings } = await import("../src/lib/rules.ts"), { applyDesign } = await import("../src/lib/design.ts"), { TRADE_SAMPLES } = await import("../src/lib/samples-trades.ts");
+  const T = (en: string) => ({ en, mr: "म", hi: "ह" }), steps = [T("500 litre"), T("1000 litre")];
+  const rows = [{ id: "a", name: T("Tank cleaning"), line: T("500 litre"), price: 700, at: [700, 1000] }, { id: "b", name: T("Tank cleaning"), line: T("1000 litre"), price: 1000 }, { id: "c", name: T("Full service"), price: 900, at: [900, 1200] }];
+  assert.deepEqual(ownRows(rows, steps).map((r) => r.at), [undefined, undefined, [900, 1200]]);
+  const s = { ...TRADE_SAMPLES.home, rates: rows.map(({ at: _a, ...r }) => r) };
+  assert.ok(!findings(s).some((f) => f.text.includes("twice"))); assert.ok(findings({ ...s, rates: [...s.rates, { ...s.rates[0], id: "z" }] }).some((f) => f.text.includes("twice")));
+  const { site } = applyDesign({ look: {}, sizes: { ask: T("How big is your tank?"), steps, prices: [{ id: "a", at: [700, 1000] }] } }, s, "500 litre 700 and 1000 litre 1000, service 900", []);
+  assert.equal(site.sizes.steps.length, 0); assert.deepEqual(site.rates.map((r) => r.price), [700, 1000, 900]); assert.ok(site.rates.every((r) => !r.at));
+});
+test("what changed always shows the word that differs", async () => {
+  const { around, changes } = await import("../src/lib/diff.ts"), { TRADE_SAMPLES } = await import("../src/lib/samples-trades.ts");
+  const q = "Is there a warranty on the work? / कामावर वॉरंटी आहे का? / काम पर वारंटी है क्या? Yes, our work comes with a warranty of ", [a, b] = around(`${q}30 days. Parts have their own.`, `${q}90 days. Parts have their own.`);
+  assert.ok(a.startsWith("…") && a.includes("30 days") && b.includes("90 days")); assert.deepEqual(around("Closed", "8 am to 6 pm"), ["Closed", "8 am to 6 pm"]);
+  const s = TRADE_SAMPLES.home, h = (en: string) => ({ ...s, heads: { good: { h: { en, mr: "", hi: "" }, p: { en: "", mr: "", hi: "" } } } });
+  assert.ok(!changes(h("30 days"), h("90 days"))[0].what.includes("“good”"));
+});

@@ -3,7 +3,8 @@ import { GOOD_NAME, LETTER, PAINT, PAY_NAME, SPOKEN_NAME } from "./looks.ts";
 import { WORLD } from "./worlds.ts";
 import { FAMILIES } from "../rich/colours.ts";
 import { IDEAS } from "../rich/ideas.ts";
-import type { HeadId, Site, Slot, Tri } from "./types.ts";
+import { partName } from "./parts.ts";
+import type { HeadId, SectionId, Site, Slot, Tri } from "./types.ts";
 export type Change = { what: string; was: string; now: string };
 const t = (x?: Tri) => (x ? [x.en, x.mr, x.hi].filter(Boolean).join(" / ") : "");
 const h = (s: Slot[]) => s.map(([a, b]) => `${clockText(a, "en")} to ${clockText(b, "en")}`).join(", ") || "Closed";
@@ -23,7 +24,7 @@ export function changes(a: Site, b: Site): Change[] {
   add("Logo", a.logo ? "One logo" : "None", b.logo ? (b.logo === a.logo ? "One logo" : "A new logo") : "None");
   add("Day and evening by the clock", a.clock ? "On" : "Off", b.clock ? "On" : "Off");
   add("Languages", a.langs.join(", "), b.langs.join(", "));
-  add("Order of the page", a.order.join(", "), b.order.join(", ")); add("Parts not shown", a.hidden.join(", ") || "None", b.hidden.join(", ") || "None");
+  const parts = (l: readonly SectionId[]) => l.map((x) => partName(b.trade, x)).join(", "); add("Order of the page", parts(a.order), parts(b.order)); add("Parts not shown", parts(a.hidden) || "None", parts(b.hidden) || "None");
   add("Good to know", a.good.map((x) => GOOD_NAME[x].en).join(", "), b.good.map((x) => GOOD_NAME[x].en).join(", ")); add("Ways to pay", a.pays.map((x) => PAY_NAME[x].en).join(", "), b.pays.map((x) => PAY_NAME[x].en).join(", ")); add("Languages spoken", a.spoken.map((x) => SPOKEN_NAME[x].en).join(", "), b.spoken.map((x) => SPOKEN_NAME[x].en).join(", "));
   for (const k of ["instagram", "facebook", "youtube"] as const) add(`${k[0].toUpperCase()}${k.slice(1)} link`, a.links[k], b.links[k]);
   const pair = <T extends { id: string }>(x: T[], y: T[], n: string, f: (v: T) => string) => { for (const id of new Set([...x, ...y].map((v) => v.id))) { const p = x.find((v) => v.id === id), q = y.find((v) => v.id === id); add(n, p ? f(p) : "", q ? f(q) : ""); } };
@@ -41,7 +42,7 @@ export function changes(a: Site, b: Site): Change[] {
   add("The question that changes prices", [t(a.sizes.ask), ...a.sizes.steps.map(t)].filter(Boolean).join("; "), [t(b.sizes.ask), ...b.sizes.steps.map(t)].filter(Boolean).join("; "));
   add("Question to visitors", t(a.finder.ask), t(b.finder.ask)); pair(a.finder.ways, b.finder.ways, "Answer to pick", (x) => [t(x.text), t(x.note)].filter(Boolean).join(": "));
   add("Plan before a date", t(a.plan.title), t(b.plan.title)); pair(a.plan.steps, b.plan.steps, "Step in the plan", (x) => `${t(x.text)}, ${x.before} days before`);
-  for (const k of new Set([...Object.keys(a.heads), ...Object.keys(b.heads)]) as Set<HeadId>) add(`Heading of “${k}”`, a.heads[k] ? `${t(a.heads[k]!.h)}. ${t(a.heads[k]!.p)}` : "", b.heads[k] ? `${t(b.heads[k]!.h)}. ${t(b.heads[k]!.p)}` : "");
+  for (const k of new Set([...Object.keys(a.heads), ...Object.keys(b.heads)]) as Set<HeadId>) add(`Heading of “${k === "open" ? "Opening hours" : partName(b.trade, k)}”`, a.heads[k] ? `${t(a.heads[k]!.h)}. ${t(a.heads[k]!.p)}` : "", b.heads[k] ? `${t(b.heads[k]!.h)}. ${t(b.heads[k]!.p)}` : "");
   for (let d = 0; d < 7; d++) add(dayName(d, "en"), h(a.hours[d]), h(b.hours[d]));
   return out;
 }
@@ -53,4 +54,12 @@ export function pickItem(items: { id: string; name: string }[], id: string, was:
   if (byId >= 0 && same(items[byId].name, was)) return byId;
   const named = items.map((x, i) => (was && same(x.name, was) ? i : -1)).filter((i) => i >= 0);
   return named.length === 1 ? named[0] : -1;
+}
+
+/** A long text before and after, cut so that the first word that differs is always in view. */
+export function around(was: string, now: string, max = 110): [string, string] {
+  let i = 0; while (i < was.length && i < now.length && was[i] === now[i]) i++;
+  const long = Math.max(was.length, now.length) > max, from = long && was && now && i > max / 2 ? was.lastIndexOf(" ", i - 30) + 1 : 0;
+  const cut = (s: string) => { const x = s.slice(from); return `${from ? "…" : ""}${x.length > max ? `${x.slice(0, max - 2)}…` : x}`; };
+  return [was && cut(was), now && cut(now)];
 }
