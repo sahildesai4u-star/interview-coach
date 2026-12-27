@@ -179,12 +179,11 @@ export async function reconcile(c: Clinic) {
 
 const CHECKED = `check/razorpay-${KEY.slice(0, 14)}`, HEARD = `${CHECKED}-heard`;
 /**
- * Test keys only, and once for each key: makes a subscription that belongs to nobody and closes it again. Razorpay then writes to us about it,
+ * Once for each key, live ones too: makes a subscription that belongs to nobody, so nobody can be charged, and closes it again. Razorpay then writes to us about it,
  * which shows that the webhook's secret is the same on both sides. Says nothing that would help a stranger.
  */
 export async function bankCheck() {
   if (mode() !== "razorpay") return { payments: mode() };
-  if (!testPayments()) return { payments: "live" };
   const had = await read<{ said: string }>(CHECKED);
   let said = had?.data.said ?? "";
   if (!had && (await create(CHECKED, { said: "started" }))) {
@@ -198,7 +197,7 @@ export async function bankCheck() {
     // Refused keys can be tried again after the next release.
     if (said === "keys refused") await remove(CHECKED); else await update(CHECKED, () => ({ said }));
   }
-  return { payments: "test", said, notices: !HOOK ? "no secret" : (await read(HEARD)) ? "heard" : "none yet" };
+  return { payments: testPayments() ? "test" : "live", said, notices: !HOOK ? "no secret" : (await read(HEARD)) ? "heard" : "none yet" };
 }
 
 // ---------- the practice bank (test copies only) ----------

@@ -21,7 +21,7 @@ Small businesses apply, build a three-language site with AI, get `<name>.proveo.
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, `BING_SITE_TAG` | The two search tags on the front |
 | `CRON_SECRET` | Lets the daily job run |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Autopay. Webhook: `/api/sites/razorpay`, all `subscription.*` events |
-| `CLINICS_REAL_PAYMENTS` | Must be `yes` before live Razorpay keys are used |
+| `CLINICS_REAL_PAYMENTS` | Must be `yes` before live Razorpay keys are used. Fixed while building, in `netlify.toml` |
 | `AUTOPAY_TEST_SITES` | Site numbers (in `netlify.toml`) that may try Autopay while test keys are in. Everyone else reads that payments aren't open yet. `GET /api/sites/razorpay` tells whether the keys and the webhook's secret work |
 
 Addresses: the project needs the domains `proveo.in`, `www.proveo.in` and `*.proveo.in`. Names with their own DNS record (studio, interview, mail) are not affected.

@@ -41,6 +41,7 @@ const config: NextConfig = {
     // On a paid plan the badge goes: then set HOST_BADGE to "off" in netlify.toml.
     CLINICS_OPEN: process.env.CLINICS_OPEN || "",
     AUTOPAY_TEST_SITES: process.env.AUTOPAY_TEST_SITES || "",
+    CLINICS_REAL_PAYMENTS: process.env.CLINICS_REAL_PAYMENTS || "",
     HOST_BADGE: process.env.HOST_NAME === "netlify" && process.env.HOST_BADGE !== "off" ? "yes" : "" },
   // proveo.in was the interview site's address: see src/lib/moved.ts.
   async redirects() { return movedRedirects(); },
