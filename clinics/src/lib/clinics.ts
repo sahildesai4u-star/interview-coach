@@ -2,7 +2,7 @@ import "server-only";
 import crypto from "node:crypto";
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
-import { addressOf, OPEN_FIRST, DEFAULT_PRICE, DAY, TEST, TRIAL_DAYS, APP_HOST, SUPPORT } from "./config";
+import { addressOf, OPEN_FIRST, DEFAULT_PRICE, DAY, TEST, TRIAL_DAYS, TRY_FREE, trySite, APP_HOST, SUPPORT } from "./config";
 import { access, autopayOn, dueMails, emptyBill, isOn, readyToTurnOn } from "./billing";
 import { cleanSite, emailOk, emptySite, findings, nameProblem, onlyFactsChanged, lines, phoneNumber, slugProblem, words } from "./rules";
 import { kindIn, leftOut, TRADE, tradeOf } from "./trades";
@@ -156,7 +156,7 @@ export async function decide(id: string, what: "approve" | "changes" | "decline"
   if (!c) return null;
   const first = c.log[0]?.what.startsWith("Approved,");
   tell(c, what === "approve" ? (first ? toClinic.approved(c) : toClinic.changesLive(c)) : what === "changes" ? toClinic.fix(c, c.reviewNote || "A few details need a second look.") : what === "decline" ? toClinic.declined(c, c.reviewNote) : what === "hold" ? toClinic.held(c, c.reviewNote) : toClinic.released(c));
-  if (first && what === "approve" && BY_HAND) tell(c, toProveo.address(c, false));
+  if (first && what === "approve" && BY_HAND && !trySite(c.id)) tell(c, toProveo.address(c, false));
   return c;
 }
 
@@ -164,7 +164,7 @@ export async function decide(id: string, what: "approve" | "changes" | "decline"
 export async function turnOn(id: string): Promise<{ c: Clinic } | { error: string }> {
   let why = "Please reload the page and try again.", first = false;
   const was = await load(id);
-  if (was && readyToTurnOn(was) && !(await answers(was.slug))) {
+  if (was && readyToTurnOn(was) && !trySite(id) && !(await answers(was.slug))) {
     // Pressing again and again sends Proveo one email a day, not one a press.
     const day = `address-${new Date().toISOString().slice(0, 10)}`;
     let fresh = false;
@@ -179,7 +179,7 @@ export async function turnOn(id: string): Promise<{ c: Clinic } | { error: strin
     if (!readyToTurnOn(x)) { why = "Your site can be turned on once we have approved it."; return null; }
     first = true;
     const now = clock(x);
-    return note({ ...x, onAt: now, trialEndsAt: now + TRIAL_DAYS * DAY }, "Site turned on. Free days started");
+    return note({ ...x, onAt: now, trialEndsAt: now + (trySite(id) ? TRY_FREE : TRIAL_DAYS * DAY) }, "Site turned on. Free days started");
   });
   if (!c || !first) return { error: why };
   tell(c, toClinic.on(c));

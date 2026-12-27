@@ -10,5 +10,7 @@
   PLACE = "production"
   # People can register and build from the first day. The switch on the admin's Websites tab closes it.
   CLINICS_OPEN = "yes"
+  # Proveo's own test businesses: the only ones that can turn on Autopay while Razorpay's test keys are in. It does nothing with live keys.
+  AUTOPAY_TEST_SITES = "6056fd1093addd5bb432ab87"
 [functions."daily"]
   schedule = "30 3 * * *"

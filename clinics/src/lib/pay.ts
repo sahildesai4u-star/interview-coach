@@ -1,10 +1,10 @@
 import "server-only";
 import crypto from "node:crypto";
-import { DAY, TEST } from "./config";
+import { DAY, TEST, trySite } from "./config";
 import { applyEvent, autopayOn, type SubEvent } from "./billing";
 import { change, clock, load, settings, tell } from "./clinics";
 import { toClinic, toProveo } from "./notices";
-import { create, read } from "./store";
+import { create, read, remove, update } from "./store";
 import { newId, same } from "./session";
 import type { Clinic } from "./types";
 
@@ -19,6 +19,8 @@ const LIVE_KEY = KEY.startsWith("rzp_live_");
 const LIVE_OK = process.env.CLINICS_REAL_PAYMENTS === "yes" && (process.env.PLACE || process.env.VERCEL_ENV) === "production";
 export const mode = (): "razorpay" | "practice" | "off" => (KEY && SECRET && (!LIVE_KEY || LIVE_OK) ? "razorpay" : TEST ? "practice" : "off");
 export const testPayments = () => mode() !== "razorpay" || !LIVE_KEY;
+/** What one business meets. With test keys on the public site only Proveo's own test businesses can try Autopay. */
+export const modeFor = (id: string) => (mode() === "razorpay" && testPayments() && !TEST && !trySite(id) ? "off" : mode());
 
 async function rzp<T>(path: string, body?: unknown, method = body ? "POST" : "GET"): Promise<T> {
   const r = await fetch(`https://api.razorpay.com/v1${path}`, {
@@ -43,7 +45,7 @@ async function planFor(inr: number) {
 export type Start = { kind: "razorpay"; key: string; sub: string } | { kind: "practice"; url: string };
 /** Starts Autopay. During the free days nothing is charged until they end; afterwards the first charge is taken at once. */
 export async function startAutopay(c: Clinic): Promise<Start | { error: string }> {
-  const m = mode();
+  const m = modeFor(c.id);
   if (m === "off") return { error: "Autopay isn't switched on yet. Your site and your free days are not affected." };
   if (!c.approvedAt) return { error: "You can turn on Autopay once your site is approved and on." };
   // The first payment waits for the end of the free days, and those start when the site is turned on.
@@ -78,7 +80,12 @@ export async function stopAutopay(c: Clinic): Promise<string | null> {
   const b = c.bill;
   if (!["authenticated", "active", "pending", "halted", "paused"].includes(b.status)) return "Autopay is already off.";
   if (b.provider === "razorpay") {
-    try { await rzp(`/subscriptions/${b.sub}/cancel`, { cancel_at_cycle_end: 0 }); } catch { return "Razorpay didn't answer, so Autopay is still on. Please try again."; }
+    try { await rzp(`/subscriptions/${b.sub}/cancel`, { cancel_at_cycle_end: 0 }); }
+    catch {
+      // Razorpay also refuses when it is closed already, for example from the UPI app. Then it is off, whatever our record says.
+      const s = await rzp<{ status: string }>(`/subscriptions/${b.sub}`).catch(() => null);
+      if (!s || !["cancelled", "completed", "expired"].includes(s.status)) return "Razorpay didn't answer, so Autopay is still on. Please try again.";
+    }
   }
   await handle({ type: "subscription.cancelled", sub: b.sub }, c.id);
   return null;
@@ -96,6 +103,7 @@ export async function receive(raw: string, signature: string, eventId: string): 
   let h: Hook;
   try { h = JSON.parse(raw) as Hook; } catch { return 400; }
   const s = h.payload?.subscription?.entity, p = h.payload?.payment?.entity;
+  if (h.event && s?.notes?.app === "clinics-check") await create(HEARD, { at: Date.now(), event: h.event });
   // The same Razorpay account also takes Proveo's other payments. Only ours carry this note.
   if (!h.event || !s?.id || s.notes?.app !== "clinics" || !s.notes.clinic) return 200;
   if (eventId && !/^[\w-]{6,80}$/.test(eventId)) return 400;
@@ -149,6 +157,32 @@ export async function reconcile(c: Clinic) {
     const paid = inv?.items.find((i) => i.status === "paid" && i.payment_id && !c.bill.charges.some((x) => x.id === i.payment_id));
     if (paid) await handle({ type: "subscription.charged", sub: c.bill.sub, currentEnd: s.current_end * 1000, payment: { id: paid.payment_id!, inr: Math.round((paid.amount_paid || 0) / 100) } }, c.id);
   }
+}
+
+// ---------- does the connection work? ----------
+
+const CHECKED = `check/razorpay-${KEY.slice(0, 14)}`, HEARD = `${CHECKED}-heard`;
+/**
+ * Test keys only, and once for each key: makes a subscription that belongs to nobody and closes it again. Razorpay then writes to us about it,
+ * which shows that the webhook's secret is the same on both sides. Says nothing that would help a stranger.
+ */
+export async function bankCheck() {
+  if (mode() !== "razorpay") return { payments: mode() };
+  if (!testPayments()) return { payments: "live" };
+  const had = await read<{ said: string }>(CHECKED);
+  let said = had?.data.said ?? "";
+  if (!had && (await create(CHECKED, { said: "started" }))) {
+    said = "keys refused";
+    try {
+      const s = await rzp<{ id: string }>("/subscriptions", { plan_id: await planFor((await settings()).priceInr), total_count: 120, quantity: 1, customer_notify: 0, notes: { app: "clinics-check" } });
+      said = "keys work";
+      await rzp(`/subscriptions/${s.id}/cancel`, { cancel_at_cycle_end: 0 });
+      said = "keys work, closing works";
+    } catch (e) { console.error("Autopay check", said, (e as Error).message); }
+    // Refused keys can be tried again after the next release.
+    if (said === "keys refused") await remove(CHECKED); else await update(CHECKED, () => ({ said }));
+  }
+  return { payments: "test", said, notices: !HOOK ? "no secret" : (await read(HEARD)) ? "heard" : "none yet" };
 }
 
 // ---------- the practice bank (test copies only) ----------

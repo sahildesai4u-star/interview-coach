@@ -30,6 +30,15 @@ export const WA_OFF = process.env.WA_OFF === "yes";
  */
 export const aiKey = () => (process.env.CLINICS_ANTHROPIC_KEY || (ON_NETLIFY ? "" : process.env.ANTHROPIC_API_KEY) || "").trim();
 
+/**
+ * Proveo's own businesses for trying out Autopay on the public site. Only while Razorpay's test keys are in: they alone can
+ * open the test checkout, have half an hour of free time instead of 14 days, and may be turned on before their address works.
+ * For everyone else payments then read as not open yet, so nobody sees a success that charges nothing.
+ */
+const TRY = (process.env.AUTOPAY_TEST_SITES || "").split(/[\s,]+/).filter(Boolean);
+export const TRY_FREE = 30 * 60_000;
+export const trySite = (id: string) => (process.env.RAZORPAY_KEY_ID || "").trim().startsWith("rzp_test_") && TRY.includes(id);
+
 export const DAY = 86_400_000;
 export const addressOf = (slug: string) => `${slug}.${ROOT}`;
 /** Proveo's one admin, for interviews and websites. It is part of the interview site; on a test copy it stands beside this app. */

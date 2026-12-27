@@ -4,7 +4,7 @@ import { access, autopayOn, readyToTurnOn } from "@/lib/billing";
 import { clock, date, mine, settings } from "@/lib/clinics";
 import { enquiries } from "@/lib/requests";
 import { addressOf, TEST, TRIAL_DAYS } from "@/lib/config";
-import { mode, testPayments } from "@/lib/pay";
+import { modeFor, testPayments } from "@/lib/pay";
 import { stateOf } from "@/lib/view";
 import { subjectOf } from "@/lib/letters";
 import { Front } from "@/components/front";
@@ -22,7 +22,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const next = b.paidUntil && b.paidUntil > now ? b.paidUntil : b.startAt ?? c.trialEndsAt;
   const [title, text] = a.why === "hidden" ? ready ? ["Approved. Turn it on when you’re ready", `Your ${TRIAL_DAYS} free days start when you press the button, and not before.`] : ["Your free days haven’t started", `They start on the day you turn your site on, after our check, and last ${TRIAL_DAYS} days. There is nothing to pay before that.`]
     : a.why === "held" ? ["Your site is switched off by Proveo", c.reviewNote || "Please write to us."]
-    : a.why === "trial" ? on ? ["Autopay is on", `Your free days run until ${date(c.trialEndsAt!)}. The ${b.charges.length ? "next" : "first"} payment of ${price} is taken ${(b.startAt ?? 0) > c.trialEndsAt! + 86_400_000 ? `on ${date(b.startAt!)}` : "then"}.`] : [left === 1 ? "Your last free day" : `${left} free days left`, mode() === "off" ? "Payments aren’t open yet, so there is nothing to pay. Your site stays open and free until they are, and we write to you first." : `They end on ${date(c.trialEndsAt!)}. Turn on Autopay before then and nothing changes for the people who visit.`]
+    : a.why === "trial" ? on ? ["Autopay is on", `Your free days run until ${date(c.trialEndsAt!)}. The ${b.charges.length ? "next" : "first"} payment of ${price} is taken ${(b.startAt ?? 0) > c.trialEndsAt! + 86_400_000 ? `on ${date(b.startAt!)}` : "then"}.`] : [left === 1 ? "Your last free day" : `${left} free days left`, modeFor(id) === "off" ? "Payments aren’t open yet, so there is nothing to pay. Your site stays open and free until they are, and we write to you first." : `They end on ${date(c.trialEndsAt!)}. Turn on Autopay before then and nothing changes for the people who visit.`]
     : a.why === "paid" ? ["Paid and open", `The next payment of ${price} is due on ${date(b.paidUntil!)}.`]
     : a.why === "waiting" ? ["Waiting for the bank", "The payment is due now. Your site stays open while the bank answers."]
     : a.why === "grace" ? ["The last payment didn’t go through", `Your site stays open until ${date(a.until!)}. ${b.status === "halted" ? "The bank has stopped trying, so please set up Autopay again." : "The bank is trying again. If your balance was low, topping it up is enough."}`]
@@ -34,7 +34,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <h1>{title}</h1>{!ready && <p className="lead">{text}</p>}
       {ready && <TurnOn id={id} owner={c.email === who.email} days={TRIAL_DAYS} address={addressOf(c.slug)} url={siteUrl(c.slug)} />}
       {canStart && <div className="price"><b>{rupees(s.priceInr)}</b><span>a month, by UPI Autopay or card{TEST && !s.priceSet ? ". Test price, not decided yet" : ""}</span></div>}
-      {(canStart || (on && b.status !== "pending") || b.status === "pending") && <Autopay id={id} on={on} start={canStart} price={rupees(s.priceInr)} first={a.why === "trial" ? date(Math.max(c.trialEndsAt!, b.paidUntil ?? 0)) : b.paidUntil && b.paidUntil > now ? date(b.paidUntil) : "today"} until={date(Math.max(b.paidUntil ?? 0, c.trialEndsAt ?? 0, 0) || now)} name={c.draft.name.en || c.apply.clinic} email={c.email} phone={c.apply.phone} test={testPayments()} off={mode() === "off"} />}
+      {(canStart || (on && b.status !== "pending") || b.status === "pending") && <Autopay id={id} on={on} start={canStart} price={rupees(s.priceInr)} first={a.why === "trial" ? date(Math.max(c.trialEndsAt!, b.paidUntil ?? 0)) : b.paidUntil && b.paidUntil > now ? date(b.paidUntil) : "today"} until={date(Math.max(b.paidUntil ?? 0, c.trialEndsAt ?? 0, 0) || now)} name={c.draft.name.en || c.apply.clinic} email={c.email} phone={c.apply.phone} test={testPayments()} off={modeFor(id) === "off"} />}
       {on && next && <p className="small">Your bank or UPI app also lists this under Autopay, and you can stop it there too.</p>}
       <h2>Payments</h2>
       {b.charges.length ? <table className="pays"><thead><tr><th>Date</th><th>Amount</th><th>Reference</th></tr></thead><tbody>{b.charges.map((x) => <tr key={x.id}><td>{date(x.at)}</td><td>{rupees(x.inr)}</td><td>{x.id}</td></tr>)}</tbody></table> : <p>None so far.</p>}

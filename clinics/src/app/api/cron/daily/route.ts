@@ -3,12 +3,12 @@ import { access, autopayOn } from "@/lib/billing";
 import { DAY } from "@/lib/config";
 import type { Clinic } from "@/lib/types";
 import { sweep } from "@/lib/requests";
-import { mode, reconcile } from "@/lib/pay";
+import { modeFor, reconcile } from "@/lib/pay";
 import { same } from "@/lib/session";
 export const maxDuration = 300;
 /** While nobody can pay yet, no site may pause for not paying: a week is added whenever the free days run low, before any reminder about them. */
 async function keepFree(c: Clinic) {
-  if (mode() !== "off" || c.held || !c.trialEndsAt || autopayOn(c.bill) || !["trial", "paused"].includes(access(c, clock(c)).why) || c.trialEndsAt - clock(c) > 6 * DAY) return;
+  if (modeFor(c.id) !== "off" || c.held || !c.trialEndsAt || autopayOn(c.bill) || !["trial", "paused"].includes(access(c, clock(c)).why) || c.trialEndsAt - clock(c) > 6 * DAY) return;
   await extendTrial(c.id, 7, "Payments aren't open yet");
 }
 // Once a day: reminders, and a check with Razorpay in case one of its messages was lost.
