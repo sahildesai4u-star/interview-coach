@@ -4,11 +4,13 @@ import "../fonts.css";
 import "../letters.css";
 import "../scenes.css";
 import "../rich-move.css";
+import "@/front/faces.css";
 import "./app.css";
+import "./skin.css";
 import { APP_HOST, BRAND, TEST } from "@/lib/config";
 import { TestStrip } from "./test-strip";
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0b3ba7" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#07090e" };
 export const metadata: Metadata = {
   metadataBase: new URL(`https://${APP_HOST}`),
   title: { default: `A website for your small business, at its own address | ${BRAND}`, template: `%s | ${BRAND}` },

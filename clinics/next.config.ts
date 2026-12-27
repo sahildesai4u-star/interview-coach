@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import type { NextConfig } from "next";
 import { movedPasses, movedRedirects } from "./src/lib/moved";
 
@@ -27,6 +29,9 @@ const quiet = { key: "Permissions-Policy", value: "camera=(), microphone=(), geo
 const config: NextConfig = {
   outputFileTracingRoot: process.cwd(),
   poweredByHeader: false,
+  experimental: { globalNotFound: true }, // app/global-not-found.tsx, because there is more than one root layout
+  // The front pages' script gets a new address whenever it changes, so browsers may keep each version for a year.
+  env: { MOTION_V: createHash("sha256").update(readFileSync("public/front/motion.js")).digest("hex").slice(0, 10) },
   // proveo.in was the interview site's address: see src/lib/moved.ts.
   async redirects() { return movedRedirects(); },
   async rewrites() { return { beforeFiles: movedPasses(), afterFiles: [], fallback: [] }; },
@@ -34,6 +39,10 @@ const config: NextConfig = {
     return [
       // Not on /p/: those pages come from the interview site with headers of their own.
       { source: "/((?!c/|p/).*)", headers: [...common, quiet, { key: "Content-Security-Policy", value: base({ ancestors: "'self'" }) }] },
+      { source: "/front/:kind(motion\\.js|fonts/.*)", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      { source: "/front/img/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400" }] },
+      // The enquiry form writes to the interview site, which keeps enquiries beside Proveo's admin.
+      { source: "/enquire", headers: [{ key: "Content-Security-Policy", value: base({ connect: " https://interview.proveo.in", ancestors: "'self'" }) }] },
       // Proveo's admin, at the interview site's address, shows a site beside its approval buttons.
       { source: "/draft/:path*", headers: [{ key: "Content-Security-Policy", value: base({ ancestors: "'self' https://interview.proveo.in" }) }] },
       {
