@@ -1,5 +1,5 @@
 import { claimIn, cleanSite, slots, tri, words } from "./rules.ts";
-import type { Batch, HeadId, Offer, Rate, Site, Slot } from "./types.ts";
+import type { Batch, HeadId, Offer, Rate, Site, Slot, Tri } from "./types.ts";
 
 // The AI writes sentences and translations. Facts (prices, degrees, registration numbers) may only come from the clinic.
 // These checks compare every such fact with the clinic's own words and drop what isn't there.
@@ -42,6 +42,11 @@ export function guardSizes(r: Rate, source: string, fromPhoto: boolean): Rate {
   const has = numbersIn(source), at = r.at.map((n) => (n === null || has.has(n) || fromPhoto ? n : null)), { at: _a, ...x } = r;
   return at.filter((n) => n !== null).length > 1 ? { ...r, at, ...(at.some((n) => n !== null && !has.has(n)) ? { check: true } : {}) } : x;
 }
+/** A size with a row of its own keeps its own price: the scale never moves a row that already names one of its steps, or that shares its name with another row. */
+export function ownRows(l: Rate[], steps: Tri[]): Rate[] {
+  const low = (x?: Tri) => (x?.en ?? "").trim().toLowerCase(), said = steps.map(low).filter(Boolean);
+  return l.map((r) => { if (!r.at) return r; const own = low(r.line), named = said.some((x) => own === x || ` ${low(r.name)} ${own} `.replace(/[,()]/g, " ").includes(` ${x} `)); if (!named && !l.some((x) => x !== r && low(x.name) === low(r.name))) return r; const { at: _a, ...x } = r; return x; });
+}
 /** Days before the big day, only when the owner gave them: "10 days before", "2 weeks before", "a month before", "the day before". */
 export function guardPlan(p: Site["plan"], source: string): Site["plan"] {
   const n = numbersIn(source), t = western(source).toLowerCase(), wk = /week|आठवड|हफ़?्त|सप्ताह/.test(t), mo = /month|महिन|महीन/.test(t);
@@ -72,7 +77,7 @@ export function siteFrom(v: Record<string, unknown>, before: Site, source: strin
   const s = cleanSite({ ...before, ...v, hours: v.hours ? hoursFrom(v.hours) : before.hours, phone: before.phone, whatsapp: before.whatsapp, map: before.map, photo: before.photo, clinicReg: before.clinicReg, trade: before.trade, praise: before.praise, fssai: before.fssai || (/(?:^|\D)((?:\d[ -]?){13}\d)(?!\d)/.exec(western(source))?.[1] ?? "").replace(/\D/g, ""), notice: before.notice, ask: before.ask, ratesOn: before.ratesOn });
   if (before.name.en) s.name = { ...s.name, en: before.name.en };
   s.rates = s.rates.map((r) => guardRate(unsure ? r : guardMins(r, source), source, unsure));
-  s.rates = s.rates.map((r) => guardSizes(r, source, unsure));
+  s.rates = ownRows(s.rates.map((r) => guardSizes(r, source, unsure)), s.sizes.steps);
   s.batches = s.batches.map((b) => guardBatch(b, source, unsure));
   s.plan = guardPlan(s.plan, source); s.finder = tidyFinder(s.finder, s);
   s.offers = v.offers ? guardOffers(s.offers, source) : before.offers;

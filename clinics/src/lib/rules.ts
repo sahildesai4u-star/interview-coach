@@ -229,7 +229,8 @@ export function findings(s: Site): Finding[] {
   const check = s.rates.filter((r) => r.check).length;
   if (check) add("rates", `Compare ${check} ${check === 1 ? "rate" : "rates"} with your own list and tick ${check === 1 ? "it" : "them"}.`);
   s.rates.forEach((r) => { if (clinic && r.price === null && !r.check) add("rates", `${r.name.en || "A rate"}: add the price.`); if (missing(r.name)) add("rates", `${r.name.en || r.name.mr || r.name.hi || "A rate"}: the name is missing in ${missing(r.name)}.`); });
-  const twice = s.rates.find((r, i) => r.name.en && s.rates.some((x, j) => j > i && x.name.en.toLowerCase() === r.name.en.toLowerCase()));
+  // "Tank cleaning" for 500 litres and again for 1000 litres is a proper list: only rows that read the same all through are a slip.
+  const row = (r: Rate) => [r.name.en, r.line?.en, r.group?.en, r.mins].join("|").toLowerCase(), twice = s.rates.find((r, i) => r.name.en && s.rates.some((x, j) => j > i && row(x) === row(r)));
   if (twice) add("rates", `“${twice.name.en}” is in the list twice. Rename or remove one.`);
   if (clinic && !s.rates.length) add("rates", "You have no rate list yet. Patients look for it, and the new Maharashtra bill asks for one once it is in force.", false);
   if (!s.map && s.trade !== "home") add("contact", `Add your Google Maps link so ${T.people} can find the door.`, false);
