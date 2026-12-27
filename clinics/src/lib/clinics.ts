@@ -2,12 +2,13 @@ import "server-only";
 import crypto from "node:crypto";
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
-import { DEFAULT_PRICE, DAY, TEST, TRIAL_DAYS, APP_HOST, SUPPORT } from "./config";
+import { addressOf, DEFAULT_PRICE, DAY, TEST, TRIAL_DAYS, APP_HOST, SUPPORT } from "./config";
 import { access, autopayOn, dueMails, emptyBill, isOn, readyToTurnOn } from "./billing";
 import { cleanSite, emailOk, emptySite, findings, nameProblem, onlyFactsChanged, lines, phoneNumber, slugProblem, words } from "./rules";
 import { kindIn, leftOut, TRADE, tradeOf } from "./trades";
 import { apartFrom, hash, richForKind } from "./rich";
 import { dueAfter, isoOk } from "./workdays";
+import { answers, BY_HAND } from "./reach";
 import { emailKey } from "./keys";
 import { create, keys, read, remove, update } from "./store";
 import { newId, session, type Session } from "./session";
@@ -155,12 +156,22 @@ export async function decide(id: string, what: "approve" | "changes" | "decline"
   if (!c) return null;
   const first = c.log[0]?.what.startsWith("Approved,");
   tell(c, what === "approve" ? (first ? toClinic.approved(c) : toClinic.changesLive(c)) : what === "changes" ? toClinic.fix(c, c.reviewNote || "A few details need a second look.") : what === "decline" ? toClinic.declined(c, c.reviewNote) : what === "hold" ? toClinic.held(c, c.reviewNote) : toClinic.released(c));
+  if (first && what === "approve" && BY_HAND) tell(c, toProveo.address(c, false));
   return c;
 }
 
 /** The clinic opens its approved site. This, and nothing earlier, starts the free days. It happens once. */
 export async function turnOn(id: string): Promise<{ c: Clinic } | { error: string }> {
   let why = "Please reload the page and try again.", first = false;
+  const was = await load(id);
+  if (was && readyToTurnOn(was) && !(await answers(was.slug))) {
+    // Pressing again and again sends Proveo one email a day, not one a press.
+    const day = `address-${new Date().toISOString().slice(0, 10)}`;
+    let fresh = false;
+    const w = await change(id, (x) => { fresh = !x.sent[day]; return fresh ? { ...x, sent: { ...x.sent, [day]: Date.now() } } : null; });
+    if (w && fresh) tell(w, toProveo.address(w, true));
+    return { error: `We are still setting up ${addressOf(was.slug)}. Your free days haven\u2019t started. We have been told that you are ready, so please try again tomorrow.` };
+  }
   const c = await change(id, (x) => {
     first = false;
     if (isOn(x)) { why = "Your site is already on."; return null; }
