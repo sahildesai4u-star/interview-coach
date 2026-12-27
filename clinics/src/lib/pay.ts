@@ -2,7 +2,7 @@ import "server-only";
 import crypto from "node:crypto";
 import { DAY, TEST, trySite } from "./config";
 import { applyEvent, autopayOn, type SubEvent } from "./billing";
-import { change, clock, load, settings, tell } from "./clinics";
+import { change, clock, load, remind, settings, tell } from "./clinics";
 import { toClinic, toProveo } from "./notices";
 import { create, read, remove, update } from "./store";
 import { newId, same } from "./session";
@@ -105,6 +105,8 @@ export async function receive(raw: string, signature: string, eventId: string): 
   let h: Hook;
   try { h = JSON.parse(raw) as Hook; } catch { return 400; }
   const s = h.payload?.subscription?.entity, p = h.payload?.payment?.entity;
+  // Only the kind of notice and whether it is ours, to find out later what came and what didn't.
+  console.log("Razorpay notice", String(h.event).slice(0, 40), s?.notes?.app === "clinics" ? "ours" : "other", p?.id ? "with a payment" : "no payment");
   if (h.event && s?.notes?.app === "clinics-check") await create(HEARD, { at: Date.now(), event: h.event });
   // The same Razorpay account also takes Proveo's other payments. Only ours carry this note.
   if (!h.event || !s?.id || s.notes?.app !== "clinics" || !s.notes.clinic) return 200;
@@ -114,7 +116,7 @@ export async function receive(raw: string, signature: string, eventId: string): 
 }
 
 const SAYS: Record<string, string> = {
-  "subscription.authenticated": "Autopay turned on", "subscription.charged": "Payment received", "subscription.pending": "Payment failed, the bank will try again",
+  "subscription.authenticated": "Autopay turned on", "subscription.activated": "Autopay is running", "subscription.charged": "Payment received", "subscription.pending": "Payment failed, the bank will try again",
   "subscription.halted": "Payment failed after all tries", "subscription.cancelled": "Autopay stopped", "subscription.completed": "Autopay finished", "subscription.paused": "Autopay paused in the UPI app", "subscription.resumed": "Autopay resumed",
 };
 async function handle(e: SubEvent, clinicId: string) {
@@ -137,6 +139,8 @@ async function handle(e: SubEvent, clinicId: string) {
     if (e.type === "subscription.charged" && c.bill.charges.length > was.bill.charges.length) tell(c, toClinic.paid(c, e.payment!.inr));
     if (e.type === "subscription.authenticated" && was.bill.status !== "authenticated") tell(c, toClinic.autopayOn(c, c.bill.startAt ?? clock(c)));
     if (e.type === "subscription.cancelled" && was.bill.status !== "cancelled") { tell(c, toClinic.autopayOff(c)); tell(c, toProveo.stopped(c)); }
+    // A payment that didn't go through is said at once, not with the next morning's reminders. Each failure is written about only once.
+    if (e.type === "subscription.pending" || e.type === "subscription.halted") await remind(c).catch(() => console.error("The email about a failed payment waits for the daily job"));
   }
   return true;
 }

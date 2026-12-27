@@ -69,7 +69,8 @@ export function applyEvent(bill: Bill, e: SubEvent, now: number): Bill {
       return b;
     case "subscription.activated":
     case "subscription.resumed":
-      if (!over) b.status = "active";
+      if (over || b.status === "active") return bill;
+      b.status = "active";
       return b;
     case "subscription.charged": {
       if (!e.payment || b.charges.some((c) => c.id === e.payment!.id)) return bill;
