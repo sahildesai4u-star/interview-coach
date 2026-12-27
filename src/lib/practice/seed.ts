@@ -144,6 +144,7 @@ export function seed(at: number): Db {
     const p = some(int(1, Math.min(40, people.length))), [kind, subject] = of([["reminder", "Your interview feedback is ready"], ["reminder", "Your interview feedback is still waiting"], ["ticket", "[Proveo #A41F] Re: your question"], ["team", "Proveo: new sign-up"], ["kit", "Your Team Leader kit"]] as const);
     db.email_log.push({ id: n++, created_at: iso(now - d * DAY - int(10, 700) * 60_000), side: "interviews", kind, to_email: kind === "team" ? "support@proveo.in" : p.email, subject, status: rnd() < 0.04 ? "failed" : "sent", ref: null });
   }
+  for (const e of db.studio_enquiries) db.email_log.push({ id: n++, created_at: e.created_at, side: "websites", kind: "team", to_email: "support@proveo.in", subject: `Studio enquiry: ${e.business || e.name} (${(e.needs as string[]).join(", ")})`, status: "sent", ref: e.id });
   for (let d = 13; d >= 0; d--) for (const [job, h, m, note] of [["billing", 3, 0, "Nothing due"], ["reminders", 4, 30, "2 reminders sent"], ["team-digest", 4, 30, "1 unfinished interview reported"], ["indexnow", 5, 0, "No page changed"]] as const) {
     const day = new Date(now - d * DAY), when = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), h, m) + int(0, 50) * 60_000;
     if (when > now) continue;

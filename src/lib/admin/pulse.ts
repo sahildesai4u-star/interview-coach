@@ -23,7 +23,7 @@ export { rupees, USD_INR };
 
 export const pulse = cache(async (ctx: Ctx): Promise<Pulse> => {
   const { admin, state } = ctx, now = Date.now(), head = { count: "exact" as const, head: true }, badges: Record<string, number> = {}, alerts: Alert[] = [];
-  const [tickets, enquiries, requests, errors, privacy, stuck, lastRuns, settings, spent, web, trials, dueOrgs, mails] = await Promise.all([
+  const [tickets, enquiries, requests, errors, privacy, stuck, lastRuns, settings, spent, web, trials, dueOrgs, mails, studioMails] = await Promise.all([
     admin.from("support_tickets").select("id, subject, email, updated_at, unread_by_admin, status").neq("status", "resolved").order("updated_at", { ascending: true }).limit(200),
     admin.from("studio_enquiries").select("id, name, created_at", { count: "exact" }).eq("status", "new").order("created_at", { ascending: true }).limit(1),
     admin.from("employer_requests").select("id, company, created_at", { count: "exact" }).eq("status", "new").order("created_at", { ascending: true }).limit(1),
@@ -34,7 +34,7 @@ export const pulse = cache(async (ctx: Ctx): Promise<Pulse> => {
     siteSettings(), aiMonth(admin).catch(() => 0), overview(),
     admin.from("organizations").select("id, name, period_end").eq("plan", "trial").eq("status", "active").gt("period_end", new Date(now).toISOString()).lt("period_end", new Date(now + 3 * DAY).toISOString()).limit(5),
     admin.from("organizations").select("id", head).eq("payment_status", "due").eq("status", "active"),
-    admin.from("email_log").select("id, created_at", { count: "exact" }).eq("status", "failed").gte("created_at", new Date(now - DAY).toISOString()).order("created_at", { ascending: false }).limit(1),
+    ...(["interviews", "websites"] as const).map((side) => admin.from("email_log").select("id, created_at", { count: "exact" }).eq("side", side).eq("status", "failed").gte("created_at", new Date(now - DAY).toISOString()).order("created_at", { ascending: false }).limit(1)),
   ]);
   const add = (a: Omit<Alert, "side"> & { side?: Alert["side"] }) => alerts.push({ side: "interviews", ...a });
   const unread = (tickets.data || []).filter((t) => t.unread_by_admin), oldest = unread[0];
@@ -52,6 +52,7 @@ export const pulse = cache(async (ctx: Ctx): Promise<Pulse> => {
   for (const o of trials.data || []) add({ id: `trial:${o.id}`, n: 1, title: `${o.name}'s trial ends ${within(o.period_end, now)}`, text: "A short call now often decides it.", href: `/admin/employers/orgs/${o.id}`, go: "Open", tone: "wait", at: new Date(Date.parse(o.period_end) - 3 * DAY).toISOString() });
   if (dueOrgs.count) add({ id: `orgdue:${dueOrgs.count}:${dayKey(now)}`, n: dueOrgs.count, title: `${dueOrgs.count} employer${dueOrgs.count > 1 ? "s have" : " has"} a payment due`, text: "They stay open for 3 days after the due date.", href: "/admin/employers/orgs?show=due", go: "See", tone: "wait", at: new Date(dayStart(dayKey(now))).toISOString() });
   if (mails.count) add({ id: `mails:${mails.data![0].id}`, n: mails.count, title: `${mails.count} email${mails.count > 1 ? "s" : ""} didn't go out today`, text: "The list says who they were for.", href: "/admin/emails?show=failed", go: "See", tone: "wait", at: mails.data![0].created_at });
+  if (studioMails.count) add({ side: "websites", id: `studiomail:${studioMails.data![0].id}`, n: studioMails.count, title: `${studioMails.count} Studio email${studioMails.count > 1 ? "s" : ""} didn't go out today`, text: "The enquiry itself is kept, under Studio enquiries.", href: "/admin/websites/messages?show=failed", go: "See", tone: "wait", at: studioMails.data![0].created_at });
   if (maintenanceNow(settings.maintenance, now) === "on") add({ id: `pause:${settings.maintenance.from}`, n: "!", title: "The interview site is paused for visitors", text: settings.maintenance.till ? `It opens ${within(settings.maintenance.till, now)}.` : "It has no end time.", href: "/admin/notices", go: "Open it", tone: "bad", at: settings.maintenance.from! });
 
   const w = "error" in web ? null : (web as Overview);
