@@ -2,7 +2,7 @@ import "server-only";
 import crypto from "node:crypto";
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
-import { addressOf, DEFAULT_PRICE, DAY, TEST, TRIAL_DAYS, APP_HOST, SUPPORT } from "./config";
+import { addressOf, OPEN_FIRST, DEFAULT_PRICE, DAY, TEST, TRIAL_DAYS, APP_HOST, SUPPORT } from "./config";
 import { access, autopayOn, dueMails, emptyBill, isOn, readyToTurnOn } from "./billing";
 import { cleanSite, emailOk, emptySite, findings, nameProblem, onlyFactsChanged, lines, phoneNumber, slugProblem, words } from "./rules";
 import { kindIn, leftOut, TRADE, tradeOf } from "./trades";
@@ -288,8 +288,8 @@ export const contactOk = (v: string) => (emailOk(v.trim()) ? { email: v.trim().t
 export type Settings = { priceInr: number; priceSet: boolean; accepting: boolean; daysOff: string[]; /** What each extra day off is for. */ dayNames: Record<string, string>; /** Kinds that may leave their interest but not start building for now. */ kindsOff: TradeId[] };
 export async function settings(): Promise<Settings> {
   const s: Partial<Settings> = { priceSet: true, ...(await read<Partial<Settings>>("settings"))?.data };
-  // The real site takes interest but no applications until someone opens it on the approvals page.
-  return { priceInr: s.priceInr ?? DEFAULT_PRICE, priceSet: s.priceSet ?? false, accepting: s.accepting ?? TEST, daysOff: (s.daysOff ?? []).filter(isoOk), dayNames: s.dayNames ?? {}, kindsOff: (s.kindsOff ?? []).filter((t) => Object.hasOwn(TRADE, t)) };
+  // The real site is open for building when its host says so (CLINICS_OPEN); the switch on the admin's Websites tab wins over that.
+  return { priceInr: s.priceInr ?? DEFAULT_PRICE, priceSet: s.priceSet ?? false, accepting: s.accepting ?? OPEN_FIRST, daysOff: (s.daysOff ?? []).filter(isoOk), dayNames: s.dayNames ?? {}, kindsOff: (s.kindsOff ?? []).filter((t) => Object.hasOwn(TRADE, t)) };
 }
 export const setSettings = (s: Partial<Settings>) => update<Partial<Settings>>("settings", (x) => ({ ...x, ...s }), () => ({}));
 

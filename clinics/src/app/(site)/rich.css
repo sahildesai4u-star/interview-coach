@@ -132,3 +132,7 @@
 @media(prefers-reduced-motion:reduce){.rich *,.rich .mv{animation:none!important;transition:none!important}}
 @media print{.rich .side,.rich .dock,.rich .slipbar,.rich .hint{display:none!important}}
 .rich.i-kites .band button .bit{margin-bottom:13px}.rich.i-kites .card>.bit{margin-bottom:26px}
+
+/* Netlify's badge sits over the bottom right corner on its free plan. The bars there keep their buttons above it. */
+@media(max-width:1000px){.hostbadge .dock{padding-bottom:64px}.hostbadge .slipbar{padding-bottom:64px}.hostbadge .rich footer{padding-bottom:170px}}
+@media(max-width:820px){.hostbadge .slipbar{bottom:120px;padding-bottom:9px}.hostbadge .rich .slipbar{bottom:0;padding-bottom:64px}}

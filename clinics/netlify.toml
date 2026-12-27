@@ -8,5 +8,7 @@
   PLACE = "preview"
 [context.production.environment]
   PLACE = "production"
+  # People can register and build from the first day. The switch on the admin's Websites tab closes it.
+  CLINICS_OPEN = "yes"
 [functions."daily"]
   schedule = "30 3 * * *"

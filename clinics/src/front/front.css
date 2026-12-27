@@ -301,3 +301,6 @@ h1 > .it { display: inline-block; }
 
 @media (prefers-reduced-motion: reduce) { .js .in .taps .yes, .js .chat.in .out { animation: none !important; } }
 @media (forced-colors: active) { .chips input:checked + span, .kindpick input:checked + span { outline: 3px solid Highlight; } }
+
+/* Netlify's badge sits over the bottom right corner on its free plan. */
+.hostbadge .mcta { padding-bottom: calc(env(safe-area-inset-bottom) + 64px); }

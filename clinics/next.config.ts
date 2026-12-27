@@ -36,7 +36,11 @@ const config: NextConfig = {
   experimental: { globalNotFound: true }, // app/global-not-found.tsx, because there is more than one root layout
   // The front pages' script gets a new address whenever it changes, so browsers may keep each version for a year.
   // Fixed while building (netlify.toml sets them), because a host may not repeat its settings when a page is asked for.
-  env: { MOTION_V: createHash("sha256").update(readFileSync("public/front/motion.js")).digest("hex").slice(0, 10), PLACE, HOST_NAME: process.env.HOST_NAME || "", WA_OFF },
+  env: { MOTION_V: createHash("sha256").update(readFileSync("public/front/motion.js")).digest("hex").slice(0, 10), PLACE, HOST_NAME: process.env.HOST_NAME || "", WA_OFF,
+    // Netlify's free plan puts its badge in the bottom right corner of every page, so our own buttons there leave it room.
+    // On a paid plan the badge goes: then set HOST_BADGE to "off" in netlify.toml.
+    CLINICS_OPEN: process.env.CLINICS_OPEN || "",
+    HOST_BADGE: process.env.HOST_NAME === "netlify" && process.env.HOST_BADGE !== "off" ? "yes" : "" },
   // proveo.in was the interview site's address: see src/lib/moved.ts.
   async redirects() { return movedRedirects(); },
   async rewrites() { return { beforeFiles: movedPasses(), afterFiles: [], fallback: [] }; },

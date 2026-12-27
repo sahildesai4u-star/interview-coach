@@ -18,6 +18,10 @@ export const TEST = (process.env.PLACE || process.env.VERCEL_ENV) === "preview" 
 
 /** Where the site runs and keeps its records. Said on the privacy page, so it has to be true. */
 export const ON_NETLIFY = process.env.HOST_NAME === "netlify";
+/** Whether people can build a site before anyone has touched the switch on the admin's Websites tab. The switch wins once used. */
+export const OPEN_FIRST = TEST || process.env.CLINICS_OPEN === "yes";
+/** The host's badge covers the bottom right corner: bars of ours there keep clear of it. */
+export const BADGE_ROOM = process.env.HOST_BADGE === "yes" ? "hostbadge" : undefined;
 /** WhatsApp isn't set up yet: requests come by email, and no page promises more. */
 export const WA_OFF = process.env.WA_OFF === "yes";
 /**

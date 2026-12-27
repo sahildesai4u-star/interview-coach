@@ -7,7 +7,7 @@ import "../rich-move.css";
 import "@/front/faces.css";
 import "./app.css";
 import "./skin.css";
-import { APP_HOST, BRAND, TEST } from "@/lib/config";
+import { APP_HOST, BADGE_ROOM, BRAND, TEST } from "@/lib/config";
 import { TestStrip } from "./test-strip";
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#07090e" };
@@ -19,5 +19,5 @@ export const metadata: Metadata = {
   icons: { icon: "/favicon.svg" }, ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || process.env.BING_SITE_TAG ? { verification: { ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } : {}), ...(process.env.BING_SITE_TAG ? { other: { "msvalidate.01": process.env.BING_SITE_TAG } } : {}) } } : {}), ...(TEST ? { robots: { index: false, follow: false } } : {}),
 };
 export default function AppLayout({ children }: { children: ReactNode }) {
-  return <html lang="en"><body>{TEST && <TestStrip />}{children}</body></html>;
+  return <html lang="en"><body className={BADGE_ROOM}>{TEST && <TestStrip />}{children}</body></html>;
 }

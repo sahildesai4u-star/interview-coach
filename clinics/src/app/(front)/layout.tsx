@@ -6,7 +6,7 @@ import "../rich-move.css";
 import "@/front/faces.css";
 import "@/front/studio.css";
 import "@/front/front.css";
-import { APP_HOST, BRAND, TEST } from "@/lib/config";
+import { APP_HOST, BADGE_ROOM, BRAND, TEST } from "@/lib/config";
 import { TestCorner } from "@/front/test-corner";
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#07090e" };
@@ -32,6 +32,6 @@ export default function FrontLayout({ children }: { children: ReactNode }) {
       <script dangerouslySetInnerHTML={{ __html: FIRST }} />
       <script src={`/front/motion.js?v=${process.env.MOTION_V}`} defer />
     </head>
-    <body>{children}{TEST && <TestCorner />}</body>
+    <body className={BADGE_ROOM}>{children}{TEST && <TestCorner />}</body>
   </html>);
 }
