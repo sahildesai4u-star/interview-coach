@@ -1,5 +1,5 @@
 {
-  "git": { "deploymentEnabled": { "clinic-sites": false, "admin-panel": false } },
+  "git": { "deploymentEnabled": { "clinic-sites": false, "admin-panel": false, "netlify-live": false } },
   "regions": [
     "sin1"
   ],

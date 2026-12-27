@@ -1,4 +1,4 @@
-# Proveo Studio on Netlify, from this folder. It isn't tied to GitHub, so a push builds nothing: a release is started by hand.
+# Proveo Studio on Netlify, from this folder of the branch netlify-live. Each push to that branch is one release and uses 15 credits of the free plan's 300 a month.
 [build]
   command = "npm run build"
   publish = ".next"
