@@ -17,7 +17,7 @@ export default async function Kinds() {
       <Sheet flat title="What Proveo builds for">{o.trades.map((t) => { const sites = o.sites.filter((s) => s.trade === t.id), names = o.interest.filter((x) => x.trade === t.id).length; return (
         <div key={t.id} className="sw kind">
           <div><b>{t.label}</b>
-            <p>{t.id === "other" ? "They write what they do" : t.kinds.join(", ")}. {t.designs} designs. Visitors can ask for: {t.asks.toLowerCase()}.</p>
+            <p>{t.id === "other" ? "They write what they do" : t.kinds.join(", ")}. {t.designs} designs. Visitors can ask for: {t.asks[0]?.toLowerCase() + t.asks.slice(1)}.</p>
             <p className="nums"><Link className="link" href={`/admin/websites/sites?run=${t.id}`}>{sites.length} site{sites.length === 1 ? "" : "s"}</Link>, {sites.filter((s) => s.open).length} open, <Link className="link" href={`/admin/websites/interest?run=${t.id}`}>{names} on the interest list</Link></p>
             <details><summary>What to check before one opens</summary><ul>{t.checks.map((c) => <li key={c}>{c}</li>)}</ul></details></div>
           <Toggle on={t.on} act="web.kind" data={{ id: t.id }} label={`${t.label} can start a site`} disabled={level !== "super"} ask={{ title: `Stop new sites for “${t.label}”?`, points: ["They can still leave their name", `${sites.length} site${sites.length === 1 ? "" : "s"} of this kind stay as they are`], yes: "Switch it off" }} />

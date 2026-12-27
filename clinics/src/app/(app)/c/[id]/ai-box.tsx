@@ -72,7 +72,14 @@ export function FirstBuild({ ai, area, skip, busy, id, site, edit }: { ai: Ai; a
 }
 
 const short = (s: string) => (s.length > 110 ? `${s.slice(0, 108)}…` : s);
-export function AskAi({ ai, trade, questions, clear }: { ai: Ai; trade: TradeId; questions: string[]; clear: () => void }) {
+/** Things to try, in the words of this very site: its own items, and dates that still lie ahead. */
+export function tries(s: Site, now = Date.now()): string[] {
+  const day = (n: number) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "Asia/Kolkata" }).format(now + n * 86_400_000), low = (x: string) => (/^[A-Z][a-z]/.test(x) ? x[0].toLowerCase() + x.slice(1) : x);
+  const items = s.rates.filter((r) => r.name.en && r.name.en.length < 34 && !r.out), batch = s.batches.find((b) => b.name.en && !b.full), a = items[0], b = items[1] ?? a, till = day(21), counter = TRADE[s.trade].shows === "counter";
+  const own = [batch && `The ${low(batch.name.en)} batch is full`, counter && b && `${b.name.en} is sold out today`, !counter && b?.price ? `${b.name.en} is now ${b.price + (b.price < 500 ? 20 : 100)}` : "", a && s.trade !== "clinic" && `Offer: 10% off ${low(a.name.en)} until ${till}`].filter((x): x is string => Boolean(x)).slice(0, 2);
+  return [`We are closed on ${day(9)}`, ...own, ...(own.length < 2 ? ["We take UPI and have parking"] : []), "Make the first line simpler", s.rich?.light === "night" ? "Make it a morning scene" : "Make it an evening scene", "Try another drawing"].slice(0, 6);
+}
+export function AskAi({ ai, site, questions, clear }: { ai: Ai; site: Site; questions: string[]; clear: () => void }) {
   const [text, setText] = useState(""), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [reply, setReply] = useState(""), [did, setDid] = useState<Change[]>([]), p = usePics(), box = useRef<HTMLTextAreaElement>(null);
   async function go() {
     if (text.trim().length < 3 && !p.pics.length) { setErr("Write what to change."); return box.current?.focus(); }
@@ -88,7 +95,7 @@ export function AskAi({ ai, trade, questions, clear }: { ai: Ai; trade: TradeId;
       {questions.length > 0 ? <><h2>Your site is ready to look at. A few things are missing:</h2><ul>{questions.map((q) => <li key={q}>{q}</li>)}</ul></> : <h2>Ask for a change</h2>}
       <label className="sr" htmlFor="chg">{questions.length ? "Your answers" : "What to change"}</label>
       <textarea ref={box} id="chg" rows={questions.length ? 4 : 2} maxLength={1500} value={text} disabled={busy} placeholder={questions.length ? "Answer in any language" : "In any language, for example: we are closed on Sunday"} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void go(); }} />
-      {!text && !questions.length && !reply && <div className="ideas">{TRADE[trade].ideas.map((x) => <button key={x} type="button" disabled={busy} onClick={() => { setText(x); box.current?.focus(); }}>{x}</button>)}</div>}
+      {!text && !questions.length && !reply && <div className="ideas">{tries(site).map((x) => <button key={x} type="button" disabled={busy} onClick={() => { setText(x); box.current?.focus(); }}>{x}</button>)}</div>}
       <Pics p={p} label="Add a photo" />
       <div className="row"><button type="button" className="btn" disabled={busy} onClick={go}>{busy ? "Making the change" : questions.length ? "Add my answers" : "Change it"}</button>{questions.length > 0 && <button type="button" className="link" onClick={clear}>Skip these</button>}</div>
       <p className="reply" role="status">{reply}</p>

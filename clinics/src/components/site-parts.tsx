@@ -25,7 +25,7 @@ export function Offers({ s, l, now }: P & { now: number }) {
 }
 
 const Mark = ({ m, w }: { m?: Rate["mark"]; w: (k: Word) => string }) => (m ? <span className={`fmark ${m === "veg" ? "v" : "n"}`}><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.4" />{m === "veg" ? <circle cx="10" cy="10" r="4.6" fill="currentColor" /> : <path d="M10 5l5.4 9.6H4.6z" fill="currentColor" />}</svg><em className="sr">{w(m)}</em></span> : null);
-const Price = ({ r, w, l }: { r: Rate; w: (k: Word) => string; l: Lang }) => <strong>{r.price === null ? w("onAsk") : <>{r.from && l === "en" && <small>{w("from")} </small>}{rs(r.price)}{r.from && l !== "en" && <small> {w("from")}</small>}</>}</strong>;
+const Price = ({ r, w, l }: { r: Rate; w: (k: Word) => string; l: Lang }) => <strong>{r.price === null ? w("onAsk") : <>{r.price > 0 && r.from && l === "en" && <small>{w("from")} </small>}{r.price === 0 ? w("free") : rs(r.price)}{r.price > 0 && r.from && l !== "en" && <small> {w("from")}</small>}</>}</strong>;
 
 /** A menu to tick from (salon, home service) or a counter with a basket (cafe, shop). */
 export function Menu({ s, l, bag, set, draft, base, pic }: P & { bag: Bag; set: (b: Bag) => void; draft?: boolean; base: string; pic: (f: string) => string }) {

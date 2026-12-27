@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { sourceName } from "@/lib/admin/names";
 import { admit } from "@/lib/admin";
 import { ago } from "@/lib/admin/ist";
 import { Down, Filter, None, Page, Pages, Pill, Search, Sheet } from "@/components/admin/ui";
@@ -23,7 +24,7 @@ export default async function People({ searchParams }: { searchParams: Promise<{
         <div className="bar"><Search q={q} place="Name or email" keep={{ show }} /><Filter base="/admin/customers" name="show" now={show} keep={{ q }} of={[["", "Everyone"], ["new", "New this week"], ["paid", "Paid"], ["stopped", "Didn't finish signing up"], ["blocked", "Blocked"]]} /></div>
         <Sheet flat>
           {data?.length ? <table className="tbl stackable"><thead><tr><th>Person</th><th>Preparing for</th><th>Prepaid</th><th>Came from</th><th>Joined</th></tr></thead><tbody>{data.map((p) => { const pass = p.pass_until && Date.parse(p.pass_until) > now && p.pass_reports > 0; return (
-            <tr key={p.id}><td><Link href={`/admin/customers/${p.id}`}>{p.full_name || "No name yet"}</Link> {p.blocked && <Pill tone="bad">Blocked</Pill>}<small>{p.email}</small></td><td data-l="Preparing for">{p.target_role || <span className="quiet">Not said</span>}</td><td data-l="Prepaid">{[p.credits_video ? `${p.credits_video} video` : "", p.credits_audio ? `${p.credits_audio} audio` : "", pass ? "Week Pass" : ""].filter(Boolean).join(", ") || <span className="quiet">None</span>}</td><td data-l="Came from">{p.signup_source || "unknown"}</td><td data-l="Joined">{ago(p.created_at, now)}</td></tr>); })}</tbody></table>
+            <tr key={p.id}><td><Link href={`/admin/customers/${p.id}`}>{p.full_name || "No name yet"}</Link> {p.blocked && <Pill tone="bad">Blocked</Pill>}<small>{p.email}</small></td><td data-l="Preparing for">{p.target_role || <span className="quiet">Not said</span>}</td><td data-l="Prepaid">{[p.credits_video ? `${p.credits_video} video` : "", p.credits_audio ? `${p.credits_audio} audio` : "", pass ? "Week Pass" : ""].filter(Boolean).join(", ") || <span className="quiet">None</span>}</td><td data-l="Came from">{sourceName(p.signup_source)}</td><td data-l="Joined">{ago(p.created_at, now)}</td></tr>); })}</tbody></table>
             : <None title={q ? `Nobody matches “${q}”` : "Nobody here"}>{q ? "Try a part of the name or email." : "Choose another filter above."}</None>}
           <Pages base="/admin/customers" page={page} size={SIZE} total={count || 0} keep={{ q, show }} />
         </Sheet>

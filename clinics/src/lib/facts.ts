@@ -1,5 +1,5 @@
-import { cleanSite, slots, tri, words } from "./rules.ts";
-import type { Batch, Offer, Rate, Site, Slot } from "./types.ts";
+import { claimIn, cleanSite, slots, tri, words } from "./rules.ts";
+import type { Batch, HeadId, Offer, Rate, Site, Slot } from "./types.ts";
 
 // The AI writes sentences and translations. Facts (prices, degrees, registration numbers) may only come from the clinic.
 // These checks compare every such fact with the clinic's own words and drop what isn't there.
@@ -23,6 +23,8 @@ export const saidParts = (list: string, source: string) => (said(list, source) ?
 
 export function guardRate(r: Rate, source: string, fromPhoto: boolean): Rate {
   if (r.price === null) return r;
+  // Nought means free, and only the owner can say that.
+  if (r.price === 0) return /\bfree\b|no charge|complimentary|मोफत|विनामूल्य|मुफ़्त|मुफ्त|निःशुल्क|फुकट/i.test(source) ? r : { ...r, price: null };
   if (numbersIn(source).has(r.price)) return r;
   // Read from a photo: kept, but a person has to compare it with the board. From nowhere: dropped.
   return fromPhoto ? { ...r, check: true } : { ...r, price: null, check: false };
@@ -75,7 +77,26 @@ export function siteFrom(v: Record<string, unknown>, before: Site, source: strin
   s.plan = guardPlan(s.plan, source); s.finder = tidyFinder(s.finder, s);
   s.offers = v.offers ? guardOffers(s.offers, source) : before.offers;
   const all = `${source} ${more}`;
-  s.doctors = s.doctors.map((d) => ({ ...d, quals: saidParts(d.quals, all), reg: said(d.reg, all) ? d.reg : "", council: d.council && said(d.council, all) ? d.council : "" }));
+  s.doctors = s.doctors.map((d) => ({ ...d, quals: saidParts(d.quals, all), reg: said(d.reg, all) ? d.reg : "", council: d.council && said(d.council, all) && !said(d.council, d.reg) ? d.council : "" }));
   return s;
 }
 export { tri, words };
+
+/** Some facts are too easily guessed from a name or a batch, so they need the owner's own words. "Ladies batch" doesn't make a place women-only, and a name never tells who is a woman. */
+const NEEDS: Record<string, RegExp> = {
+  womenonly: /\b(only|exclusively|just)\s+(for\s+)?(women|ladies|girls|females?)\b|\b(women|ladies|girls|female)('s|s)?\s*[- ]?(only|gym|salon|parlou?r|studio|fitness|hostel|tailor\w*|boutique|cent(er|re))\b|(फक्त|केवळ|सिर्फ़?|केवल)\s*(महिला|स्त्रिया|लेडीज|मुलीं)|(महिला|लेडीज़?|स्त्रियां)\S*\s*(साठीच|के लिए ही|ओनली|जिम|सलून|पार्लर)/i,
+  womenstaff: /\b(women|woman|ladies|lady|female)('s|s)?\s+(staff|trainers?|coach(es)?|therapists?|stylists?|beauticians?|teachers?|instructors?|helpers?|team|workers?|barbers?)\b|(महिला|लेडीज़?|स्त्री)\s*(कर्मचारी|स्टाफ़?|ट्रेनर|कोच|शिक्षिका|टीचर)/i,
+  ladydoctor: /\b(women|woman|ladies|lady|female)\s+(doctors?|gyna?ecologists?|physicians?|dentists?)\b|(महिला|लेडी|स्त्री)\s*(डॉक्टर|डाक्टर)/i,
+  warranty: /guarant|warrant|हमी|गॅरंटी|गारंटी|वॉरंटी|वारंटी/i,
+};
+export const goodSaid = <T extends string>(good: T[], source: string, had: readonly string[] = []): T[] => good.filter((k) => had.includes(k) || !NEEDS[k] || NEEDS[k].test(source));
+/** The owner says the whole kitchen is vegetarian or eggless, and nothing in their words says otherwise. */
+export const allVeg = (source: string) => /\b(all|everything|only|pure|100 ?%|full(y)?|completely|entirely|sab|sagla)\b[\w ,]{0,24}\b(veg|vegetarian|eggless)\b|(शुद्ध|पूर्ण|सगळ\S*|सब|सर्व|पूरी)[^।.\n]{0,24}(शाकाहारी|व्हेज|वेज|बिना अंडे|अंड्याशिवाय|एगलेस)/i.test(source) && !/non[- ]?veg|chicken|mutton|\bfish|prawn|\bmeat|kheema|\begg(s)?\b(?!less)|omelet|चिकन|मटण|मटन|मासे|मछली|अंडा भुर्जी|ऑम्लेट/i.test(source);
+
+/** After a fact has changed, the headings and notes that still said the old thing. Only ones that are there already, and no number that nobody gave. */
+export function putRight(s: Site, heads: Record<string, unknown>[], ways: Record<string, unknown>[], ask: string) {
+  const have = numbersIn(`${ask} ${JSON.stringify([s.rates.map((r) => [r.price, r.mins]), s.batches.map((b) => [b.fee, b.from, b.to]), s.hours.flat().flat().map((t) => [t, `${+t.slice(0, 2) % 12 || 12}:${t.slice(3)}`]), s.intro, s.tagline, s.address, s.landmark, s.offers, s.heads, s.finder, s.doctors.length])}`);
+  const fine = (v: unknown, max: number) => { const t = tri(v, max); return t.en && ![t.en, t.mr, t.hi].some((x) => claimIn(x, s.trade)) && [...numbersIn(t.en)].every((n) => have.has(n)) ? t : null; };
+  for (const h of heads) { const k = String(h.part) as HeadId, now = s.heads[k], t = now && fine(h.h, 70); if (now && t) s.heads[k] = { h: t, p: fine(h.p, 180) ?? (now.p.en && !String((h.p as { en?: string } | null)?.en ?? "").trim() ? { en: "", mr: "", hi: "" } : now.p) }; }
+  for (const w of ways) { const x = s.finder.ways.find((y) => y.id === String(w.id)), t = x && fine(w.note, 200); if (x && t) x.note = t; }
+}

@@ -1,11 +1,11 @@
 /** One place for the settings that Sahil may want to change. The price can also be changed on the approvals page. */
-/** A working name: change it here and it changes on every page and in every email. */
-export const BRAND = "Proveo Sites";
+/** The name on every page and in every email. One business site, one name: Proveo Studio, whether the owner builds or we do. */
+export const BRAND = "Proveo Studio";
 export const ROOT = (process.env.CLINICS_ROOT || "proveo.in").toLowerCase();
 /** The address of this site itself: proveo.in. Every other name under it that reaches us is one business. */
 export const APP_HOST = (process.env.CLINICS_APP_HOST || ROOT).toLowerCase();
-/** Proveo's two neighbours: interview practice, and websites built by hand for bigger jobs. */
-export const INTERVIEW = `https://interview.${ROOT}`, STUDIO = `https://studio.${ROOT}`;
+/** Proveo's other site, interview practice. */
+export const INTERVIEW = `https://interview.${ROOT}`;
 export const SUPPORT = "support@proveo.in";
 export const TRIAL_DAYS = 14;
 /** Days a site stays up after a first failed charge. Razorpay itself tries again on the next 3 days. */

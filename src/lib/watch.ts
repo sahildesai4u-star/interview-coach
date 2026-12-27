@@ -24,8 +24,9 @@ export const micro = (model: string, input: number, output: number) => { const [
 export function noteAi(u: { feature: string; model: string; input: number; output: number; ms: number; ok: boolean; micro?: number }) {
   later(() => createAdminClient().from("ai_usage").insert({ side: "interviews", ...u, micro: u.micro ?? micro(u.model, u.input, u.output) }));
 }
-export function noteEmail(e: { kind: string; to: string; subject: string; status: "sent" | "failed" | "not_configured"; ref?: string | null }) {
-  later(() => createAdminClient().from("email_log").insert({ side: "interviews", kind: e.kind, to_email: e.to, subject: e.subject.slice(0, 200), status: e.status, ref: e.ref || null }));
+/** `side` is the admin tab that lists it: Studio's own emails go under Websites. */
+export function noteEmail(e: { side?: "interviews" | "websites"; kind: string; to: string; subject: string; status: "sent" | "failed" | "not_configured"; ref?: string | null }) {
+  later(() => createAdminClient().from("email_log").insert({ side: e.side || "interviews", kind: e.kind, to_email: e.to, subject: e.subject.slice(0, 200), status: e.status, ref: e.ref || null }));
 }
 /** Something went wrong. The same problem is one line with a count, and opens again if it comes back after being marked fixed. Keep `detail` free of personal data. */
 export function noteError(key: string, title: string, detail: string) {

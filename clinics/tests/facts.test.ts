@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { hoursFrom, numbersIn, siteFrom } from "../src/lib/facts.ts";
-import { emptySite } from "../src/lib/rules.ts";
+import { allVeg, goodSaid, guardRate, hoursFrom, numbersIn, putRight, siteFrom } from "../src/lib/facts.ts";
+import { cleanSite, emptySite, oldTimes, onlyFactsChanged } from "../src/lib/rules.ts";
 import { partial } from "../src/lib/partial.ts";
 
 const src = "Dr Asha Kulkarni MBBS, DCH. MMC reg 2014/05/1234. Consultation 400, follow up २००, ECG 1,500, package 2.5k";
@@ -32,4 +32,36 @@ test("an AI change lands only on the item it names", async () => {
   assert.equal(pickItem(items, "zz", "ECG"), -1, "two with that name");
   assert.equal(pickItem(items, "r0", ""), -1);
   assert.equal(pickItem(items, "r0", "Dressing"), -1);
+});
+
+test("two items of a list never share an id, so one price or one batch can't stand for another", () => {
+  const t = (en: string) => ({ en, mr: en, hi: en }), say = "Tap repair 200, basin 1200, tank cleaning 900. Morning 6 to 7 fee 800, evening 7 to 8 fee 900";
+  for (const same of ["r", "x1", "", undefined]) {
+    const s = cleanSite(siteFrom({ rates: [["Tap repair", 200], ["Basin", 1200], ["Tank cleaning", 900]].map(([n, price]) => ({ id: same, name: t(String(n)), price })), batches: ["06:00", "19:00"].map((from, i) => ({ id: same, name: t(`Batch ${i}`), who: t(""), days: [1, 2], from, to: i ? "20:00" : "07:00", fee: i ? 900 : 800, per: "month" })) }, emptySite("gym"), say, false));
+    assert.deepEqual(s.rates.map((r) => r.price), [200, 1200, 900]); assert.equal(new Set(s.rates.map((r) => r.id)).size, 3, String(same)); assert.equal(s.batches.length, 2); assert.notEqual(s.batches[0].id, s.batches[1].id);
+    assert.deepEqual(s.rates.map((r) => s.rates.find((x) => x.id === r.id)!.price), [200, 1200, 900]);
+  }
+  // Ids that are already apart stay as they are, because offers, finders and requests point to them.
+  assert.deepEqual(cleanSite({ ...emptySite("shop"), rates: [{ id: "aa", name: t("A"), price: 1 }, { id: "bb", name: t("B"), price: 2 }] }).rates.map((r) => r.id), ["aa", "bb"]);
+});
+test("what is easily guessed needs the owner's own words", () => {
+  assert.deepEqual(goodSaid(["womenonly", "ac"], "Gym for all. Ladies batch 11 to 12. AC"), ["ac"]); assert.deepEqual(goodSaid(["womenonly"], "Ladies only gym in Nerul"), ["womenonly"]); assert.deepEqual(goodSaid(["womenonly"], "फक्त महिलांसाठी जिम"), ["womenonly"]);
+  assert.deepEqual(goodSaid(["ladydoctor"], "Dr. Meera Udaharan MBBS DCH"), []); assert.deepEqual(goodSaid(["ladydoctor"], "lady doctor available"), ["ladydoctor"]); assert.deepEqual(goodSaid(["warranty"], "30 days guarantee on repair"), ["warranty"]); assert.deepEqual(goodSaid(["womenonly"], "", ["womenonly"]), ["womenonly"]);
+  const r = { id: "a", name: { en: "Follow-up", mr: "", hi: "" }, price: 0 }; assert.equal(guardRate(r, "follow up in 7 days free", false).price, 0); assert.equal(guardRate(r, "follow up in 7 days", false).price, null);
+  assert.ok(allVeg("Sab eggless hai")); assert.ok(allVeg("Pure veg kitchen")); assert.ok(!allVeg("Veg and chicken puffs, all fresh")); assert.ok(!allVeg("Eggless on request")); assert.ok(!allVeg("all items veg, egg puff 20"));
+});
+
+test("a change to a fact also reaches the headings, and an old time in a heading is pointed out", () => {
+  const T = (en: string, mr = en, hi = en) => ({ en, mr, hi });
+  const s = cleanSite({ ...emptySite("shop"), heads: { timings: { h: T("Open 11 to 8:30, closed Thursday"), p: T("Old books before 6") } }, finder: { ask: T("What for?"), ways: [{ id: "w1", text: T("To sell"), note: T("Come before 6"), picks: [], room: "" }] }, hours: [0, 1, 2, 3, 4, 5, 6].map((d) => (d === 4 ? [] : [["11:00", "20:30"]])) } as never);
+  assert.deepEqual(oldTimes(s), []);
+  const n = structuredClone(s);
+  putRight(n, [{ part: "timings", h: T("Open 11 to 8:30, closed Thursday"), p: T("Old books before 6, on Sunday before 4") }, { part: "rates", h: T("Never there before"), p: T("") }], [{ id: n.finder.ways[0].id, note: T("Come before 4 on Sunday") }], "on sundays only till 4");
+  assert.equal(n.heads.timings!.p.en, "Old books before 6, on Sunday before 4"); assert.equal(n.heads.rates, undefined); assert.equal(n.finder.ways[0].note.en, "Come before 4 on Sunday");
+  putRight(n, [{ part: "timings", h: T("Open till 9 with 40 chairs"), p: T("") }], [], "make it nicer");
+  assert.equal(n.heads.timings!.h.en, "Open 11 to 8:30, closed Thursday", "a number that nobody gave is refused");
+  const m = { ...s, hours: s.hours.map((h, d) => (d === 4 ? [["11:00", "20:00"]] : h.length ? [["11:00", "20:00"]] : h)) as typeof s.hours };
+  assert.deepEqual(oldTimes(m), ["8:30", "closed Thursday"]);
+  assert.ok(onlyFactsChanged(s, { ...m, heads: { timings: { h: T("Open 11 to 8"), p: s.heads.timings!.p } } }) === false, "dropping words is new wording");
+  assert.ok(onlyFactsChanged(s, { ...m, heads: { timings: { h: T("Open 11 to 8, closed Monday"), p: s.heads.timings!.p } } }), "a new time in the same words goes live at once");
 });

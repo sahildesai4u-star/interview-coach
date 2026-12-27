@@ -14,10 +14,11 @@ const NOT: Partial<Record<TradeId, Partial<Record<IdeaId, string[]>>>> = {
   food: { shutter: ["cloth", "books", "plants", "toys", "bottles", "shoes", "tools"], road: ["books", "tools", "cloth", "camera", "music", "paint"] }, gym: { kites: ["school", "maths", "science", "language", "computer", "music", "art"] }, shop: { road: ["tiffin", "camera", "music"], kites: ["school", "maths", "science", "language", "computer"] }, home: { road: ["tiffin", "books", "camera", "flowers", "music"], rain: ["petals"] },
 };
 export const castsOf = (t: TradeId, i: IdeaId) => Object.keys(IDEAS[i].casts).filter((c) => !NOT[t]?.[i]?.includes(c));
-export const framesOf = (i: IdeaId) => FRAMES.filter((f) => f !== "middle" || !IDEAS[i].wide);
+export const framesOf = (i: IdeaId) => FRAMES.filter((f) => f !== "middle" || i === "kites");
 export const hash = (s: string) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.codePointAt(0)!, 16777619) >>> 0; return h; };
 const of = <T>(l: readonly T[], n: number) => l[n % l.length];
 
+/** Only the kites leave the sky free in the middle. Every other drawing would stand behind the words there. */
 /** A page for a business we know nothing about yet: its own by name, and the same each time it is asked for. */
 export function richFor(trade: TradeId, seedText = "", hint: Partial<Rich> = {}): Rich {
   const h = hash(`${trade} ${seedText}`), idea = hint.idea ?? of(IDEAS_FOR[trade].slice(0, 3), h);

@@ -19,7 +19,6 @@ export const NAV: Record<Side, NavGroup[]> = {
     { label: "Every day", items: [
       { href: "/admin", label: "Today", words: "home overview" },
       { href: "/admin/tickets", label: "Tickets", badge: "tickets", words: "inbox support help reply" },
-      { href: "/admin/enquiries", label: "Studio enquiries", badge: "enquiries", words: "leads website" },
     ] },
     { label: "People and money", items: [
       { href: "/admin/customers", label: "People", words: "users customers credits block" },
@@ -46,11 +45,12 @@ export const NAV: Record<Side, NavGroup[]> = {
       { href: "/admin/websites/approvals", label: "Approvals", badge: "approvals", words: "waiting review approve decline changes" },
       { href: "/admin/websites/sites", label: "Sites", words: "pause resume businesses clinics salons" },
       { href: "/admin/websites/interest", label: "Interest list", badge: "interest", words: "leads register" },
+      { href: "/admin/websites/enquiries", label: "Studio enquiries", badge: "enquiries", words: "leads website studio form" },
     ] },
     { label: "Money and messages", items: [
       { href: "/admin/websites/money", label: "Free days and Autopay", words: "trials payments failed" },
       { href: "/admin/websites/whatsapp", label: "WhatsApp", words: "numbers messages" },
-      { href: "/admin/websites/messages", label: "Emails sent", words: "log approval emails" },
+      { href: "/admin/websites/messages", label: "Emails sent", words: "log approval emails studio" },
       { href: "/admin/websites/weekly", label: "Week by week", words: "report excel numbers" },
     ] },
     { label: "Change the set-up", items: [

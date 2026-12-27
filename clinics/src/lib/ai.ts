@@ -5,7 +5,7 @@ import { TRADE } from "./trades";
 import { GOOD_NAME } from "./looks";
 import { WORLD } from "./worlds";
 import { claimIn, cleanSite, slots, tri, words } from "./rules";
-import { guardBatch, guardOffers, guardRate, keysIn, said, saidParts, siteFrom, western } from "./facts";
+import { putRight, guardBatch, guardOffers, guardRate, allVeg, goodSaid, keysIn, said, saidParts, siteFrom, western } from "./facts";
 import { changes, pickItem } from "./diff";
 import { partial } from "./partial";
 import { book, price } from "./spend";
@@ -71,13 +71,13 @@ const some = (values: readonly string[], description: string): Schema => text(`$
 const ITEM = {
   a: three("services: its name, 1 to 4 words. rates: the charge as a patient would look for it. doctors: the name with Dr. faq: a question patients ask, under 12 words"),
   b: three("services: one plain sentence under 14 words on what it covers. doctors: what kind of doctor, 1 to 4 words. faq: the answer in 1 or 2 plain sentences, only from what the clinic told you, no medical advice. rates: empty"),
-  icon: text(`services: one of ${TRADE.clinic.icons.join(", ")}. Else empty`), price: whole("rates: rupees, only if the clinic gave it. Else null"), from: { type: "boolean", description: "rates: true only if the clinic said the price starts from this amount" } as Schema,
+  icon: text(`services: one of ${TRADE.clinic.icons.join(", ")}. Else empty`), price: whole("rates: rupees, only if the clinic gave it. 0 if the clinic said it is free. Else null"), from: { type: "boolean", description: "rates: true only if the clinic said the price starts from this amount" } as Schema,
   quals: text("doctors: degrees exactly as the clinic wrote them, else empty"), reg: text("doctors: medical council registration number exactly as written, else empty"), council: text("doctors: name of the council if given, else empty"),
 };
 const HAS = (t: TradeId = "clinic") => ({ good: t === "clinic" ? some(TRADE.clinic.good, NOTE.good) : some(TRADE[t].good, `What the owner said they have. Only what they said: ${TRADE[t].good.map((x) => `${x} (${GOOD_NAME[x].en.toLowerCase()})`).join(", ")}`), pays: some(PAYS, NOTE.pays), spoken: some(SPOKEN, NOTE.spoken) });
 /** Both schemas keep to a few shapes used again and again, so that the service can hold the answer to them. */
 const BUILD = obj({
-  texts: list(obj({ field: pick(["name", "kind", "tagline", "intro", "address", "landmark"]), value: three("The text for this field") }), `One entry for each field, in this order. name: the clinic's name. kind: kind of place in 2 to 4 words, for example Children's clinic. tagline: the page's headline, 5 to 9 words, a plain statement that helps the right patient recognise the place. intro: 1 or 2 sentences, under 32 words, on who they see, where, and anything useful to know before coming. address: full address without the clinic's name, left out if not told. landmark: if told, for example Near the post office, else left out`),
+  texts: list(obj({ field: pick(["name", "kind", "tagline", "intro", "address", "landmark"]), value: three("The text for this field") }), `One entry for each field, in this order. name: the clinic's name. kind: kind of place in 2 to 4 words, for example Children's clinic. tagline: the page's headline, 4 to 8 words and under 46 letters in English, a plain statement that helps the right patient recognise the place. intro: 1 or 2 sentences, under 32 words, on who they see, where, and anything useful to know before coming. address: full address without the clinic's name, left out if not told. landmark: if told, for example Near the post office, else left out`),
   hours: list(obj({ days: list({ type: "integer" }, "0 is Sunday, 6 is Saturday"), open: text("24-hour HH:MM"), close: text("24-hour HH:MM") }), "One entry for each sitting. Empty if not told"),
   items: list(obj({ list: pick(["doctors", "services", "rates", "faq"]), ...ITEM }), "In this order: every doctor; 4 to 8 services the clinic says it offers or that plainly follow from what it says it treats; every charge the clinic gave, in its order; then 0 to 4 practical questions (faq) that the clinic's own words answer, for example what to bring or whether to book. Leave out questions the other fields already answer, and any about an illness"),
   ...HAS(),
@@ -115,13 +115,15 @@ const itemOf = (t: Exclude<TradeId, "clinic">): Record<string, Schema> => {
 const schemas = new Map<string, Schema>();
 const once = (k: string, make: () => Schema) => schemas.get(k) ?? (schemas.set(k, make()), schemas.get(k)!);
 const buildFor = (t: TradeId): Schema => t === "clinic" ? BUILD : once(`b${t}`, () => { const T = TRADE[t]; return obj({
-  texts: list(obj({ field: pick(["name", "kind", "tagline", "intro", "address", "landmark"]), value: three("The text for this field") }), `One entry for each field, in this order. name: the business's name. kind: kind of place in 2 to 4 words. tagline: the page's headline, 4 to 9 words, a plain statement that only this place could make from what you were told, about what someone gets here. intro: 1 or 2 sentences, under 34 words, on what they do, for whom, where, and anything useful to know before coming. address: full address without the name, left out if not told. landmark: if told, for example Near the post office, else left out`),
+  texts: list(obj({ field: pick(["name", "kind", "tagline", "intro", "address", "landmark"]), value: three("The text for this field") }), `One entry for each field, in this order. name: the business's name. kind: kind of place in 2 to 4 words. tagline: the page's headline, 3 to 7 words and under 42 letters in English, a plain statement that only this place could make from what you were told, about what someone gets here. intro: 1 or 2 sentences, under 34 words, on what they do, for whom, where, and anything useful to know before coming. address: full address without the name, left out if not told. landmark: if told, for example Near the post office, else left out`),
   hours: list(obj({ days: list({ type: "integer" }, "0 is Sunday, 6 is Saturday"), open: text("24-hour HH:MM"), close: text("24-hour HH:MM") }), "When the place is open. One entry for each sitting. Empty if not told"),
   items: list(obj({ list: pick(listsOf(t)), ...itemOf(t as "salon") }), `Everything the owner gave, in this order: ${listsOf(t).join(", ")}. Keep the owner's order inside each. faq: 0 to 4 practical questions that the owner's own words answer; leave out what the other fields already say`),
   ...HAS(t), questions: list(text(), "Up to 4 short questions in the one language that the request names, for facts that customers need and that are missing"),
 }); });
 /** A drawn page has one yes-or-no in place of the old look: anything about its look, headings or tools goes to the designer. */
-const changeRich = (t: TradeId): Schema => once(`r${t}`, () => { const { look: _l, ...p } = (changeFor(t) as { properties: Record<string, Schema> }).properties; void _l; return obj({ ...p, design: { type: "boolean", description: "true if any part of the request is about the look, the drawing, colours, lettering, movement, corners, the order of sections, a section's heading, the headline, the question that sorts visitors, the plan that counts back from a day, or prices by size. Leave those parts to the next step and say nothing about them in reply" } }); });
+const changeRich = (t: TradeId): Schema => once(`r${t}`, () => { const { look: _l, ...p } = (changeFor(t) as { properties: Record<string, Schema> }).properties; void _l; return obj({ ...p, design: { type: "boolean", description: "true if any part of the request is about the look, the drawing, colours, lettering, movement, corners, the order of sections, a section's heading, the headline, the question that sorts visitors, the plan that counts back from a day, or prices by size. Leave those parts to the next step and say nothing about them in reply" },
+  heads: list(obj({ part: text("The name of the part, as in heads"), h: three("The heading"), p: three("The line under it, or empty") }), "Only headings or lines that this request makes untrue, for example a line that still gives the old hours, price or days. Give each in full with the fact put right and the other words kept. Else empty"),
+  ways: list(obj({ id: text("The answer's id"), note: three("Its note, put right") }), "Only notes in finder that this request makes untrue. Else empty") }); });
 const changeFor = (t: TradeId): Schema => t === "clinic" ? CHANGE : once(`c${t}`, () => { const p = (CHANGE as { properties: Record<string, Schema> }).properties; return obj({
   ...p, look: list(obj({ ...((p.look as { items: { properties: Record<string, Schema> } }).items.properties), world: text(`One of the designs. ${guideOf(t)}`) }), "At most one. Keep what the request doesn't mention as it is now"),
   facts: list(obj(HAS(t)), "At most one, only if the request changes any of these three. Give all three in full, as they should be after the change"),
@@ -184,7 +186,7 @@ const about = (c: Clinic) => `${c.trade === "clinic" ? "Clinic" : "Business"}: $
 const shape = ({ list: l, a, b, icon, price: rs, from, quals, reg, council, group, mins, mark, days, open, close, per, till, gone, ...x }: Op) => {
   const biz = group !== undefined;
   return { l: l === "people" ? "doctors" : String(l), op: { ...x, ...(l === "services" ? { icon, title: a, line: b }
-    : l === "rates" ? { name: a, price: rs, from, ...(biz ? { line: b, group, ...(mins ? { mins } : {}), ...(mark ? { mark } : {}), out: gone === true } : {}) }
+    : l === "rates" ? { name: a, price: rs, from, ...(biz ? { line: from && /^\W*(the )?(price|prices|charges?)?\W*(starts?|starting|from)( (from|at|price))?\W*$/i.test(String((b as { en?: string })?.en ?? "")) ? "" : b, group, ...(mins ? { mins } : {}), ...(mark ? { mark } : {}), out: gone === true } : {}) }
     : l === "batches" ? { name: a, who: b, days: String(days ?? "").split(/\D+/).filter(Boolean).map(Number), from: open, to: close, fee: rs, per: per || "month", full: gone === true }
     : l === "offers" ? { text: a, till } : l === "areas" ? { name: a }
     : l === "doctors" || l === "people" ? { name: a, role: b, quals, reg: reg ?? "", council: council ?? "" } : { q: a, a: b }) } as Op };
@@ -192,7 +194,7 @@ const shape = ({ list: l, a, b, icon, price: rs, from, quals, reg, council, grou
 /** What the AI sends back, sorted into the site's own fields. Also used on a half-written answer while it streams. */
 const lists = (o: Record<string, unknown>) => {
   const items = ops(o.items).filter((x) => x && typeof x === "object").map(shape);
-  const of = (l: string) => (items.some((x) => x.l === l) ? { [l]: items.filter((x) => x.l === l).map((x) => x.op) } : {});
+  const of = (l: string) => (items.some((x) => x.l === l) ? { [l]: items.filter((x) => x.l === l).map((x, i) => ({ ...x.op, id: `${l[0]}n${i}` })) } : {});
   return {
     ...Object.fromEntries(ops(o.texts).filter((t) => t && ["name", "kind", "tagline", "intro", "address", "landmark"].includes(String(t.field))).map((t) => [String(t.field), t.value])),
     ...("world" in o ? { world: o.world } : {}), ...("tone" in o ? { tone: o.tone } : {}), ...("hours" in o ? { hours: o.hours } : {}),
@@ -217,6 +219,11 @@ export async function build(c: Clinic, told: string, pictures: Picture[], show: 
   // Degrees and numbers read from a photo can't be compared with typed words, so the clinic is asked to check them.
   const photoText = pictures.length ? JSON.stringify([ops(out.items).filter((x) => x.list === "doctors" || x.list === "people")]) : "";
   const site = decent(siteFrom(lists(out), c.draft, source, unsure, `${photoText} ${web?.text ?? ""}`));
+  if (!pictures.length) site.good = goodSaid(site.good, `${source} ${web?.text ?? ""}`);
+  // When the owner says that all of it is vegetarian or eggless, that holds for the add-ons too.
+  if (c.trade === "food" && allVeg(source)) site.rates = site.rates.map((r) => (r.mark ? r : { ...r, mark: "veg" }));
+  // A home baker or a tiffin kitchen has no tables to ask for.
+  if (c.trade === "food" && /home[- ]?(bak|kitchen|cook|chef|made)|cloud kitchen|tiffin|pick ?-?up only|only (delivery|pick)|घरगुती|घर से|टिफिन|डबा|डब्बा/i.test(source) && !/\b(table|seat|sit|dine|caf[eé]|restaurant)|बसण्या|बैठ/i.test(source)) site.ask = false;
   const questions = (Array.isArray(out.questions) ? out.questions : []).map((q) => words(q, 160)).filter(Boolean).slice(0, 4);
   const looked = await design(c, site, source, taken, { unsure, onSite: (x) => show(x, true) });
   return { site: looked.site, why: looked.why, questions, cost: cost() + looked.cost };
@@ -239,7 +246,7 @@ async function design(c: Clinic, s: Site, source: string, taken: Rich[], o: { un
 export async function edit(c: Clinic, ask: string, pictures: Picture[]) {
   const s = c.draft;
   const { out, cost } = await run({
-    rules: rulesFor(c.trade), prompt: `Make the change the ${c.trade === "clinic" ? "clinic" : "owner"} asks for on ${c.trade === "clinic" ? "its" : "their"} website.${c.trade === "clinic" ? "" : ` Today is ${new Date().toISOString().slice(0, 10)}.`} Change only what the request needs and leave every other list empty. For an update, give the whole item with the parts that stay the same copied as they are. Match new items to the style of those already there. If the request asks for something the rules don't allow, or a fact you don't have, change nothing for it and say so in "reply".\n\n<site>\n${guard(JSON.stringify({ name: s.name, kind: s.kind, tagline: s.tagline, intro: s.intro, ...(s.rich ? {} : { world: s.world, tone: s.tone, paint: s.paint, letters: s.letters, motion: s.motion, opening: s.opening }), address: s.address, landmark: s.landmark, notice: s.notice, good: s.good, pays: s.pays, spoken: s.spoken, faq: s.faq, hours: s.hours, services: s.services, ...(c.trade === "clinic" ? { doctors: s.doctors } : { people: s.doctors.map((d) => ({ id: d.id, name: d.name, role: d.role, quals: d.quals })), batches: s.batches, offers: s.offers, areas: s.areas }), rates: s.rates }), 60000)}\n</site>\n\n<request>\n${guard(ask, 2000)}\n</request>`,
+    rules: rulesFor(c.trade), prompt: `Make the change the ${c.trade === "clinic" ? "clinic" : "owner"} asks for on ${c.trade === "clinic" ? "its" : "their"} website.${c.trade === "clinic" ? "" : ` Today is ${new Date().toISOString().slice(0, 10)}.`} Change only what the request needs and leave every other list empty. When a fact changes, put it right everywhere it is written on the site: tagline, intro, headings, notes, questions and items, so that the page never says two different things. For an update, give the whole item with the parts that stay the same copied as they are. Match new items to the style of those already there. If the request asks for something the rules don't allow, or a fact you don't have, change nothing for it and say so in "reply".\n\n<site>\n${guard(JSON.stringify({ name: s.name, kind: s.kind, tagline: s.tagline, intro: s.intro, ...(s.rich ? { heads: s.heads, finder: s.finder.ways.map((w) => ({ id: w.id, text: w.text.en, note: w.note })) } : { world: s.world, tone: s.tone, paint: s.paint, letters: s.letters, motion: s.motion, opening: s.opening }), address: s.address, landmark: s.landmark, notice: s.notice, good: s.good, pays: s.pays, spoken: s.spoken, faq: s.faq, hours: s.hours, services: s.services, ...(c.trade === "clinic" ? { doctors: s.doctors } : { people: s.doctors.map((d) => ({ id: d.id, name: d.name, role: d.role, quals: d.quals })), batches: s.batches, offers: s.offers, areas: s.areas }), rates: s.rates }), 60000)}\n</site>\n\n<request>\n${guard(ask, 2000)}\n</request>`,
     pictures, schema: s.rich ? changeRich(c.trade) : changeFor(c.trade), max: 12000, effort: "low",
   });
   const source = `${ask} ${JSON.stringify([s.rates.map((r) => [r.price, r.mins]), s.batches.map((b) => b.fee), s.offers, s.doctors])} ${pictures.length ? JSON.stringify(ops(out.items).filter((x) => x.list === "doctors" || x.list === "people")) : ""}`;
@@ -252,7 +259,7 @@ export async function edit(c: Clinic, ask: string, pictures: Picture[]) {
     n.world = one(look.world, TRADE[s.trade].worlds, s.world); n.tone = look.tone === 1 ? 1 : 0; n.paint = one(look.paint, PAINTS, s.paint); n.letters = one(look.letters, LETTERS, s.letters); n.motion = one(look.motion, MOTIONS, s.motion); n.opening = one(look.opening, OPENINGS, s.opening);
   }
   const facts = ops(out.facts)[0];
-  if (facts) { n.good = keysIn(facts.good, GOOD); n.pays = keysIn(facts.pays, PAYS); n.spoken = keysIn(facts.spoken, SPOKEN); }
+  if (facts) { n.good = pictures.length ? keysIn(facts.good, GOOD) : goodSaid(keysIn(facts.good, GOOD), ask, s.good); n.pays = keysIn(facts.pays, PAYS); n.spoken = keysIn(facts.spoken, SPOKEN); }
   // An item is changed only when its id and its present name agree, or when only one item has that name.
   // Otherwise a price could land on the wrong row without anyone noticing.
   let lost = 0;
@@ -272,6 +279,7 @@ export async function edit(c: Clinic, ask: string, pictures: Picture[]) {
   // The FSSAI number comes only from the owner's own words: 14 digits, said on their own.
   const fssai = s.trade === "food" ? /(?<!\d)\d{14}(?!\d)/.exec(western(ask).replace(/(?<=\d)[ -](?=\d)/g, ""))?.[0] : "";
   if (fssai) n.fssai = fssai;
+  if (s.rich) putRight(n, ops(out.heads), ops(out.ways), ask);
   const clean = cleanSite(n);
   clean.rates = clean.rates.map((r) => (s.rates.some((o) => o.id === r.id && o.price === r.price) ? { ...r, ...(s.rates.find((o) => o.id === r.id)!.check ? { check: true } : {}) } : guardRate(r, source, pictures.length > 0)));
   clean.batches = clean.batches.map((b) => (s.batches.some((o) => o.id === b.id && o.fee === b.fee) ? b : guardBatch(b, source, pictures.length > 0)));

@@ -88,3 +88,10 @@ test("the promise of 2 working days", () => {
   assert.equal(standing(due, at("2026-12-29T12:00:00")), "ok"); assert.equal(standing(due, at("2026-12-30T09:00:00")), "today"); assert.equal(standing(due, at("2026-12-31T09:00:00")), "late");
   assert.equal(dueMails(c({}, { live: null, approvedAt: null, trialEndsAt: null, status: "review", dueBy: due }), at("2026-12-30T09:00:00"))[0].kind, "dueToday");
 });
+
+test("a second failure, a paid month after the first, gets its own days of patience", () => {
+  const paid = { ...emptyBill(), sub: "s", status: "authenticated" as const, startAt: END, failedAt: END - 30 * DAY, paidUntil: END };
+  const b = applyEvent(paid, { type: "subscription.pending", sub: "s" }, END + 1000);
+  assert.equal(b.failedAt, END + 1000);
+  assert.equal(applyEvent(b, { type: "subscription.pending", sub: "s" }, END + DAY).failedAt, END + 1000, "the same failure keeps its first day");
+});

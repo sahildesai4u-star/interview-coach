@@ -126,7 +126,7 @@ export function Builder(p: Props) {
         {status === "declined" && <p className="tell off"><b>This application was declined.</b> {p.note}</p>}
         {turn && <TurnOn id={p.id} owner={p.owner} days={p.trialDays} address={p.address} url={p.url} />}
         {!built ? <FirstBuild ai={ai} area={p.area} skip={() => setBuilt(true)} busy={Boolean(painting)} id={p.id} site={site} edit={edit} /> : <>
-          <AskAi ai={ai} trade={site.trade} questions={questions} clear={() => setQuestions([])} />
+          <AskAi ai={ai} site={site} questions={questions} clear={() => setQuestions([])} />
           <div className="langbar" role="group" aria-label="Language you are editing"><span>Editing in</span>{LANGS.map((l) => <button key={l} type="button" lang={l} aria-pressed={l === lang} onClick={() => setLang(l)}>{LNAME[l]}</button>)}</div>
           {why && <p className="tell"><b>Your drawing.</b> {why} <button type="button" className="link" onClick={() => { setWhy(""); open("look", "top"); }}>Change it</button></p>}
           {gaps > 0 && <FillGaps n={gaps} ai={ai} />}

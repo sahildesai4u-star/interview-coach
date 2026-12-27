@@ -17,6 +17,8 @@ import { Ask, isEvening, nextBatch, running, type Bag } from "./site-parts";
 const LANG_NAMES: Record<Lang, string> = { en: "English", mr: "मराठी", hi: "हिंदी" };
 export type RichProps = { site: Site; slug: string; now: number; draft?: boolean; photoBase?: string; base?: string; ahead?: number; wa?: boolean };
 const rs = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+/** A long headline is set smaller, so that it keeps to three or four lines and off the drawing. */
+const fit = (h: string) => { const n = h.replace(/\p{M}/gu, "").length; return { "--hs": n > 46 ? 0.66 : n > 38 ? 0.75 : n > 29 ? 0.86 : 1 } as React.CSSProperties; };
 /** Which colour each part stands on. A page never has the same ground twice in a row. */
 const GROUNDS: Record<Rich["dress"], string[]> = { fields: ["f1", "bg", "f0", "f2", "bg", "f3", "dk", "f1", "bg", "f2"], paper: ["bg", "f2", "bg", "f0", "bg", "f1", "bg", "f3"], bold: ["dk", "f0", "f1", "bg", "f2", "dk", "f3", "f0", "bg"] };
 
@@ -72,7 +74,7 @@ export function RichView({ site: s, slug, now: at, draft, photoBase = "/photo/",
   const parts = s.order.filter((q) => has[q]), menu = parts.filter((q) => ["batches", "finder", "rates", "timings", "plan", "areas", "doctors", "photos", "find"].includes(q) && !(q === "finder" && !t(s.heads.finder?.h))).filter((q) => q !== "finder" && q !== "plan").slice(0, 5);
   const label = (q: SectionId) => (q === "doctors" ? w(s.doctors.length > 1 ? "doctors" : "doctor") : q === "photos" ? w("photo") : w(q as Word));
   const G = GROUNDS[r.dress], font = LETTER[(s.letters || LETTERS_FOR[r.family]) as keyof typeof LETTER];
-  const style = { "--font": font.css, "--fw": font.weight } as React.CSSProperties;
+  const style = { "--font": font.css, "--fw": font.weight, ...(font === LETTER.modak ? { "--nf": "Hind", "--nw": 700 } : {}) } as React.CSSProperties;
   return (
     <div ref={root} className={`rich ${uid} s-${r.shape} d-${r.dress} i-${r.idea} fr-${r.frame} ${I.wide ? "wide" : ""} m-${s.motion} k-${s.trade}`} style={style} lang={l}>
       <style dangerouslySetInnerHTML={{ __html: paint(r, `.${uid}`, evening) }} />
@@ -83,7 +85,7 @@ export function RichView({ site: s, slug, now: at, draft, photoBase = "/photo/",
           <nav aria-label={w("menu")}>{menu.map((q) => <a key={q} href={`#${q}`}>{label(q)}</a>)}</nav>
           {s.langs.length > 1 && <div className="langs" role="group" aria-label={w("lang")}>{s.langs.map((q) => <button key={q} type="button" lang={q} aria-pressed={q === l} onClick={() => setPicked(q)}>{q === "en" ? "EN" : LANG_NAMES[q]}</button>)}</div>}</header>
         <div className="words"><div>
-          <h1 key={l}>{t(s.tagline) || t(s.name)}</h1>
+          <h1 key={l} style={fit(t(s.tagline) || t(s.name))}>{t(s.tagline) || t(s.name)}</h1>
           {t(s.intro) && <p className="intro">{t(s.intro)}</p>}
           <div className="acts">{ways.slice(0, 2).map((q, i) => <a key={q.id} className={`b ${i ? "two" : ""}`} href={q.href} {...out(q.href)}>{q.text}</a>)}</div>
           {has.timings && <p className={`lamp ${open.open ? "on" : ""}`}><i />{openText(open, l)}</p>}
@@ -116,7 +118,7 @@ export function orderText(s: Site, l: Lang, bag: Bag, step: number) {
   const x = sum(s, bag, step), t = tr(l), w = (k: Word) => say(k, l, s.trade), size = s.sizes.steps[step];
   return `https://wa.me/${s.whatsapp.replace("+", "")}?text=${encodeURIComponent([w("orderHello"), ...x.items.map((r) => `${bag[r.id]} × ${t(r.name)}${r.at && size ? ` (${t(size)})` : ""}`), ...(x.inr ? ["", `${w("total")}: ${x.from ? `${w("about")} ` : ""}${rs(x.inr)}`] : [])].join("\n"))}`;
 }
-const Price = ({ r, step, l, w }: { r: Rate; step: number; l: Lang; w: (k: Word) => string }) => { const n = priceAt(r, step); return <strong>{n === null ? <small>{w("onAsk")}</small> : <>{r.from && l === "en" && <small>{w("from")} </small>}{rs(n)}{r.from && l !== "en" && <small> {w("from")}</small>}</>}</strong>; };
+const Price = ({ r, step, l, w }: { r: Rate; step: number; l: Lang; w: (k: Word) => string }) => { const n = priceAt(r, step); return <strong>{n === null ? <small>{w("onAsk")}</small> : <>{n > 0 && r.from && l === "en" && <small>{w("from")} </small>}{n === 0 ? w("free") : rs(n)}{n > 0 && r.from && l !== "en" && <small> {w("from")}</small>}</>}</strong>; };
 const Mark = ({ m, w }: { m: NonNullable<Rate["mark"]>; w: (k: Word) => string }) => <span className={`veg ${m}`}><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="17" fill="#fff" stroke="currentColor" strokeWidth="2.6" />{m === "veg" ? <circle cx="10" cy="10" r="4.6" fill="currentColor" /> : <path d="M10 5l5.4 9.6H4.6z" fill="currentColor" />}</svg><em className="sr">{w(m)}</em></span>;
 
 /** The list of prices beside a drawing that grows: with the size a visitor sets, or with what they add. */
