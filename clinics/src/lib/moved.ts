@@ -28,8 +28,8 @@ export const PASSED = [
 const NOTICE_KEY = "cbb86327679e8efd31146996d19b9cb1.txt";
 
 type Has = { type: "host"; value: string } | { type: "query"; key: string; value?: string };
-/** Only on proveo.in itself. A customer's own site, at another name under it, is never touched. Test copies have other names. */
-const here = (): Has[] => (process.env.PLACE || process.env.VERCEL_ENV) === "production" ? [{ type: "host", value: "proveo\\.in" }] : [];
+/** Only on proveo.in and the live host's own address, where the same rules can be tried. A customer's own site, at another name under proveo.in, is never touched. */
+const here = (): Has[] => (process.env.PLACE || process.env.VERCEL_ENV) === "production" ? [{ type: "host", value: "(?:proveo\\.in|proveo-in\\.netlify\\.app)" }] : [];
 const query = (key: string, value?: string): Has => ({ type: "query", key, ...(value ? { value } : {}) });
 const go = (source: string, to: string, ...when: Has[]) => ({ source, destination: `${INTERVIEWS}${to}`, permanent: true, has: [...here(), ...when] });
 
