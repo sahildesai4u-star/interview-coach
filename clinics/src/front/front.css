@@ -25,6 +25,7 @@
 @keyframes sc-in { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: none; } }
 .sc-say { position: absolute; left: 5%; top: 12%; width: 43%; }
 .sc-pic.wide { color: var(--paper); }
+.sc-pic:not(.wide) .sc-say b { text-shadow: 0 0 3px color-mix(in srgb, var(--paper) 75%, transparent), 0 0 12px color-mix(in srgb, var(--paper) 70%, transparent), 0 0 22px color-mix(in srgb, var(--paper) 55%, transparent); }
 .sc-pic.wide .sc-say b { text-shadow: 0 1px 2px color-mix(in srgb, var(--deep) 60%, transparent), 0 0 16px color-mix(in srgb, var(--deep) 65%, transparent); }
 .sc-pic.fr-left .sc-say { left: auto; right: 4%; }
 .sc-pic.fr-middle .sc-say { left: 10%; width: 80%; top: 7%; text-align: center; }
@@ -255,7 +256,7 @@ h1 > .it { display: inline-block; }
 .stack .err, .apply .err, .signform > .err { font-size: 1rem; }
 .or { margin: 18px 0 -6px; color: var(--muted); }
 .gbtn { min-width: 270px; justify-content: center; }
-@media (max-width: 560px) { .signform :is(.gbtn, .stack .btn) { width: 100%; justify-content: center; } }
+@media (max-width: 560px) { .signform :is(.gbtn, .stack .btn), .apply .gbtn, .apply .or ~ .stack .btn { width: 100%; justify-content: center; } }
 .quiet { margin-top: 26px; color: var(--muted); }
 .quiet summary { cursor: pointer; color: var(--accent); font-weight: 540; padding: 6px 0; }
 .quiet p { margin-top: 8px; }
