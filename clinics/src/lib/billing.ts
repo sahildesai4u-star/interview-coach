@@ -64,7 +64,8 @@ export function applyEvent(bill: Bill, e: SubEvent, now: number): Bill {
   const over = b.status === "cancelled" || b.status === "completed";
   switch (e.type) {
     case "subscription.authenticated":
-      if (b.status === "none" || b.status === "created") b.status = "authenticated";
+      if (b.status !== "none" && b.status !== "created") return bill;
+      b.status = "authenticated";
       return b;
     case "subscription.activated":
     case "subscription.resumed":

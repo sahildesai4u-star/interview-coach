@@ -141,11 +141,20 @@ async function handle(e: SubEvent, clinicId: string) {
   return true;
 }
 
-/** After Razorpay's window closes: checks its signature so the clinic doesn't have to wait for the message. */
-export async function confirm(c: Clinic, r: { payment: string; sub: string; signature: string }) {
-  if (!SECRET || r.sub !== c.bill.sub) return false;
-  if (!same(crypto.createHmac("sha256", SECRET).update(`${r.payment}|${r.sub}`).digest("hex"), r.signature)) return false;
-  return handle({ type: "subscription.authenticated", sub: r.sub }, c.id);
+/**
+ * After Razorpay's window closes: makes sure of the approval, so the clinic doesn't have to wait for the message. Its signature is checked first.
+ * Where that doesn't settle it, Razorpay itself is asked how the subscription stands, which no browser can make up.
+ */
+export async function confirm(c: Clinic, r: { payment: string; signature: string }) {
+  if (autopayOn(c.bill)) return true;
+  const sub = c.bill.sub;
+  if (!sub || c.bill.provider !== "razorpay" || mode() !== "razorpay") return false;
+  if (!same(crypto.createHmac("sha256", SECRET).update(`${r.payment}|${sub}`).digest("hex"), r.signature)) {
+    const s = await rzp<{ status: string }>(`/subscriptions/${sub}`).catch(() => null);
+    console.error("Autopay approval: the signature didn't fit, and Razorpay says", s?.status ?? "nothing");
+    if (!s || !["authenticated", "active"].includes(s.status)) return false;
+  }
+  return handle({ type: "subscription.authenticated", sub }, c.id);
 }
 
 /** Asks Razorpay where a subscription stands, in case a message was lost. Run daily. */
