@@ -11,7 +11,7 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
   const all = (data || []).map((e) => ({ ...e, status: String(e.status || "new") })), list = show ? all.filter((e) => e.status === show) : all.filter((e) => e.status !== "closed"), { data: notes } = list.length ? await admin.from("admin_notes").select("*").in("about", list.slice(0, 100).map((e) => `enquiry:${e.id}`)).order("created_at", { ascending: false }) : { data: [] };
   return (
     <Page title="Studio enquiries" sub="People who filled in the form on studio.proveo.in for a website made by you.">
-      <div className="bar" style={{ marginBottom: 0 }}><Filter base="/admin/enquiries" name="show" now={show} of={[["", "Open"], ...STEPS.map(([k, l]): [string, string, number] => [k, l, all.filter((e) => e.status === k).length])]} /></div>
+      <div className="bar" style={{ marginBottom: 0 }}><Filter base="/admin/websites/enquiries" name="show" now={show} of={[["", "Open"], ...STEPS.map(([k, l]): [string, string, number] => [k, l, all.filter((e) => e.status === k).length])]} /></div>
       {list.length ? list.map((e) => { const st = STEPS.find((x) => x[0] === e.status) || STEPS[0]; return (
         <Sheet key={e.id} title={<>{e.business || e.name} <Pill tone={st[2]}>{st[1]}</Pill></>} sub={`${e.name}, ${ago(e.created_at)}. Wants: ${(e.needs || []).join(", ").toLowerCase() || "not said"}.`}>
           {e.message && <p style={{ whiteSpace: "pre-wrap", maxWidth: "75ch" }}>{e.message}</p>}
