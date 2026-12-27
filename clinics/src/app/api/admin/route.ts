@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { same } from "@/lib/session";
-import { TEST } from "@/lib/config";
+import { ON_NETLIFY, TEST } from "@/lib/config";
 import { answer } from "@/lib/admin";
 
 // The shared admin panel lives in the interview app. It reaches this app only from server to server, and every request
@@ -11,7 +11,7 @@ const KEY = () => {
   if (own.length >= 32) return own;
   // On a test copy both apps are built from one project, so they share a setting that can seed the key.
   // Without that setting there is no key at all, except on a developer's own machine.
-  const seed = process.env.BLOB_READ_WRITE_TOKEN || (process.env.VERCEL ? "" : "local-only");
+  const seed = process.env.BLOB_READ_WRITE_TOKEN || (process.env.VERCEL || ON_NETLIFY ? "" : "local-only");
   return TEST && seed ? crypto.createHash("sha256").update(`admin-link:${seed}`).digest("hex") : "";
 };
 const seen = new Map<string, number>();

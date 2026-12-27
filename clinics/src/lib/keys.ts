@@ -1,13 +1,13 @@
 import "server-only";
 import crypto from "node:crypto";
-import { TEST } from "./config";
+import { ON_NETLIFY, TEST } from "./config";
 
 let key: Buffer | null = null;
 function secret() {
   if (key) return key;
   const own = (process.env.APP_SECRET || "").trim();
   // A test copy may borrow its storage key as the seed; the real site must have its own secret.
-  const seed = own || (TEST ? process.env.BLOB_READ_WRITE_TOKEN || "local-only" : "");
+  const seed = own || (TEST ? process.env.BLOB_READ_WRITE_TOKEN || (ON_NETLIFY ? "" : "local-only") : "");
   if (!seed) throw new Error("APP_SECRET is not set");
   return (key = crypto.createHash("sha256").update(`clinics:${seed}`).digest());
 }
