@@ -33,7 +33,7 @@ export function Gallery({ cards, does, start, fixed }: { cards: Record<TradeId, 
           <span className="look-foot"><b>{x.name}</b><span>Open the site <span className="arrow" aria-hidden="true">→</span></span></span>
         </a></li>))}</ul>
     <div className="works" ref={phone}>
-      <figure><div className="device">{near && <iframe key={trade} title={`A working sample site, with made-up details: ${T.label}`} src={`/design/${trade}/${cards[trade][0].id}`} loading="lazy" />}</div></figure>
+      <figure><div className="device">{near && <iframe key={trade} title={`A working sample site, with made-up details: ${T.label}`} src={`/design/${trade}/${cards[trade][0].id}`} loading="lazy" onLoad={(e) => e.currentTarget.contentDocument?.documentElement.style.setProperty("scrollbar-width", "none")} />}</div></figure>
       <div><p className="eyebrow">This one works</p><h3 className="works-h">{HINT[trade]}</h3>
         <dl className="does">{does[trade].does.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
         <div className="actions"><a className="btn btn-primary" href={`/register?trade=${trade}`}>Build one like this <span className="arrow" aria-hidden="true">→</span></a>{!fixed && <a className="btn btn-ghost" href={`/for/${does[trade].path}`}>More for {trade === "other" ? "any business" : { clinic: "clinics", salon: "salons", classes: "classes", food: "kitchens", gym: "studios", shop: "shops", home: "home services" }[trade]}</a>}</div>

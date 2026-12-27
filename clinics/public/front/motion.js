@@ -582,7 +582,7 @@
     gym: "Gym, yoga or sports", shop: "Shop or boutique", home: "Repairs and home services", startup: "Startup or growing team",
   };
   var SERVICES = {
-    self: { n: "\u2192", t: "Build it yourself" },
+    self: { n: "AI", t: "Build it yourself" },
     clinics: { n: "01", t: "Clinic compliance page", href: "/clinics", need: "Clinic page" },
     websites: { n: "02", t: "Website, built for you", href: "/websites", need: "Website" },
     apps: { n: "03", t: "Web app", href: "/web-apps", need: "Web app" },
