@@ -11,7 +11,7 @@ Small businesses apply, build a three-language site with AI, get `<name>.proveo.
 | Name | What it is |
 | --- | --- |
 | `BLOB_READ_WRITE_TOKEN` | Added by the connected storage |
-| `ANTHROPIC_API_KEY` | AI. `CLAUDE_MODEL` can override the model, `CLINICS_AI_DAILY_USD` the daily limit (3) |
+| `ANTHROPIC_API_KEY` | AI. `CLAUDE_MODEL` can override the model, `CLINICS_AI_DAILY_USD` the daily limit (3). On Netlify the name is `CLINICS_ANTHROPIC_KEY`. Its scope in the Claude Console must be one workspace, not the organization. A new key takes effect with the next release, and `scripts/key-check.mjs` stops that release if the AI turns the key away. |
 | `APP_SECRET` | A long random text for sign-in cookies |
 | `CLINICS_ADMINS` | Emails that may approve sites, separated by commas. Each must add an authenticator first |
 | `CLINICS_BREVO_KEY` or `BREVO_API_KEY` | Sending email from support@proveo.in. A test copy uses only the first |
