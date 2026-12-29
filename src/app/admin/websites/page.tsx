@@ -3,6 +3,7 @@ import { admit } from "@/lib/admin";
 import { ago, clock, DAY, fullDay, inr, within } from "@/lib/admin/ist";
 import { websiteWeeks } from "@/lib/admin/numbers";
 import { pulse } from "@/lib/admin/pulse";
+import { HAND_SITES } from "@/lib/hand-sites";
 import { overview } from "@/lib/websites";
 import type { SiteState } from "@/lib/websites-types";
 import { Meter, Ledger, Needs, None, Page, Say, Sheet } from "@/components/admin/ui";
@@ -28,7 +29,7 @@ export default async function Websites() {
   return (
     <Page {...top}>
       <Needs of={list} clear="No site waits for you, every payment went through, and nobody has asked anything." />
-      {street.length ? <Sheet bare title="The street" action={<Link href="/admin/websites/sites" className="link">All {o.sites.length} sites</Link>}><Street sites={street.slice(0, 24)} /></Sheet> : <Sheet title="The street"><None title="No shops yet">The first business that applies opens its shutter here.</None></Sheet>}
+      {street.length + HAND_SITES.length ? <Sheet bare title="The street" action={<Link href="/admin/websites/sites" className="link">All {o.sites.length + HAND_SITES.length} sites</Link>}><Street sites={street.slice(0, 24)} hand={HAND_SITES} /></Sheet> : <Sheet title="The street"><None title="No shops yet">The first business that applies opens its shutter here.</None></Sheet>}
       <Sheet flat title="This week" action={<Link href="/admin/websites/weekly" className="link">All weeks, Excel and picture</Link>}><Ledger rows={websiteWeeks(o).metrics.filter((m) => m.key !== "ai")} /></Sheet>
       <div className="cols">
         <Sheet title="Free days ending next" sub="Sites pause by themselves after the last free day, unless Autopay is on.">{ending.length ? <ul className="trials">{ending.map((s) => { const left = s.trialEndsAt! - s.now, soon = left < 3 * DAY && s.autopay !== "on"; return <li key={s.id}><Link href={`/admin/websites/${s.id}`}>{s.name}</Link><span className={soon ? "warnt" : "quiet"}>{s.autopay === "on" ? "Autopay is on" : `ends ${within(s.trialEndsAt!, s.now)}`}</span><Meter part={1 - left / Math.max(days * DAY, s.trialEndsAt! - (s.openedAt ?? s.now))} tone={soon ? "bad" : undefined} label={`${s.name}: ${Math.ceil(left / DAY)} free days left`} /></li>; })}</ul> : <None title="Nobody is in their free days" />}</Sheet>

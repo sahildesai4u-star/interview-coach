@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
 import { PURPOSE } from "@/lib/admin/refund";
 import { ago, inr, shortDay } from "@/lib/admin/ist";
+import { handFound } from "@/lib/hand-sites";
 import { overview } from "@/lib/websites";
 
 /** One box for everything: people, tickets, payments, employers and sites. */
@@ -21,7 +22,7 @@ export async function GET(req: Request) {
   const sites = "error" in web ? [] : web.sites.filter((s) => [s.name, s.address, s.owner.email, s.owner.phone, s.owner.name, s.owner.area].join(" ").toLowerCase().includes(low)).slice(0, 6);
   const groups = [
     { title: "People", hits: (people.data || []).map((p) => ({ href: `/admin/customers/${p.id}`, label: p.full_name || p.email || "No name yet", more: p.email })) },
-    { title: "Sites", hits: sites.map((s) => ({ href: `/admin/websites/${s.id}`, label: s.name, more: s.label })) },
+    { title: "Sites", hits: [...sites.map((s) => ({ href: `/admin/websites/${s.id}`, label: s.name, more: s.label })), ...handFound(low).slice(0, 3).map((s) => ({ href: `/admin/websites/sites?q=${encodeURIComponent(s.name)}`, label: s.name, more: s.label }))] },
     { title: "Tickets", hits: (tickets.data || []).map((x) => ({ href: `/admin/tickets/${x.id}`, label: x.subject, more: ago(x.updated_at) })) },
     { title: "Payments", hits: (pays.data || []).map((p) => ({ href: `/admin/payments?q=${p.id}`, label: `${inr(p.amount_inr)}, ${PURPOSE[p.purpose] || p.purpose}`, more: `${p.status}, ${shortDay(p.created_at)}` })) },
     { title: "Employers", hits: (orgs.data || []).map((o) => ({ href: `/admin/employers/orgs/${o.id}`, label: o.name, more: o.status })) },

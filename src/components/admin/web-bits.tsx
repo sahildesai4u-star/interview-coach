@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ago, DAY, HOUR, within } from "@/lib/admin/ist";
+import type { HandSite } from "@/lib/hand-sites";
 import type { SiteRow, SiteState, Trade } from "@/lib/websites-types";
 import { Page, Pill, Say, type Tone } from "./ui";
 
@@ -14,6 +15,9 @@ export const shortOf = (t: { id: string; label: string } | Trade) => SHORT[t.id]
 export const State = ({ s }: { s: SiteRow }) => <Pill tone={TONE[s.state]}>{s.label}</Pill>;
 /** What they run, with their own words when it is none of our kinds. */
 export const Runs = ({ s }: { s: { group: string; kind?: string; other: string } }) => <span>{s.other ? <>{s.group}: <b>“{s.other}”</b></> : s.kind || s.group}</span>;
+
+/** A page made by hand has no page of its own in the admin, so its name opens the page itself. */
+export const HandLink = ({ s, children }: { s: HandSite; children: ReactNode }) => <a href={s.url} target="_blank" rel="noopener noreferrer" title="Opens the page in a new tab">{children}</a>;
 
 /** The promise as a small clock: it fills up as the promised day comes nearer. */
 export function Due({ s }: { s: SiteRow }) {
@@ -31,11 +35,14 @@ export function Due({ s }: { s: SiteRow }) {
 export const tel = (n: string) => { const d = n.replace(/\D/g, "").slice(-10); return d.length === 10 ? `${d.slice(0, 5)} ${d.slice(5)}` : n; };
 
 /** Every site is a shopfront in its own colours. A shutter half down is still being built or checked. */
-export function Street({ sites }: { sites: SiteRow[] }) {
+export function Street({ sites, hand = [] }: { sites: SiteRow[]; hand?: HandSite[] }) {
   return (
     <div className="street"><ol aria-label="Sites, newest work first" tabIndex={0}>{sites.map((s, i) => (
       <li key={s.id} className="shop" style={{ "--i": Math.min(i, 9), "--up": UP[s.state], "--c1": s.design.a, "--c2": s.design.b } as React.CSSProperties}>
         <Link href={`/admin/websites/${s.id}`}><span className="roof" style={{ display: "block" }} /><span className="front" style={{ display: "block" }}><span className="shutter" /></span><span className="board">{s.name}</span><small>{s.waiting && s.open ? "Open, changes to check" : s.label}</small></Link>
+      </li>))}{hand.map((s, i) => (
+      <li key={s.id} className="shop" style={{ "--i": Math.min(sites.length + i, 9), "--up": 1, "--c1": s.a, "--c2": s.b } as React.CSSProperties}>
+        <HandLink s={s}><span className="roof" style={{ display: "block" }} /><span className="front" style={{ display: "block" }}><span className="shutter" /></span><span className="board">{s.name}</span><small>{s.label}, made by hand</small></HandLink>
       </li>))}</ol></div>
   );
 }
