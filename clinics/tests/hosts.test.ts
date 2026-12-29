@@ -17,3 +17,12 @@ test("each page has one address", () => {
   assert.deepEqual(wayFor("proveo.in", "/site/aarsa-salon", "", copy), { go: "next" });
   assert.deepEqual(wayFor("a_b.proveo.in", "/", "", live), { go: "none" });
 });
+test("a page drawn by hand answers at its own address, with its fonts and nothing else", () => {
+  const h = "teethandtots.proveo.in";
+  assert.deepEqual(wayFor(h, "/", "", live), { go: "show", path: "/hand/teethandtots" });
+  assert.deepEqual(wayFor(h, "/robots.txt", "", live), { go: "show", path: "/hand/teethandtots-robots" });
+  assert.deepEqual(wayFor(h, "/hosted/teethandtots/mukta-deva-400.woff2", "", live), { go: "next" });
+  for (const p of ["/my", "/register", "/api/apply", "/hosted/other/x"]) assert.deepEqual(wayFor(h, p, "", live), { go: "none" }, p);
+  assert.deepEqual(wayFor("proveo.in", "/hand/teethandtots", "", live), { go: "away", to: "https://teethandtots.proveo.in/" });
+  assert.deepEqual(wayFor("proveo.in", "/hand/other", "", live), { go: "none" });
+});

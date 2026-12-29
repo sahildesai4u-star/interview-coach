@@ -1,3 +1,4 @@
+import { HAND } from "./hosts.ts";
 import { cleanRich } from "./rich.ts";
 import { TRADE, tradeOf } from "./trades.ts";
 import { ALWAYS, FIRSTS, GOOD, ICONS, LANGS, LETTERS, MOTIONS, OPENINGS, PAINTS, PAYS, PERS, SECTIONS, SPOKEN, type Batch, type Doctor, type Head, type HeadId, type Lang, type Rate, type SectionId, type Service, type Site, type Slot, type TradeId, type Tri } from "./types.ts";
@@ -19,7 +20,7 @@ export function slugProblem(slug: string): string | null {
   if (slug.length > 32) return "Keep it to 32 letters or fewer.";
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return "Use small letters, numbers and single hyphens.";
   if (/^\d+$/.test(slug)) return "Add a few letters.";
-  if (RESERVED.has(slug)) return "Proveo keeps this one for itself. Try adding your area.";
+  if (RESERVED.has(slug) || HAND.includes(slug)) return "Proveo keeps this one for itself. Try adding your area.";
   if (FAMOUS.test(slug)) return "This could be mistaken for another organisation. Try your own name with your area.";
   return null;
 }
