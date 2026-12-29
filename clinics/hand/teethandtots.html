@@ -52,7 +52,7 @@ button{cursor:pointer}
 /* sample label, always in view */
 .sample{position:sticky;top:0;z-index:30;background:var(--sun);color:#0a3037;font-size:14px;line-height:1.3;font-weight:600;text-align:center;padding:8px 16px}
 
-header{position:absolute;left:0;right:0;z-index:20;display:flex;align-items:center;gap:12px 28px;padding:16px max(5vw,18px,(100vw - 1220px)/2);color:var(--herotext)}
+header{position:absolute;left:0;right:0;z-index:20;display:flex;align-items:center;gap:12px 28px;padding:16px max(5vw,18px,(100% - 1220px)/2);color:var(--herotext)}
 .brand{font-family:"Baloo 2",sans-serif;font-weight:700;font-size:30px;line-height:1.1;margin-right:auto;text-decoration:none;color:inherit}
 .brand span{display:block;font:500 14px/1.3 Mukta,sans-serif}
 nav{display:flex;gap:4px 24px}
@@ -63,7 +63,7 @@ nav a:hover{border-color:currentColor}
 .lang button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
 
 /* hero */
-.hero{position:relative;background:var(--sky1);color:var(--herotext);height:min(calc(100svh - 34px),860px);min-height:740px;overflow:hidden}
+.hero{position:relative;background:var(--sky1);color:var(--herotext);height:min(calc(100svh - 34px),860px);min-height:800px;overflow:hidden}
 .hero svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .say{position:relative;z-index:5;max-width:1220px;margin:0 auto;padding-top:clamp(120px,17vh,170px)}
 .hero .pad{padding:0 max(5vw,18px)}
@@ -85,7 +85,7 @@ nav a:hover{border-color:currentColor}
 
 /* growing */
 .grow{background:var(--creek);color:#f3fbfa;padding-bottom:0}
-.gtop{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 64px;align-items:end}.ask{display:grid;gap:10px}
+.gtop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 64px;align-items:end}.ask{display:grid;gap:10px}
 .ask label{font-weight:600;display:grid;gap:6px}
 .ask input{min-height:52px;border-radius:14px;border:2px solid #7fc2c0;background:#fff;color:#0a3037;padding:0 16px;font-size:18px;color-scheme:light}
 .ask small{font-size:15px;color:#bfe0de;max-width:38ch;line-height:1.4}
@@ -99,7 +99,7 @@ nav a:hover{border-color:currentColor}
 .flock button[aria-pressed=true] b{background:var(--sun);color:#0a3037}
 .flock button:focus-visible{outline:0;box-shadow:none}.flock button:focus-visible b{outline:3px solid #fff}
 .due{background:var(--creek2);padding:clamp(28px,4vw,52px) max(5vw,18px) clamp(36px,5vw,64px)}
-.due .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:24px 56px}
+.due .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 64px}
 .due h3.disp,.due h3{font-size:clamp(30px,3.4vw,44px);line-height:1.1}
 .due .when{font-size:20px;font-weight:600;color:var(--sun);margin-top:6px}
 .due .src{font-size:15px;color:#bfe0de;margin-top:14px;max-width:44ch}
@@ -114,20 +114,29 @@ nav a:hover{border-color:currentColor}
 .care h3{font-size:22px;line-height:1.15}
 .care p{color:var(--soft);font-size:16px;line-height:1.4;margin-top:3px}
 
-/* teeth */
-.teeth{background:var(--creek);color:#f3fbfa}
-.teeth .in{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:28px 72px;align-items:center}
-.teeth svg{width:100%;max-width:300px;overflow:visible}
-.tlist{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;font-size:19px;font-weight:600}
-.teeth .lede[data-t=tq]{font-size:17px;opacity:.85}
-.thrs{margin-top:24px;font-size:19px}.thrs b{display:block}.teeth .b{background:var(--sun);color:#0a3037;margin-top:24px}
-.tlist li{padding:13px 0;border-top:1px solid rgba(255,255,255,.25);line-height:1.3}
+/* doctors */
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;margin-top:clamp(24px,3vw,40px)}
+.dcard{display:grid;grid-row:span 6;grid-template-rows:subgrid;row-gap:20px;border-radius:28px;overflow:hidden;padding-bottom:30px;background:light-dark(#ffe3e6,#113842)}
+.dcard.teeth{background:light-dark(#e0f1f1,#0d3f47)}
+.dcard>*{margin-inline:32px}.dcard>.dpic{margin:0;width:100%;height:230px;display:block}
+.dcard h3{font-size:clamp(28px,2.7vw,36px);line-height:1.1}
+.dcard summary{font-weight:700;list-style:none;margin-bottom:4px;pointer-events:none}.dcard summary::-webkit-details-marker{display:none}
+.role{font-weight:600;font-size:19px;color:var(--pink)}
+.dcard.teeth .role{color:light-dark(#0b6b75,#7fd3d6)}.revs .acts .b{margin-top:0}
+.dcard .lede{font-size:16px;line-height:1.5;margin-top:10px;color:var(--soft)}
+.dcard .path,.tlist{list-style:none;margin:0;padding:0}
+.dcard .path li,.tlist li{border-top:1px solid light-dark(rgba(10,48,55,.2),rgba(255,255,255,.2));border-bottom:0;padding:9px 0;line-height:1.35}
+.dcard .path li:last-child{border-top:1px solid light-dark(rgba(10,48,55,.2),rgba(255,255,255,.2))}
+.dcard .path li{grid-template-columns:104px minmax(0,1fr);gap:12px}.dcard .path .disp{font-size:19px;line-height:1.35}.dcard .path b{font-size:17px}
+.tlist li{font-weight:600;padding:13.5px 0}
+.thrs b{display:block}
+.dcard>.b{margin-top:4px}
 /* visit */
 .visit{background:var(--tint)}
-.visit .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px 64px;align-items:center}
+.visit .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 64px;align-items:center}
 .pick{display:grid;gap:8px;margin-top:24px;border:0;padding:0;margin-inline:0}
 .pick legend{font-weight:700;padding:0;margin-bottom:8px}
-.pick>div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.pick #times{grid-template-columns:repeat(7,minmax(0,1fr))}
+.pick>div,#times>div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.pick #times{display:block;min-height:176px}#times>div{grid-template-columns:repeat(8,minmax(0,1fr))}#times p{font-size:15px;color:var(--soft);margin:0 0 4px}#times>div+p{margin-top:12px}.pick #who{grid-template-columns:repeat(2,minmax(0,1fr))}.pick #who button{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px;font-size:17px}#who svg{width:44px;height:44px;border-radius:50%;background:#ffc4cf;flex:none}#who #w1 svg{background:#8fcfd6}.pick button:disabled{opacity:.38;cursor:not-allowed}
 .pick button{border:0;border-radius:14px;min-height:52px;padding:6px 2px;background:var(--bg);font-weight:600;line-height:1.2;font-size:15.5px}
 .pick button small{display:block;font-size:14px;font-weight:500;color:var(--soft)}
 .pick button[aria-pressed=true]{background:var(--pink);color:light-dark(#fff,#0a3037)}.pick button[aria-pressed=true] small{color:inherit}
@@ -143,7 +152,7 @@ nav a:hover{border-color:currentColor}
 
 /* reach */
 .reach{background:var(--creek);color:#f3fbfa}
-.reach .in{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px 72px;align-items:center}
+.reach .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 64px;align-items:center}
 .ways{display:grid;gap:0;margin-top:clamp(20px,3vw,36px)}
 .ways>div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 20px;padding:24px 0;border-top:1px solid rgba(255,255,255,.25)}
 .ways svg{width:64px;height:64px;grid-row:1/span 3}
@@ -167,15 +176,16 @@ nav a:hover{border-color:currentColor}
 
 /* reviews */
 .revs{background:linear-gradient(var(--creek) 0 calc(100% - 84px),#1f747a calc(100% - 84px));color:#f3fbfa;padding-bottom:26px}
-.revs .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px 64px;align-items:center}
+.revs .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 64px;align-items:center}
 .revs .b{background:var(--sun);color:#0a3037;margin-top:24px}
 .trio{display:flex;align-items:flex-end;justify-content:space-between}
 .trio svg{width:33%;overflow:visible}
 
 /* fees */
-.fees{list-style:none;margin:clamp(24px,3vw,40px) 0 0;padding:0;border-top:3px solid var(--ink)}
-.fees li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) 150px;gap:4px 24px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line);line-height:1.3}
-.fees b{font-size:19px}.fees span{color:var(--soft)}
+.feeg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 64px;align-items:center}.fees .ask0{font:600 18px/1.3 Mukta,sans-serif}
+.fees{list-style:none;margin:0;padding:0;border-top:3px solid var(--ink)}
+.fees li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 24px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line);line-height:1.3}
+.fees b{font-size:19px}.fees b,.fees span{grid-column:1}.fees strong{grid-column:2;grid-row:1/span 3}.fees span{color:var(--soft)}
 .fees strong{font:700 27px/1 "Baloo 2",sans-serif;text-align:right}
 .fees em{display:block;font:500 14px/1.2 Mukta,sans-serif;color:var(--soft);margin-top:2px}
 .promise{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 32px;margin-top:22px;font-weight:600}
@@ -198,7 +208,7 @@ nav a:hover{border-color:currentColor}
 .urg small{display:block;margin-top:22px;font-size:15px}
 
 /* where */
-.where{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:36px 72px}
+.where{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 64px}
 .where .place{font-size:clamp(20px,2vw,26px);line-height:1.35;font-weight:600;margin-top:18px}
 .hrs{list-style:none;margin:0;padding:0}
 .hrs li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.3fr);gap:14px;line-height:1.35;padding:11px 0;border-bottom:1px solid var(--line)}
@@ -206,22 +216,25 @@ nav a:hover{border-color:currentColor}
 .hrs li.t{font-weight:700;color:var(--pink)}
 
 footer{background:light-dark(#0a3037,#04161a);color:#d9ecea;padding:clamp(36px,5vw,64px) max(5vw,18px) 110px;font-size:16px}
-footer .in{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px 64px}
+footer .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 64px}
 footer h2{font-size:28px;color:#fff}
 footer p{margin-top:10px;max-width:70ch}
 footer a{color:var(--sun)}
 .bar{display:none}
 
+@media(min-width:761px){.nows,.also{width:fit-content;background:light-dark(rgba(255,255,255,.72),rgba(4,24,30,.6));border-radius:18px;padding:10px 18px}.also{padding-block:7px}}
 @media(max-width:940px){
  nav{display:none}
- .gtop,.due .in,.visit .in,.reach .in,.doc .in,.where,footer .in{grid-template-columns:minmax(0,1fr)}
+ .feeg,.gtop,.due .in,.visit .in,.reach .in,.doc .in,.where,footer .in{grid-template-columns:minmax(0,1fr)}
  .care{grid-template-columns:repeat(2,minmax(0,1fr))}
  .urg ul{grid-template-columns:repeat(2,minmax(0,1fr))}
  .fees li{grid-template-columns:minmax(0,1fr) auto;padding:13px 0}
  .fees b,.fees span{grid-column:1}.fees strong{grid-column:2;grid-row:1/span 3}
 }
+@media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr);gap:24px}.dcard{grid-row:auto;grid-template-rows:none}}
 @media(max-width:760px){
- .teeth .in{grid-template-columns:minmax(0,1fr)}.teeth svg{max-width:190px}
+ .dcard>*{margin-inline:20px}.dcard>.dpic{height:190px}
+ .dcard summary{pointer-events:auto;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:48px;margin:0;border-block:1px solid light-dark(rgba(10,48,55,.2),rgba(255,255,255,.2))}.dcard summary::after{content:"";width:10px;height:10px;margin-right:4px;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-3px,-3px);transition:transform .2s}.dcard details[open] summary::after{transform:rotate(-135deg)}.dcard details li:first-child{border-top:0!important}
  .revs .in{grid-template-columns:minmax(0,1fr)}
  .ways>div{grid-template-columns:48px minmax(0,1fr);gap:6px 14px}.ways svg{width:48px;height:48px}
  .hero{height:auto;min-height:0;display:flex;flex-direction:column}
@@ -241,7 +254,7 @@ footer a{color:var(--sun)}
 }
 @media(max-width:520px){
  .hrs li{grid-template-columns:86px minmax(0,1fr) minmax(0,1.2fr);gap:10px}
- .pick>div{grid-template-columns:repeat(3,minmax(0,1fr))}.pick #times{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .pick>div{grid-template-columns:repeat(3,minmax(0,1fr))}#times>div{grid-template-columns:repeat(4,minmax(0,1fr))}.pick #times{min-height:0}.pick #who button{flex-direction:column;align-items:flex-start;gap:6px}
  .care{grid-template-columns:minmax(0,1fr);gap:22px}.care div{grid-template-columns:60px minmax(0,1fr)}.care svg{width:60px;height:60px}
  .urg ul{grid-template-columns:minmax(0,1fr);gap:12px}
  .path li{grid-template-columns:96px minmax(0,1fr)}.path .disp{font-size:20px}
@@ -254,7 +267,7 @@ footer a{color:var(--sun)}
 
 <header>
   <a class="brand" href="#top"><b data-t="brand">Teeth and Tots</b><span data-t="tag">Children’s and dental clinic, Airoli</span></a>
-  <nav aria-label="Main"><a href="#vaccines" data-t="n1">Vaccines</a><a href="#teeth" data-t="n5">Dentist</a><a href="#visit" data-t="n2">Visit</a><a href="#fees" data-t="n3">Fees</a><a href="#doctor" data-t="n4">Children’s doctor</a></nav>
+  <nav aria-label="Main"><a href="#doctors" data-t="n4">Doctors</a><a href="#visit" data-t="n2">Visit</a><a href="#vaccines" data-t="n1">Vaccines</a><a href="#fees" data-t="n3">Fees</a><a href="#where" data-t="n5">Find us</a></nav>
   <div class="lang" role="group" aria-label="Language"><button id="l-en" data-l="en" aria-pressed="true">EN</button><button id="l-mr" data-l="mr" aria-pressed="false" lang="mr">मराठी</button><button id="l-hi" data-l="hi" aria-pressed="false" lang="hi">हिंदी</button></div>
 </header>
 
@@ -262,9 +275,9 @@ footer a{color:var(--sun)}
   <div class="pad"><div class="say"><div>
     <h1 data-t="h1">Teeth and Tots, the children’s clinic that’s open after work</h1>
     <p data-t="sub">Dr. Sonu Antony sees babies, children and teenagers, 5:30 to 9&nbsp;pm. Dr. Sonia Joseph looks after teeth, mornings and evenings. Monday to Saturday in Sector 6, Airoli.</p>
-    <div class="acts"><a class="b" href="#visit" data-t="cta">Pick an evening</a><a class="b two" href="#fees" data-t="cta2">See the fee</a></div>
+    <div class="acts"><a class="b" href="#visit" data-t="cta">Ask for a visit</a><a class="b two" href="#doctors" data-t="cta2">Meet the doctors</a></div>
     <div class="nows"><div class="now"><i></i><span><b data-t="kd">Children’s doctor</b><span class="nowt"></span></span></div><div class="now" id="dnow"><i></i><span><b data-t="dd">Dentist</b><span id="dnowt"></span></span></div></div>
-    <div class="also"><span data-t="al">Seen recently? Reach the doctor on WhatsApp, or on call in an emergency</span></div>
+    <div class="also"><span data-t="al">Seen recently? Reach Dr. Antony on WhatsApp, or on call in an emergency</span></div>
   </div></div></div>
   <svg id="scene" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A pink flamingo and its grey chick standing in Thane Creek at sunset">
     <defs>
@@ -287,6 +300,45 @@ footer a{color:var(--sun)}
   </svg>
 </section>
 
+<section class="docs band" id="doctors"><div class="in">
+  <h2 data-t="th">Meet the two doctors</h2>
+  <div class="duo">
+    <article class="dcard kids">
+      <svg class="dpic" id="dp0" viewBox="0 0 560 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+      <div><h3 data-t="name">Dr. Sonu Antony</h3><p class="role" data-t="kd">Children’s doctor</p></div>
+      <div><p data-t="dp">MBBS, DCH and MD in Paediatrics, with seven years at King Edward Memorial Hospital before coming to Airoli.</p>
+      <p class="lede" data-t="dr">The Maharashtra Medical Council registration number goes here once the doctor confirms it.</p></div>
+      <details open><summary data-t="kt">Training and work</summary><ol class="path" id="path"></ol></details>
+      <p class="thrs"><b data-t="ks">Hours</b><span data-t="ku">Monday to Saturday, 5:30 to 9&nbsp;pm</span></p>
+      <a class="b" href="#visit" data-doc="0" data-t="kb">Ask for a time with Dr. Antony</a>
+    </article>
+    <article class="dcard teeth">
+      <svg class="dpic" id="dp1" viewBox="0 0 560 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+      <div><h3 data-t="jn">Dr. Sonia Joseph</h3><p class="role" data-t="dd">Dentist</p></div>
+      <div><p data-t="tp">Dr. Joseph looks after children’s and adults’ teeth, so the whole family can come to one place.</p>
+      <p class="lede" data-t="tq">Dr. Joseph’s qualifications and dental council registration number go here once the clinic confirms them.</p></div>
+      <details open><summary data-t="tt">Treatments</summary><ul class="tlist" id="tlist"></ul></details>
+      <p class="thrs"><b data-t="ks">Hours</b><span data-t="tu">Monday to Saturday, 10&nbsp;am to 1&nbsp;pm and 5&nbsp;to&nbsp;9&nbsp;pm</span></p>
+      <a class="b" href="#visit" data-doc="1" data-t="jb">Ask for a time with Dr. Joseph</a>
+    </article>
+  </div>
+</div></section>
+
+<section class="visit band" id="visit"><div class="in">
+  <div>
+    <h2 data-t="vh">Ask for a visit</h2>
+    <p class="lede" data-t="vp">Choose a doctor, a day and a time. The clinic confirms it.</p>
+    <fieldset class="pick"><legend data-t="vw">Doctor</legend><div id="who"></div></fieldset>
+    <fieldset class="pick"><legend data-t="vd">Day</legend><div id="days"></div></fieldset>
+    <fieldset class="pick"><legend data-t="vt">Time</legend><div id="times"></div></fieldset>
+  </div>
+  <div class="tick">
+    <div class="sky" id="tsky"><i id="tsun"></i><u></u><svg viewBox="-60 -300 160 300" id="tbird" aria-hidden="true"></svg></div>
+    <div><div class="disp" id="tday"></div><p id="tplace"></p>
+    <button class="b" id="askb" data-t="tb">Ask for this time</button><output id="tout" data-t="to">On the live site, this request would reach the clinic’s phone.</output></div>
+  </div>
+</div></section>
+
 <section class="grow band" id="vaccines">
   <div class="in gtop"><div>
     <h2 data-t="gh">Vaccines, from grey chick to pink flamingo</h2>
@@ -305,32 +357,9 @@ footer a{color:var(--sun)}
   <div class="care" id="care"></div>
 </div></section>
 
-<section class="teeth band" id="teeth"><div class="in">
-  <svg viewBox="0 0 320 300" role="img" aria-label="A smiling tooth with a flamingo feather"><path d="M160 58c-34-26-104-24-116 34-8 40 14 66 22 100 7 30 6 82 32 82 28 0 20-70 62-70s34 70 62 70c26 0 25-52 32-82 8-34 30-60 22-100-12-58-82-60-116-34z" fill="#fff"/><path d="M74 84c8-16 26-22 42-20" stroke="#ffc4cf" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="122" cy="124" r="9" fill="#0a3037"/><circle cx="198" cy="124" r="9" fill="#0a3037"/><path d="M128 154c16 20 48 20 64 0" stroke="#0a3037" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="98" cy="148" r="12" fill="#ff9fb1"/><circle cx="222" cy="148" r="12" fill="#ff9fb1"/><path d="M226 60c4-34 30-54 66-52-2 36-22 62-60 62" fill="#f45a83"/><path d="M222 74c14-26 34-44 58-56" stroke="#ffd0d9" stroke-width="5" stroke-linecap="round" fill="none"/></svg>
-  <div><h2 data-t="th">Meet Dr. Sonia Joseph, the dentist</h2><p class="lede" data-t="tp">The Teeth in Teeth and Tots. Dr. Joseph looks after children’s and adults’ teeth, so the whole family can come to one place.</p>
-  <p class="lede" data-t="tq">Dr. Joseph’s qualifications and dental council registration number go here once the clinic confirms them.</p>
-  <ul class="tlist" id="tlist"></ul>
-  <p class="thrs"><b data-t="tt">Dental hours</b><span data-t="tu">Monday to Saturday, 10 am to 1&nbsp;pm and 5&nbsp;to&nbsp;9&nbsp;pm</span></p>
-  <a class="b" target="_blank" rel="noopener" href="https://www.google.com/maps/place/Teeth+and+Tots-+Dental+Clinic+%7C+Dentist+in+Airoli/data=!4m2!3m1!1s0x0:0xb8d1cd7b31845164" data-t="tr">Read dental reviews on Google</a></div>
-</div></section>
-
-<section class="visit band" id="visit"><div class="in">
-  <div>
-    <h2 data-t="vh">Pick an evening</h2>
-    <p class="lede" data-t="vp">Choose a day and time that suits you, and the clinic confirms it.</p>
-    <fieldset class="pick"><legend data-t="vd">Day</legend><div id="days"></div></fieldset>
-    <fieldset class="pick"><legend data-t="vt">Time</legend><div id="times"></div></fieldset>
-  </div>
-  <div class="tick">
-    <div class="sky" id="tsky"><i id="tsun"></i><u></u><svg viewBox="-60 -300 160 300" id="tbird" aria-hidden="true"></svg></div>
-    <div><div class="disp" id="tday"></div><p id="tplace" data-t="tpl">With Dr. Sonu Antony, Teeth and Tots Clinic, Airoli</p>
-    <button class="b" id="askb" data-t="tb">Ask for this time</button><output id="tout" data-t="to">On the live site, this request would reach the clinic’s phone.</output></div>
-  </div>
-</div></section>
-
 <section class="reach band" id="reach"><div class="in">
   <div>
-    <h2 data-t="rh">Seen recently? The doctor stays within reach</h2>
+    <h2 data-t="rh">Seen recently? Dr. Antony stays within reach</h2>
     <p class="lede" data-t="rp">WhatsApp and emergency calls are for families whose child has had a recent check-up here. New to the clinic? Please book a visit first.</p>
     <div class="ways">
       <div><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c15 0 26 10 26 24S47 54 32 54c-4 0-8-1-11-2L8 58l4-12C8 42 6 36 6 30 6 16 17 6 32 6z" fill="#ff9fb1"/><path d="M20 30h.1M32 30h.1M44 30h.1" stroke="#0a3037" stroke-width="7" stroke-linecap="round"/></svg>
@@ -343,24 +372,16 @@ footer a{color:var(--sun)}
     <div class="chat"><small data-t="c1">Example chat</small><p class="me" data-t="c2">Hello doctor, you saw my daughter on Monday. When should we bring her back?</p><p data-t="c3">Hello, please come this Friday at 7 pm.</p><p class="me" data-t="c4">Thank you, see you then.</p></div></div></div>
 </div></section>
 
-<section class="band" id="fees"><div class="in">
+<section class="band" id="fees"><div class="in feeg"><div>
   <h2 data-t="fh">The fee, before you come</h2>
   <p class="lede" data-t="fp">Please ask the clinic about vaccine, dental and other charges.</p>
-  <ul class="fees" id="feel"></ul>
   <p class="fine" data-t="fn">This is the fee listed on Practo on 25 December 2026. The clinic’s own rate list can go here.</p>
-</div></section>
-
-<section class="doc band" id="doctor"><div class="in">
-  <div><h2 data-t="dh">Meet Dr. Sonu Antony</h2>
-    <p class="lede" data-t="dp">MBBS, DCH and MD in Paediatrics, with seven years at King Edward Memorial Hospital before coming to Airoli.</p>
-    <p class="lede" data-t="dr">The Maharashtra Medical Council registration number goes here once the doctor confirms it.</p></div>
-  <ol class="path" id="path"></ol>
-</div></section>
+</div><ul class="fees" id="feel"></ul></div></section>
 
 <section class="revs band" id="reviews"><div class="in">
   <div><h2 data-t="vwh">See what families say</h2>
-  <p class="lede" data-t="vwp">Families leave their reviews on the clinic’s Google page, where you can read every one of them.</p>
-  <a class="b" id="grev" target="_blank" rel="noopener" href="https://www.google.com/maps/place/Dr.+Sonu+Antony+%7C+Best+Pediatrician+in+Airoli/data=!4m2!3m1!1s0x0:0xa847401912e1ee92" data-t="vwb">Read our reviews on Google</a></div>
+  <p class="lede" data-t="vwp">Each doctor has a Google page where families leave reviews. You can read every one of them there.</p>
+  <div class="acts"><a class="b" id="grev" target="_blank" rel="noopener" href="https://www.google.com/maps/place/Dr.+Sonu+Antony+%7C+Best+Pediatrician+in+Airoli/data=!4m2!3m1!1s0x0:0xa847401912e1ee92" data-t="vwb">Children’s doctor reviews</a><a class="b" target="_blank" rel="noopener" href="https://www.google.com/maps/place/Teeth+and+Tots-+Dental+Clinic+%7C+Dentist+in+Airoli/data=!4m2!3m1!1s0x0:0xb8d1cd7b31845164" data-t="tr">Dentist reviews</a></div></div>
   <div class="trio" id="trio" aria-hidden="true"></div>
 </div></section>
 
@@ -385,7 +406,7 @@ footer a{color:var(--sun)}
   <div><p><b>Proveo Studio</b><br><a href="https://proveo.in">proveo.in</a></p></div>
 </div></footer>
 
-<div class="bar" id="bar"><span class="nowt"></span><a class="b" href="#visit" data-t="cta">Pick an evening</a></div>
+<div class="bar" id="bar"><span data-t="bw">Children’s doctor and dentist</span><a class="b" href="#visit" data-t="cta">Ask for a visit</a></div>
 
 <script>
 {
@@ -395,16 +416,16 @@ let L='en';
 /* ---------- words ---------- */
 const T={en:{},
 mr:{sample:"Proveo Studio चे नमुना डिझाइन. ही क्लिनिकची अधिकृत वेबसाइट नाही. येथून काहीही बुक होत नाही किंवा पाठवले जात नाही.",
-th:"दातांच्या डॉक्टर, डॉ. सोनिया जोसेफ यांना भेटा",tp:"टीथ अँड टॉट्समधील ‘टीथ’. डॉ. जोसेफ मुलांच्या आणि मोठ्यांच्याही दातांची काळजी घेतात, त्यामुळे संपूर्ण कुटुंब एकाच ठिकाणी येऊ शकते.",tq:"क्लिनिकने खात्री केल्यावर डॉ. जोसेफ यांचे शिक्षण आणि दंत परिषदेचा नोंदणी क्रमांक येथे दिसेल.",tt:"दातांसाठी वेळ",tu:"सोमवार ते शनिवार, सकाळी 10 ते दुपारी 1 आणि सायं. 5 ते रात्री 9",tr:"दंत उपचारांची मते Google वर पहा",n5:"दातांचे डॉक्टर",kd:"मुलांचे डॉक्टर",dd:"दातांचे डॉक्टर",brand:"टीथ अँड टॉट्स",name:"डॉ. सोनू एंटोनी",tag:"मुलांचा आणि दातांचा दवाखाना, ऐरोली",n1:"लसीकरण",n2:"भेट",n3:"शुल्क",n4:"मुलांचे डॉक्टर",
+th:"दोन्ही डॉक्टरांना भेटा",jn:"डॉ. सोनिया जोसेफ",tp:"डॉ. जोसेफ मुलांच्या आणि मोठ्यांच्याही दातांची काळजी घेतात, त्यामुळे संपूर्ण कुटुंब एकाच ठिकाणी येऊ शकते.",tq:"क्लिनिकने खात्री केल्यावर डॉ. जोसेफ यांचे शिक्षण आणि दंत परिषदेचा नोंदणी क्रमांक येथे दिसेल.",tt:"उपचार",tu:"सोमवार ते शनिवार, सकाळी 10 ते दुपारी 1 आणि सायं. 5 ते रात्री 9",tr:"दातांच्या डॉक्टरांचे अभिप्राय",n5:"पत्ता",kd:"मुलांचे डॉक्टर",dd:"दातांचे डॉक्टर",kt:"शिक्षण आणि अनुभव",ks:"वेळ",ku:"सोमवार ते शनिवार, संध्याकाळी 5:30 ते रात्री 9",kb:"डॉ. एंटोनी यांची वेळ मागा",jb:"डॉ. जोसेफ यांची वेळ मागा",vw:"डॉक्टर",bw:"मुलांचे आणि दातांचे डॉक्टर",brand:"टीथ अँड टॉट्स",name:"डॉ. सोनू एंटोनी",tag:"मुलांचा आणि दातांचा दवाखाना, ऐरोली",n1:"लसीकरण",n2:"भेट",n3:"शुल्क",n4:"डॉक्टर",
 h1:"टीथ अँड टॉट्स, कामावरून आल्यावरही उघडा असणारा मुलांचा दवाखाना",
 sub:"डॉ. सोनू एंटोनी बाळे, लहान मुले आणि किशोरवयीन मुलांना संध्याकाळी 5:30 ते रात्री 9 मध्ये तपासतात. दातांसाठी डॉ. सोनिया जोसेफ सकाळी आणि संध्याकाळी असतात. सोमवार ते शनिवार, सेक्टर 6, ऐरोली.",
-cta:"संध्याकाळ निवडा",cta2:"शुल्क पहा",
+cta:"भेटीची वेळ मागा",cta2:"डॉक्टरांना भेटा",
 gh:"राखाडी पिल्लापासून गुलाबी फ्लेमिंगोपर्यंत, प्रत्येक लस",
 gp:"फ्लेमिंगोची पिल्ले जन्मतः राखाडी असतात आणि मोठी होताना गुलाबी होतात. राष्ट्रीय कार्यक्रमात कोणत्या वयात कोणत्या लसी देतात ते पाहण्यासाठी वय निवडा.",
 dob:"तुमच्या बाळाची जन्मतारीख",dobn:"उदाहरण म्हणून एक तारीख भरली आहे. ती या पानावरच राहते आणि साठवली जात नाही.",
 gsrc:"राष्ट्रीय लसीकरण कार्यक्रमानुसार. अनेक बालरोगतज्ज्ञ आणखी लसी सुचवतात, म्हणून प्रत्येक मुलाचे वेळापत्रक डॉक्टर ठरवतात.",
-ch:"मुलांना कशासाठी आणतात",vh:"संध्याकाळ निवडा",vp:"तुम्हाला सोयीचा दिवस आणि वेळ निवडा. क्लिनिक ती निश्चित करेल.",vd:"दिवस",vt:"वेळ",
-tpl:"डॉ. सोनू एंटोनी, टीथ अँड टॉट्स क्लिनिक, ऐरोली",tb:"ही वेळ मागा",to:"प्रत्यक्ष साइटवर ही विनंती क्लिनिकच्या फोनवर पोहोचेल.",
+ch:"मुलांना कशासाठी आणतात",vh:"भेटीची वेळ मागा",vp:"डॉक्टर, दिवस आणि वेळ निवडा. क्लिनिक ती निश्चित करेल.",vd:"दिवस",vt:"वेळ",
+tb:"ही वेळ मागा",to:"प्रत्यक्ष साइटवर ही विनंती क्लिनिकच्या फोनवर पोहोचेल.",
 fh:"येण्यापूर्वीच शुल्क जाणून घ्या",fp:"लस, दातांचे उपचार आणि इतर शुल्काबद्दल कृपया क्लिनिकमध्ये विचारा.",
 fn:"हे शुल्क 25 डिसेंबर 2026 रोजी Practo वर दिलेले आहे. क्लिनिकचे स्वतःचे दरपत्रक येथे येऊ शकते.",
 dh:"डॉ. सोनू एंटोनी यांना भेटा",dp:"एमबीबीएस, डीसीएच आणि एमडी (बालरोग). ऐरोलीत येण्यापूर्वी किंग एडवर्ड मेमोरियल रुग्णालयात सात वर्षे काम.",
@@ -414,18 +435,18 @@ us:"जागतिक आरोग्य संघटनेच्या लह�
 wh:"क्लिनिक कुठे आहे",wp:"टीथ अँड टॉट्स क्लिनिक, दुकान 9, अरिहंत सोसायटी, प्लॉट 15, सेक्टर 6, ऐरोली, सेंट झेवियर्स हायस्कूलजवळ",
 wn:"प्रत्यक्ष साइटवर क्लिनिकने दिलेल्या क्रमांकांसह एका टॅपवर कॉल, WhatsApp आणि नकाशा असेल.",
 ah:"या नमुन्याविषयी",a1:"या क्लिनिकची वेबसाइट कशी दिसू शकते हे दाखवण्यासाठी Proveo Studio ने हा नमुना बनवला आहे. क्लिनिकने तो मागवलेला, तपासलेला किंवा मंजूर केलेला नाही.",
-a2:"नाव, ठिकाण आणि वेळा क्लिनिकच्या Google नोंदीतून घेतल्या आहेत. शिक्षण, कामाचा अनुभव, सेवा आणि तपासणी शुल्क Practo पानांवरून घेतले आहे. दातांच्या डॉक्टरांचे नाव, वेळा आणि उपचार क्लिनिकच्या Google वरील दंत पानावरून, तेथील मतांना दिलेल्या उत्तरांवरून आणि Practo वरून घेतले आहेत. हे सर्व 25 आणि 29 डिसेंबर 2026 रोजी पाहिले.",al:"नुकतीच तपासणी झाली? WhatsApp वर, किंवा आपत्कालीन स्थितीत फोनवर डॉक्टरांशी संपर्क करा",rp:"WhatsApp आणि आपत्कालीन कॉल ही सोय येथे नुकतीच तपासणी झालेल्या मुलांच्या कुटुंबांसाठी आहे. क्लिनिकमध्ये नवीन आहात? कृपया आधी भेट ठरवा.",rh:"नुकतीच तपासणी झाली? डॉक्टर संपर्कात आहेत",r1:"WhatsApp वर नेहमी उपलब्ध",r1p:"डॉ. एंटोनी यांनी तुमच्या मुलाला नुकतेच तपासले असेल, तर आठवड्याच्या कोणत्याही दिवशी प्रश्न पाठवा.",r1b:"WhatsApp वर संदेश पाठवा",r2:"आपत्कालीन स्थितीत फोनवर उपलब्ध",r2p:"डॉ. एंटोनी यांनी नुकतेच तपासलेल्या मुलांसाठी. धोक्याचे लक्षण दिसल्यास आधी जवळच्या रुग्णालयाकडे निघा आणि वाटेत फोन करा.",r2b:"डॉ. एंटोनी यांना कॉल करा",c0:"WhatsApp",c1:"उदाहरण म्हणून संभाषण",c2:"नमस्कार डॉक्टर, तुम्ही सोमवारी माझ्या मुलीला तपासले होते. तिला पुन्हा कधी आणू?",c3:"नमस्कार, या शुक्रवारी संध्याकाळी 7 वाजता या.",c4:"धन्यवाद, भेटूया.",vwh:"कुटुंबे काय म्हणतात ते वाचा",vwp:"कुटुंबे त्यांचे अभिप्राय क्लिनिकच्या Google पानावर लिहितात. तेथे तुम्ही सर्व अभिप्राय वाचू शकता.",vwb:"Google वर आमचे अभिप्राय वाचा",a3:"नुकतेच तपासलेल्या रुग्णांसाठी WhatsApp आणि आपत्कालीन कॉलची सोय दोन्ही नोंदींवर नाही. डॉक्टरांनी ती निश्चित करायची आहे आणि तपासणी किती अलीकडची हवी तेही सांगायचे आहे."},
+a2:"नाव, ठिकाण आणि वेळा क्लिनिकच्या Google नोंदीतून घेतल्या आहेत. शिक्षण, कामाचा अनुभव, सेवा आणि तपासणी शुल्क Practo पानांवरून घेतले आहे. दातांच्या डॉक्टरांचे नाव, वेळा आणि उपचार क्लिनिकच्या Google वरील दंत पानावरून, तेथील मतांना दिलेल्या उत्तरांवरून आणि Practo वरून घेतले आहेत. हे सर्व 25 आणि 29 डिसेंबर 2026 रोजी पाहिले.",al:"नुकतीच तपासणी झाली? WhatsApp वर, किंवा आपत्कालीन स्थितीत फोनवर डॉ. एंटोनी यांच्याशी संपर्क करा",rp:"WhatsApp आणि आपत्कालीन कॉल ही सोय येथे नुकतीच तपासणी झालेल्या मुलांच्या कुटुंबांसाठी आहे. क्लिनिकमध्ये नवीन आहात? कृपया आधी भेट ठरवा.",rh:"नुकतीच तपासणी झाली? डॉ. एंटोनी संपर्कात आहेत",r1:"WhatsApp वर नेहमी उपलब्ध",r1p:"डॉ. एंटोनी यांनी तुमच्या मुलाला नुकतेच तपासले असेल, तर आठवड्याच्या कोणत्याही दिवशी प्रश्न पाठवा.",r1b:"WhatsApp वर संदेश पाठवा",r2:"आपत्कालीन स्थितीत फोनवर उपलब्ध",r2p:"डॉ. एंटोनी यांनी नुकतेच तपासलेल्या मुलांसाठी. धोक्याचे लक्षण दिसल्यास आधी जवळच्या रुग्णालयाकडे निघा आणि वाटेत फोन करा.",r2b:"डॉ. एंटोनी यांना कॉल करा",c0:"WhatsApp",c1:"उदाहरण म्हणून संभाषण",c2:"नमस्कार डॉक्टर, तुम्ही सोमवारी माझ्या मुलीला तपासले होते. तिला पुन्हा कधी आणू?",c3:"नमस्कार, या शुक्रवारी संध्याकाळी 7 वाजता या.",c4:"धन्यवाद, भेटूया.",vwh:"कुटुंबे काय म्हणतात ते वाचा",vwp:"दोन्ही डॉक्टरांच्या Google पानांवर कुटुंबे अभिप्राय लिहितात. तेथे तुम्ही सर्व अभिप्राय वाचू शकता.",vwb:"मुलांच्या डॉक्टरांचे अभिप्राय",a3:"नुकतेच तपासलेल्या रुग्णांसाठी WhatsApp आणि आपत्कालीन कॉलची सोय दोन्ही नोंदींवर नाही. डॉक्टरांनी ती निश्चित करायची आहे आणि तपासणी किती अलीकडची हवी तेही सांगायचे आहे."},
 hi:{sample:"Proveo Studio का नमूना डिज़ाइन। यह क्लिनिक की आधिकारिक वेबसाइट नहीं है। यहाँ से कुछ भी बुक या भेजा नहीं जाता।",
-th:"दाँतों की डॉक्टर, डॉ. सोनिया जोसेफ से मिलिए",tp:"टीथ एंड टॉट्स का ‘टीथ’। डॉ. जोसेफ बच्चों और बड़ों, दोनों के दाँतों की देखभाल करती हैं, इसलिए पूरा परिवार एक ही जगह आ सकता है।",tq:"क्लिनिक की पुष्टि के बाद डॉ. जोसेफ की पढ़ाई और दंत परिषद का पंजीकरण नंबर यहाँ दिखेगा।",tt:"दाँतों के लिए समय",tu:"सोमवार से शनिवार, सुबह 10 से दोपहर 1 और शाम 5 से रात 9 बजे तक",tr:"दाँतों के इलाज पर राय Google पर पढ़ें",n5:"दाँतों के डॉक्टर",kd:"बच्चों के डॉक्टर",dd:"दाँतों के डॉक्टर",brand:"टीथ एंड टॉट्स",name:"डॉ. सोनू एंटोनी",tag:"बच्चों और दाँतों का क्लिनिक, ऐरोली",n1:"टीके",n2:"मिलने का समय",n3:"फ़ीस",n4:"बच्चों के डॉक्टर",
+th:"दोनों डॉक्टरों से मिलिए",jn:"डॉ. सोनिया जोसेफ",tp:"डॉ. जोसेफ बच्चों और बड़ों, दोनों के दाँतों की देखभाल करती हैं, इसलिए पूरा परिवार एक ही जगह आ सकता है।",tq:"क्लिनिक की पुष्टि के बाद डॉ. जोसेफ की पढ़ाई और दंत परिषद का पंजीकरण नंबर यहाँ दिखेगा।",tt:"इलाज",tu:"सोमवार से शनिवार, सुबह 10 से दोपहर 1 और शाम 5 से रात 9 बजे तक",tr:"दाँतों के डॉक्टर की समीक्षाएँ",n5:"पता",kd:"बच्चों के डॉक्टर",dd:"दाँतों के डॉक्टर",kt:"पढ़ाई और अनुभव",ks:"समय",ku:"सोमवार से शनिवार, शाम 5:30 से रात 9 बजे तक",kb:"डॉ. एंटोनी से समय माँगें",jb:"डॉ. जोसेफ से समय माँगें",vw:"डॉक्टर",bw:"बच्चों और दाँतों के डॉक्टर",brand:"टीथ एंड टॉट्स",name:"डॉ. सोनू एंटोनी",tag:"बच्चों और दाँतों का क्लिनिक, ऐरोली",n1:"टीके",n2:"मिलने का समय",n3:"फ़ीस",n4:"डॉक्टर",
 h1:"टीथ एंड टॉट्स, बच्चों का क्लिनिक जो आपके काम के बाद भी खुला है",
 sub:"डॉ. सोनू एंटोनी शिशुओं, बच्चों और किशोरों को शाम 5:30 से रात 9 बजे तक देखते हैं। दाँतों के लिए डॉ. सोनिया जोसेफ सुबह और शाम मिलती हैं। सोमवार से शनिवार, सेक्टर 6, ऐरोली।",
-cta:"शाम चुनें",cta2:"फ़ीस देखें",
+cta:"मिलने का समय माँगें",cta2:"डॉक्टरों से मिलें",
 gh:"धूसर चूज़े से गुलाबी फ्लेमिंगो तक, हर टीका",
 gp:"फ्लेमिंगो के चूज़े धूसर पैदा होते हैं और बड़े होते-होते गुलाबी हो जाते हैं। राष्ट्रीय कार्यक्रम में किस उम्र में कौन से टीके लगते हैं, यह देखने के लिए उम्र चुनें।",
 dob:"आपके बच्चे की जन्मतिथि",dobn:"उदाहरण के लिए एक तारीख भरी है। यह इसी पेज पर रहती है और सहेजी नहीं जाती।",
 gsrc:"राष्ट्रीय टीकाकरण कार्यक्रम के अनुसार। कई बाल रोग विशेषज्ञ और टीके भी सुझाते हैं, इसलिए हर बच्चे की योजना डॉक्टर तय करते हैं।",
-ch:"बच्चे किन बातों के लिए आते हैं",vh:"एक शाम चुनें",vp:"अपनी सुविधा का दिन और समय चुनें। क्लिनिक उसकी पुष्टि करेगा।",vd:"दिन",vt:"समय",
-tpl:"डॉ. सोनू एंटोनी, टीथ एंड टॉट्स क्लिनिक, ऐरोली",tb:"यह समय माँगें",to:"असली साइट पर यह अनुरोध क्लिनिक के फ़ोन पर पहुँचेगा।",
+ch:"बच्चे किन बातों के लिए आते हैं",vh:"मिलने का समय माँगें",vp:"डॉक्टर, दिन और समय चुनें। क्लिनिक उसकी पुष्टि करेगा।",vd:"दिन",vt:"समय",
+tb:"यह समय माँगें",to:"असली साइट पर यह अनुरोध क्लिनिक के फ़ोन पर पहुँचेगा।",
 fh:"आने से पहले ही फ़ीस जानें",fp:"टीके, दाँतों के इलाज और दूसरे शुल्क के बारे में कृपया क्लिनिक से पूछें।",
 fn:"यह फ़ीस 25 दिसंबर 2026 को Practo पर दी गई थी। क्लिनिक की अपनी दर सूची यहाँ आ सकती है।",
 dh:"डॉ. सोनू एंटोनी से मिलिए",dp:"एमबीबीएस, डीसीएच और एमडी (बाल रोग)। ऐरोली आने से पहले किंग एडवर्ड मेमोरियल अस्पताल में सात साल काम।",
@@ -435,7 +456,7 @@ us:"विश्व स्वास्थ्य संगठन के छोट
 wh:"क्लिनिक कहाँ है",wp:"टीथ एंड टॉट्स क्लिनिक, दुकान 9, अरिहंत सोसाइटी, प्लॉट 15, सेक्टर 6, ऐरोली, सेंट ज़ेवियर्स हाई स्कूल के पास",
 wn:"असली साइट पर क्लिनिक के दिए नंबरों के साथ एक टैप में कॉल, WhatsApp और नक्शा होगा।",
 ah:"इस नमूने के बारे में",a1:"इस क्लिनिक की वेबसाइट कैसी दिख सकती है, यह दिखाने के लिए Proveo Studio ने यह नमूना बनाया है। क्लिनिक ने इसे न मँगवाया है, न जाँचा है, न मंज़ूरी दी है।",
-a2:"नाम, जगह और समय क्लिनिक की Google लिस्टिंग से हैं। पढ़ाई, काम का अनुभव, सेवाएँ और परामर्श फ़ीस Practo के पेजों से हैं। दाँतों की डॉक्टर का नाम, समय और इलाज क्लिनिक के Google वाले डेंटल पेज, वहाँ राय पर दिए उसके जवाबों और Practo से हैं। सब 25 और 29 दिसंबर 2026 को देखा गया।",al:"हाल ही में जाँच हुई? WhatsApp पर, या इमरजेंसी में कॉल पर डॉक्टर से संपर्क करें",rp:"WhatsApp और इमरजेंसी कॉल उन परिवारों के लिए हैं जिनके बच्चे की यहाँ हाल ही में जाँच हुई है। क्लिनिक में नए हैं? कृपया पहले मिलने का समय लें।",rh:"हाल ही में जाँच हुई? डॉक्टर संपर्क में हैं",r1:"WhatsApp पर हमेशा उपलब्ध",r1p:"अगर डॉ. एंटोनी ने हाल ही में आपके बच्चे की जाँच की है, तो हफ़्ते के किसी भी दिन सवाल भेजें।",r1b:"WhatsApp पर संदेश भेजें",r2:"इमरजेंसी में कॉल पर उपलब्ध",r2p:"उन बच्चों के लिए जिनकी डॉ. एंटोनी ने हाल ही में जाँच की है। ख़तरे का कोई संकेत दिखे, तो पहले नज़दीकी अस्पताल के लिए निकलें और रास्ते में कॉल करें।",r2b:"डॉ. एंटोनी को कॉल करें",c0:"WhatsApp",c1:"उदाहरण के लिए बातचीत",c2:"नमस्ते डॉक्टर, आपने सोमवार को मेरी बेटी को देखा था। उसे दोबारा कब लाएँ?",c3:"नमस्ते, इस शुक्रवार शाम 7 बजे आइए।",c4:"धन्यवाद, मिलते हैं।",vwh:"परिवार क्या कहते हैं, पढ़ें",vwp:"परिवार अपनी समीक्षाएँ क्लिनिक के Google पेज पर लिखते हैं। वहाँ आप सभी समीक्षाएँ पढ़ सकते हैं।",vwb:"Google पर हमारी समीक्षाएँ पढ़ें",a3:"हाल के मरीज़ों के लिए WhatsApp और इमरजेंसी कॉल की बात दोनों लिस्टिंग में नहीं है। डॉक्टर को इसकी पुष्टि करनी होगी और बताना होगा कि जाँच कितनी हाल की हो।"}};
+a2:"नाम, जगह और समय क्लिनिक की Google लिस्टिंग से हैं। पढ़ाई, काम का अनुभव, सेवाएँ और परामर्श फ़ीस Practo के पेजों से हैं। दाँतों की डॉक्टर का नाम, समय और इलाज क्लिनिक के Google वाले डेंटल पेज, वहाँ राय पर दिए उसके जवाबों और Practo से हैं। सब 25 और 29 दिसंबर 2026 को देखा गया।",al:"हाल ही में जाँच हुई? WhatsApp पर, या इमरजेंसी में कॉल पर डॉ. एंटोनी से संपर्क करें",rp:"WhatsApp और इमरजेंसी कॉल उन परिवारों के लिए हैं जिनके बच्चे की यहाँ हाल ही में जाँच हुई है। क्लिनिक में नए हैं? कृपया पहले मिलने का समय लें।",rh:"हाल ही में जाँच हुई? डॉ. एंटोनी संपर्क में हैं",r1:"WhatsApp पर हमेशा उपलब्ध",r1p:"अगर डॉ. एंटोनी ने हाल ही में आपके बच्चे की जाँच की है, तो हफ़्ते के किसी भी दिन सवाल भेजें।",r1b:"WhatsApp पर संदेश भेजें",r2:"इमरजेंसी में कॉल पर उपलब्ध",r2p:"उन बच्चों के लिए जिनकी डॉ. एंटोनी ने हाल ही में जाँच की है। ख़तरे का कोई संकेत दिखे, तो पहले नज़दीकी अस्पताल के लिए निकलें और रास्ते में कॉल करें।",r2b:"डॉ. एंटोनी को कॉल करें",c0:"WhatsApp",c1:"उदाहरण के लिए बातचीत",c2:"नमस्ते डॉक्टर, आपने सोमवार को मेरी बेटी को देखा था। उसे दोबारा कब लाएँ?",c3:"नमस्ते, इस शुक्रवार शाम 7 बजे आइए।",c4:"धन्यवाद, मिलते हैं।",vwh:"परिवार क्या कहते हैं, पढ़ें",vwp:"दोनों डॉक्टरों के Google पेज पर परिवार समीक्षाएँ लिखते हैं। वहाँ आप सभी समीक्षाएँ पढ़ सकते हैं।",vwb:"बच्चों के डॉक्टर की समीक्षाएँ",a3:"हाल के मरीज़ों के लिए WhatsApp और इमरजेंसी कॉल की बात दोनों लिस्टिंग में नहीं है। डॉक्टर को इसकी पुष्टि करनी होगी और बताना होगा कि जाँच कितनी हाल की हो।"}};
 document.querySelectorAll('[data-t]').forEach(e=>T.en[e.dataset.t]=e.textContent);
 const pick=a=>a[{en:0,mr:1,hi:2}[L]],loc=()=>({en:'en-IN',mr:'mr-IN-u-nu-latn',hi:'hi-IN-u-nu-latn'})[L];
 
@@ -557,17 +578,29 @@ const C=[[["Vaccination","लसीकरण","टीकाकरण"],["Birth t
 [["Falls and injuries","पडणे आणि दुखापत","गिरना और चोट"],["Sprains, fractures and playground knocks.","मुरगळणे, हाड मोडणे आणि खेळताना लागलेला मार.","मोच, फ्रैक्चर और खेल में लगी चोट।"],`<g transform="rotate(-40 36 36)"><rect x="4" y="23" width="64" height="26" rx="13" fill="${P}"/><rect x="24" y="23" width="24" height="26" fill="${W}"/><path d="M31 31h.1M41 31h.1M31 41h.1M41 41h.1" stroke="${K}" stroke-width="5" stroke-linecap="round"/></g>`]];
 
 /* ---------- visit ---------- */
-const slots=[1050,1080,1110,1140,1170,1200,1230];let dayI=0,slotI=2,D=[];
-{const n=ist(),d=new Date(n.day);if(n.min>=1050)d.setDate(d.getDate()+1);while(D.length<6){if(d.getDay())D.push(new Date(d));d.setDate(d.getDate()+1)}}
-const clock=m=>{const h=(m/60|0)-12,s=`${h}:${String(m%60).padStart(2,'0')}`;return pick([s+' pm',(m<1140?'सायं. ':'रात्री ')+s,(m<1140?'शाम ':'रात ')+s])};
-$('tbird').innerHTML=`<g transform="scale(.8)">${bird(1,{oneleg:1})}</g>`;
+const DR=[{n:["Dr. Sonu Antony","डॉ. सोनू एंटोनी","डॉ. सोनू एंटोनी"],r:["Children’s doctor","मुलांचे डॉक्टर","बच्चों के डॉक्टर"],s:[[["5:30 to 9 pm","सायं. 5:30 ते रात्री 9","शाम 5:30 से रात 9"],1050,1230]]},
+{n:["Dr. Sonia Joseph","डॉ. सोनिया जोसेफ","डॉ. सोनिया जोसेफ"],r:["Dentist","दातांचे डॉक्टर","दाँतों के डॉक्टर"],s:[[["10 am to 1 pm","सकाळी 10 ते दुपारी 1","सुबह 10 से दोपहर 1"],600,750],[["5 to 9 pm","सायं. 5 ते रात्री 9","शाम 5 से रात 9"],1020,1230]]}];
+const half=(a,b)=>{const o=[];for(let m=a;m<=b;m+=30)o.push(m);return o};
+let who=0,dayI=0,slot=1110,D=[];const T0=ist();
+{const d=new Date(T0.day);if(T0.min>=1230)d.setDate(d.getDate()+1);while(D.length<6){if(d.getDay())D.push(new Date(d));d.setDate(d.getDate()+1)}}
+const open_=m=>+D[dayI]!==+T0.day||m>T0.min;
+const hm=m=>`${(m/60|0)%12||12}:${String(m%60).padStart(2,'0')}`;
+const clock=m=>pick([hm(m)+(m<720?' am':' pm'),(m<720?'सकाळी ':m<960?'दुपारी ':m<1140?'सायं. ':'रात्री ')+hm(m),(m<720?'सुबह ':m<960?'दोपहर ':m<1140?'शाम ':'रात ')+hm(m)]);
+const TOOTHS='<path d="M160 58c-34-26-104-24-116 34-8 40 14 66 22 100 7 30 6 82 32 82 28 0 20-70 62-70s34 70 62 70c26 0 25-52 32-82 8-34 30-60 22-100-12-58-82-60-116-34z" fill="#fff"/><path d="M74 84c8-16 26-22 42-20" stroke="#ffc4cf" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="122" cy="124" r="9" fill="#0a3037"/><circle cx="198" cy="124" r="9" fill="#0a3037"/><path d="M128 154c16 20 48 20 64 0" stroke="#0a3037" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="98" cy="148" r="12" fill="#ff9fb1"/><circle cx="222" cy="148" r="12" fill="#ff9fb1"/><path d="M226 60c4-34 30-54 66-52-2 36-22 62-60 62" fill="#f45a83"/><path d="M222 74c14-26 34-44 58-56" stroke="#ffd0d9" stroke-width="5" stroke-linecap="round" fill="none"/>',HEAD=`<g transform="translate(17 25) scale(1.1)"><path d="M-2 4C-10 14-6 24-4 34" stroke="#f45a83" stroke-width="13" fill="none"/>${headSvg(1,hue(1))}</g>`;
+const ICON=[HEAD,`<g transform="translate(3 2) scale(.12)">${TOOTHS}</g>`];
 function visit(){
+  const all=DR[who].s.flatMap(g=>half(g[1],g[2]));
+  if(!all.includes(slot)||!open_(slot))slot=[1110,...all].find(m=>all.includes(m)&&open_(m));
+  $('who').innerHTML=DR.map((d,i)=>`<button id="w${i}" data-w="${i}" aria-pressed="${i===who}"><svg viewBox="0 0 44 44" aria-hidden="true">${ICON[i]}</svg><span>${pick(d.n)}<small>${pick(d.r)}</small></span></button>`).join('');
   $('days').innerHTML=D.map((d,i)=>`<button id="d${i}" data-d="${i}" aria-pressed="${i===dayI}">${nice(d,{weekday:'short'})}<small>${nice(d,{day:'numeric',month:'short'})}</small></button>`).join('');
-  $('times').innerHTML=slots.map((m,i)=>`<button id="s${i}" data-s="${i}" aria-pressed="${i===slotI}">${clock(m)}</button>`).join('');
-  $('tday').textContent=nice(D[dayI],{weekday:'long',day:'numeric',month:'long'})+', '+clock(slots[slotI]);
-  const u=slotI/(slots.length-1);$('tsky').style.background=ramp(['#ffc9bd','#ff9fb1','#a7708f','#24465c'],u);$('tsun').style.top=lerp(22,168,u)+'px';
+  $('times').innerHTML=DR[who].s.map(([l,a,b])=>`<p>${pick(l)}</p><div>${half(a,b).map(m=>`<button id="s${m}" data-s="${m}" aria-label="${clock(m)}" aria-pressed="${m===slot}"${open_(m)?'':' disabled'}>${hm(m)}</button>`).join('')}</div>`).join('');
+  $('tday').textContent=nice(D[dayI],{weekday:'long',day:'numeric',month:'long'})+', '+clock(slot);
+  $('tplace').textContent=pick([`With ${DR[who].n[0]}, ${who?'dentist':'children’s doctor'}, Teeth and Tots Clinic, Airoli`,`${DR[who].n[1]}, ${DR[who].r[1]}, टीथ अँड टॉट्स क्लिनिक, ऐरोली`,`${DR[who].n[2]}, ${DR[who].r[2]}, टीथ एंड टॉट्स क्लिनिक, ऐरोली`]);
+  const am=slot<780,u=am?(slot-600)/150:(slot-1020)/210;$('tsky').style.background=ramp(am?['#ffd9c4','#c9e9ee','#9ad7e6']:['#ffc9bd','#ff9fb1','#a7708f','#24465c'],u);$('tsun').style.top=(am?lerp(92,18,u):lerp(22,168,u))+'px';
+  $('tbird').innerHTML=who?`<g transform="translate(-98 -158) scale(.56)">${TOOTHS}</g>`:`<g transform="scale(.8)">${bird(1,{oneleg:1})}</g>`;
   $('tout').textContent=T[L].to}
-$('visit').addEventListener('click',e=>{const b=e.target.closest('[data-d],[data-s]');if(!b)return;if(b.dataset.d)dayI=+b.dataset.d;else slotI=+b.dataset.s;const id=b.id;visit();$(id).focus({preventScroll:true})});
+$('visit').addEventListener('click',e=>{const b=e.target.closest('[data-w],[data-d],[data-s]');if(!b)return;const t=b.dataset;if(t.w)who=+t.w;else if(t.d)dayI=+t.d;else slot=+t.s;const id=b.id;visit();$(id).focus({preventScroll:true})});
+document.querySelectorAll('[data-doc]').forEach(a=>a.addEventListener('click',()=>{who=+a.dataset.doc;visit()}));
 $('askb').addEventListener('click',()=>$('tout').textContent=pick(["That’s how a parent would ask for this time. This is a sample, so nothing was sent.","पालक अशी वेळ मागतील. हा नमुना आहे, म्हणून काहीही पाठवले नाही.","माता-पिता इसी तरह समय माँगेंगे। यह नमूना है, इसलिए कुछ भेजा नहीं गया।"]));
 
 /* ---------- reach and reviews ---------- */
@@ -580,7 +613,7 @@ $('wa').onclick=e=>ask(0,e.currentTarget);$('em').onclick=e=>ask(1,e.currentTarg
 $('trio').innerHTML=[.1,.55,1].map(t=>`<svg viewBox="-85 -350 180 350"><g transform="translate(-8 0) scale(.92)">${bird(t)}</g></svg>`).join('');
 
 /* ---------- fees, doctor, urgent, hours ---------- */
-const F=[["Consultation","तपासणी","परामर्श",400]];
+const F=[["Consultation with Dr. Antony","डॉ. एंटोनी यांची तपासणी","डॉ. एंटोनी से परामर्श",400],["Dental care with Dr. Joseph","डॉ. जोसेफ यांचे दंत उपचार","डॉ. जोसेफ से दाँतों का इलाज",0]];
 const H=[["2016",["MBBS","एमबीबीएस","एमबीबीएस"],["St. John’s Medical College Hospital","सेंट जॉन्स मेडिकल कॉलेज हॉस्पिटल","सेंट जॉन्स मेडिकल कॉलेज हॉस्पिटल"]],
 ["2018–2025",["King Edward Memorial Hospital","किंग एडवर्ड मेमोरियल रुग्णालय","किंग एडवर्ड मेमोरियल अस्पताल"],["Paediatrician","बालरोगतज्ज्ञ","बाल रोग विशेषज्ञ"]],
 ["2020",["Diploma in Child Health","डिप्लोमा इन चाइल्ड हेल्थ","डिप्लोमा इन चाइल्ड हेल्थ"],["Maharashtra University of Health Sciences, Nashik","महाराष्ट्र आरोग्य विज्ञान विद्यापीठ, नाशिक","महाराष्ट्र आरोग्य विज्ञान विश्वविद्यालय, नाशिक"]],
@@ -588,10 +621,13 @@ const H=[["2016",["MBBS","एमबीबीएस","एमबीबीएस"],
 ["2025",["Teeth and Tots Clinic, Airoli","टीथ अँड टॉट्स क्लिनिक, ऐरोली","टीथ एंड टॉट्स क्लिनिक, ऐरोली"],["Paediatrician","बालरोगतज्ज्ञ","बाल रोग विशेषज्ञ"]]];
 const U=[["can’t drink or breastfeed","पाणी किंवा दूध पिऊ शकत नाही","पानी या दूध नहीं पी पा रहा"],["vomits everything","सर्व काही उलटून टाकते","सब कुछ उल्टी कर देता है"],["has a fit","झटके येतात","दौरा पड़ता है"],["is very drowsy or won’t wake","खूप सुस्त आहे किंवा जागे होत नाही","बहुत सुस्त है या जाग नहीं रहा"],["is struggling to breathe","श्वास घेण्यास त्रास होतो","साँस लेने में तकलीफ़ है"]];
 const TL=[["Children’s dental care","मुलांच्या दातांची काळजी","बच्चों के दाँतों की देखभाल"],["Root canal","रूट कॅनाल","रूट कैनाल"],["Fillings","दात भरणे (फिलिंग)","दाँत भरना (फिलिंग)"],["Tooth and wisdom tooth removal","दात आणि अक्कलदाढ काढणे","दाँत और अक्ल दाढ़ निकालना"],["Crowns and implants","कॅप (क्राउन) आणि इम्प्लांट","कैप (क्राउन) और इम्प्लांट"],["Dentures and full-mouth work","कवळी आणि संपूर्ण तोंडाचे उपचार","डेंचर और पूरे मुँह का इलाज"]];
+const det=()=>document.querySelectorAll('.dcard details').forEach(d=>d.open=!mq.matches);det();mq.addEventListener('change',det);
+const PIC=c=>`<rect width="560" height="230" fill="${c}"/><circle cx="280" cy="118" r="92" fill="#ffe680"/><rect y="178" width="560" height="52" fill="#0f5c65"/>`;
 function rest(){
+  $('dp0').innerHTML=PIC('#ffc4bd')+`<g transform="translate(262 216) scale(.52)">${bird(1)}</g><g transform="translate(370 218) scale(-.56 .56)">${bird(.05)}</g>`;$('dp1').innerHTML=PIC('#a9dce6')+`<g transform="translate(170 14) scale(.72)"><path d="M160 58c-34-26-104-24-116 34-8 40 14 66 22 100 7 30 6 82 32 82 28 0 20-70 62-70s34 70 62 70c26 0 25-52 32-82 8-34 30-60 22-100-12-58-82-60-116-34z" fill="#fff"/><path d="M74 84c8-16 26-22 42-20" stroke="#ffc4cf" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="122" cy="124" r="9" fill="#0a3037"/><circle cx="198" cy="124" r="9" fill="#0a3037"/><path d="M128 154c16 20 48 20 64 0" stroke="#0a3037" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="98" cy="148" r="12" fill="#ff9fb1"/><circle cx="222" cy="148" r="12" fill="#ff9fb1"/><path d="M226 60c4-34 30-54 66-52-2 36-22 62-60 62" fill="#f45a83"/><path d="M222 74c14-26 34-44 58-56" stroke="#ffd0d9" stroke-width="5" stroke-linecap="round" fill="none"/></g>`;
   $('tlist').innerHTML=TL.map(t=>`<li>${pick(t)}</li>`).join('');
   $('care').innerHTML=C.map(([h,p,s])=>`<div><svg viewBox="0 0 72 72" fill="none" aria-hidden="true">${s}</svg><section><h3>${pick(h)}</h3><p>${pick(p)}</p></section></div>`).join('');
-  $('feel').innerHTML=F.map(([e,m,h,r,x])=>`<li><b lang="en">${e}</b><span lang="mr">${m}</span><span lang="hi">${h}</span><strong>₹${r}</strong></li>`).join('');
+  $('feel').innerHTML=F.map(([e,m,h,r,x])=>`<li><b lang="en">${e}</b><span lang="mr">${m}</span><span lang="hi">${h}</span><strong${r?'':' class="ask0"'}>${r?'₹'+r:pick(['Ask the clinic','क्लिनिकमध्ये विचारा','क्लिनिक से पूछें'])}</strong></li>`).join('');
   $('path').innerHTML=H.map(([y,a,b])=>`<li><span class="disp">${y}</span><div><b>${pick(a)}</b><br>${pick(b)}</div></li>`).join('');
   $('urg').innerHTML=U.map(u=>`<li>${pick(u)}</li>`).join('');
   const td=ist().day.getDay(),c=pick(["Closed","बंद","बंद"]),o=pick(["5:30 to 9 pm","सायं. 5:30 ते रात्री 9","शाम 5:30 से रात 9"]);
