@@ -1,3 +1,4 @@
+import { allow, ip, oops } from "@/lib/session";
 export const dynamic = "force-dynamic";
 const HOSTS = new Set(["proveo.in", "proveo-in.netlify.app"]);
 /**
@@ -8,6 +9,7 @@ const HOSTS = new Set(["proveo.in", "proveo-in.netlify.app"]);
 export async function GET(req: Request) {
   const host = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "").toLowerCase();
   if (!HOSTS.has(host)) return new Response("Not found", { status: 404 });
+  if (!allow(`passed:${ip(req)}`, 4, 60)) return oops("Please wait a minute.", 429);
   const call = async (path: string, body: object) => {
     try {
       const r = await fetch(`https://${host}${path}`, { method: "POST", redirect: "manual", signal: AbortSignal.timeout(15000), headers: { "Content-Type": "application/json", Origin: `https://${host}` }, body: JSON.stringify(body) });

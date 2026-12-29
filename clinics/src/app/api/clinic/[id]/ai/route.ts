@@ -37,6 +37,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (b.website && !web) return oops("This website address can't be read. Please check it, or leave it out.");
   if (web && b.own !== true) return oops("Please tick that this website is your own.");
   if (text.length < (b.mode === "edit" ? 3 : 0) && !pictures.length) return oops("Please write what to change.");
+  if (m.c.status === "declined") return oops("This application was declined, so the AI is off. Please write to us.", 402);
   const a = access(m.c, clock(m.c));
   if (isOn(m.c) && !a.open) return oops("The AI is available again once your plan is on.", 402);
   // Counted in storage before the AI starts, so sending the same request again always costs a step.

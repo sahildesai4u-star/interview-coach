@@ -1,4 +1,5 @@
 import { apply } from "@/lib/clinics";
+import { brake } from "@/lib/brake";
 import { phoneNumber, slugify, words } from "@/lib/rules";
 import { TRADE, TRADES_OK } from "@/lib/trades";
 import { allow, ip, json, oops, sameOrigin, session } from "@/lib/session";
@@ -15,6 +16,7 @@ export async function POST(req: Request) {
   if (!a.doctor || !a.kind || !a.area) return oops(`Please fill in the ${TRADE[trade].head.toLowerCase()}, the kind and the area.`);
   if (!a.phone) return oops("Please check the phone number. It needs 10 digits.");
   if (b.allowed !== true) return oops("Please confirm that you may apply for this business.");
+  if (!(await brake("apply", who.email, 8))) return oops("Too many applications today. Please try again tomorrow.", 429);
   const c = await apply(who.email, slugify(words(b.slug, 40)), a, trade);
   return typeof c === "string" ? oops(c) : json({ id: c.id });
 }

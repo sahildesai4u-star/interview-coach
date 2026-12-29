@@ -36,9 +36,20 @@ export async function bySlug(slug: string) {
 export const refresh = (slug: string) => { try { revalidatePath(`/site/${slug}`); revalidatePath(`/site/${slug}/rates`); } catch { /* outside a request */ } };
 const pics = (s: Site | null) => (s ? [s.photo, s.logo, ...s.photos.map((x) => x.file), ...s.doctors.map((d) => d.photo), ...s.rates.map((x) => x.photo ?? "")] : []);
 const photos = (c: Clinic) => [...new Set([...pics(c.draft), ...pics(c.live)])].filter(Boolean);
-export async function change(id: string, edit: (c: Clinic) => Clinic | null) {
+/** Only pictures this site already has, or the one just sent for it, may stand on it. Any other picture's name is dropped. */
+function ownPics(s: Site, own: Set<string>): Site {
+  if (pics(s).every((p) => !p || own.has(p))) return s;
+  const ok = (p: string) => (own.has(p) ? p : "");
+  return { ...s, photo: ok(s.photo), logo: ok(s.logo), photos: s.photos.filter((x) => own.has(x.file)), doctors: s.doctors.map((d) => ({ ...d, photo: ok(d.photo) })), rates: s.rates.map(({ photo, ...r }) => (photo && own.has(photo) ? { ...r, photo } : r)) };
+}
+/** `sent` is the name of a picture that was saved for this change. */
+export async function change(id: string, edit: (c: Clinic) => Clinic | null, sent = "") {
   let had: string[] = [];
-  const c = await update<Clinic>(K(id), (y) => { const x = whole(y); had = photos(x); return edit(x); });
+  const c = await update<Clinic>(K(id), (y) => {
+    const x = whole(y); had = photos(x);
+    const next = edit(x), own = new Set(sent ? [...had, sent] : had);
+    return next && { ...next, draft: ownPics(next.draft, own), live: next.live && ownPics(next.live, own) };
+  });
   if (!c) return c;
   refresh(c.slug);
   // A photo that neither the draft nor the live site uses any more is deleted.
@@ -122,19 +133,19 @@ export const saveDraft = (id: string, site: unknown) => change(id, (c) => ({ ...
 
 /** Sends the draft for approval, or puts it live at once when only rates, hours or the notice changed. */
 export async function submit(id: string): Promise<{ c: Clinic; went: "live" | "review" } | { error: string }> {
-  let went: "live" | "review" = "review", error = "";
+  let went: "live" | "review" = "review", error = "", again = false;
   const { daysOff } = await settings();
   const c = await change(id, (x) => {
     const must = findings(x.draft).filter((f) => f.must);
     if (must.length) { error = must[0].text; return null; }
     if (x.status === "declined") { error = `This application was declined. Write to ${SUPPORT}.`; return null; }
     if (x.live && x.approvedAt && onlyFactsChanged(x.live, x.draft)) { went = "live"; return note({ ...x, live: x.draft }, "Prices, timings, notice or design updated"); }
-    went = "review";
+    went = "review"; again = x.status === "review";
     // Sending it again while it waits doesn't push back the day we promised.
     return note({ ...x, status: "review", submittedAt: clock(x), dueBy: x.status === "review" && x.dueBy ? x.dueBy : dueAfter(clock(x), daysOff), reviewNote: "" }, x.approvedAt ? "Changes sent for approval" : "Site sent for approval");
   });
   if (!c) return { error: error || "This site wasn't found." };
-  if (went === "review") { tell(c, toProveo.waiting(c)); tell(c, toClinic.waiting(c)); }
+  if (went === "review" && !again) { tell(c, toProveo.waiting(c)); tell(c, toClinic.waiting(c)); }
   return { c, went };
 }
 

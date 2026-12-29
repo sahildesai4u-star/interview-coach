@@ -81,6 +81,8 @@ export function claimIn(text: string, trade: TradeId = "clinic"): string | null 
 // ---------- cleaning ----------
 
 export const words = (v: unknown, max: number) => String(v ?? "").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+/** A name typed by a stranger, shown on someone else's screen or phone: nothing in it can turn into a link. */
+export const personName = (v: unknown, max: number) => words(String(v ?? "").replace(/https?:|www\./gi, " ").replace(/[/\\@:#?=&%]/g, " ").replace(/[.。．](?=\S)/g, ". "), max);
 /** Like `words`, but keeps the line breaks of a message. */
 export const lines = (v: unknown, max: number) => String(v ?? "").split(/\r?\n/).map((x) => words(x, max)).join("\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, max);
 export const tri = (v: unknown, max: number): Tri => {

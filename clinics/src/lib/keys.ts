@@ -2,6 +2,7 @@ import "server-only";
 import crypto from "node:crypto";
 import { ON_NETLIFY, TEST } from "./config";
 
+// Test copies sign with a key of their own, so nothing made there counts on the real site.
 let key: Buffer | null = null;
 function secret() {
   if (key) return key;
@@ -9,7 +10,7 @@ function secret() {
   // A test copy may borrow its storage key as the seed; the real site must have its own secret.
   const seed = own || (TEST ? process.env.BLOB_READ_WRITE_TOKEN || (ON_NETLIFY ? "" : "local-only") : "");
   if (!seed) throw new Error("APP_SECRET is not set");
-  return (key = crypto.createHash("sha256").update(`clinics:${seed}`).digest());
+  return (key = crypto.createHash("sha256").update(`${TEST ? "clinics-test" : "clinics"}:${seed}`).digest());
 }
 export const secretFor = (use: string) => crypto.createHmac("sha256", secret()).update(`key:${use}`).digest();
 export const sign = (text: string) => crypto.createHmac("sha256", secret()).update(text).digest("base64url");

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { claimIn, cleanSite, emptySite, findings, mapLink, onlyFactsChanged, openState, phoneNumber, slugify, slugProblem } from "../src/lib/rules.ts";
+import { claimIn, cleanSite, emptySite, findings, mapLink, onlyFactsChanged, openState, phoneNumber, slugify, slugProblem, personName } from "../src/lib/rules.ts";
 
 test("addresses", () => {
   assert.equal(slugify("Dr. Joshi's Children’s Clinic, Airoli"), "dr-joshis-childrens-clinic-airol");
@@ -45,4 +45,10 @@ test("open now, in India time", () => {
   assert.deepEqual(openState(h, at("2026-12-28T21:00")), { open: false, day: 2, inDays: 1, at: "17:30" });
   assert.deepEqual(openState(h, at("2026-12-29T22:00")), { open: false, day: 1, inDays: 6, at: "09:30" });
   assert.deepEqual(openState([[], [], [], [], [], [], []], at("2026-12-29T22:00")), { open: false, day: null });
+});
+
+test("a stranger's name can't carry a link", () => {
+  assert.equal(personName("Dr. Asha O'Brien-Rao", 60), "Dr. Asha O'Brien-Rao");
+  assert.equal(personName("आशा नमुना", 60), "आशा नमुना");
+  for (const x of ["see evil.example/x", "https://evil.example", "www.evil.example", "me@evil.example"]) assert.ok(!/\w\.\w|[/@:]/.test(personName(x, 60)), x);
 });

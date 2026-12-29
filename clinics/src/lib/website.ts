@@ -42,8 +42,36 @@ function get(u: URL, left = 4): Promise<{ url: URL; html: string } | null> {
   });
 }
 const ENT: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', nbsp: " ", rsquo: "’", lsquo: "‘", ndash: "-", mdash: "-", "#39": "'", bull: "•", copy: "©" };
+const DROP = new Set(["script", "style", "noscript", "svg", "template", "iframe", "form", "select"]), LINE = new Set(["p", "div", "li", "tr", "h1", "h2", "h3", "h4", "h5", "h6", "section", "td", "th", "br"]);
+/** Reads the tags once from start to end, so that a page made of half-open tags can't keep the server busy. */
+function bare(html: string): string {
+  const low = html.toLowerCase(), out: string[] = [], gone = new Set<string>();
+  let i = 0;
+  while (i < html.length) {
+    const t = html.indexOf("<", i);
+    if (t < 0) { out.push(html.slice(i)); break; }
+    out.push(html.slice(i, t));
+    if (low.startsWith("<!--", t)) { const e = low.indexOf("-->", t + 4); if (e < 0) break; out.push(" "); i = e + 3; continue; }
+    const e = low.indexOf(">", t + 1); if (e < 0) break;
+    const m = /^<(\/?)([a-z][a-z0-9]*)/.exec(low.slice(t, t + 24)), name = m?.[2] ?? "";
+    i = e + 1;
+    if (m && !m[1] && DROP.has(name) && !gone.has(name)) { const c = low.indexOf(`</${name}`, i); if (c < 0) gone.add(name); else { const z = low.indexOf(">", c); i = z < 0 ? html.length : z + 1; } }
+    out.push(LINE.has(name) && (m![1] || name === "br") ? "\n" : " ");
+  }
+  return out.join("");
+}
+/** The links of a page with the words on them, found in one pass as well. */
+function* linksIn(html: string): Generator<[string, string]> {
+  const low = html.toLowerCase();
+  for (let i = low.indexOf("<a"); i >= 0; i = low.indexOf("<a", i)) {
+    const e = low.indexOf(">", i); if (e < 0) return;
+    const tag = html.slice(i, Math.min(e, i + 2000)), href = /^<a\s/i.test(tag) ? /\shref\s*=\s*["']([^"'#]+)["']/i.exec(tag)?.[1] : undefined;
+    if (href) yield [href, html.slice(e + 1, e + 201).split(/<\/a/i)[0]];
+    i = e + 1;
+  }
+}
 /** The words of a page, without menus' code, styles, forms or anything hidden in comments. */
-export const textOf = (html: string) => html.replace(/<!--[\s\S]*?-->/g, " ").replace(/<(script|style|noscript|svg|template|iframe|form|select)\b[\s\S]*?<\/\1\s*>/gi, " ").replace(/<\/(p|div|li|tr|h\d|section|td|th|br)\s*>|<br\s*\/?>/gi, "\n").replace(/<[^>]*>/g, " ")
+export const textOf = (html: string) => bare(html)
   .replace(/&(#x?[0-9a-f]+|\w+);/gi, (m, e: string) => ENT[e.toLowerCase()] ?? (/^#x/i.test(e) ? String.fromCodePoint(Math.min(parseInt(e.slice(2), 16) || 32, 0x10ffff)) : e[0] === "#" ? String.fromCodePoint(Math.min(Number(e.slice(1)) || 32, 0x10ffff)) : m)).replace(/[ \t\u00a0]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
 const USEFUL = /about|doctor|team|service|treatment|speciali|facilit|fee|charge|rate|price|timing|contact|location|clinic/i;
 
@@ -53,8 +81,8 @@ export async function readSite(address: string): Promise<{ host: string; pages: 
   const home = (await get(u)) ?? (u.protocol === "https:" ? await get(new URL(u.toString().replace(/^https/, "http"))) : null);
   if (!home) return null;
   const host = home.url.hostname.replace(/^www\./, ""), seen = new Set([home.url.pathname]), links: URL[] = [];
-  for (const m of home.html.matchAll(/<a\b[^>]*href\s*=\s*["']([^"'#]+)["'][^>]*>([\s\S]{0,200}?)<\/a>/gi)) {
-    try { const x = new URL(m[1], home.url); if (siteUrl(x.toString()) && x.hostname.replace(/^www\./, "") === host && !seen.has(x.pathname) && !/\.(pdf|jpe?g|png|zip|docx?)$/i.test(x.pathname) && USEFUL.test(`${x.pathname} ${m[2].replace(/<[^>]*>/g, "")}`)) { seen.add(x.pathname); links.push(x); } } catch { /* not an address */ }
+  for (const m of linksIn(home.html)) {
+    try { const x = new URL(m[0], home.url); if (siteUrl(x.toString()) && x.hostname.replace(/^www\./, "") === host && !seen.has(x.pathname) && !/\.(pdf|jpe?g|png|zip|docx?)$/i.test(x.pathname) && USEFUL.test(`${x.pathname} ${m[1].replace(/<[^<>]*>/g, "")}`)) { seen.add(x.pathname); links.push(x); } } catch { /* not an address */ }
     if (links.length >= 3) break;
   }
   const more = await Promise.all(links.map((x) => get(x))), all = [home, ...more.filter((x): x is { url: URL; html: string } => Boolean(x))];

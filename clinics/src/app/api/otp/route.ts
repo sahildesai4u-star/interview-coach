@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { TEST } from "@/lib/config";
 import { emailOk, words } from "@/lib/rules";
 import { allow, emailKey, ip, json, nextStop, oops, same, sameOrigin, sign, signIn } from "@/lib/session";
+import { brake } from "@/lib/brake";
 import { postCode } from "@/lib/mail";
 import { read, update } from "@/lib/store";
 
@@ -16,9 +17,11 @@ export async function POST(req: Request) {
   const now = Date.now();
   if (!b.code) {
     if (!allow(`otp:${ip(req)}`, 8, 900)) return oops("Too many codes asked for. Please wait 15 minutes.", 429);
+    if (!(await brake("code", ip(req), 40))) return oops("Too many codes asked for from here today. Please use Google, or try again tomorrow.", 429);
     const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, "0");
-    let slow = false;
-    await update<Otp>(k, (o) => { const sent = o.sent.filter((t) => now - t < 3_600_000); slow = sent.length >= 5; return slow ? null : { hash: hash(email, code), till: now + 10 * 60_000, tries: 0, sent: [...sent, now] }; }, () => ({ hash: "", till: 0, tries: 0, sent: [] }));
+    let slow = false, full = false;
+    await update<Otp>(k, (o) => { const sent = o.sent.filter((t) => now - t < 86_400_000); slow = sent.filter((t) => now - t < 3_600_000).length >= 5; full = sent.length >= 15; if (full) return null; return slow ? null : { hash: hash(email, code), till: now + 10 * 60_000, tries: 0, sent: [...sent, now] }; }, () => ({ hash: "", till: 0, tries: 0, sent: [] }));
+    if (full) return oops("Too many codes asked for today. Please use Google, or try again tomorrow.", 429);
     if (slow) return oops("Too many codes asked for. Please try again in an hour.", 429);
     const ok = await postCode(email, code);
     if (!ok) return oops("We couldn't send the email. Please try again in a few minutes.", 502);

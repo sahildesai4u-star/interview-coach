@@ -51,7 +51,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         else if (item && d.trade !== "clinic" && d.rates.some((y) => y.id === item)) d.rates = d.rates.map((y) => (y.id === item ? { ...y, photo: name } : y));
         else ok = false;
         return ok ? { ...x, draft: d } : null;
-      });
+      }, name);
       if (!c) { await remove(`photo/${name}`).catch(() => null); return oops(to === "gallery" ? "The gallery holds 12 photos. Remove one first." : "Please try again."); }
       return json({ site: c.draft });
     }
@@ -79,6 +79,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return s ? json({ list: await enquiries(m.c) }) : oops("This request is no longer here.");
     }
     case "enquiry": {
+      // The list that comes back holds customers' names and numbers, which are for the owner alone.
+      if (m.c.email !== m.who.email) return oops("Only the owner can see and change requests.", 403);
       if (!["done", "open", "delete"].includes(String(b.what))) return oops("Unknown change.");
       await markEnquiry(id, String(b.enquiry), b.what as "done");
       return json({ list: await enquiries(m.c) });

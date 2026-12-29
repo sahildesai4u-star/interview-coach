@@ -1,4 +1,5 @@
 import { addInterest, contactOk } from "@/lib/clinics";
+import { brake } from "@/lib/brake";
 import { lines, words } from "@/lib/rules";
 import { TRADES_OK } from "@/lib/trades";
 import { WHEN } from "@/lib/types";
@@ -14,6 +15,7 @@ export async function POST(req: Request) {
   if (trade === "other" && kind.length < 3) return oops("Please write what you do, in a word or two.");
   if (name.length < 2) return oops("Please write your name.");
   if (!at) return oops("Please give an email address or a 10-digit mobile number.");
+  if (!(await brake("interest", ip(req), 12))) return oops("Too many notes from here today. Please write to support@proveo.in.", 429);
   const made = await addInterest({ trade, kind, name, business: words(b.business, 70), area, ...at, when: WHEN.find((x) => x === b.when) ?? "now", note: lines(b.note, 400) });
   return made ? json({ ok: true, mail: Boolean(at.email) }) : oops("We have a lot of notes today. Please write to support@proveo.in.", 429);
 }

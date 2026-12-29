@@ -1,9 +1,10 @@
 import "server-only";
 import crypto from "node:crypto";
-import { DAY, TEST, trySite } from "./config";
+import { DAY, SUPPORT, TEST, trySite } from "./config";
 import { applyEvent, autopayOn, type SubEvent } from "./billing";
 import { change, clock, load, remind, settings, tell } from "./clinics";
-import { toClinic, toProveo } from "./notices";
+import { post } from "./mail";
+import { strayPayment, toClinic, toProveo } from "./notices";
 import { create, read, remove, update } from "./store";
 import { newId, same } from "./session";
 import type { Clinic } from "./types";
@@ -132,6 +133,12 @@ async function handle(e: SubEvent, clinicId: string) {
     return { ...x, bill, log: [{ at: clock(x), what: `${SAYS[e.type] || "Plan updated"}${e.type === "subscription.charged" && e.payment ? `, ₹${e.payment.inr.toLocaleString("en-IN")}` : ""}` }, ...x.log].slice(0, 80) };
   }).catch(() => undefined);
   if (c === undefined) return false;
+  // The site was deleted while its checkout was still open somewhere: Proveo is told, once for each kind of news.
+  if (!before && ["subscription.authenticated", "subscription.charged"].includes(e.type)) {
+    const charged = e.type === "subscription.charged";
+    if (await create(`alert/pay-${e.sub.replace(/[^\w-]/g, "").slice(0, 60)}${charged ? "-charged" : ""}`, { at: Date.now() }).catch(() => false)) await post(strayPayment(e.sub, charged), SUPPORT).catch(() => null);
+    return true;
+  }
   // A second mandate approved by mistake would charge the clinic twice, so it is closed.
   if (stray && before && e.type === "subscription.authenticated" && mode() === "razorpay") await rzp(`/subscriptions/${e.sub}/cancel`, { cancel_at_cycle_end: 0 }).catch(() => console.error("A second mandate could not be closed"));
   if (c && before) {
