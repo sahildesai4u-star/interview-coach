@@ -2,7 +2,7 @@
 export const dynamic = "force-dynamic";
 export async function GET(q: Request) {
   const u = new URL(q.url).searchParams, w = +(u.get("w") || 320), p = (u.get("p") || "/").split(","), act = u.get("act") || "", min = +(u.get("min") || 38);
-  return new Response(`<!doctype html><meta charset=utf-8><title>working</title><style>body{font:12px/1.4 monospace;margin:8px;columns:3}iframe{border:0;position:fixed;left:-9000px;top:0;width:${w}px;height:740px}h3{margin:8px 0 2px}p{margin:0;break-inside:avoid}</style><script>
+  return new Response(`<!doctype html><meta charset=utf-8><title>working</title><style>body{font:12px/1.4 monospace;margin:8px;columns:3}iframe{border:0;position:fixed;left:-9000px;top:0;width:${w}px;height:740px}h3{margin:8px 0 2px}p{margin:0;break-inside:avoid}</style><body><script>
 const P=${JSON.stringify(p)},act=${JSON.stringify(act)},W=${w},nap=n=>new Promise(r=>setTimeout(r,n));
 const name=e=>e.tagName.toLowerCase()+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\\s+/).slice(0,2).join('.'):'')+' "'+(e.innerText||e.getAttribute('aria-label')||e.placeholder||'').trim().replace(/\\s+/g,' ').slice(0,40)+'"';
 async function one(src){const f=document.createElement('iframe');f.src=src;document.body.append(f);await new Promise(r=>f.onload=r);await nap(900);const d=f.contentDocument,v=f.contentWindow;for(const a of act?act.split(';;'):[]){const e=d.querySelector(a);if(e)e.click();await nap(400)}
