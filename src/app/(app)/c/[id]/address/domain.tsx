@@ -21,7 +21,7 @@ export function OwnDomain({ id, owner, may, ours, days, d, test }: { id: string;
     setBusy(act); setErr(""); setTold("");
     const r = await send<{ domain: { lines: DomainLine[] } | null }>(`/api/clinic/${id}`, { act, ...body });
     setBusy(""); setSure(false);
-    if (r.error) setErr(r.error); else { setTyped(""); if (act === "domain-check") { const n = r.domain?.lines.filter((x) => !x.ok).length ?? 0; setTold(n ? `Checked just now. ${n === 1 ? "One thing is" : `${n} things are`} still to change. Each is explained at its record above.` : "Checked just now. Every setting is right."); } }
+    if (r.error) setErr(r.error); else { setTyped(""); if (act === "domain-check") { const n = r.domain?.lines.filter((x) => !x.ok).length ?? 0; setTold(n ? `Checked just now. ${n === 1 ? "One thing is" : `${n} things are`} still to change. Each is explained above.` : "Checked just now. Every setting is right."); } }
     router.refresh();
   }
   // Coming back to this page is usually a wish to know, so an old answer is looked up again by itself, once.
@@ -40,7 +40,7 @@ export function OwnDomain({ id, owner, may, ours, days, d, test }: { id: string;
   </div>);
 
   const line = (k: string) => d.lines.find((x) => x.key === k), other = d.lines.filter((x) => !x.ok && !d.needs.some((n) => n.key === x.key)), [label, tone] = LABEL[d.state], fine = d.lines.length > 0 && d.lines.every((x) => x.ok), steps = d.state === "todo" || (d.state === "down" && !fine);
-  const out = owner && (sure ? <div className="tell off"><p>Take {d.name} out? It stops opening your site. {ours} goes on as it is. Afterwards you can delete the records at your domain company.</p><div className="row"><button type="button" className="btn red" disabled={Boolean(busy)} onClick={() => go("domain-drop")}>{busy === "domain-drop" ? "Taking it out" : "Take it out"}</button><button type="button" className="btn two" onClick={() => setSure(false)}>Keep it</button></div></div>
+  const out = owner && (sure ? <div className="tell off"><p>{d.state === "todo" ? `Take ${d.name} out? It isn’t connected yet, so nothing changes for your visitors. ${ours} goes on as it is.` : `Take ${d.name} out? It stops opening your site. ${ours} goes on as it is. Afterwards you can delete the records at your domain company.`}</p><div className="row"><button type="button" className="btn red" disabled={Boolean(busy)} onClick={() => go("domain-drop")}>{busy === "domain-drop" ? "Taking it out" : "Take it out"}</button><button type="button" className="btn two" onClick={() => setSure(false)}>Keep it</button></div></div>
     : <button type="button" className="link danger" onClick={() => setSure(true)}>{d.state === "todo" ? "Use another domain" : "Take this domain out"}</button>);
   const check = owner && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => go("domain-check")}>{busy === "domain-check" ? "Looking it up" : "Check now"}</button>;
   const after = <><p className="reply" role="status">{told}</p><p className="err" role="alert">{err}</p></>;
@@ -51,7 +51,7 @@ export function OwnDomain({ id, owner, may, ours, days, d, test }: { id: string;
     {d.state === "down" && <p className="tell off">{d.name} hasn’t opened your site since {d.since}. Your site itself is fine: people can use {ours}. {fine ? "Your settings are right, so this one is ours to put right. We have been told." : "Below you see what has to change."}</p>}
     {steps && <ol className="dsteps">
       <li><h3>Sign in where you bought {d.root}</h3><p>For example GoDaddy, BigRock or Hostinger. Open the page of your domain that is called <b>DNS</b>, <b>DNS records</b> or <b>Zone editor</b>.</p></li>
-      <li><h3>Add {d.needs.length === 3 ? "these three records" : "these two records"}</h3>
+      <li><h3>{d.state === "down" ? "Put right" : "Add"} {d.needs.length === 3 ? "these three records" : "these two records"}</h3>
         <p>If one with the same type and name is already there, change it. Leave everything else alone, above all the <b>MX</b> records, because they carry your email.</p>
         <ul className="recs">{d.needs.map((n) => { const l = line(n.key); return (
           <li key={n.key} className={l ? (l.ok ? "ok" : "no") : ""}>
@@ -64,7 +64,7 @@ export function OwnDomain({ id, owner, may, ours, days, d, test }: { id: string;
       <li><h3>Check it here</h3><p>New records usually show within an hour. Some take a day.</p>
         {other.map((x) => <p key={x.key} className="tell off">{x.say}</p>)}
         {check}{after}</li>
-      <li><h3>We switch it on</h3><p>Once every setting is right, a person at Proveo adds your domain within {days} working days, and we write to you. {ours} stays open all the time.</p></li>
+      <li>{d.state === "down" ? <><h3>It opens again</h3><p>Once every setting is right, {d.name} opens your site again by itself. That usually takes an hour, sometimes a day. {ours} stays open all the time.</p></> : <><h3>We switch it on</h3><p>Once every setting is right, a person at Proveo adds your domain within {days} working days, and we write to you. {ours} stays open all the time.</p></>}</li>
     </ol>}
     {!steps && d.state !== "on" && check}{!steps && after}
     {out}
