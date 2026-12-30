@@ -7,10 +7,13 @@ import { cleanSite, findings } from "../src/lib/rules.ts";
 import { dressed, EXTRA, looksFor } from "../src/lib/samples-rich.ts";
 import { FULL_SAMPLE } from "../src/lib/sample-of.ts";
 import { TRADE } from "../src/lib/trades.ts";
-import { IDEA_IDS, TRADES, type Rich, type TradeId } from "../src/lib/types.ts";
+import { GOOD, ICONS, IDEA_IDS, PAYS, SPOKEN, TRADES, type Rich, type TradeId } from "../src/lib/types.ts";
 import { contrast, FAMILY_IDS, tokens } from "../src/rich/colours.ts";
 import { IDEAS } from "../src/rich/ideas.ts";
 import { FRAMES, LIGHTS, PLACES, type Room } from "../src/rich/kit.ts";
+import { GOOD_SPOT, ICON_SPOT, ownSpot, PAY_SPOT, SPOKEN_LETTER, spotOf, spotsFor } from "../src/rich/spot-for.ts";
+import { SPOTS, type SpotId } from "../src/rich/spots.ts";
+import { uniform } from "../src/rich/uniform.ts";
 
 const names = new Set(Object.keys(tokens("aboli", "day", false)).concat("run", "fall", "side", "h", "mr"));
 const sound = (svg: string, what: string) => {
@@ -72,4 +75,15 @@ test("made-up steps and prices by size are dropped", () => {
 });
 test("the AI is told of every choice it has, and of nothing it hasn't", () => {
   for (const t of TRADES as readonly TradeId[]) { const g = designGuide(t, [richFor(t, "a")], null), schema = JSON.stringify(designSchema(t)); for (const i of IDEAS_FOR[t]) assert.ok(g.includes(`- ${i}:`)); assert.ok(!/flamingo|antony/i.test(g + schema)); assert.ok(schema.length < 7000, `${t} ${schema.length}`); if (t === "clinic") assert.ok(!schema.includes('"sizes"') && !schema.includes('"plan"')); }
+});
+test("every small picture is whole, and every icon, promise, payment and trade has one", () => {
+  for (const [id, svg] of Object.entries(SPOTS)) sound(svg, `picture ${id}`);
+  for (const [ids, map] of [[ICONS, ICON_SPOT], [GOOD, GOOD_SPOT], [PAYS, PAY_SPOT]] as [readonly string[], Record<string, SpotId>][]) for (const id of ids) assert.ok(SPOTS[map[id]], id);
+  for (const id of SPOKEN) assert.ok(SPOKEN_LETTER[id], id);
+  for (const t of TRADES) { assert.ok(SPOTS[ownSpot(t)], t); for (const i of [0, 1, 2, 3]) sound(uniform(t, i).art, `uniform ${t} ${i}`); }
+});
+test("a picture beside a line says the same as the line, or there are none", () => {
+  for (const [text, trade, want] of [["Root canal treatment", "clinic", "toothroot"], ["Three months", "gym", "months3"], ["One month", "gym", "month"], ["Batata vada", "food", "fritter"], ["Haircut", "salon", "scissors"], ["Tap repair", "home", "tap"], ["Cricket set", "shop", "bat"]] as [string, TradeId, string][]) assert.equal(spotOf(text, trade), want, text);
+  assert.equal(spotsFor([{ id: "a", text: "Qwerty" }, { id: "b", text: "Zxcvb" }, { id: "c", text: "Plugh" }], "shop"), null);
+  for (const x of ["<script>alert(1)</script>", "constructor", "__proto__", "toString"]) { const s = spotOf(x, "shop"); assert.ok(s === null || Object.hasOwn(SPOTS, s), x); }
 });
