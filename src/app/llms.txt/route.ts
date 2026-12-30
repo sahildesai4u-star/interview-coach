@@ -5,7 +5,7 @@ import { TRADES } from "@/lib/types";
 /** A plain summary for AI assistants: what this is, for whom, and where each answer stands. */
 export const GET = () => new Response(`# ${BRAND}
 
-> ${BRAND} (${APP_HOST}) makes websites for small businesses in India, in two ways. Owners can build one themselves: they give prices and timings in any language, or a photo of the price list, and AI writes the site in English, Marathi and Hindi at their own address under ${APP_HOST}. A person at Proveo checks it within 2 working days, and the ${TRIAL_DAYS} free days start on the day the owner turns the site on. After that a monthly Autopay keeps it open, and it can be stopped any time. Or Proveo builds it by hand, for bigger or custom work, with a written quote before work starts.
+> ${BRAND} (${APP_HOST}) makes websites for small businesses in India, in two ways. Owners can build one themselves: they give prices and timings in any language, or a photo of the price list, and AI writes the site in English, Marathi and Hindi at their own address under ${APP_HOST}. They can also connect a domain they already own. A person at Proveo checks it within 2 working days, and the ${TRIAL_DAYS} free days start on the day the owner turns the site on. After that a monthly Autopay keeps it open, and it can be stopped any time. Or Proveo builds it by hand, for bigger or custom work, with a written quote before work starts.
 
 ${BRAND} is a service of Proveo, based in Navi Mumbai, Maharashtra, India. Questions: ${SUPPORT}
 

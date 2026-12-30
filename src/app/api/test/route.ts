@@ -6,6 +6,8 @@ import { addEnquiry, enquiries, practiceClear, practiceSay } from "@/lib/request
 import { emailOk } from "@/lib/rules";
 import { json, nextStop, oops, sameOrigin, session, signIn } from "@/lib/session";
 import { TRADES_OK } from "@/lib/trades";
+import { create, remove, update } from "@/lib/store";
+import { needs, rootOf } from "@/lib/domain-rules";
 import { DEMO_EMAIL, seed, SEED_SLUGS, blank } from "@/lib/demo";
 /** Test copies only: change role, move a clinic's clock, and play the bank. The public site answers "not found". */
 export async function POST(req: Request) {
@@ -16,12 +18,21 @@ export async function POST(req: Request) {
   if (b.act === "role-proveo") { await seed(); await signIn("approver@example.com", { admin: true, second: true }); return json({ ok: true, go: "/desk" }); }
   if (b.act === "role-clinic") { const id = await seed(); await signIn(DEMO_EMAIL, { second: true }); return json({ ok: true, go: `/c/${id}` }); }
   if (b.act === "blank") { const t = TRADES_OK(b.trade); if (!t) return oops("Pick a kind."); const id = await blank(t); await signIn(DEMO_EMAIL, { second: true }); return json({ ok: true, go: `/c/${id}` }); }
-  if (b.act === "seed") { await practiceClear(await seed(true)); SEED_SLUGS.forEach(refresh); return json({ ok: true }); }
+  if (b.act === "seed") { await practiceClear(await seed(true)); SEED_SLUGS.forEach((s) => refresh(s)); return json({ ok: true }); }
   if (b.act === "google") { const e = String(b.email || "").trim().toLowerCase(); if (!emailOk(e)) return oops("Please check the email address."); await signIn(e); const stop = await nextStop(e); return json({ ok: true, go: stop === "/my" && b.next === "/register" ? "/register?back=1" : stop }); }
   const c = await load(String(b.id));
   if (!c || !who || (!who.admin && who.email !== c.email)) return oops("Not found", 404);
   if (b.act === "travel") { const d = Number(b.days); if (!(d >= -400 && d <= 400)) return oops("Too far."); const x = await travel(c.id, d); if (x) await remind(x); return json({ ok: true }); }
   if (b.act === "bank" && ["charged", "pending", "halted", "cancelled"].includes(String(b.event))) { await practice(c.id, b.event as "charged"); const x = await load(c.id); if (x) await remind(x); return json({ ok: true }); }
+  // Made-up settings for a made-up domain (it ends in .test or .example), and Proveo's one step at the host.
+  if (b.act === "zone" && c.domain) {
+    const d = c.domain, root = rootOf(d.name), z: Record<string, string[]> = {}, how = String(b.event);
+    if (how === "added" || how === "taken-out") { await remove(`edgepractice/${root}`); if (how === "added") await create(`edgepractice/${root}`, { at: Date.now() }); return json({ ok: true }); }
+    if (!["right", "wrong", "empty", "gone"].includes(how)) return oops("Unknown.");
+    if (how === "gone") z.gone = ["yes"];
+    if (how !== "empty" && how !== "gone") for (const n of needs(d.name, d.code)) { const at = n.box === "@" ? root : `${n.box}.${root}`; z[`${n.type} ${at}`] = [how === "wrong" && n.key !== "proof" ? (n.type === "A" ? "203.0.113.7" : "old-shop.example") : n.value]; }
+    await update<Record<string, string[]>>(`dnspractice/${root}`, () => z, () => z); return json({ ok: true });
+  }
   if (b.act === "wa") { await practiceSay(c, b.side === "patient" ? "patient" : "clinic", String(b.eid || ""), b.press ? { press: String(b.press) } : { text: String(b.text || "").slice(0, 200) }); return json({ ok: true }); }
   if (b.act === "wa-new") {
     // A made-up patient asks for the first free time that nobody has asked for yet.

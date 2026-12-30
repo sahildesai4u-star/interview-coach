@@ -24,4 +24,6 @@ Small businesses apply, build a three-language site with AI, get `<name>.proveo.
 | `CLINICS_REAL_PAYMENTS` | Must be `yes` before live Razorpay keys are used. Fixed while building, in `netlify.toml` |
 | `AUTOPAY_TEST_SITES` | Site numbers (in `netlify.toml`) that may try Autopay while test keys are in. Everyone else reads that payments aren't open yet. `GET /api/sites/razorpay` tells whether the keys and the webhook's secret work |
 
+A business's own domain (`src/lib/domains.ts`, rules in `domain-rules.ts`, page `/c/<id>/address`): the owner adds a TXT record with a code, and an A and a CNAME record. The site checks them through Google's and Cloudflare's public address books, on the button, on the admin's button and in the daily job. When all are right, Proveo adds the domain as an alias in Netlify by hand. `domain/<name>` in storage says whose it is, and is written only after the code was seen. The proveo.in address never depends on any of this.
+
 Addresses: the project needs the domains `proveo.in`, `www.proveo.in` and `*.proveo.in`. Names with their own DNS record (studio, interview, mail) are not affected.
