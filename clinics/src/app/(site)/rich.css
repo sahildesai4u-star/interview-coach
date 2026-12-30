@@ -213,3 +213,4 @@
 .rich .pics .list .row,.rich .pics .list li>label{position:relative}.rich .pics .row .spot~.what .veg{position:absolute;left:-3px;top:8px;margin:0;line-height:0;background:var(--paper);border-radius:4px;z-index:1}
 /* A little of the sky's own colour behind the words, so that houses and hills never get in their way */
 @media(min-width:821px){.rich .words>div{position:relative}.rich .words>div::before{content:"";position:absolute;z-index:-1;inset:-70px -90px -56px;background:radial-gradient(closest-side,color-mix(in srgb,var(--sk1) 45%,var(--sk2)) 35%,transparent);opacity:.82;pointer-events:none}.rich.fr-middle .words>div::before{opacity:.6}}
+@media(min-width:821px){.rich.wide .words>div::before{display:none}.rich nav{background:color-mix(in srgb,var(--paper) 92%,transparent);color:var(--deep);border-radius:var(--rb);padding:1px 20px}}
