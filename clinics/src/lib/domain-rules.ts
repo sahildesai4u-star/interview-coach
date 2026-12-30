@@ -112,7 +112,7 @@ export async function inspect(name: string, code: string, ask: Ask): Promise<Dom
   }
 
   const wrong = (x: Answer, right: Set<string>) => x.values.filter((v) => !right.has(v));
-  const between = "Cloudflare stands in between. In Cloudflare, switch this record from “Proxied” to “DNS only”.";
+  const between = "Cloudflare stands in between. In Cloudflare, give this record the value shown here, and switch it from “Proxied” to “DNS only”.";
   if (bare) {
     const off = wrong(a, numbers);
     if (!a.values.length) say("root", false, `Your domain doesn’t point anywhere yet. ${LATE}`);
@@ -121,7 +121,8 @@ export async function inspect(name: string, code: string, ask: Ask): Promise<Dom
     else if (off.length < a.values.length) say("root", false, `There is a second A record with ${some(off)}. Delete that one and keep ${EDGE_IP}.`);
     else say("root", false, `Your domain still points to ${some(off)}. Change that A record to ${EDGE_IP}. If it can’t be changed, switch off “parking” or “forwarding” for the domain first.`);
     const six = await ask(name, "AAAA");
-    if (six.values.length) say("v6", false, `There is also an AAAA record for ${name}. Delete it, because it sends some visitors somewhere else.`);
+    // Cloudflare answers with an AAAA of its own while it stands in between, and nobody can delete that one.
+    if (six.values.length && !off.some((v) => CLOUDFLARE.test(v))) say("v6", false, `There is also an AAAA record for ${name}. Delete it, because it sends some visitors somewhere else.`);
     const w = await ask(`www.${name}`, "A");
     if (w.via.includes(EDGE_NAME) || (w.values.length && !wrong(w, hosts).length)) say("www", true, `www.${name} points to your site too.`);
     else if (w.values.some((v) => CLOUDFLARE.test(v))) say("www", false, between);
