@@ -6,6 +6,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const { kind } = await params, q = await searchParams, m = (made as unknown as Record<string, Site>)[kind]; if (!m) notFound();
   const site = structuredClone(m); if (q.motion) site.motion = q.motion as "lively";
   for (const k of ["idea", "cast", "place", "light", "family", "frame", "shape", "dress"] as const) if (q[k] && site.rich) (site.rich as Record<string, unknown>)[k] = q[k];
+  if (q.world) { site.rich = null; site.world = q.world as Site["world"]; }
   if (q.clock) site.clock = true;
   return <Made site={site} now={q.at ? Date.parse(q.at) : Date.now()} />;
 }
