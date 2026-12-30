@@ -19,7 +19,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!m) redirect("/login");
   const { c, who } = m, now = clock(c), open = c.live ? (await enquiries(c)).filter((x) => !x.done).length : 0, ours = addressOf(c.slug), d = c.domain, live = access(c, now).open;
   const list = d ? needs(d.name, d.code) : [];
-  return <Shell c={c} who={who} at="address" open={open}><main className="narrow split plan addr">
+  return <Shell c={c} who={who} at="address" open={open}><main className="narrow split plan addrpage">
     <div>
       <h1>Your address</h1>
       <p className="lead"><b>{ours}</b> is yours while your plan is on. {live ? "It is open now." : c.approvedAt ? "It opens when your site is on." : "It opens once we have approved your site and you turn it on."}</p>
