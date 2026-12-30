@@ -9,7 +9,7 @@ import type { Letter } from "./types";
 //
 // A test copy never writes to a clinic. If it has its own Brevo key (CLINICS_BREVO_KEY), each email goes to support@proveo.in
 // instead, marked as a test and saying who it was for. Without a key it is only kept for the page that shows test emails.
-const KEY = () => (process.env.CLINICS_BREVO_KEY || (TEST ? "" : process.env.BREVO_API_KEY) || "").trim();
+const KEY = () => "";
 export const canSend = () => Boolean(KEY());
 /** Test emails a day, so that nobody's inbox fills up while someone plays with a test copy. */
 const TEST_CAP = 40;

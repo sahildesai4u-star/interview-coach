@@ -1,37 +1,30 @@
-import { STUDIO } from "@/lib/seo";
-import { SITE, SITE_HOST } from "@/lib/site";
+import { APP_HOST, BRAND, INTERVIEW, SUPPORT, TRIAL_DAYS } from "@/lib/config";
+import { byMail, FRONT } from "@/lib/front-words";
+import { TRADE } from "@/lib/trades";
+import { TRADES } from "@/lib/types";
+/** A plain summary for AI assistants: what this is, for whom, and where each answer stands. */
+export const GET = () => new Response(`# ${BRAND}
 
-export const dynamic = "force-static";
+> ${BRAND} (${APP_HOST}) makes websites for small businesses in India, in two ways. Owners can build one themselves: they give prices and timings in any language, or a photo of the price list, and AI writes the site in English, Marathi and Hindi at their own address under ${APP_HOST}. They can also connect a domain they already own. A person at Proveo checks it within 2 working days, and the ${TRIAL_DAYS} free days start on the day the owner turns the site on. After that a monthly Autopay keeps it open, and it can be stopped any time. Or Proveo builds it by hand, for bigger or custom work, with a written quote before work starts.
 
-// A short summary of the public pages for AI assistants. Built from the site's address, so the links are always current.
-const TEXT = `# Proveo
+${BRAND} is a service of Proveo, based in Navi Mumbai, Maharashtra, India. Questions: ${SUPPORT}
 
-> Proveo (${SITE_HOST}) is an AI interview practice platform for job seekers in India. It reads a candidate's CV, asks the questions a hiring manager for that role would ask, and marks up every answer. It also has a hiring workspace for employers. Based in Navi Mumbai, Maharashtra, India.
+## Build it yourself, by kind of business
+${TRADES.map((t) => `- [${TRADE[t].label}](https://${APP_HOST}/for/${FRONT[t].path}): ${byMail(TRADE[t].pitch)}`).join("\n")}
 
-## For job seekers
+## Built for you
+- [Clinic pages](https://${APP_HOST}/clinics): rates in Marathi, Hindi and English, itemised bill format and privacy notice
+- [Business websites](https://${APP_HOST}/websites)
+- [Web apps and SaaS](https://${APP_HOST}/web-apps)
+- [Razorpay payment setup](https://${APP_HOST}/payments)
+- [Send an enquiry](https://${APP_HOST}/enquire)
 
-- [Try 2 questions free](${SITE}/try): no sign-up, instant score
-- [AI mock interview](${SITE}/start/practice): chat, voice or video, built from the candidate's CV
-- [Spoken English test](${SITE}/start/english-test): about 8 minutes, score out of 100
-- [Typing test](${SITE}/start/typing-test): words per minute and accuracy, free
-- [CV Studio](${SITE}/start/cv-studio): ATS score and rewrite
-- [The Gussa Test](${SITE}/gussa): calm down an angry customer on a live practice call
-- [Interview questions by role](${SITE}/interview-questions): free guides with sample answers
-- [Prices](${SITE}/pricing)
+## Guides
+- [Maharashtra clinic bill explained](https://${APP_HOST}/clinics/maharashtra-bill)
+- [Get found on Google in Navi Mumbai](https://${APP_HOST}/navi-mumbai): free checklist
 
-## For employers and colleges
-
-- [Hiring workspace](${SITE}/hire): CV ranking, tests by email and AI interviews
-- [Employer prices](${SITE}/hire/pricing)
-- [For colleges](${SITE}/colleges): free practice for final-year students
-
-## About
-
-- [About Proveo](${SITE}/about): facts, short description and logo
-- [Contact](${SITE}/contact)
-- [Proveo Studio](${STUDIO}): websites and web apps for small businesses, by the same team
-`;
-
-export function GET() {
-  return new Response(TEXT, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
-}
+## Other
+- [Leave your name](https://${APP_HOST}/interest): for owners who aren't ready to build yet
+- [Terms](https://${APP_HOST}/terms) and [privacy](https://${APP_HOST}/privacy)
+- [Interview practice](${INTERVIEW}): Proveo's separate site for AI mock interviews
+`, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
