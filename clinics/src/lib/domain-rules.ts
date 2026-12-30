@@ -30,7 +30,7 @@ export const domainState = (d: OwnDomain): DomainState => (d.onAt ? (d.badAt ? "
 
 /** A letter for letter host name with at least one dot. Also what the middleware lets through. */
 export const HOST_OK = /^(?=.{4,190}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,24}|xn--[a-z0-9-]{2,59})$/;
-/** Second parts that work like an ending, as in rashmisalon.co.in. */
+/** Second parts that work like an ending, as in yourshop.co.in. */
 const HALF = new Set("co com net org gen firm ind edu ac gov res nic mil or ne go gob ltd plc me nhs sch 5g 6g ai am bihar biz business ca cn coop cs delhi dr er gujarat info int internet io pg post pro travel tv uk up us".split(" "));
 /** Free addresses that belong to another company, so nobody can change their settings. */
 const FREE = /(^|\.)(netlify\.(app|com)|vercel\.app|blogspot\.[a-z.]+|wordpress\.com|wixsite\.com|wixstudio\.(io|com)|myshopify\.com|github\.io|pages\.dev|workers\.dev|web\.app|firebaseapp\.com|business\.site|godaddysites\.com|weebly\.com|squarespace\.com|webflow\.io|herokuapp\.com|onrender\.com|dotpe\.in|instamojo\.com|google\.com|facebook\.com|instagram\.com|wa\.me|linktr\.ee|justdial\.com|indiamart\.com|zomato\.com|swiggy\.com|practo\.com)$/;
@@ -47,21 +47,21 @@ export const boxOf = (name: string, more = "") => [more, name === rootOf(name) ?
 /** Makes one clean name of whatever was typed or pasted, or says why it can't be used. `practice` lets made-up endings through on a test copy. */
 export function readDomain(typed: string, o: { root: string; practice?: boolean; famous?: (label: string) => boolean }): { name: string } | { error: string } {
   const t = typed.trim().toLowerCase().replace(/[\u200b-\u200d\u2060\ufeff]/g, "").replace(/。/g, ".");
-  if (!t) return { error: "Type your domain, like rashmisalon.in." };
+  if (!t) return { error: "Type your domain, like yourshop.in." };
   if (t.length > 300) return { error: "That is too long for a domain." };
   if (/^[^\s/@]+@[^\s/@]+$/.test(t)) return { error: "That is an email address. Type only the part after the @, if that domain is yours." };
   let h = "";
   try { h = new URL(/^[a-z]+:\/\//.test(t) ? t : `http://${t}`).hostname.replace(/\.$/, "").replace(/^www\./, ""); } catch { /* said below */ }
-  if (/^[\d.]+$/.test(h) || h.includes("[")) return { error: "That is a number, not a domain. It looks like rashmisalon.in." };
-  if (!h) return { error: "This doesn’t look like a domain. It looks like rashmisalon.in." };
-  if (!h.includes(".")) return { error: "The ending is missing. A domain looks like rashmisalon.in or rashmisalon.com." };
-  if (!HOST_OK.test(h)) return { error: "This doesn’t look like a domain. Use only letters, numbers, hyphens and dots, like rashmisalon.in." };
+  if (/^[\d.]+$/.test(h) || h.includes("[")) return { error: "That is a number, not a domain. It looks like yourshop.in." };
+  if (!h) return { error: "This doesn’t look like a domain. It looks like yourshop.in." };
+  if (!h.includes(".")) return { error: "The ending is missing. A domain looks like yourshop.in or yourshop.com." };
+  if (!HOST_OK.test(h)) return { error: "This doesn’t look like a domain. Use only letters, numbers, hyphens and dots, like yourshop.in." };
   if (h === o.root || h.endsWith(`.${o.root}`)) return { error: `Addresses that end in ${o.root} are given out by Proveo. Type a domain that you bought yourself.` };
   if (FREE.test(h)) return { error: "This address belongs to another company, so its settings can’t be changed. You need a domain of your own." };
   if (NOWHERE.test(h) && !o.practice) return { error: "This ending isn’t used on the internet. Please check the spelling." };
   const root = rootOf(h), p = root.split(".");
-  if (p.length === 2 && p[1].length === 2 && HALF.has(p[0])) return { error: "The name before the ending is missing. It looks like rashmisalon.co.in." };
-  if (h.split(".").length > root.split(".").length + 2) return { error: "Please use the domain itself, or one part before it, like shop.rashmisalon.in." };
+  if (p.length === 2 && p[1].length === 2 && HALF.has(p[0])) return { error: "The name before the ending is missing. It looks like yourshop.co.in." };
+  if (h.split(".").length > root.split(".").length + 2) return { error: "Please use the domain itself, or one part before it, like shop.yourshop.in." };
   // The same names that nobody may take under our own address, such as banks and big companies.
   if (h.split(".").slice(0, -1).some((x) => o.famous?.(x))) return { error: "This could be mistaken for another organisation. If it is really yours, write to support@proveo.in and we look at it with you." };
   return { name: h };
