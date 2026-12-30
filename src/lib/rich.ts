@@ -44,7 +44,7 @@ export function apartFrom(r: Rich, others: Rich[], trade: TradeId): Rich {
   return tries.reduce((m, x) => (cost(x) < cost(m) ? x : m), r);
 }
 /** Lettering that sits well with each family, used until someone picks another. */
-export const LETTERS_FOR: Record<string, LetterId> = { aboli: "rozha", neel: "khand", kesar: "yatra", jamun: "baloo", peepal: "palanquin", rani: "modak", barkha: "eczar", sindoor: "khand", mogra: "gotu", kokum: "rozha", tamba: "tillana", samudra: "palanquin", haldi: "baloo", chandni: "eczar" };
+export const LETTERS_FOR: Record<string, LetterId> = { aboli: "rozha", neel: "khand", kesar: "yatra", jamun: "baloo", peepal: "palanquin", rani: "baloo", barkha: "eczar", sindoor: "khand", mogra: "gotu", kokum: "rozha", tamba: "tillana", samudra: "palanquin", haldi: "baloo", chandni: "eczar" };
 /** What the front pages draw for each kind an owner can pick, in the order of TRADE[..].kinds. */
 const KIND: Record<TradeId, [IdeaId, string, Rich["place"], Rich["family"], Rich["light"]][]> = {
   clinic: [["tree", "neem", "lane", "peepal", "dawn"], ["tree", "gulmohar", "garden", "sindoor", "day"], ["tree", "champa", "hills", "mogra", "dawn"], ["road", "parcels", "towers", "samudra", "day"], ["rain", "sun", "garden", "chandni", "day"], ["road", "parcels", "sea", "neel", "dawn"], ["tree", "amaltas", "towers", "haldi", "day"], ["tree", "banyan", "farm", "tamba", "dusk"], ["rain", "rain", "towers", "barkha", "day"], ["tree", "banyan", "towers", "samudra", "day"]],

@@ -1,5 +1,5 @@
 "use client";
-import { memo, useEffect, useMemo, useRef } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import type { Rich, TradeId } from "@/lib/types";
 import { css, tokens } from "@/rich/colours";
 import { IDEAS } from "@/rich/ideas";
@@ -44,6 +44,18 @@ export const PlaceStrip = memo(function PlaceStrip({ rich, trade, id, light }: {
 export const Bit = memo(function Bit({ rich, i = 0, size = 40, className = "" }: { rich: Rich; i?: number; size?: number; className?: string }) { return <svg className={`bit ${className}`} viewBox="-22 -22 44 44" width={size} height={size} aria-hidden="true" dangerouslySetInnerHTML={{ __html: IDEAS[rich.idea].mark(i, rich.cast) }} />; });
 export const Wire = memo(function Wire({ rich, len = 1600, className = "", down }: { rich: Rich; len?: number; className?: string; down?: boolean }) { const w = IDEAS[rich.idea].wire(len, rich.cast); return <svg className={`wire ${down ? "down" : ""} ${className}`} viewBox={down ? `-20 0 40 ${len}` : `0 -20 ${len} 40`} preserveAspectRatio={down ? "xMidYMin slice" : "xMinYMid slice"} aria-hidden="true" dangerouslySetInnerHTML={{ __html: down ? `<g transform="rotate(90)">${w}</g>` : w }} />; });
 export const Grow = memo(function Grow({ rich, t, className = "" }: { rich: Rich; t: number; className?: string }) { return <svg className={`grow ${className}`} viewBox="0 0 400 400" aria-hidden="true" dangerouslySetInnerHTML={{ __html: IDEAS[rich.idea].grow(t, rich.cast) }} />; });
+
+/** The same thing, growing once as it comes into view. */
+export function Growing({ rich, t }: { rich: Rich; t: number }) {
+  const ref = useRef<HTMLDivElement>(null), [now, setNow] = useState(t);
+  useEffect(() => {
+    const el = ref.current; if (!el || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    let f = 0, from = 0; const step = (at: number) => { from ||= at; const u = Math.min(1, (at - from) / 1500); setNow(Math.round((0.08 + (t - 0.08) * (1 - (1 - u) ** 3)) * 40) / 40); if (u < 1) f = requestAnimationFrame(step); };
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); f = requestAnimationFrame(step); } }, { threshold: 0.35 }); io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(f); };
+  }, [t]);
+  return <div ref={ref}><Grow rich={rich} t={now} /></div>;
+}
 
 export const lightAt = (min: number): Light => (min < 420 || min >= 1185 ? "night" : min < 540 ? "dawn" : min < 1035 ? "day" : "dusk");
 /** The page's colours as one style sheet: by day, and for a phone set to dark. Values are hex colours from our own table. */
