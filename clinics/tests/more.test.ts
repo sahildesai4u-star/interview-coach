@@ -1,3 +1,4 @@
+import { addressOf } from "../src/lib/config.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { base32, codeAt, matchStep, paperCodes, unbase32 } from "../src/lib/totp.ts";
@@ -65,13 +66,18 @@ test("nobody's own words are passed on", () => {
 });
 
 test("emails", () => {
-  const { interest: a1, ...clinic } = toClinic, { interest: a2, ...proveo } = toProveo;
+  const { interest: a1, domainBad: b1, ...clinic } = toClinic, { interest: a2, domainBad: b2, ...proveo } = toProveo;
   const lead = { id: "5a11d00000000000000000ff", at: now, trade: "salon", kind: "", name: "<img src=x>", business: "<img src=x>", area: "Nerul", email: "a@example.com", phone: "", when: "now", note: "<b>look</b>", done: false, clinic: "", mails: [] } as Interest;
   for (const f of [a1, a2]) { const m = render(f(lead), { base: "https://x", support: "support@proveo.in" }); assert.ok(!m.html.includes("<img") && !m.html.includes("<b>look")); }
   const all = [...Object.values(clinic), ...Object.values(proveo)] as unknown as ((c: Clinic, ...x: string[]) => Parameters<typeof render>[0])[];
   assert.ok(all.length >= 24);
   const evil = { ...c, draft: { ...site, name: { ...site.name, en: '<img src=x onerror="1">' } } } as Clinic;
   for (const f of all) { const l = f(evil, "Please <b>look</b>", "whatsapp"), m = render(l, { base: "https://x", support: "support@proveo.in" }); assert.ok(!m.html.includes("<img"), subjectOf(l)); assert.ok(!m.html.includes("<b>look")); assert.match(m.subject, /\[PS-5A11D0\]$/); assert.ok(m.text.length > 40); assert.ok(!/undefined|\[object|—|–/.test(m.html + m.text), subjectOf(l)); }
+  // A domain is only ever a clean name, but what stands in its settings may be anything.
+  const d = { name: "rashmi.in", code: "k", addedAt: now, provenAt: now, readyAt: now, onAt: now, badAt: now, checkedAt: now, lines: [{ key: "www" as const, ok: false, say: "www.rashmi.in still points to <img src=x>." }] };
+  for (const l of [b1(evil, d), b2(evil, d), b2(evil, { ...d, lines: [{ ...d.lines[0], ok: true }] }), toProveo.deleted({ ...evil, domain: d }), toProveo.domainReady(evil, "shop.rashmi.in", true)]) { const m = render(l, { base: "https://x", support: "support@proveo.in" }); assert.ok(!m.html.includes("<img") && !/undefined|\[object|—|–/.test(m.html + m.text), subjectOf(l)); }
+  assert.match(render(toProveo.domainReady(c, "rashmi.in"), { base: "https://x", support: "s" }).text, /type rashmi\.in\. Netlify adds www\.rashmi\.in/);
+  assert.equal(toClinic.on({ ...c, trialEndsAt: now, domain: d }).address, addressOf(c.slug)); assert.equal(toClinic.on({ ...c, trialEndsAt: now, domain: { ...d, badAt: null } }).address, "rashmi.in");
 });
 
 test("what goes live at once and what waits", () => {

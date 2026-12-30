@@ -9,6 +9,8 @@ import { kindIn, leftOut, TRADE, tradeOf } from "./trades";
 import { apartFrom, hash, richForKind } from "./rich";
 import { dueAfter, isoOk } from "./workdays";
 import { answers, BY_HAND } from "./reach";
+import { domainIn, pathOf } from "./hosts";
+import { ownOf } from "./home";
 import { emailKey } from "./keys";
 import { create, keys, read, remove, update } from "./store";
 import { newId, session, type Session } from "./session";
@@ -25,15 +27,18 @@ export const clock = (c: Pick<Clinic, "shift">) => Date.now() + (TEST ? c.shift 
 
 export const noWa = (): WaSetup => ({ number: "", on: false, lang: "en", askedAt: null, yesAt: null, failedAt: null });
 /** Records made before a field existed get its empty value when they are read. */
-const whole = (c: Clinic): Clinic => ({ ...c, trade: tradeOf(c.trade), dueBy: c.dueBy ?? null, onAt: c.onAt ?? (c.trialEndsAt ? c.approvedAt : null), mails: c.mails ?? [], draft: cleanSite({ ...c.draft, trade: tradeOf(c.trade) }), live: c.live ? cleanSite({ ...c.live, trade: tradeOf(c.trade) }) : null, talk: c.talk ?? [], place: c.place ?? "", wa: c.wa ?? noWa(), outbox: (c.outbox ?? []).filter((x) => x.letter) });
+const whole = (c: Clinic): Clinic => ({ ...c, trade: tradeOf(c.trade), dueBy: c.dueBy ?? null, onAt: c.onAt ?? (c.trialEndsAt ? c.approvedAt : null), mails: c.mails ?? [], draft: cleanSite({ ...c.draft, trade: tradeOf(c.trade) }), live: c.live ? cleanSite({ ...c.live, trade: tradeOf(c.trade) }) : null, talk: c.talk ?? [], place: c.place ?? "", wa: c.wa ?? noWa(), domain: c.domain ?? null, outbox: (c.outbox ?? []).filter((x) => x.letter) });
 export const load = async (id: string) => { const c = idOk(id) ? (await read<Clinic>(K(id)))?.data : null; return c ? whole(c) : null; };
+/** By the first part of a proveo.in address, or by a business's own domain once that is proven (hosts.ts writes it with _ for each dot). */
 export async function bySlug(slug: string) {
+  const own = domainIn(slug);
+  if (own) { const d = await read<{ id: string }>(`domain/${own}`), c = d && (await load(d.data.id)); return c && c.domain?.name === own && c.domain.provenAt ? c : null; }
   if (!/^[a-z0-9-]{3,40}$/.test(slug)) return null;
   const s = await read<{ id: string }>(`slug/${slug}`);
   return s ? load(s.data.id) : null;
 }
 /** Shows a change on the public pages at once instead of within a minute. */
-export const refresh = (slug: string) => { try { revalidatePath(`/site/${slug}`); revalidatePath(`/site/${slug}/rates`); } catch { /* outside a request */ } };
+export const refresh = (slug: string, own = "") => { for (const at of [slug, ...(own ? [pathOf(own)] : [])]) try { revalidatePath(`/site/${at}`); revalidatePath(`/site/${at}/rates`); } catch { /* outside a request */ } };
 const pics = (s: Site | null) => (s ? [s.photo, s.logo, ...s.photos.map((x) => x.file), ...s.doctors.map((d) => d.photo), ...s.rates.map((x) => x.photo ?? "")] : []);
 const photos = (c: Clinic) => [...new Set([...pics(c.draft), ...pics(c.live)])].filter(Boolean);
 /** Only pictures this site already has, or the one just sent for it, may stand on it. Any other picture's name is dropped. */
@@ -51,13 +56,13 @@ export async function change(id: string, edit: (c: Clinic) => Clinic | null, sen
     return next && { ...next, draft: ownPics(next.draft, own), live: next.live && ownPics(next.live, own) };
   });
   if (!c) return c;
-  refresh(c.slug);
+  refresh(c.slug, c.domain?.name);
   // A photo that neither the draft nor the live site uses any more is deleted.
   const keep = photos(c);
   await Promise.all(had.filter((p) => !keep.includes(p)).map((p) => remove(`photo/${p}`).catch(() => null)));
   return c;
 }
-const note = (c: Clinic, what: string, by = ""): Clinic => ({ ...c, log: [{ at: clock(c), what, ...(by ? { by } : {}) }, ...c.log].slice(0, 80) });
+export const note = (c: Clinic, what: string, by = ""): Clinic => ({ ...c, log: [{ at: clock(c), what, ...(by ? { by } : {}) }, ...c.log].slice(0, 80) });
 
 /** Tells the clinic by email when something about how it signs in has changed. */
 export async function securityMail(email: string, what: string, more: string) { const [c] = await clinicsOf(email); if (c) tell(c, toClinic.security(c, what, more)); }
@@ -213,7 +218,7 @@ export async function extendTrial(id: string, days: number, by = ""): Promise<{ 
   });
   if (!c || why) return { error: why || "Please reload the page and try again." };
   tell(c, toClinic.moreDays(c, days));
-  refresh(c.slug);
+  refresh(c.slug, c.domain?.name);
   return { c };
 }
 
@@ -308,22 +313,26 @@ export async function settings(): Promise<Settings> {
 }
 export const setSettings = (s: Partial<Settings>) => update<Partial<Settings>>("settings", (x) => ({ ...x, ...s }), () => ({}));
 
+/** Lets go of a domain, but only if it is still this site's. */
+export async function freeDomain(id: string, name: string) { const d = await read<{ id: string }>(`domain/${name}`); if (d?.data.id === id) await remove(`domain/${name}`).catch(() => null); }
+
 /** Removes a clinic and everything kept for it. */
 export async function erase(c: Clinic) {
   await editAccount(c.email, (x) => ({ ...x, clinics: x.clinics.filter((y) => y !== c.id) }));
   await Promise.all([`enquiries/${c.id}`, `slug/${c.slug}`, `wapractice/${c.id}`, ...photos(c).map((p) => `photo/${p}`)].map((k) => remove(k).catch(() => null)));
   await dropLook(c);
+  if (c.domain) await freeDomain(c.id, c.domain.name);
   await remove(K(c.id));
   tell(c, toProveo.deleted(c));
-  refresh(c.slug);
+  refresh(c.slug, c.domain?.name);
 }
 
-export type PublicView = { slug: string; site: Site; open: boolean; why: string };
+export type PublicView = { slug: string; /** Its main address: the business's own domain while that opens, else the one under ours. */ home: string; site: Site; open: boolean; why: string };
 /** What a visitor may see. A paused site gives only the name, phone and address, so patients aren't stranded. */
 export function publicView(c: Clinic): PublicView | null {
   const a = access(c, clock(c));
   if (!c.live || a.why === "hidden" || a.why === "held") return null;
-  if (a.open) return { slug: c.slug, site: c.live, open: true, why: a.why };
+  if (a.open) return { slug: c.slug, home: ownOf(c), site: c.live, open: true, why: a.why };
   const l = c.live, bare = emptySite(c.trade);
-  return { slug: c.slug, open: false, why: a.why, site: { ...bare, name: l.name, kind: l.kind, world: l.world, rich: l.rich, tone: l.tone, letters: l.letters, paint: l.paint, corners: l.corners, langs: l.langs, phone: l.phone, address: l.address } };
+  return { slug: c.slug, home: ownOf(c), open: false, why: a.why, site: { ...bare, name: l.name, kind: l.kind, world: l.world, rich: l.rich, tone: l.tone, letters: l.letters, paint: l.paint, corners: l.corners, langs: l.langs, phone: l.phone, address: l.address } };
 }

@@ -3,12 +3,15 @@ import { IDEAS } from "@/rich/ideas";
 import { IDEAS_FOR } from "./rich";
 import "server-only";
 import { account, turnOff } from "./account";
-import type { Interest as Leaf, Mail, Overview, SiteFull, SiteRow, SiteState } from "./admin-types";
+import type { Interest as Leaf, Mail, Overview, SiteDomain, SiteFull, SiteRow, SiteState } from "./admin-types";
 import { access, autopayOn, readyToTurnOn } from "./billing";
 import { clock, date, decide, erase, everyone, extendTrial, interests, load, markInterest, securityMail, setSettings, settings, stamp, write } from "./clinics";
 import { addressOf, aiKey, DAY, GRACE_DAYS, ON_NETLIFY, TEST, TRIAL_DAYS } from "./config";
 import { changes } from "./diff";
+import { domainState, rootOf } from "./domain-rules";
+import { checkDomain, dropDomain, setDomain } from "./domains";
 import { googleMode } from "./google";
+import { HAND } from "./hosts";
 import { lookFor } from "./look";
 import { mapsMode } from "./maps";
 import { canSend } from "./mail";
@@ -37,6 +40,14 @@ function stateFor(c: Clinic, now: number): SiteState {
 }
 const mailOf = (c: Clinic) => (m: Clinic["mails"][number]): Mail => ({ site: c.id, name: c.apply.clinic, at: m.at, to: m.to === "clinic" ? "owner" : "proveo", subject: m.subject, went: m.went });
 
+const ownDomain = (c: Clinic): SiteDomain | null => {
+  const d = c.domain; if (!d) return null;
+  return { name: d.name, state: domainState(d), since: d.badAt ?? d.onAt ?? d.readyAt ?? d.addedAt, checkedAt: d.checkedAt, root: d.name === rootOf(d.name), lines: d.lines.map(({ ok, say }) => ({ ok, say })) };
+};
+/** Netlify advises at most 50 names for one project. A bare domain brings its www along, so it counts twice. */
+const NAMES = 50;
+const namesUsed = (all: Clinic[]) => 2 + HAND.length + all.filter((c) => c.approvedAt && !c.demo).length + all.reduce((n, c) => n + (c.domain?.readyAt && !c.demo ? (c.domain.name === rootOf(c.domain.name) ? 2 : 1) : 0), 0);
+
 export function row(c: Clinic): SiteRow {
   const now = clock(c), a = access(c, now), w = WORLD[c.draft.world], tone = w.tones[c.draft.tone ? 1 : 0], last = c.talk.at(-1), b = c.bill;
   return {
@@ -51,7 +62,7 @@ export function row(c: Clinic): SiteRow {
     wa: { state: c.wa.yesAt && c.wa.on ? "on" : c.wa.askedAt && !c.wa.yesAt ? "waiting" : "off", number: c.wa.number, askedAt: c.wa.askedAt, failedAt: c.wa.failedAt },
     asked: last?.from === "clinic" ? { at: last.at, text: last.text } : null,
     mails: { sent: c.mails.filter((m) => m.went !== "failed").length, failed: c.mails.filter((m) => m.went === "failed").length, last: c.mails[0]?.at ?? null },
-    sample: Boolean(c.demo), now,
+    sample: Boolean(c.demo), domain: ownDomain(c), now,
   };
 }
 
@@ -71,7 +82,7 @@ async function overview(): Promise<Overview> {
     settings: { priceInr: s.priceInr, priceSet: s.priceSet, accepting: s.accepting, trialDays: TRIAL_DAYS, approvalDays: APPROVAL_DAYS, graceDays: GRACE_DAYS, holidays: [...HOLIDAYS.map((day) => ({ day, name: "Public holiday", ours: false })), ...s.daysOff.map((day) => ({ day, name: s.dayNames[day] || "Day off", ours: true }))].filter((h) => h.day >= isoOf(Date.now())).sort((a, b) => a.day.localeCompare(b.day)) },
     ai: { cap: DAILY, days },
     health: { pay: mode() === "off" ? "off" : mode() === "practice" ? "practice" : testPayments() ? "test" : "live", mail: TEST ? "test" : canSend() ? "on" : "off", whatsapp: waMode() === "meta" ? "on" : waMode() === "practice" ? "practice" : "off", storage: ON_NETLIFY || Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID), maps: on(mapsMode()), google: on(googleMode()), ai: Boolean(aiKey()) },
-    test: TEST,
+    test: TEST, names: { used: namesUsed(all), most: NAMES },
   };
 }
 
@@ -121,6 +132,9 @@ const ACTS: Record<string, (b: Record<string, unknown>) => Promise<object>> = {
     await turnOff(c.email); await securityMail(c.email, "Proveo switched off your authenticator", "You asked us to do this because you couldn't sign in. Please set up the authenticator again when you can.");
     return { name: c.apply.clinic };
   },
+  async "domain-set"(b) { const r = await setDomain((await need(b.id)).id, String(b.domain ?? "").slice(0, 400), by(b), true); if ("error" in r) throw new No(r.error); return { name: r.c.apply.clinic, domain: r.c.domain!.name }; },
+  async "domain-check"(b) { const r = await checkDomain((await need(b.id)).id); if ("error" in r) throw new No(r.error); return { name: r.c.apply.clinic, domain: r.c.domain!.name, state: domainState(r.c.domain!) }; },
+  async "domain-drop"(b) { const c = await need(b.id), was = c.domain?.name ?? "", r = await dropDomain(c.id, by(b)); if ("error" in r) throw new No(r.error); return { name: r.c.apply.clinic, domain: was }; },
   async erase(b) {
     const c = await need(b.id); if (String(b.typed ?? "").trim().toLowerCase() !== c.slug) throw new No(`Type ${c.slug} to delete this site.`);
     if (["authenticated", "active", "pending", "halted", "paused"].includes(c.bill.status)) { const e = await stopAutopay(c); if (e) throw new No(e); }

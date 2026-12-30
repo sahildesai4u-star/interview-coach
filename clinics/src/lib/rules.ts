@@ -11,6 +11,9 @@ const RESERVED = new Set(
 );
 const FAMOUS = /proveo|apollo|fortis|aiims|medanta|lilavati|kokilaben|practo|razorpay|phonepe|paytm|whatsapp|(^|-)(manipal|hinduja|jaslok|wockhardt|pharmeasy|1mg|ayushman|abha|govt|government|nmc|mmc|municipal|nmmc|bmc|police|bank|gpay|upi|google|facebook|instagram|amazon|login|verify|secure|kyc|otp|refund)(-|$)/;
 
+/** Whether a name would pass for a bank, a hospital chain, Proveo itself or another big organisation. */
+export const famous = (label: string) => FAMOUS.test(label);
+
 export const slugify = (s: string) =>
   s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, " and ").replace(/\bdr\.?\s+/g, "dr ").replace(/['’.]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32).replace(/-+$/, "");
 

@@ -1,5 +1,7 @@
 // What the website builder tells the admin. The builder makes these in clinics/src/lib/admin.ts, and the admin reads them in src/lib/websites.ts.
 export type SiteState = "building" | "review" | "changes" | "ready" | "trial" | "paid" | "grace" | "ending" | "paused" | "held" | "declined";
+/** A business's own domain: `todo` waits for its owner, `ours` waits for Proveo to add it at the host, `down` used to open and doesn't. */
+export type SiteDomain = { name: string; state: "todo" | "ours" | "on" | "down"; since: number; checkedAt: number | null; root: boolean; lines: { ok: boolean; say: string }[] };
 export type SiteRow = {
   id: string; slug: string; address: string;
   /** Where to open it: a path on a test copy, a full address on the real site. Empty when nobody can see it. */
@@ -21,6 +23,7 @@ export type SiteRow = {
   asked: { at: number; text: string } | null;
   mails: { sent: number; failed: number; last: number | null };
   sample: boolean;
+  domain?: SiteDomain | null;
   /** The site's own clock. It differs from the real one only on a test copy. */
   now: number;
 };
@@ -33,6 +36,8 @@ export type Overview = {
   ai: { cap: number; days: { day: string; micro: number; steps: number }[] };
   health: { pay: "off" | "practice" | "test" | "live"; mail: "on" | "off" | "test"; whatsapp: "on" | "off" | "practice"; storage: boolean; maps: "on" | "off" | "practice"; google: "on" | "off" | "practice"; ai: boolean };
   test: boolean;
+  /** How many names the host holds for us, counted from our records, and how many it advises at most. */
+  names?: { used: number; most: number };
 };
 export type SiteFull = SiteRow & {
   /** Opens the unpublished version without a sign-in, for half an hour. */

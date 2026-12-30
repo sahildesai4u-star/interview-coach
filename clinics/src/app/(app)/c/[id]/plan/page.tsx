@@ -4,6 +4,7 @@ import { access, autopayOn, readyToTurnOn } from "@/lib/billing";
 import { clock, date, mine, settings } from "@/lib/clinics";
 import { enquiries } from "@/lib/requests";
 import { addressOf, TEST, TRIAL_DAYS } from "@/lib/config";
+import { ownOf } from "@/lib/home";
 import { modeFor, testPayments } from "@/lib/pay";
 import { stateOf } from "@/lib/view";
 import { subjectOf } from "@/lib/letters";
@@ -32,7 +33,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return <Shell c={c} who={who} at="plan" open={open}><main className="narrow split plan">
     <div>
       <h1>{title}</h1>{!ready && <p className="lead">{text}</p>}
-      {ready && <TurnOn id={id} owner={c.email === who.email} days={TRIAL_DAYS} address={addressOf(c.slug)} url={siteUrl(c.slug)} />}
+      {ready && <TurnOn id={id} owner={c.email === who.email} days={TRIAL_DAYS} address={addressOf(c.slug)} url={siteUrl(c)} />}
       {canStart && <div className="price"><b>{rupees(s.priceInr)}</b><span>a month, by UPI Autopay or card{TEST && !s.priceSet ? ". Test price, not decided yet" : ""}</span></div>}
       {(canStart || (on && b.status !== "pending") || b.status === "pending") && <Autopay id={id} on={on} start={canStart} price={rupees(s.priceInr)} first={a.why === "trial" ? date(Math.max(c.trialEndsAt!, b.paidUntil ?? 0)) : b.paidUntil && b.paidUntil > now ? date(b.paidUntil) : "today"} until={date(Math.max(b.paidUntil ?? 0, c.trialEndsAt ?? 0, 0) || now)} name={c.draft.name.en || c.apply.clinic} email={c.email} phone={c.apply.phone} test={testPayments()} off={modeFor(id) === "off"} />}
       {on && next && <p className="small">Your bank or UPI app also lists this under Autopay, and you can stop it there too.</p>}
@@ -42,7 +43,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <ul className="log">{c.log.slice(0, 12).map((x, i) => <li key={i}><span>{date(x.at)}</span>{x.what}</li>)}</ul>
       {c.email === who.email && <Erase id={id} slug={c.slug} />}
     </div>
-    <div><Front name={c.draft.name.en || c.apply.clinic} up={stateOf(c, now).up} plate={addressOf(c.slug)}><SiteMini site={c.draft} line={c.draft.tagline.en || c.apply.kind} id={c.id} /></Front>
+    <div><Front name={c.draft.name.en || c.apply.clinic} up={stateOf(c, now).up} plate={ownOf(c)}><SiteMini site={c.draft} line={c.draft.tagline.en || c.apply.kind} id={c.id} /></Front>
       {TEST && <TestTools id={id} now={date(now)} days={Math.round((c.shift || 0) / 86_400_000)} bank={b.status} practice={b.provider === "practice"} outbox={c.outbox.map((x) => ({ at: x.at, to: x.to, went: x.went, subject: subjectOf(x.letter) }))} live={Boolean(c.live)} />}</div>
   </main></Shell>;
 }

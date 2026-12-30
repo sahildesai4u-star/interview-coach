@@ -1,6 +1,8 @@
 import crypto from "node:crypto";
 import { change, clock, date, erase, mine, saveDraft, submit, talkOut, turnOn, write } from "@/lib/clinics";
+import { brake } from "@/lib/brake";
 import { changeWa, clinicAnswers, enquiries, markEnquiry, setWa } from "@/lib/requests";
+import { checkDomain, dropDomain, mayCheck, setDomain } from "@/lib/domains";
 import { lookUp } from "@/lib/maps";
 import { stopAutopay } from "@/lib/pay";
 import { findings, india, phoneNumber } from "@/lib/rules";
@@ -14,7 +16,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params, m = await mine(id);
   if (!m) return oops("Please sign in again.", 401);
   if (!allow(`clinic:${id}`, 120, 60)) return oops("Please wait a moment.", 429);
-  const b = (await req.json().catch(() => ({}))) as { act?: string; site?: unknown; image?: string; enquiry?: string; what?: string; name?: string; text?: string; link?: string; place?: string; number?: string; lang?: string; on?: boolean; to?: string };
+  const b = (await req.json().catch(() => ({}))) as { act?: string; site?: unknown; image?: string; enquiry?: string; what?: string; name?: string; text?: string; link?: string; place?: string; number?: string; lang?: string; on?: boolean; to?: string; domain?: string };
   switch (b.act) {
     case "save": {
       const c = await saveDraft(id, b.site);
@@ -63,6 +65,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       return "error" in r ? oops(r.error) : json(r);
     }
     case "message": { const r = await write(id, m.who.admin && m.who.email !== m.c.email ? "proveo" : "clinic", String(b.text || "")); return typeof r === "string" ? oops(r) : json({ talk: talkOut(r) }); }
+    case "domain-set": case "domain-check": case "domain-drop": {
+      // Only the owner may say which domain is theirs. Proveo has its own way in the admin.
+      if (m.c.email !== m.who.email) return oops("Only the owner can change the site’s own domain.", 403);
+      if (b.act === "domain-drop") { const r = await dropDomain(id); return "error" in r ? oops(r.error, 409) : json({ domain: null }); }
+      if (b.act === "domain-set" && (!allow(`domain:${id}`, 8, 3600) || !(await brake("domainset", id, 20)))) return oops("That is a lot of domains for one day. Please try again tomorrow.", 429);
+      if (b.act === "domain-check" && (!allow(`domaincheck:${id}`, 10, 300) || !(await mayCheck(id)))) return oops("Please wait a few minutes before checking again. Changes to a domain take time to show.", 429);
+      const r = b.act === "domain-set" ? await setDomain(id, String(b.domain ?? "").slice(0, 400)) : await checkDomain(id);
+      return "error" in r ? oops(r.error, 409) : json({ domain: r.c.domain });
+    }
     case "wa-number": {
       if (m.c.email !== m.who.email) return oops("Only the owner can choose where requests go.", 403);
       const n = phoneNumber(b.number), lang = (["en", "mr", "hi"].includes(String(b.lang)) ? b.lang : "en") as Lang;

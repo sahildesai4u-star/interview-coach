@@ -1,5 +1,6 @@
 import type { Frame, Light, Place } from "../rich/kit.ts";
 import type { FamilyId } from "../rich/colours.ts";
+import type { OwnDomain } from "./domain-rules.ts";
 export type Lang = "en" | "mr" | "hi";
 export const LANGS: Lang[] = ["en", "mr", "hi"];
 export type Tri = Record<Lang, string>;
@@ -174,6 +175,8 @@ export type Clinic = {
   /** Google's own number for this place. The only thing from Google Maps that may be kept. */
   place: string;
   wa: WaSetup;
+  /** The business's own domain, beside its address under ours. It never replaces that one. */
+  domain?: OwnDomain | null;
   /** Every email about this clinic: when, to whom and what about. Never its words. */
   mails: { at: number; to: "clinic" | "proveo"; subject: string; went: "test" | "sent" | "failed" }[];
   /** Test copies only: emails that would have gone out, and how far the clock was moved. */
