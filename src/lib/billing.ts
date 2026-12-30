@@ -1,52 +1,127 @@
-/* Employer billing helpers shared by server pages and API routes (no server-only imports, safe in client code too). */
-import { BILLING_GRACE_DAYS, ORG_PLANS, type OrgPlan } from "@/lib/config";
+import { standing } from "./workdays.ts";
+import type { Bill, Clinic } from "./types.ts";
 
-export type BillingFields = {
-  plan: string;
-  status: string;
-  period_end: string | null;
-  cancel_at: string | null;
-  autopay: boolean;
-  pending_plan: string | null;
-  pending_effective: string | null;
-  payment_status: string;
-  last_paid_at: string | null;
-};
+// What a clinic's plan means for its site. No database, no clock of its own: every rule can be tested by itself.
+const DAY = 86_400_000;
+export const GRACE = 7 * DAY;
+/** Banks can take a while to answer on the day of a charge, so the site waits this long for news before pausing. */
+export const SETTLE = 4 * DAY;
 
-export const fmtDate = (d: string | Date | null | undefined) =>
-  d ? new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "–";
+export const emptyBill = (): Bill => ({ provider: "", sub: "", status: "none", priceInr: 0, startAt: null, paidUntil: null, failedAt: null, charges: [] });
 
-export const daysUntil = (d: string | null | undefined) => (d ? Math.ceil((new Date(d).getTime() - Date.now()) / 86400000) : null);
-
-/** Does this plan renew every month (and so needs payment on the billing date)? */
-export const isRecurring = (plan: string) => ORG_PLANS[plan as OrgPlan]?.period === "month";
-
-/**
- * What state is the workspace's billing in right now?
- * - "ok": paid up (or not a paid monthly plan)
- * - "due": billing date is within 5 days or just passed, inside the grace period
- * - "overdue": past the grace period with no payment and no override
- * - "overridden": a super admin has waived the block until a date
- */
-export function billingState(org: BillingFields, overrideUntil?: string | null): "ok" | "due" | "overdue" | "overridden" {
-  if (!isRecurring(org.plan) || org.plan === "trial") return "ok";
-  if (overrideUntil && new Date(overrideUntil).getTime() > Date.now()) return "overridden";
-  if (org.payment_status === "waived") return "ok";
-  if (!org.period_end) return "ok";
-  const end = new Date(org.period_end).getTime();
-  const now = Date.now();
-  if (now > end + BILLING_GRACE_DAYS * 86400000 && org.payment_status !== "paid") return "overdue";
-  if (now > end - 5 * 86400000 && org.payment_status !== "paid") return "due";
-  return "ok";
+/** The same day next month, or that month's last day (31 January is followed by 28 February). */
+export function addMonth(ms: number) {
+  const d = new Date(ms);
+  const day = d.getUTCDate();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() + 1);
+  d.setUTCDate(Math.min(day, new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate()));
+  return d.getTime();
 }
 
-/** Adds one calendar month, keeping the day of the month where possible. */
-export function addMonth(d: Date) {
-  const x = new Date(d);
-  const day = x.getUTCDate();
-  x.setUTCDate(1);
-  x.setUTCMonth(x.getUTCMonth() + 1);
-  const last = new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 0)).getUTCDate();
-  x.setUTCDate(Math.min(day, last));
-  return x;
+export type Access = { open: boolean; why: "hidden" | "held" | "trial" | "paid" | "waiting" | "grace" | "ending" | "paused"; until: number | null };
+
+/** The clinic has turned its approved site on. The free days run from that moment. */
+export const isOn = (c: Pick<Clinic, "live" | "approvedAt" | "trialEndsAt">) => Boolean(c.live && c.approvedAt && c.trialEndsAt);
+/** Approved, and waiting only for the clinic to press the button. */
+export const readyToTurnOn = (c: Pick<Clinic, "live" | "approvedAt" | "trialEndsAt" | "held" | "status">) => Boolean(c.live && c.approvedAt && !c.trialEndsAt && !c.held && c.status !== "declined");
+
+/** Whether the public can see a clinic's site at this moment, and why. */
+export function access(c: Pick<Clinic, "live" | "approvedAt" | "held" | "trialEndsAt" | "bill">, now: number): Access {
+  if (!c.live || !c.approvedAt || !c.trialEndsAt) return { open: false, why: "hidden", until: null };
+  if (c.held) return { open: false, why: "held", until: null };
+  if (now < c.trialEndsAt) return { open: true, why: "trial", until: c.trialEndsAt };
+  const b = c.bill;
+  const paid = b.paidUntil !== null && now < b.paidUntil;
+  if (b.status === "pending" || b.status === "halted") {
+    const until = Math.max((b.failedAt ?? now) + GRACE, b.paidUntil ?? 0);
+    return now < until ? { open: true, why: "grace", until } : { open: false, why: "paused", until: null };
+  }
+  if (b.status === "authenticated" || b.status === "active") {
+    if (paid) return { open: true, why: b.stopping ? "ending" : "paid", until: b.paidUntil };
+    if (b.stopping) return { open: false, why: "paused", until: null };
+    const until = (b.paidUntil ?? Math.max(b.startAt ?? 0, c.trialEndsAt)) + SETTLE;
+    return now < until ? { open: true, why: "waiting", until } : { open: false, why: "paused", until: null };
+  }
+  return paid ? { open: true, why: "ending", until: b.paidUntil } : { open: false, why: "paused", until: null };
+}
+
+/** True while Autopay will take the next payment by itself. */
+export const autopayOn = (b: Bill) => !b.stopping && (b.status === "authenticated" || b.status === "active" || b.status === "pending");
+
+export type SubEvent = {
+  type: string;
+  sub: string;
+  payment?: { id: string; inr: number };
+  /** End of the paid month, from Razorpay. */
+  currentEnd?: number | null;
+};
+
+/** Applies one message from Razorpay. Sending the same message twice changes nothing the second time. */
+export function applyEvent(bill: Bill, e: SubEvent, now: number): Bill {
+  if (e.sub !== bill.sub) return bill;
+  const b: Bill = { ...bill, charges: [...bill.charges] };
+  const over = b.status === "cancelled" || b.status === "completed";
+  switch (e.type) {
+    case "subscription.authenticated":
+      if (b.status !== "none" && b.status !== "created") return bill;
+      b.status = "authenticated";
+      return b;
+    case "subscription.activated":
+    case "subscription.resumed":
+      if (over || b.status === "active") return bill;
+      b.status = "active";
+      return b;
+    case "subscription.charged": {
+      if (!e.payment || b.charges.some((c) => c.id === e.payment!.id)) return bill;
+      b.charges = [{ at: now, inr: e.payment.inr, id: e.payment.id }, ...b.charges].slice(0, 60);
+      const from = b.paidUntil ?? b.startAt ?? now;
+      const next = e.currentEnd && e.currentEnd > now ? e.currentEnd : addMonth(from > now - GRACE - SETTLE ? from : now);
+      b.paidUntil = Math.max(b.paidUntil ?? 0, next);
+      b.failedAt = null;
+      if (!over) b.status = "active";
+      return b;
+    }
+    case "subscription.pending":
+    case "subscription.halted":
+      if (over) return bill;
+      b.status = e.type === "subscription.halted" ? "halted" : b.status === "halted" ? "halted" : "pending";
+      // A failure from before the last paid month is an old one. The days of patience count from this failure, not from that.
+      if (b.failedAt === null || (b.paidUntil !== null && b.failedAt < b.paidUntil)) b.failedAt = now;
+      return b;
+    case "subscription.cancelled":
+      b.status = "cancelled";
+      return b;
+    case "subscription.completed":
+      b.status = "completed";
+      return b;
+    case "subscription.paused":
+      if (!over) b.status = "paused";
+      return b;
+    default:
+      return bill;
+  }
+}
+
+export type Mail = { key: string; kind: "trial5" | "trial1" | "paused" | "failed" | "ready1" | "ready2" | "dueToday" | "late" };
+/** Reminder emails that are due now and haven't gone yet. */
+export function dueMails(c: Pick<Clinic, "live" | "approvedAt" | "held" | "trialEndsAt" | "bill" | "sent" | "status" | "dueBy">, now: number): Mail[] {
+  const a = access(c, now);
+  const out: Mail[] = [];
+  const add = (kind: Mail["kind"], stamp: number | null) => { const key = `${kind}:${stamp ?? 0}`; if (!c.sent[key]) out.push({ key, kind }); };
+  if (a.why === "trial" && !autopayOn(c.bill) && c.trialEndsAt) {
+    const left = c.trialEndsAt - now;
+    if (left <= 1.5 * DAY) add("trial1", c.trialEndsAt);
+    else if (left <= 5 * DAY) add("trial5", c.trialEndsAt);
+  }
+  // An approved site that nobody has turned on: a reminder after 3 days and one after 10, then no more.
+  if (readyToTurnOn(c) && c.approvedAt) {
+    const days = (now - c.approvedAt) / DAY;
+    if (days >= 10) add("ready2", c.approvedAt); else if (days >= 3) add("ready1", c.approvedAt);
+  }
+  // Proveo's own promise: a nudge on the morning of the last day, and one more once it has passed.
+  if (c.status === "review" && c.dueBy) { const s = standing(c.dueBy, now); if (s === "today") add("dueToday", c.dueBy); else if (s === "late") add("late", c.dueBy); }
+  if (a.why === "grace") add("failed", c.bill.failedAt);
+  if (a.why === "paused") add("paused", c.bill.paidUntil ?? c.trialEndsAt);
+  return out;
 }

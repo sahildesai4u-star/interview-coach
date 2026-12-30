@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teeth and Tots Clinic, Airoli (sample design)</title>
+<meta name="description" content="A sample website design by Proveo Studio. Not the clinic’s official website.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='12' fill='%230b4a52'/%3E%3Cpath d='M16 27C8 34 10 40 12 46' stroke='%23f45a83' stroke-width='11' fill='none'/%3E%3Cellipse cx='18' cy='20' rx='12' ry='11' fill='%23f45a83'/%3E%3Cpath d='M25 14c9 0 13 4 13 9 0 6-1 9-4 11-2-5-6-7-9-8z' fill='%23ffe1d8'/%3E%3Cpath d='M33 19c4 1 5 3 5 5 0 5-1 8-4 10-1-4-3-6-5-7z' fill='%231d1a1d'/%3E%3Ccircle cx='20' cy='17' r='2.6' fill='%231d1a1d'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#ff9fb1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preload" href="/hosted/teethandtots/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Baloo 2";font-weight:400 800;font-display:swap;src:url(/hosted/teethandtots/baloo2-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Baloo 2";font-weight:400 800;font-display:swap;src:url(/hosted/teethandtots/baloo2-deva.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Mukta;font-weight:400;font-display:swap;src:url(/hosted/teethandtots/mukta-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Mukta;font-weight:400;font-display:swap;src:url(/hosted/teethandtots/mukta-deva-400.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Mukta;font-weight:500;font-display:swap;src:url(/hosted/teethandtots/mukta-latin-500.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Mukta;font-weight:500;font-display:swap;src:url(/hosted/teethandtots/mukta-deva-500.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Mukta;font-weight:600;font-display:swap;src:url(/hosted/teethandtots/mukta-latin-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Mukta;font-weight:600;font-display:swap;src:url(/hosted/teethandtots/mukta-deva-600.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:Mukta;font-weight:700;font-display:swap;src:url(/hosted/teethandtots/mukta-latin-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Mukta;font-weight:700;font-display:swap;src:url(/hosted/teethandtots/mukta-deva-700.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF}
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#071f24);--ink:light-dark(#0a3037,#e9f4f3);--soft:light-dark(#46656a,#a6c3c4);
+--line:light-dark(#cfe0df,#1f4a50);--tint:light-dark(#ffe3e6,#0e323a);
+--creek:light-dark(#0b4a52,#0a3a42);--creek2:light-dark(#0f5c65,#0f4851);
+--pink:light-dark(#e8386a,#ff7d9d);--sun:#ffd84d;
+--btn:light-dark(#0a3037,#ffd84d);--btnink:light-dark(#ffffff,#0a3037);
+--sky1:light-dark(#ff9fb1,#0c2a3c);--sky2:light-dark(#ffc4bd,#1d4356);--sky3:light-dark(#ffe6cf,#3d6470);
+--hill1:light-dark(#e793a8,#1b3f50);--hill2:light-dark(#c97790,#15333f);
+--wat1:light-dark(#6fb9b6,#1e5560);--wat2:light-dark(#0f5c65,#08262d);
+--glint:light-dark(#fff1c4,#ffe9a8);--mang:light-dark(#0d3b3a,#041618);--orb:light-dark(#ffe680,#fff3cf);
+--herotext:light-dark(#0a3037,#f3fbfa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Mukta,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Baloo 2",Mukta,"Noto Sans Devanagari",sans-serif;font-weight:700;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5.6vw,72px);line-height:1.02;letter-spacing:-.015em}
+h2{font-size:clamp(32px,4.4vw,54px);line-height:1.05;letter-spacing:-.01em}
+:lang(mr) h1,:lang(hi) h1{line-height:1.22;letter-spacing:0;font-size:clamp(33px,4.6vw,58px)}
+:lang(mr) h3,:lang(hi) h3,:lang(mr) .disp,:lang(hi) .disp{line-height:1.35}
+:lang(mr) h2,:lang(hi) h2{line-height:1.25;letter-spacing:0;font-size:clamp(28px,3.8vw,46px)}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px;box-shadow:0 0 0 6px var(--ink)}
+.band{padding:clamp(56px,8vw,112px) max(5vw,18px)}
+.in{max-width:1220px;margin:0 auto}
+.lede{max-width:58ch;margin-top:14px;font-size:clamp(17px,1.5vw,20px)}
+
+/* sample label, always in view */
+.sample{position:sticky;top:0;z-index:30;background:var(--sun);color:#0a3037;font-size:14px;line-height:1.3;font-weight:600;text-align:center;padding:8px 16px}
+
+header{position:absolute;left:0;right:0;z-index:20;display:flex;align-items:center;gap:12px 28px;padding:16px max(5vw,18px,(100% - 1220px)/2);color:var(--herotext)}
+.brand{font-family:"Baloo 2",sans-serif;font-weight:700;font-size:30px;line-height:1.1;margin-right:auto;text-decoration:none;color:inherit}
+.brand span{display:block;font:500 14px/1.3 Mukta,sans-serif}
+nav{display:flex;gap:4px 24px}
+nav a{color:inherit;text-decoration:none;font-weight:600;padding:10px 0;border-bottom:3px solid transparent}
+nav a:hover{border-color:currentColor}
+.lang{display:flex;background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.12));border-radius:99px;padding:4px}
+.lang button{border:0;background:none;border-radius:99px;min-height:40px;padding:0 14px;font-weight:600;font-size:15px}
+.lang button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}
+
+/* hero */
+.hero{position:relative;background:var(--sky1);color:var(--herotext);height:min(calc(100svh - 34px),860px);min-height:800px;overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.say{position:relative;z-index:5;max-width:1220px;margin:0 auto;padding-top:clamp(120px,17vh,170px)}
+.hero .pad{padding:0 max(5vw,18px)}
+.say>div{max-width:620px}
+.say p{font-size:clamp(17px,1.5vw,20px);line-height:1.5;margin-top:16px;max-width:46ch;font-weight:500}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:6px 26px;border-radius:99px;border:0;background:var(--btn);color:var(--btnink);font-weight:700;font-size:18px;text-decoration:none;transition:transform .18s}
+.b:hover{transform:translateY(-2px)}.b:active{transform:translateY(1px)}
+.b.two{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.now{display:inline-flex;align-items:center;gap:9px;font-weight:700;margin-top:20px}
+.nows{display:grid;gap:8px;margin:20px 0 10px}.nows .now{margin:0;align-items:baseline}.nows b{font-weight:700}.nows b::after{content:": "}.nows span span{font-weight:600}
+.now i{flex:none;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px currentColor}
+.now.on i{background:#17a34a;box-shadow:0 0 0 4px rgba(255,255,255,.7)}
+.fly{animation:fly 46s linear infinite}
+@keyframes fly{from{transform:translate(-260px,40px)}to{transform:translate(1700px,-90px)}}
+.gl{animation:gl 5s ease-in-out infinite alternate}.gl.b2{animation-delay:-2.4s;animation-duration:6.5s}
+@keyframes gl{from{transform:translateX(-12px)}to{transform:translateX(14px)}}
+#parent{cursor:pointer}
+
+/* growing */
+.grow{background:var(--creek);color:#f3fbfa;padding-bottom:0}
+.gtop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 64px;align-items:end}.ask{display:grid;gap:10px}
+.ask label{font-weight:600;display:grid;gap:6px}
+.ask input{min-height:52px;border-radius:14px;border:2px solid #7fc2c0;background:#fff;color:#0a3037;padding:0 16px;font-size:18px;color-scheme:light}
+.ask small{font-size:15px;color:#bfe0de;max-width:38ch;line-height:1.4}
+.flock{display:flex;align-items:flex-end;overflow-x:auto;scroll-snap-type:x proximity;margin-top:26px;padding:0 max(5vw,18px);scrollbar-width:none;background:linear-gradient(transparent calc(100% - 92px),#2a8287 calc(100% - 92px),#1a6a71)}
+.flock::-webkit-scrollbar{display:none}
+.flock button{flex:1 0 96px;scroll-snap-align:center;border:0;background:none;color:#f3fbfa;padding:0;height:330px;position:relative;display:block}
+.flock svg{position:absolute;left:50%;bottom:62px;width:150px;height:260px;margin-left:-75px;overflow:visible;transform-origin:50% 100%;transform:scale(.72);opacity:.88;transition:transform .45s cubic-bezier(.3,1.5,.5,1),opacity .3s}
+.flock button:hover svg{opacity:1}
+.flock button[aria-pressed=true] svg{transform:scale(1);opacity:1}
+.flock b{position:absolute;left:4px;right:4px;bottom:12px;font-size:15px;line-height:1.2;font-weight:600;padding:9px 2px;border-radius:99px}
+.flock button[aria-pressed=true] b{background:var(--sun);color:#0a3037}
+.flock button:focus-visible{outline:0;box-shadow:none}.flock button:focus-visible b{outline:3px solid #fff}
+.due{background:var(--creek2);padding:clamp(28px,4vw,52px) max(5vw,18px) clamp(36px,5vw,64px)}
+.due .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 64px}
+.due h3.disp,.due h3{font-size:clamp(30px,3.4vw,44px);line-height:1.1}
+.due .when{font-size:20px;font-weight:600;color:var(--sun);margin-top:6px}
+.due .src{font-size:15px;color:#bfe0de;margin-top:14px;max-width:44ch}
+.vax{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:0 36px}
+.vax li{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.22);line-height:1.35}
+.vax b{display:block;font-size:19px}.vax span{color:#cfe9e7;font-size:16px}
+
+/* care */
+.care{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,3.5vw,48px) clamp(22px,4vw,56px);margin-top:clamp(28px,4vw,52px)}
+.care div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:center}
+.care svg{width:72px;height:72px}
+.care h3{font-size:22px;line-height:1.15}
+.care p{color:var(--soft);font-size:16px;line-height:1.4;margin-top:3px}
+
+/* doctors */
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;margin-top:clamp(24px,3vw,40px)}
+.dcard{display:grid;grid-row:span 6;grid-template-rows:subgrid;row-gap:20px;border-radius:28px;overflow:hidden;padding-bottom:30px;background:light-dark(#ffe3e6,#113842)}
+.dcard.teeth{background:light-dark(#e0f1f1,#0d3f47)}
+.dcard>*{margin-inline:32px}.dcard>.dpic{margin:0;width:100%;height:230px;display:block}
+.dcard h3{font-size:clamp(28px,2.7vw,36px);line-height:1.1}
+.dcard summary{font-weight:700;list-style:none;margin-bottom:4px;pointer-events:none}.dcard summary::-webkit-details-marker{display:none}
+.role{font-weight:600;font-size:19px;color:var(--pink)}
+.dcard.teeth .role{color:light-dark(#0b6b75,#7fd3d6)}.revs .acts .b{margin-top:0}
+.dcard .lede{font-size:16px;line-height:1.5;margin-top:10px;color:var(--soft)}
+.dcard .path,.tlist{list-style:none;margin:0;padding:0}
+.dcard .path li,.tlist li{border-top:1px solid light-dark(rgba(10,48,55,.2),rgba(255,255,255,.2));border-bottom:0;padding:9px 0;line-height:1.35}
+.dcard .path li:last-child{border-top:1px solid light-dark(rgba(10,48,55,.2),rgba(255,255,255,.2))}
+.dcard .path li{grid-template-columns:104px minmax(0,1fr);gap:12px}.dcard .path .disp{font-size:19px;line-height:1.35}.dcard .path b{font-size:17px}
+.tlist li{font-weight:600;padding:13.5px 0}
+.thrs b{display:block}
+.dcard>.b{margin-top:4px}
+/* visit */
+.visit{background:var(--tint)}
+.visit .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 64px;align-items:center}
+.pick{display:grid;gap:8px;margin-top:24px;border:0;padding:0;margin-inline:0}
+.pick legend{font-weight:700;padding:0;margin-bottom:8px}
+.pick>div,#times>div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.pick #times{display:block;min-height:176px}#times>div{grid-template-columns:repeat(8,minmax(0,1fr))}#times p{font-size:15px;color:var(--soft);margin:0 0 4px}#times>div+p{margin-top:12px}.pick #who{grid-template-columns:repeat(2,minmax(0,1fr))}.pick #who button{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px;font-size:17px}#who svg{width:44px;height:44px;border-radius:50%;background:#ffc4cf;flex:none}#who #w1 svg{background:#8fcfd6}.pick button:disabled{opacity:.38;cursor:not-allowed}
+.pick button{border:0;border-radius:14px;min-height:52px;padding:6px 2px;background:var(--bg);font-weight:600;line-height:1.2;font-size:15.5px}
+.pick button small{display:block;font-size:14px;font-weight:500;color:var(--soft)}
+.pick button[aria-pressed=true]{background:var(--pink);color:light-dark(#fff,#0a3037)}.pick button[aria-pressed=true] small{color:inherit}
+.tick{border-radius:26px;overflow:hidden;position:relative;color:#0a3037;background:#fff;box-shadow:0 24px 50px -24px rgba(10,48,55,.5)}
+.sky{height:190px;position:relative;overflow:hidden;transition:background .6s}
+.sky i{position:absolute;width:74px;height:74px;border-radius:50%;background:#ffe680;left:50%;margin-left:-37px;transition:top .6s}
+.sky u{position:absolute;left:0;right:0;bottom:0;height:52px;background:#0f5c65}
+.sky svg{position:absolute;bottom:22px;right:26px;width:110px;height:150px;overflow:visible}
+.tick>div:last-child{padding:22px 26px 26px}
+.tick .disp{font-size:30px;line-height:1.1}
+.tick .b{width:100%;margin-top:18px;background:#0a3037;color:#fff}
+.tick output{display:block;margin-top:12px;font-size:16px;line-height:1.4;min-height:45px}
+
+/* reach */
+.reach{background:var(--creek);color:#f3fbfa}
+.reach .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 64px;align-items:center}
+.ways{display:grid;gap:0;margin-top:clamp(20px,3vw,36px)}
+.ways>div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 20px;padding:24px 0;border-top:1px solid rgba(255,255,255,.25)}
+.ways svg{width:64px;height:64px;grid-row:1/span 3}
+.ways>div>*{grid-column:2}.ways>div>svg{grid-column:1}
+.ways h3{font-size:clamp(24px,2.4vw,32px);line-height:1.15}
+.ways p{color:#cfe9e7;max-width:52ch;line-height:1.45}
+.ways .b{justify-self:start;margin-top:10px;background:var(--sun);color:#0a3037;min-height:48px;font-size:17px;padding:4px 22px}
+.gate{grid-column:2;margin-top:12px;background:#fff;color:#0a3037;border-radius:20px;padding:18px 20px;font-weight:600;line-height:1.4}
+.gate>div{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.ways .gate .b{margin:0;background:#0a3037;color:#fff}.ways .gate .b.no{background:none;color:inherit}
+.phone{justify-self:center;width:min(100%,330px);border-radius:42px;background:#071f24;padding:12px;box-shadow:0 30px 60px -26px #000}
+.phone>div{border-radius:32px;overflow:hidden;background:#ffe3e6;color:#0a3037;min-height:430px;display:flex;flex-direction:column}
+.phone header{position:static;background:#0f5c65;color:#fff;padding:14px 18px;gap:12px;font-weight:700;line-height:1.2}
+.phone header svg{width:44px;height:44px;border-radius:50%;background:#ff9fb1;flex:none}
+.phone header small{display:block;font-weight:500;font-size:14px}
+.chat{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:18px 14px}
+.chat p{max-width:84%;padding:10px 14px;border-radius:18px;background:#fff;line-height:1.35;border-bottom-left-radius:4px}
+.chat p.me{align-self:flex-end;background:#b9ead8;border-radius:18px;border-bottom-right-radius:4px}
+.chat small{align-self:center;font-size:14px;color:#46656a}
+.also{display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:700}
+
+/* reviews */
+.revs{background:linear-gradient(var(--creek) 0 calc(100% - 84px),#1f747a calc(100% - 84px));color:#f3fbfa;padding-bottom:26px}
+.revs .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 64px;align-items:center}
+.revs .b{background:var(--sun);color:#0a3037;margin-top:24px}
+.trio{display:flex;align-items:flex-end;justify-content:space-between}
+.trio svg{width:33%;overflow:visible}
+
+/* fees */
+.feeg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 64px;align-items:center}.fees .ask0{font:600 18px/1.3 Mukta,sans-serif}
+.fees{list-style:none;margin:0;padding:0;border-top:3px solid var(--ink)}
+.fees li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 24px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line);line-height:1.3}
+.fees b{font-size:19px}.fees b,.fees span{grid-column:1}.fees strong{grid-column:2;grid-row:1/span 3}.fees span{color:var(--soft)}
+.fees strong{font:700 27px/1 "Baloo 2",sans-serif;text-align:right}
+.fees em{display:block;font:500 14px/1.2 Mukta,sans-serif;color:var(--soft);margin-top:2px}
+.promise{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 32px;margin-top:22px;font-weight:600}
+.fine{font-size:15px;color:var(--soft);margin-top:18px;max-width:78ch}
+
+/* doctor */
+.doc{background:light-dark(#ffb3c0,#123f49);color:var(--herotext)}
+.doc .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px 72px}
+.path{list-style:none;margin:0;padding:0}
+.path li{display:grid;grid-template-columns:132px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:2px solid light-dark(rgba(10,48,55,.22),rgba(255,255,255,.18));line-height:1.35}
+.path li:last-child{border:0}
+.path .disp{font-size:25px;line-height:1.15}
+.path b{font-size:19px}
+
+/* urgent */
+.urg{background:#c3143f;color:#fff;padding-block:clamp(40px,5vw,72px)}
+.urg ul{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 26px}
+.urg li{border-top:3px solid #fff;padding-top:12px;font-weight:600;font-size:19px;line-height:1.3}
+.urg .lede{font-weight:600}
+.urg small{display:block;margin-top:22px;font-size:15px}
+
+/* where */
+.where{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 64px}
+.where .place{font-size:clamp(20px,2vw,26px);line-height:1.35;font-weight:600;margin-top:18px}
+.hrs{list-style:none;margin:0;padding:0}
+.hrs li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.3fr);gap:14px;line-height:1.35;padding:11px 0;border-bottom:1px solid var(--line)}
+.hrs li.h{font-weight:700;padding-top:0}
+.hrs li.t{font-weight:700;color:var(--pink)}
+
+footer{background:light-dark(#0a3037,#04161a);color:#d9ecea;padding:clamp(36px,5vw,64px) max(5vw,18px) 110px;font-size:16px}
+footer .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 64px}
+footer h2{font-size:28px;color:#fff}
+footer p{margin-top:10px;max-width:70ch}
+footer a{color:var(--sun)}
+.bar{display:none}
+
+@media(min-width:761px){.nows,.also{width:fit-content;background:light-dark(rgba(255,255,255,.72),rgba(4,24,30,.6));border-radius:18px;padding:10px 18px}.also{padding-block:7px}}
+@media(max-width:940px){
+ nav{display:none}
+ .feeg,.gtop,.due .in,.visit .in,.reach .in,.doc .in,.where,footer .in{grid-template-columns:minmax(0,1fr)}
+ .care{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .urg ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fees li{grid-template-columns:minmax(0,1fr) auto;padding:13px 0}
+ .fees b,.fees span{grid-column:1}.fees strong{grid-column:2;grid-row:1/span 3}
+}
+@media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr);gap:24px}.dcard{grid-row:auto;grid-template-rows:none}}
+@media(max-width:760px){
+ .dcard>*{margin-inline:20px}.dcard>.dpic{height:190px}
+ .dcard summary{pointer-events:auto;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:48px;margin:0;border-block:1px solid light-dark(rgba(10,48,55,.2),rgba(255,255,255,.2))}.dcard summary::after{content:"";width:10px;height:10px;margin-right:4px;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-3px,-3px);transition:transform .2s}.dcard details[open] summary::after{transform:rotate(-135deg)}.dcard details li:first-child{border-top:0!important}
+ .revs .in{grid-template-columns:minmax(0,1fr)}
+ .ways>div{grid-template-columns:48px minmax(0,1fr);gap:6px 14px}.ways svg{width:48px;height:48px}
+ .hero{height:auto;min-height:0;display:flex;flex-direction:column}
+ .say{padding-top:86px}
+ .hero svg{position:relative;height:auto;width:100%;aspect-ratio:640/708;margin-top:2px}
+ h1{font-size:clamp(37px,10.6vw,46px)}
+ .brand{font-size:23px}.brand span{font-size:13px}
+ header{padding-block:12px}
+ .lang button{padding:0 11px;font-size:14px}
+ .sample{font-size:13px;padding:6px 12px}
+ .acts .b{flex:1 1 auto;padding:6px 18px}
+ .flock button{flex-basis:88px;height:310px}
+ .promise{grid-template-columns:minmax(0,1fr)}
+ .bar{display:flex;position:fixed;z-index:25;left:0;right:0;bottom:0;gap:12px;align-items:center;justify-content:space-between;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(64px + env(safe-area-inset-bottom,0px));transform:translateY(110%);transition:transform .3s;font-size:15px;line-height:1.25;font-weight:600}
+ .bar.up{transform:none}
+ .bar .b{min-height:48px;font-size:16px;padding:4px 20px;flex:none}
+}
+@media(max-width:520px){
+ .hrs li{grid-template-columns:86px minmax(0,1fr) minmax(0,1.2fr);gap:10px}
+ .pick>div{grid-template-columns:repeat(3,minmax(0,1fr))}#times>div{grid-template-columns:repeat(4,minmax(0,1fr))}.pick #times{min-height:0}.pick #who button{flex-direction:column;align-items:flex-start;gap:6px}
+ .care{grid-template-columns:minmax(0,1fr);gap:22px}.care div{grid-template-columns:60px minmax(0,1fr)}.care svg{width:60px;height:60px}
+ .urg ul{grid-template-columns:minmax(0,1fr);gap:12px}
+ .path li{grid-template-columns:96px minmax(0,1fr)}.path .disp{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="sample" data-t="sample">Sample design by Proveo Studio. This isn’t the clinic’s official website, and nothing here is booked or sent.</div>
+
+<header>
+  <a class="brand" href="#top"><b data-t="brand">Teeth and Tots</b><span data-t="tag">Children’s and dental clinic, Airoli</span></a>
+  <nav aria-label="Main"><a href="#doctors" data-t="n4">Doctors</a><a href="#visit" data-t="n2">Visit</a><a href="#vaccines" data-t="n1">Vaccines</a><a href="#fees" data-t="n3">Fees</a><a href="#where" data-t="n5">Find us</a></nav>
+  <div class="lang" role="group" aria-label="Language"><button id="l-en" data-l="en" aria-pressed="true">EN</button><button id="l-mr" data-l="mr" aria-pressed="false" lang="mr">मराठी</button><button id="l-hi" data-l="hi" aria-pressed="false" lang="hi">हिंदी</button></div>
+</header>
+
+<section class="hero" id="top">
+  <div class="pad"><div class="say"><div>
+    <h1 data-t="h1">Teeth and Tots, the children’s clinic that’s open after work</h1>
+    <p data-t="sub">Dr. Sonu Antony sees babies, children and teenagers, 5:30 to 9&nbsp;pm. Dr. Sonia Joseph looks after teeth, mornings and evenings. Monday to Saturday in Sector 6, Airoli.</p>
+    <div class="acts"><a class="b" href="#visit" data-t="cta">Ask for a visit</a><a class="b two" href="#doctors" data-t="cta2">Meet the doctors</a></div>
+    <div class="nows"><div class="now"><i></i><span><b data-t="kd">Children’s doctor</b><span class="nowt"></span></span></div><div class="now" id="dnow"><i></i><span><b data-t="dd">Dentist</b><span id="dnowt"></span></span></div></div>
+    <div class="also"><span data-t="al">Seen recently? Reach Dr. Antony on WhatsApp, or on call in an emergency</span></div>
+  </div></div></div>
+  <svg id="scene" viewBox="0 0 1440 820" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A pink flamingo and its grey chick standing in Thane Creek at sunset">
+    <defs>
+      <linearGradient id="sk" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="562"><stop offset="0" stop-color="var(--sky1)"/><stop offset=".6" stop-color="var(--sky2)"/><stop offset="1" stop-color="var(--sky3)"/></linearGradient>
+      <linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--wat1)"/><stop offset="1" stop-color="var(--wat2)"/></linearGradient>
+      <clipPath id="cw"><rect y="560" width="1440" height="260"/></clipPath>
+    </defs>
+    <rect class="skyr" width="1440" height="562" fill="url(#sk)"/>
+    <circle cx="1030" cy="430" r="176" fill="var(--orb)" opacity=".28"/><circle cx="1030" cy="430" r="136" fill="var(--orb)"/>
+    <g class="fly" fill="none" stroke="var(--hill2)" stroke-width="4" stroke-linecap="round" id="far"></g>
+    <path data-p="6" d="M-40 562V508C60 470 130 492 220 462s150-44 250-14 130 34 230 6 170-60 280-26 160 40 260 14 160-22 260 4v116z" fill="var(--hill1)"/>
+    <path data-p="10" d="M-40 562v-22c120-26 210-10 330-24s190 6 300 10 200-22 330-10 200 14 300-2 160-8 260 2v46z" fill="var(--hill2)"/>
+    <g data-p="10" fill="var(--hill2)" id="bridge"></g>
+    <rect y="560" width="1440" height="260" fill="url(#wt)"/>
+    <g clip-path="url(#cw)"><g id="glints" stroke="var(--glint)" stroke-linecap="round" fill="none"></g></g>
+    <g id="refl" opacity=".26" clip-path="url(#cw)"></g>
+    <g id="mang" data-p="26"></g>
+    <g id="chick"></g><g id="parent"></g>
+    <g id="reed" data-p="40"></g>
+  </svg>
+</section>
+
+<section class="docs band" id="doctors"><div class="in">
+  <h2 data-t="th">Meet the two doctors</h2>
+  <div class="duo">
+    <article class="dcard kids">
+      <svg class="dpic" id="dp0" viewBox="0 0 560 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+      <div><h3 data-t="name">Dr. Sonu Antony</h3><p class="role" data-t="kd">Children’s doctor</p></div>
+      <div><p data-t="dp">MBBS, DCH and MD in Paediatrics, with seven years at King Edward Memorial Hospital before coming to Airoli.</p>
+      <p class="lede" data-t="dr">The Maharashtra Medical Council registration number goes here once the doctor confirms it.</p></div>
+      <details open><summary data-t="kt">Training and work</summary><ol class="path" id="path"></ol></details>
+      <p class="thrs"><b data-t="ks">Hours</b><span data-t="ku">Monday to Saturday, 5:30 to 9&nbsp;pm</span></p>
+      <a class="b" href="#visit" data-doc="0" data-t="kb">Ask for a time with Dr. Antony</a>
+    </article>
+    <article class="dcard teeth">
+      <svg class="dpic" id="dp1" viewBox="0 0 560 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+      <div><h3 data-t="jn">Dr. Sonia Joseph</h3><p class="role" data-t="dd">Dentist</p></div>
+      <div><p data-t="tp">Dr. Joseph looks after children’s and adults’ teeth, so the whole family can come to one place.</p>
+      <p class="lede" data-t="tq">Dr. Joseph’s qualifications and dental council registration number go here once the clinic confirms them.</p></div>
+      <details open><summary data-t="tt">Treatments</summary><ul class="tlist" id="tlist"></ul></details>
+      <p class="thrs"><b data-t="ks">Hours</b><span data-t="tu">Monday to Saturday, 10&nbsp;am to 1&nbsp;pm and 5&nbsp;to&nbsp;9&nbsp;pm</span></p>
+      <a class="b" href="#visit" data-doc="1" data-t="jb">Ask for a time with Dr. Joseph</a>
+    </article>
+  </div>
+</div></section>
+
+<section class="visit band" id="visit"><div class="in">
+  <div>
+    <h2 data-t="vh">Ask for a visit</h2>
+    <p class="lede" data-t="vp">Choose a doctor, a day and a time. The clinic confirms it.</p>
+    <fieldset class="pick"><legend data-t="vw">Doctor</legend><div id="who"></div></fieldset>
+    <fieldset class="pick"><legend data-t="vd">Day</legend><div id="days"></div></fieldset>
+    <fieldset class="pick"><legend data-t="vt">Time</legend><div id="times"></div></fieldset>
+  </div>
+  <div class="tick">
+    <div class="sky" id="tsky"><i id="tsun"></i><u></u><svg viewBox="-60 -300 160 300" id="tbird" aria-hidden="true"></svg></div>
+    <div><div class="disp" id="tday"></div><p id="tplace"></p>
+    <button class="b" id="askb" data-t="tb">Ask for this time</button><output id="tout" data-t="to">On the live site, this request would reach the clinic’s phone.</output></div>
+  </div>
+</div></section>
+
+<section class="grow band" id="vaccines">
+  <div class="in gtop"><div>
+    <h2 data-t="gh">Vaccines, from grey chick to pink flamingo</h2>
+    <p class="lede" data-t="gp">Flamingo chicks hatch grey and turn pink as they grow. Tap an age to see which vaccines India’s national programme gives then.</p></div>
+    <div class="ask"><label for="dob"><span data-t="dob">Your child’s birth date</span><input type="date" id="dob"></label><small data-t="dobn">Filled in with an example. The date stays on this page and isn’t saved.</small></div>
+  </div>
+  <div class="flock" id="flock" role="group" aria-label="Age" style="margin-inline:calc(-1*max(5vw,18px))"></div>
+  <div class="due" style="margin-inline:calc(-1*max(5vw,18px))"><div class="in">
+    <div><h3 id="dAge"></h3><p class="when" id="dWhen"></p><p class="src" data-t="gsrc">Follows the national immunisation programme. Many children’s doctors add more vaccines, so the doctor confirms each child’s plan.</p></div>
+    <ul class="vax" id="vax" aria-live="polite"></ul>
+  </div></div>
+</section>
+
+<section class="band"><div class="in">
+  <h2 data-t="ch">What children come in for</h2>
+  <div class="care" id="care"></div>
+</div></section>
+
+<section class="reach band" id="reach"><div class="in">
+  <div>
+    <h2 data-t="rh">Seen recently? Dr. Antony stays within reach</h2>
+    <p class="lede" data-t="rp">WhatsApp and emergency calls are for families whose child has had a recent check-up here. New to the clinic? Please book a visit first.</p>
+    <div class="ways">
+      <div><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c15 0 26 10 26 24S47 54 32 54c-4 0-8-1-11-2L8 58l4-12C8 42 6 36 6 30 6 16 17 6 32 6z" fill="#ff9fb1"/><path d="M20 30h.1M32 30h.1M44 30h.1" stroke="#0a3037" stroke-width="7" stroke-linecap="round"/></svg>
+        <h3 data-t="r1">Always available on WhatsApp</h3><p data-t="r1p">If Dr. Antony has checked your child recently, send your questions any day of the week.</p><button class="b" id="wa" data-t="r1b">Message on WhatsApp</button></div>
+      <div><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 8l8 2 4 13-7 6c3 6 6 9 12 12l6-7 13 4 1 9c-1 6-6 10-12 9C24 53 9 38 7 20 7 13 12 8 20 8z" fill="#ff9fb1"/><path d="M40 9c8 2 13 7 15 15M39 19c4 1 6 3 7 7" stroke="#ffd84d" stroke-width="5" stroke-linecap="round" fill="none"/></svg>
+        <h3 data-t="r2">Reachable on call in an emergency</h3><p data-t="r2p">For children Dr. Antony has checked recently. If your child shows a danger sign, start for the nearest hospital first and call on the way.</p><button class="b" id="em" data-t="r2b">Call Dr. Antony</button></div>
+    </div>
+  </div>
+  <div class="phone"><div><header><svg viewBox="0 0 44 44" id="face" aria-hidden="true"></svg><span><span data-t="name">Dr. Sonu Antony</span><small data-t="c0">WhatsApp</small></span></header>
+    <div class="chat"><small data-t="c1">Example chat</small><p class="me" data-t="c2">Hello doctor, you saw my daughter on Monday. When should we bring her back?</p><p data-t="c3">Hello, please come this Friday at 7 pm.</p><p class="me" data-t="c4">Thank you, see you then.</p></div></div></div>
+</div></section>
+
+<section class="band" id="fees"><div class="in feeg"><div>
+  <h2 data-t="fh">The fee, before you come</h2>
+  <p class="lede" data-t="fp">Please ask the clinic about vaccine, dental and other charges.</p>
+  <p class="fine" data-t="fn">This is the fee listed on Practo on 25 December 2026. The clinic’s own rate list can go here.</p>
+</div><ul class="fees" id="feel"></ul></div></section>
+
+<section class="revs band" id="reviews"><div class="in">
+  <div><h2 data-t="vwh">See what families say</h2>
+  <p class="lede" data-t="vwp">Each doctor has a Google page where families leave reviews. You can read every one of them there.</p>
+  <div class="acts"><a class="b" id="grev" target="_blank" rel="noopener" href="https://www.google.com/maps/place/Dr.+Sonu+Antony+%7C+Best+Pediatrician+in+Airoli/data=!4m2!3m1!1s0x0:0xa847401912e1ee92" data-t="vwb">Children’s doctor reviews</a><a class="b" target="_blank" rel="noopener" href="https://www.google.com/maps/place/Teeth+and+Tots-+Dental+Clinic+%7C+Dentist+in+Airoli/data=!4m2!3m1!1s0x0:0xb8d1cd7b31845164" data-t="tr">Dentist reviews</a></div></div>
+  <div class="trio" id="trio" aria-hidden="true"></div>
+</div></section>
+
+<section class="urg band" id="urgent"><div class="in">
+  <h2 data-t="uh">Don’t wait for the evening</h2>
+  <p class="lede" data-t="up">Go to the nearest hospital, or call 108 for an ambulance, if your child:</p>
+  <ul id="urg"></ul>
+  <small data-t="us">Based on the World Health Organization’s danger signs for young children. The doctor would check this wording before it goes live.</small>
+</div></section>
+
+<section class="band" id="where"><div class="in where">
+  <div><h2 data-t="wh">Finding the clinic</h2><p class="place" data-t="wp">Teeth and Tots Clinic, Shop 9, Arihant CHS, Plot 15, Sector 6, Airoli, near St. Xavier’s High School</p>
+  <p class="lede" data-t="wn">The live site adds tap-to-call, WhatsApp and a map pin, using the numbers the clinic gives.</p></div>
+  <ul class="hrs" id="hrs"></ul>
+</div></section>
+
+<footer><div class="in">
+  <div><h2 data-t="ah">About this sample</h2>
+  <p data-t="a1">Proveo Studio made this to show what a website for this clinic could look like. The clinic hasn’t ordered, checked or approved it.</p>
+  <p data-t="a2">Name, place and timings come from the clinic’s Google listing. Training, work history, services and the consultation fee come from its Practo pages. The dentist’s name, hours and treatments come from the clinic’s own dental page on Google, its replies to reviews there, and Practo. All read on 25 and 29 December 2026.</p>
+  <p data-t="a3">WhatsApp and emergency calls for recent patients aren’t on either listing, so the doctor needs to confirm them and say how recent a visit must be.</p></div>
+  <div><p><b>Proveo Studio</b><br><a href="https://proveo.in">proveo.in</a></p></div>
+</div></footer>
+
+<div class="bar" id="bar"><span data-t="bw">Children’s doctor and dentist</span><a class="b" href="#visit" data-t="cta">Ask for a visit</a></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),lerp=(a,b,t)=>a+(b-a)*t,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let L='en';
+
+/* ---------- words ---------- */
+const T={en:{},
+mr:{sample:"Proveo Studio चे नमुना डिझाइन. ही क्लिनिकची अधिकृत वेबसाइट नाही. येथून काहीही बुक होत नाही किंवा पाठवले जात नाही.",
+th:"दोन्ही डॉक्टरांना भेटा",jn:"डॉ. सोनिया जोसेफ",tp:"डॉ. जोसेफ मुलांच्या आणि मोठ्यांच्याही दातांची काळजी घेतात, त्यामुळे संपूर्ण कुटुंब एकाच ठिकाणी येऊ शकते.",tq:"क्लिनिकने खात्री केल्यावर डॉ. जोसेफ यांचे शिक्षण आणि दंत परिषदेचा नोंदणी क्रमांक येथे दिसेल.",tt:"उपचार",tu:"सोमवार ते शनिवार, सकाळी 10 ते दुपारी 1 आणि सायं. 5 ते रात्री 9",tr:"दातांच्या डॉक्टरांचे अभिप्राय",n5:"पत्ता",kd:"मुलांचे डॉक्टर",dd:"दातांचे डॉक्टर",kt:"शिक्षण आणि अनुभव",ks:"वेळ",ku:"सोमवार ते शनिवार, संध्याकाळी 5:30 ते रात्री 9",kb:"डॉ. एंटोनी यांची वेळ मागा",jb:"डॉ. जोसेफ यांची वेळ मागा",vw:"डॉक्टर",bw:"मुलांचे आणि दातांचे डॉक्टर",brand:"टीथ अँड टॉट्स",name:"डॉ. सोनू एंटोनी",tag:"मुलांचा आणि दातांचा दवाखाना, ऐरोली",n1:"लसीकरण",n2:"भेट",n3:"शुल्क",n4:"डॉक्टर",
+h1:"टीथ अँड टॉट्स, कामावरून आल्यावरही उघडा असणारा मुलांचा दवाखाना",
+sub:"डॉ. सोनू एंटोनी बाळे, लहान मुले आणि किशोरवयीन मुलांना संध्याकाळी 5:30 ते रात्री 9 मध्ये तपासतात. दातांसाठी डॉ. सोनिया जोसेफ सकाळी आणि संध्याकाळी असतात. सोमवार ते शनिवार, सेक्टर 6, ऐरोली.",
+cta:"भेटीची वेळ मागा",cta2:"डॉक्टरांना भेटा",
+gh:"राखाडी पिल्लापासून गुलाबी फ्लेमिंगोपर्यंत, प्रत्येक लस",
+gp:"फ्लेमिंगोची पिल्ले जन्मतः राखाडी असतात आणि मोठी होताना गुलाबी होतात. राष्ट्रीय कार्यक्रमात कोणत्या वयात कोणत्या लसी देतात ते पाहण्यासाठी वय निवडा.",
+dob:"तुमच्या बाळाची जन्मतारीख",dobn:"उदाहरण म्हणून एक तारीख भरली आहे. ती या पानावरच राहते आणि साठवली जात नाही.",
+gsrc:"राष्ट्रीय लसीकरण कार्यक्रमानुसार. अनेक बालरोगतज्ज्ञ आणखी लसी सुचवतात, म्हणून प्रत्येक मुलाचे वेळापत्रक डॉक्टर ठरवतात.",
+ch:"मुलांना कशासाठी आणतात",vh:"भेटीची वेळ मागा",vp:"डॉक्टर, दिवस आणि वेळ निवडा. क्लिनिक ती निश्चित करेल.",vd:"दिवस",vt:"वेळ",
+tb:"ही वेळ मागा",to:"प्रत्यक्ष साइटवर ही विनंती क्लिनिकच्या फोनवर पोहोचेल.",
+fh:"येण्यापूर्वीच शुल्क जाणून घ्या",fp:"लस, दातांचे उपचार आणि इतर शुल्काबद्दल कृपया क्लिनिकमध्ये विचारा.",
+fn:"हे शुल्क 25 डिसेंबर 2026 रोजी Practo वर दिलेले आहे. क्लिनिकचे स्वतःचे दरपत्रक येथे येऊ शकते.",
+dh:"डॉ. सोनू एंटोनी यांना भेटा",dp:"एमबीबीएस, डीसीएच आणि एमडी (बालरोग). ऐरोलीत येण्यापूर्वी किंग एडवर्ड मेमोरियल रुग्णालयात सात वर्षे काम.",
+dr:"डॉक्टरांनी खात्री केल्यावर महाराष्ट्र वैद्यकीय परिषदेचा नोंदणी क्रमांक येथे दिसेल.",
+uh:"संध्याकाळची वाट पाहू नका",up:"तुमच्या मुलामध्ये यापैकी काही दिसल्यास जवळच्या रुग्णालयात जा किंवा रुग्णवाहिकेसाठी 108 वर फोन करा:",
+us:"जागतिक आरोग्य संघटनेच्या लहान मुलांमधील धोक्याच्या लक्षणांवर आधारित. साइट सुरू होण्यापूर्वी डॉक्टर हा मजकूर तपासतील.",
+wh:"क्लिनिक कुठे आहे",wp:"टीथ अँड टॉट्स क्लिनिक, दुकान 9, अरिहंत सोसायटी, प्लॉट 15, सेक्टर 6, ऐरोली, सेंट झेवियर्स हायस्कूलजवळ",
+wn:"प्रत्यक्ष साइटवर क्लिनिकने दिलेल्या क्रमांकांसह एका टॅपवर कॉल, WhatsApp आणि नकाशा असेल.",
+ah:"या नमुन्याविषयी",a1:"या क्लिनिकची वेबसाइट कशी दिसू शकते हे दाखवण्यासाठी Proveo Studio ने हा नमुना बनवला आहे. क्लिनिकने तो मागवलेला, तपासलेला किंवा मंजूर केलेला नाही.",
+a2:"नाव, ठिकाण आणि वेळा क्लिनिकच्या Google नोंदीतून घेतल्या आहेत. शिक्षण, कामाचा अनुभव, सेवा आणि तपासणी शुल्क Practo पानांवरून घेतले आहे. दातांच्या डॉक्टरांचे नाव, वेळा आणि उपचार क्लिनिकच्या Google वरील दंत पानावरून, तेथील मतांना दिलेल्या उत्तरांवरून आणि Practo वरून घेतले आहेत. हे सर्व 25 आणि 29 डिसेंबर 2026 रोजी पाहिले.",al:"नुकतीच तपासणी झाली? WhatsApp वर, किंवा आपत्कालीन स्थितीत फोनवर डॉ. एंटोनी यांच्याशी संपर्क करा",rp:"WhatsApp आणि आपत्कालीन कॉल ही सोय येथे नुकतीच तपासणी झालेल्या मुलांच्या कुटुंबांसाठी आहे. क्लिनिकमध्ये नवीन आहात? कृपया आधी भेट ठरवा.",rh:"नुकतीच तपासणी झाली? डॉ. एंटोनी संपर्कात आहेत",r1:"WhatsApp वर नेहमी उपलब्ध",r1p:"डॉ. एंटोनी यांनी तुमच्या मुलाला नुकतेच तपासले असेल, तर आठवड्याच्या कोणत्याही दिवशी प्रश्न पाठवा.",r1b:"WhatsApp वर संदेश पाठवा",r2:"आपत्कालीन स्थितीत फोनवर उपलब्ध",r2p:"डॉ. एंटोनी यांनी नुकतेच तपासलेल्या मुलांसाठी. धोक्याचे लक्षण दिसल्यास आधी जवळच्या रुग्णालयाकडे निघा आणि वाटेत फोन करा.",r2b:"डॉ. एंटोनी यांना कॉल करा",c0:"WhatsApp",c1:"उदाहरण म्हणून संभाषण",c2:"नमस्कार डॉक्टर, तुम्ही सोमवारी माझ्या मुलीला तपासले होते. तिला पुन्हा कधी आणू?",c3:"नमस्कार, या शुक्रवारी संध्याकाळी 7 वाजता या.",c4:"धन्यवाद, भेटूया.",vwh:"कुटुंबे काय म्हणतात ते वाचा",vwp:"दोन्ही डॉक्टरांच्या Google पानांवर कुटुंबे अभिप्राय लिहितात. तेथे तुम्ही सर्व अभिप्राय वाचू शकता.",vwb:"मुलांच्या डॉक्टरांचे अभिप्राय",a3:"नुकतेच तपासलेल्या रुग्णांसाठी WhatsApp आणि आपत्कालीन कॉलची सोय दोन्ही नोंदींवर नाही. डॉक्टरांनी ती निश्चित करायची आहे आणि तपासणी किती अलीकडची हवी तेही सांगायचे आहे."},
+hi:{sample:"Proveo Studio का नमूना डिज़ाइन। यह क्लिनिक की आधिकारिक वेबसाइट नहीं है। यहाँ से कुछ भी बुक या भेजा नहीं जाता।",
+th:"दोनों डॉक्टरों से मिलिए",jn:"डॉ. सोनिया जोसेफ",tp:"डॉ. जोसेफ बच्चों और बड़ों, दोनों के दाँतों की देखभाल करती हैं, इसलिए पूरा परिवार एक ही जगह आ सकता है।",tq:"क्लिनिक की पुष्टि के बाद डॉ. जोसेफ की पढ़ाई और दंत परिषद का पंजीकरण नंबर यहाँ दिखेगा।",tt:"इलाज",tu:"सोमवार से शनिवार, सुबह 10 से दोपहर 1 और शाम 5 से रात 9 बजे तक",tr:"दाँतों के डॉक्टर की समीक्षाएँ",n5:"पता",kd:"बच्चों के डॉक्टर",dd:"दाँतों के डॉक्टर",kt:"पढ़ाई और अनुभव",ks:"समय",ku:"सोमवार से शनिवार, शाम 5:30 से रात 9 बजे तक",kb:"डॉ. एंटोनी से समय माँगें",jb:"डॉ. जोसेफ से समय माँगें",vw:"डॉक्टर",bw:"बच्चों और दाँतों के डॉक्टर",brand:"टीथ एंड टॉट्स",name:"डॉ. सोनू एंटोनी",tag:"बच्चों और दाँतों का क्लिनिक, ऐरोली",n1:"टीके",n2:"मिलने का समय",n3:"फ़ीस",n4:"डॉक्टर",
+h1:"टीथ एंड टॉट्स, बच्चों का क्लिनिक जो आपके काम के बाद भी खुला है",
+sub:"डॉ. सोनू एंटोनी शिशुओं, बच्चों और किशोरों को शाम 5:30 से रात 9 बजे तक देखते हैं। दाँतों के लिए डॉ. सोनिया जोसेफ सुबह और शाम मिलती हैं। सोमवार से शनिवार, सेक्टर 6, ऐरोली।",
+cta:"मिलने का समय माँगें",cta2:"डॉक्टरों से मिलें",
+gh:"धूसर चूज़े से गुलाबी फ्लेमिंगो तक, हर टीका",
+gp:"फ्लेमिंगो के चूज़े धूसर पैदा होते हैं और बड़े होते-होते गुलाबी हो जाते हैं। राष्ट्रीय कार्यक्रम में किस उम्र में कौन से टीके लगते हैं, यह देखने के लिए उम्र चुनें।",
+dob:"आपके बच्चे की जन्मतिथि",dobn:"उदाहरण के लिए एक तारीख भरी है। यह इसी पेज पर रहती है और सहेजी नहीं जाती।",
+gsrc:"राष्ट्रीय टीकाकरण कार्यक्रम के अनुसार। कई बाल रोग विशेषज्ञ और टीके भी सुझाते हैं, इसलिए हर बच्चे की योजना डॉक्टर तय करते हैं।",
+ch:"बच्चे किन बातों के लिए आते हैं",vh:"मिलने का समय माँगें",vp:"डॉक्टर, दिन और समय चुनें। क्लिनिक उसकी पुष्टि करेगा।",vd:"दिन",vt:"समय",
+tb:"यह समय माँगें",to:"असली साइट पर यह अनुरोध क्लिनिक के फ़ोन पर पहुँचेगा।",
+fh:"आने से पहले ही फ़ीस जानें",fp:"टीके, दाँतों के इलाज और दूसरे शुल्क के बारे में कृपया क्लिनिक से पूछें।",
+fn:"यह फ़ीस 25 दिसंबर 2026 को Practo पर दी गई थी। क्लिनिक की अपनी दर सूची यहाँ आ सकती है।",
+dh:"डॉ. सोनू एंटोनी से मिलिए",dp:"एमबीबीएस, डीसीएच और एमडी (बाल रोग)। ऐरोली आने से पहले किंग एडवर्ड मेमोरियल अस्पताल में सात साल काम।",
+dr:"डॉक्टर की पुष्टि के बाद महाराष्ट्र मेडिकल काउंसिल का पंजीकरण नंबर यहाँ दिखेगा।",
+uh:"शाम का इंतज़ार न करें",up:"अगर आपके बच्चे में इनमें से कुछ भी दिखे, तो नज़दीकी अस्पताल जाएँ या एम्बुलेंस के लिए 108 पर कॉल करें:",
+us:"विश्व स्वास्थ्य संगठन के छोटे बच्चों में ख़तरे के संकेतों पर आधारित। साइट शुरू होने से पहले डॉक्टर इन शब्दों की जाँच करेंगे।",
+wh:"क्लिनिक कहाँ है",wp:"टीथ एंड टॉट्स क्लिनिक, दुकान 9, अरिहंत सोसाइटी, प्लॉट 15, सेक्टर 6, ऐरोली, सेंट ज़ेवियर्स हाई स्कूल के पास",
+wn:"असली साइट पर क्लिनिक के दिए नंबरों के साथ एक टैप में कॉल, WhatsApp और नक्शा होगा।",
+ah:"इस नमूने के बारे में",a1:"इस क्लिनिक की वेबसाइट कैसी दिख सकती है, यह दिखाने के लिए Proveo Studio ने यह नमूना बनाया है। क्लिनिक ने इसे न मँगवाया है, न जाँचा है, न मंज़ूरी दी है।",
+a2:"नाम, जगह और समय क्लिनिक की Google लिस्टिंग से हैं। पढ़ाई, काम का अनुभव, सेवाएँ और परामर्श फ़ीस Practo के पेजों से हैं। दाँतों की डॉक्टर का नाम, समय और इलाज क्लिनिक के Google वाले डेंटल पेज, वहाँ राय पर दिए उसके जवाबों और Practo से हैं। सब 25 और 29 दिसंबर 2026 को देखा गया।",al:"हाल ही में जाँच हुई? WhatsApp पर, या इमरजेंसी में कॉल पर डॉ. एंटोनी से संपर्क करें",rp:"WhatsApp और इमरजेंसी कॉल उन परिवारों के लिए हैं जिनके बच्चे की यहाँ हाल ही में जाँच हुई है। क्लिनिक में नए हैं? कृपया पहले मिलने का समय लें।",rh:"हाल ही में जाँच हुई? डॉ. एंटोनी संपर्क में हैं",r1:"WhatsApp पर हमेशा उपलब्ध",r1p:"अगर डॉ. एंटोनी ने हाल ही में आपके बच्चे की जाँच की है, तो हफ़्ते के किसी भी दिन सवाल भेजें।",r1b:"WhatsApp पर संदेश भेजें",r2:"इमरजेंसी में कॉल पर उपलब्ध",r2p:"उन बच्चों के लिए जिनकी डॉ. एंटोनी ने हाल ही में जाँच की है। ख़तरे का कोई संकेत दिखे, तो पहले नज़दीकी अस्पताल के लिए निकलें और रास्ते में कॉल करें।",r2b:"डॉ. एंटोनी को कॉल करें",c0:"WhatsApp",c1:"उदाहरण के लिए बातचीत",c2:"नमस्ते डॉक्टर, आपने सोमवार को मेरी बेटी को देखा था। उसे दोबारा कब लाएँ?",c3:"नमस्ते, इस शुक्रवार शाम 7 बजे आइए।",c4:"धन्यवाद, मिलते हैं।",vwh:"परिवार क्या कहते हैं, पढ़ें",vwp:"दोनों डॉक्टरों के Google पेज पर परिवार समीक्षाएँ लिखते हैं। वहाँ आप सभी समीक्षाएँ पढ़ सकते हैं।",vwb:"बच्चों के डॉक्टर की समीक्षाएँ",a3:"हाल के मरीज़ों के लिए WhatsApp और इमरजेंसी कॉल की बात दोनों लिस्टिंग में नहीं है। डॉक्टर को इसकी पुष्टि करनी होगी और बताना होगा कि जाँच कितनी हाल की हो।"}};
+document.querySelectorAll('[data-t]').forEach(e=>T.en[e.dataset.t]=e.textContent);
+const pick=a=>a[{en:0,mr:1,hi:2}[L]],loc=()=>({en:'en-IN',mr:'mr-IN-u-nu-latn',hi:'hi-IN-u-nu-latn'})[L];
+
+const V={bcg:["BCG","बीसीजी","बीसीजी","Tuberculosis","क्षयरोग","टीबी"],
+opv:["Polio drops (OPV)","पोलिओ थेंब (OPV)","पोलियो की बूँदें (OPV)","Polio","पोलिओ","पोलियो"],
+hb:["Hepatitis B","हिपॅटायटिस बी","हेपेटाइटिस बी","Hepatitis B, a liver infection","यकृताचा संसर्ग","लिवर का संक्रमण"],
+pen:["Pentavalent","पेंटाव्हॅलेंट","पेंटावैलेंट","Diphtheria, whooping cough, tetanus, hepatitis B and Hib","घटसर्प, डांग्या खोकला, धनुर्वात, हिपॅटायटिस बी आणि हिब","डिप्थीरिया, काली खाँसी, टिटनेस, हेपेटाइटिस बी और हिब"],
+rv:["Rotavirus","रोटाव्हायरस","रोटावायरस","Severe diarrhoea","तीव्र अतिसार","गंभीर दस्त"],
+ipv:["Polio injection (fIPV)","पोलिओ इंजेक्शन (fIPV)","पोलियो का इंजेक्शन (fIPV)","Polio","पोलिओ","पोलियो"],
+pcv:["Pneumococcal (PCV)","न्यूमोकोकल (PCV)","न्यूमोकोकल (PCV)","Pneumonia and meningitis","न्यूमोनिया आणि मेंदूज्वर","निमोनिया और मेनिनजाइटिस"],
+mr:["Measles and rubella (MR)","गोवर आणि रुबेला (MR)","खसरा और रूबेला (MR)","Measles and rubella","गोवर आणि रुबेला","खसरा और रूबेला"],
+dpt:["DPT booster","डीपीटी बूस्टर","डीपीटी बूस्टर","Diphtheria, whooping cough and tetanus","घटसर्प, डांग्या खोकला आणि धनुर्वात","डिप्थीरिया, काली खाँसी और टिटनेस"],
+td:["Td","टीडी","टीडी","Tetanus and diphtheria","धनुर्वात आणि घटसर्प","टिटनेस और डिप्थीरिया"],
+hpv:["HPV, for girls","एचपीव्ही, मुलींसाठी","एचपीवी, लड़कियों के लिए","Cervical cancer. Part of the national drive that began in 2026","गर्भाशयमुखाचा कर्करोग. 2026 मध्ये सुरू झालेल्या राष्ट्रीय मोहिमेचा भाग","गर्भाशय ग्रीवा का कैंसर। 2026 में शुरू हुए राष्ट्रीय अभियान का हिस्सा"]};
+/* t = how grown the bird is; d days, m months after birth */
+const A=[{n:["Birth","जन्म","जन्म"],t:0,d:0,v:["bcg","opv","hb"]},
+{n:["6 weeks","6 आठवडे","6 हफ़्ते"],t:.07,d:42,v:["opv 1","pen 1","rv 1","ipv 1","pcv 1"]},
+{n:["10 weeks","10 आठवडे","10 हफ़्ते"],t:.13,d:70,v:["opv 2","pen 2","rv 2"]},
+{n:["14 weeks","14 आठवडे","14 हफ़्ते"],t:.2,d:98,v:["opv 3","pen 3","rv 3","ipv 2","pcv 2"]},
+{n:["9 months","9 महिने","9 महीने"],t:.33,m:9,v:["mr 1","pcv 3","ipv 3"]},
+{n:["16 months","16 महिने","16 महीने"],t:.46,m:16,v:["mr 2","dpt 1","opv +"]},
+{n:["5 years","5 वर्षे","5 साल"],t:.64,m:60,v:["dpt 2"]},
+{n:["10 years","10 वर्षे","10 साल"],t:.8,m:120,v:["td"]},
+{n:["14 years","14 वर्षे","14 साल"],t:.92,m:168,v:["hpv"]},
+{n:["16 years","16 वर्षे","16 साल"],t:1,m:192,v:["td"]}];
+const dose=["dose","डोस","खुराक"],boost=["booster","बूस्टर","बूस्टर"];
+
+/* ---------- the flamingo, drawn from one number ---------- */
+const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(lerp(parseInt(a.substr(i,2),16),parseInt(b.substr(i,2),16),t)).toString(16).padStart(2,'0')).join('');
+const ramp=(s,t)=>{const x=t*(s.length-1),i=Math.min(s.length-2,x|0);return mix(s[i],s[i+1],x-i)};
+const hue=t=>({b:ramp(['#cfcacb','#e6d2d0','#f7a9b5','#f9809c','#f45a83'],t),w:ramp(['#b3adb0','#cfb4b3','#ee8a9c','#e95779','#dc2f62'],t),l:ramp(['#e6e2e2','#f5e7e4','#ffd0d4','#ffb0c0','#ff91ac'],t),g:ramp(['#7d787c','#a08a8a','#e0909c','#e8718c','#e85a7e'],t)});
+const NC=[[0,0],[13,0],[13,-14],[8,-20],[3,-26],[5,-38],[16,-39]],NA=[[0,0],[50,4],[52,-66],[14,-86],[-24,-106],[-18,-172],[24,-176]],ND=[[0,0],[30,-46],[76,-78],[96,-34],[110,-2],[112,30],[104,66]];
+const cub=(p,q,r,s,u)=>{const v=1-u;return[0,1].map(i=>v*v*v*p[i]+3*v*v*u*q[i]+3*v*u*u*r[i]+u*u*u*s[i])};
+/* each pose becomes a chain of angles and lengths, so poses blend without kinks */
+const N=26,chain=P=>{const q=[];for(let i=0;i<=N;i++)q.push(cub(P[0],P[1],P[2],P[3],i/N));for(let i=1;i<=N;i++)q.push(cub(P[3],P[4],P[5],P[6],i/N));
+  let last=0;return q.slice(1).map((p,i)=>{const x=p[0]-q[i][0],y=p[1]-q[i][1];let g=Math.atan2(y,x);while(g-last>Math.PI)g-=2*Math.PI;while(last-g>Math.PI)g+=2*Math.PI;last=g;return[g,Math.hypot(x,y)]})};
+const QC=chain(NC),QA=chain(NA),QD=chain(ND);
+function geo(t,dip=0){
+  const leg=lerp(30,152,t),w=lerp(35,72,t),h=lerp(28,38,t),y=-(leg+h*.7),e=Math.pow(t,.8);
+  let p=[w*.62,y-h*.2];const pts=[p];QC.forEach((c,i)=>{const g=lerp(lerp(c[0],QA[i][0],e),QD[i][0],dip*t),l=lerp(lerp(c[1],QA[i][1],e),QD[i][1],dip*t);p=[p[0]+Math.cos(g)*l,p[1]+Math.sin(g)*l];pts.push(p)});
+  const lf=[],rt=[],n=pts.length-1;pts.forEach((p,i)=>{const q=pts[Math.min(i+1,n)],o=pts[Math.max(i-1,0)],dx=q[0]-o[0],dy=q[1]-o[1],m=Math.hypot(dx,dy)||1,u=i/n,r=lerp(lerp(15,18,t),lerp(9,6.4,t),1-(1-Math.min(1,u*1.35))**2);lf.push([p[0]-dy/m*r,p[1]+dx/m*r]);rt.push([p[0]+dy/m*r,p[1]-dx/m*r])});
+  const f=a=>a.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');
+  return{leg,w,h,y,neck:'M'+f(lf)+'L'+f(rt.reverse())+'Z',head:pts[n].map(v=>v.toFixed(1)),rot:lerp(4,74,dip*t)};
+}
+function headSvg(t,c){const r=lerp(14,12,t),k=lerp(.62,1,t);
+  return `<ellipse cx="1" cy="0" rx="${r*1.12}" ry="${r}" fill="${c.b}"/>`+(t<.4?`<path d="M-4 ${-r}l-3-7M1 ${-r}l1-8M5 ${-r+1}l5-6" stroke="${c.b}" stroke-width="3" stroke-linecap="round"/>`:'')+
+  `<g transform="translate(${r*.7} -1) scale(${k})"><path d="M-2-9C14-10 27-6 29 6c1 8-1 14-5 18C19 15 10 10-2 9z" fill="${ramp(['#d9cfc9','#f1ddd2','#ffe1d8'],t)}"/><path d="M19-4C26-2 29 1 29 6c1 8-1 14-5 18-2-4-5-8-9-10 1-6 2-12 4-18z" fill="${ramp(['#6b6469','#3b3438','#1d1a1d'],t)}"/></g>`+
+  `<circle cx="${r*.3}" cy="${-r*.22}" r="${lerp(4.4,3.8,t)}" fill="${t<.4?'#1d1a1d':'#ffe88a'}"/><circle cx="${r*.36}" cy="${-r*.22}" r="2" fill="#1d1a1d"/><circle cx="${r*.42}" cy="${-r*.32}" r=".9" fill="#fff"/>`}
+function bird(t,o={}){
+  const c=hue(t),g=geo(t,o.dip||0),{w,h,y,leg}=g,tl=lerp(1.02,1.34,t),lw=lerp(6,5.4,t),kn=y*.44;
+  const body=`M${w*.92} ${y-h*.1}C${w*.92} ${y-h*.95} ${w*.2} ${y-h*1.18} ${-w*.32} ${y-h*.82}C${-w*.72} ${y-h*.52} ${-w*tl*.86} ${y-h*.12} ${-w*tl} ${y+h*.42}C${-w*.96} ${y+h*.36} ${-w*.82} ${y+h*.62} ${-w*.42} ${y+h*.86}C${w*.12} ${y+h*1.12} ${w*.92} ${y+h*.86} ${w*.92} ${y-h*.1}Z`;
+  const foot=x=>`<path d="M${x-3} -2L${x+lerp(13,18,t)} 0H${x-lerp(6,9,t)}Z" fill="${c.g}" stroke="${c.g}" stroke-width="3" stroke-linejoin="round"/>`;
+  const lg=(x,s)=>`<path d="M${x*.8} ${y+h*.6}L${x-3} ${kn}L${x} -2" fill="none" stroke="${s}" stroke-width="${lw}" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x-3}" cy="${kn}" r="${lw*.85}" fill="${s}"/>`;
+  const up=o.oneleg?`<path d="M${w*.24} ${y+h*.6}L${w*.42} ${y+h+42}L${-w*.12} ${y+h+58}" fill="none" stroke="${c.w}" stroke-width="${lw}" stroke-linecap="round" stroke-linejoin="round"/>`:lg(w*.34,c.w)+foot(w*.34);
+  const wing=`<path d="M${w*.42} ${y-h*.42}C${w*.05} ${y-h*.95} ${-w*.5} ${y-h*.62} ${-w*tl*.98} ${y+h*.36}C${-w*.55} ${y+h*.66} ${w*.42} ${y+h*.72} ${w*.42} ${y-h*.42}Z" fill="${c.w}"/><path d="M${w*.26} ${y-h*.3}C${w*.2} ${y+h*.2} ${-w*.24} ${y+h*.34} ${-w*.6} ${y+h*.3}M${w*.02} ${y-h*.46}C${-w*.06} ${y-h*.02} ${-w*.4} ${y+h*.14} ${-w*.72} ${y+h*.14}" fill="none" stroke="${c.l}" stroke-width="${lerp(2.4,3.6,t)}" stroke-linecap="round" opacity=".75"/>`;
+  return up+(o.oneleg?'':'')+lg(-w*.02,c.g)+foot(-w*.02)+`<path d="${body}" fill="${c.b}"/><path d="M${w*.7} ${y-h*.52}C${w*.4} ${y-h*.98} ${-w*.05} ${y-h*.98} ${-w*.36} ${y-h*.7}" fill="none" stroke="${c.l}" stroke-width="${lerp(4,6,t)}" stroke-linecap="round"/>`+wing+`<path class="nk" d="${g.neck}" fill="${c.b}"/><g class="hd" transform="translate(${g.head}) rotate(${g.rot})">${headSvg(t,c)}</g>`;
+}
+
+/* ---------- hero scene ---------- */
+$('far').innerHTML=[[0,0,1],[44,20,.8],[52,-22,.8],[92,38,.7],[104,-40,.65],[140,10,.6]].map(([x,y,s])=>`<path transform="translate(${x} ${190+y}) scale(${s})" d="M-20-7C-12-12-5-7 0 0 5-7 12-12 20-7M0 0H26"/>`).join('');
+{let b='<rect x="-40" y="498" width="800" height="9"/>';for(let x=-10;x<760;x+=58)b+=`<rect x="${x}" y="500" width="9" height="62"/>`;b+='<path d="M740 498h40l70 36h-110z"/>';$('bridge').innerHTML=b}
+{let g='';const R=[[1030,578,150],[1010,594,210],[1056,612,120],[1020,632,170],[980,654,90],[1070,672,130],[1010,700,110],[700,604,70],[770,684,90],[700,662,80],[720,716,90],[1300,640,80],[860,716,100],[640,756,130]];R.forEach(([x,y,w],i)=>g+=`<path class="gl${i%2?' b2':''}" d="M${x-w/2} ${y}h${w}" stroke-width="${i<7?6:3}" opacity="${i<7?.75-.07*i:.32}"/>`);$('glints').innerHTML=g}
+const bush=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-150 0c-10-40 22-62 48-58 8-44 62-58 88-28 26-28 78-14 80 24 40-8 74 22 70 62z" fill="var(--mang)"/><path d="M-110 0c10 26-6 44-14 58M-60 0c0 24 14 38 8 60M0 0c-8 26 6 40-4 62M54 0c14 20 6 40 18 56M104 0c-4 22 10 34 8 52" stroke="var(--mang)" stroke-width="7" stroke-linecap="round" fill="none"/></g>`;
+$('mang').innerHTML=bush(-70,640,1)+bush(1420,612,1.15);
+$('reed').innerHTML=[...Array(17)].map((_,i)=>{const x=i<9?-14+i*17:1320+(i-9)*18,h=i<9?36+((i*37)%60)*.6:70+((i*37)%60),b=((i*53)%26)-13;return`<path d="M${x} 830Q${x+b*.3} ${830-h*.6} ${x+b} ${830-h}" stroke="var(--mang)" stroke-width="7" stroke-linecap="round" fill="none"/>`}).join('');
+const PT=`translate(965 760) scale(1.72)`,CT=`translate(1226 772) scale(-1.72 1.72)`;
+$('parent').innerHTML=`<g transform="${PT}">${bird(1,{oneleg:1})}</g>`;
+$('chick').innerHTML=`<g transform="${CT}"><g class="bob">${bird(.05)}</g></g>`;
+$('refl').innerHTML=`<g transform="translate(965 762) scale(1.72 -.5)">${bird(1,{oneleg:1})}</g><g transform="translate(1226 774) scale(-1.72 -.5)">${bird(.05)}</g>`;
+{ // the parent bends down to its chick
+  const nk=$('parent').querySelector('.nk'),hd=$('parent').querySelector('.hd'),ch=$('chick').querySelector('.bob');
+  const set=d=>{const g=geo(1,d);nk.setAttribute('d',g.neck);hd.setAttribute('transform',`translate(${g.head}) rotate(${g.rot})`)};
+  let run=false;const ease=x=>x<.5?4*x**3:1-((-2*x+2)**3)/2;
+  const nod=()=>{if(run||still)return;run=true;const s=performance.now();const f=n=>{const x=(n-s)/3600;if(x>=1){set(0);ch.setAttribute('transform','');run=false;return}
+    const d=x<.32?ease(x/.32):x<.62?1:ease((1-x)/.38);set(d*.9);ch.setAttribute('transform',`translate(0 ${-Math.abs(Math.sin(x*22))*5*(x>.3&&x<.68?1:0)})`);requestAnimationFrame(f)};requestAnimationFrame(f)};
+  $('parent').addEventListener('click',nod);$('chick').addEventListener('click',nod);
+  let seen=true;new IntersectionObserver(e=>seen=e[0].isIntersecting).observe($('scene'));
+  setTimeout(nod,1400);setInterval(()=>seen&&!document.hidden&&nod(),9000);
+}
+const mq=matchMedia('(max-width:760px)'),fit=()=>{const m=mq.matches;$('scene').setAttribute('viewBox',m?'775 112 640 708':'0 0 1440 820');$('sk').setAttribute('y1',m?120:0)};fit();mq.addEventListener('change',fit);
+if(!still&&matchMedia('(hover:hover)').matches)$('top').addEventListener('pointermove',e=>{const x=e.clientX/innerWidth-.5;document.querySelectorAll('[data-p]').forEach(g=>g.style.transform=`translateX(${-x*g.dataset.p}px)`)});
+
+/* ---------- open now, Navi Mumbai time ---------- */
+const ist=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,+x.value]));return{day:new Date(p.year,p.month-1,p.day),min:p.hour*60+p.minute}};
+function now(){const {day,min}=ist(),sun=day.getDay()===0,on=!sun&&min>=1050&&min<1260,late=!sun&&min>=1260;
+  const s=on?["Open now, until 9 pm","आता उघडे, रात्री 9 पर्यंत","अभी खुला है, रात 9 बजे तक"]:!sun&&!late?["Opens today at 5:30 pm","आज संध्याकाळी 5:30 वाजता उघडेल","आज शाम 5:30 बजे खुलेगा"]:(sun||day.getDay()===6)?["Closed now, opens Monday at 5:30 pm","आता बंद, सोमवारी संध्याकाळी 5:30 वाजता उघडेल","अभी बंद है, सोमवार शाम 5:30 बजे खुलेगा"]:["Closed now, opens tomorrow at 5:30 pm","आता बंद, उद्या संध्याकाळी 5:30 वाजता उघडेल","अभी बंद है, कल शाम 5:30 बजे खुलेगा"];
+  document.querySelectorAll('.nowt').forEach(e=>e.textContent=pick(s));document.querySelector('.now').classList.toggle('on',on);
+  const m=!sun&&min>=600&&min<780,e=!sun&&min>=1020&&min<1260,d=m?["Open now, until 1 pm","आता उघडे, दुपारी 1 पर्यंत","अभी खुला है, दोपहर 1 बजे तक"]:e?["Open now, until 9 pm","आता उघडे, रात्री 9 पर्यंत","अभी खुला है, रात 9 बजे तक"]:!sun&&min<600?["Opens today at 10 am","आज सकाळी 10 वाजता उघडेल","आज सुबह 10 बजे खुलेगा"]:!sun&&min<1020?["Opens today at 5 pm","आज संध्याकाळी 5 वाजता उघडेल","आज शाम 5 बजे खुलेगा"]:sun||day.getDay()===6?["Closed now, opens Monday at 10 am","आता बंद, सोमवारी सकाळी 10 वाजता उघडेल","अभी बंद है, सोमवार सुबह 10 बजे खुलेगा"]:["Closed now, opens tomorrow at 10 am","आता बंद, उद्या सकाळी 10 वाजता उघडेल","अभी बंद है, कल सुबह 10 बजे खुलेगा"];
+  $('dnowt').textContent=pick(d);$('dnow').classList.toggle('on',m||e)}
+
+/* ---------- vaccines ---------- */
+let age=1;const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+{const d=ist().day;$('dob').max=iso(d);d.setDate(d.getDate()-38);$('dob').value=iso(d)}
+const born=()=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec($('dob').value);return m&&+m[1]>1990?new Date(+m[1],m[2]-1,+m[3]):null};
+const dueOn=(b,a)=>{const d=new Date(b);if(a.m){const day=d.getDate();d.setMonth(d.getMonth()+a.m);if(d.getDate()!==day)d.setDate(0)}else d.setDate(d.getDate()+a.d);return d};
+const nice=(d,o)=>new Intl.DateTimeFormat(loc(),o||{day:'numeric',month:'long',year:'numeric'}).format(d);
+$('flock').innerHTML=A.map((a,i)=>`<button id="age${i}" data-i="${i}"><svg viewBox="-75 -345 150 345" aria-hidden="true"><g transform="translate(-8 0) scale(.92)">${bird(a.t)}</g></svg><b></b></button>`).join('');
+function vaccines(scroll){
+  const a=A[age],b=born(),t=ist().day;
+  [...$('flock').children].forEach((e,i)=>{e.setAttribute('aria-pressed',i===age);e.lastElementChild.textContent=pick(A[i].n)});
+  $('dAge').textContent=pick(a.n);
+  if(b){const d=dueOn(b,a),s=nice(d);$('dWhen').textContent=d<t?pick(["Was due ","देय तारीख होती ","तय तारीख थी "])+s:+d===+t?pick(["Due today","आज देय","आज लगना है"]):pick(["Due from ","देय तारीख ","तय तारीख "])+s}else $('dWhen').textContent='';
+  $('vax').innerHTML=a.v.map(x=>{const [k,n]=x.split(' '),v=V[k];return`<li><b>${pick(v)}${n?n==='+'?', '+pick(boost):', '+pick(dose)+' '+n:''}</b><span>${pick(v.slice(3))}</span></li>`}).join('');
+  if(scroll){const f=$('flock'),e=f.children[age];f.scrollTo({left:e.offsetLeft-f.offsetLeft-(f.clientWidth-e.offsetWidth)/2,behavior:still?'auto':'smooth'})}
+}
+$('flock').addEventListener('click',e=>{const b=e.target.closest('button');if(b){age=+b.dataset.i;vaccines(true)}});
+$('dob').addEventListener('input',()=>{const b=born();if(b){const t=ist().day,i=A.findIndex(a=>dueOn(b,a)>=t);age=i<0?A.length-1:i}vaccines(true)});
+
+/* ---------- care ---------- */
+const P='var(--pink)',S='var(--sun)',K='light-dark(#0b4a52,#8fd0cd)',W='light-dark(#ffd3da,#1d5560)';
+const C=[[["Vaccination","लसीकरण","टीकाकरण"],["Birth to 16 years, with dates to remember.","जन्मापासून 16 वर्षांपर्यंत, लक्षात ठेवण्याच्या तारखांसह.","जन्म से 16 साल तक, याद रखने की तारीखों के साथ।"],`<path d="M18 54L42 30" stroke="${K}" stroke-width="15" stroke-linecap="butt"/><path d="M27 45L42 30" stroke="${S}" stroke-width="9"/><path d="M8 64l10-10M42 30l12-12M46 10l16 16M36 24l12 12" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`],
+[["Fever and infections","ताप आणि संसर्ग","बुखार और संक्रमण"],["Common illnesses that children pick up and pass on.","मुलांना होणारे आणि एकमेकांना लागणारे आजार.","बच्चों को होने वाली और एक से दूसरे में फैलने वाली बीमारियाँ।"],`<path d="M36 10a8 8 0 0 1 8 8v22a14 14 0 1 1-16 0V18a8 8 0 0 1 8-8z" fill="${K}"/><path d="M36 24v24" stroke="${P}" stroke-width="6" stroke-linecap="round"/><circle cx="36" cy="51" r="8" fill="${P}"/><path d="M52 16h8M52 25h6M52 34h8" stroke="${K}" stroke-width="4" stroke-linecap="round"/>`],
+[["Chest and breathing","छाती आणि श्वास","छाती और साँस"],["Cough, wheeze and other chest trouble.","खोकला, घरघर आणि छातीचे इतर त्रास.","खाँसी, घरघराहट और छाती की दूसरी तकलीफ़ें।"],`<path d="M31 26c-12 0-20 16-20 30 0 8 20 6 20-4zM41 26c12 0 20 16 20 30 0 8-20 6-20-4z" fill="${P}"/><path d="M36 8v24M36 32l-10 10M36 32l10 10" stroke="${K}" stroke-width="5" stroke-linecap="round" fill="none"/>`],
+[["Growth and development","वाढ आणि विकास","बढ़त और विकास"],["Height, weight, milestones and learning.","उंची, वजन, विकासाचे टप्पे आणि शिकणे.","लंबाई, वज़न, विकास के पड़ाव और सीखना।"],`<rect x="10" y="8" width="18" height="56" rx="4" fill="${S}"/><path d="M10 18h8M10 28h11M10 38h8M10 48h11" stroke="#0a3037" stroke-width="3"/><circle cx="48" cy="24" r="9" fill="${P}"/><path d="M36 64c0-16 4-27 12-27s12 11 12 27z" fill="${K}"/>`],
+[["Food and nutrition","आहार आणि पोषण","खानपान और पोषण"],["Feeding babies and building good meals.","बाळाचे दूध आणि मुलांचा योग्य आहार.","शिशु का दूध और बच्चों का सही खाना।"],`<path d="M8 36h56c0 16-12 28-28 28S8 52 8 36z" fill="${K}"/><circle cx="26" cy="30" r="10" fill="${P}"/><circle cx="43" cy="28" r="12" fill="${S}"/><path d="M43 16c0-6 4-9 9-9 0 6-4 9-9 9z" fill="#3a9a52"/>`],
+[["Attention and ADHD","लक्ष आणि एडीएचडी","ध्यान और एडीएचडी"],["Help when sitting still or focusing is hard.","एका जागी बसणे किंवा लक्ष देणे कठीण जाते तेव्हा मदत.","जब टिककर बैठना या ध्यान लगाना मुश्किल हो।"],`<path d="M44 6l18 22-26 18-10-26z" fill="${P}"/><path d="M44 6l-8 40M26 20l36 8" stroke="${S}" stroke-width="3"/><path d="M36 46c-4 8 6 10 0 16s-14 0-20 4" stroke="${K}" stroke-width="4" fill="none" stroke-linecap="round"/>`],
+[["Diabetes in children","मुलांमधील मधुमेह","बच्चों में डायबिटीज़"],["Regular care as your child grows.","मूल मोठे होताना नियमित काळजी.","बच्चे के बढ़ने के साथ नियमित देखभाल।"],`<path d="M36 6c14 18 21 28 21 38a21 21 0 0 1-42 0c0-10 7-20 21-38z" fill="${P}"/><path d="M25 45a11 11 0 0 0 10 11" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>`],
+[["Thyroid","थायरॉइड","थायरॉइड"],["When the thyroid gland works too slowly or too fast.","थायरॉइड ग्रंथी मंद किंवा जास्त वेगाने काम करते तेव्हा.","जब थायरॉइड ग्रंथि बहुत धीमी या तेज़ काम करे।"],`<path d="M34 36C28 14 8 10 8 24c0 12 12 14 18 14-10 2-14 22-2 24 8 1 11-14 10-26zM38 36c6-22 26-26 26-12 0 12-12 14-18 14 10 2 14 22 2 24-8 1-11-14-10-26z" fill="${S}"/><path d="M36 20v36" stroke="${K}" stroke-width="6" stroke-linecap="round"/><path d="M36 20l-6-9M36 20l6-9" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`],
+[["Falls and injuries","पडणे आणि दुखापत","गिरना और चोट"],["Sprains, fractures and playground knocks.","मुरगळणे, हाड मोडणे आणि खेळताना लागलेला मार.","मोच, फ्रैक्चर और खेल में लगी चोट।"],`<g transform="rotate(-40 36 36)"><rect x="4" y="23" width="64" height="26" rx="13" fill="${P}"/><rect x="24" y="23" width="24" height="26" fill="${W}"/><path d="M31 31h.1M41 31h.1M31 41h.1M41 41h.1" stroke="${K}" stroke-width="5" stroke-linecap="round"/></g>`]];
+
+/* ---------- visit ---------- */
+const DR=[{n:["Dr. Sonu Antony","डॉ. सोनू एंटोनी","डॉ. सोनू एंटोनी"],r:["Children’s doctor","मुलांचे डॉक्टर","बच्चों के डॉक्टर"],s:[[["5:30 to 9 pm","सायं. 5:30 ते रात्री 9","शाम 5:30 से रात 9"],1050,1230]]},
+{n:["Dr. Sonia Joseph","डॉ. सोनिया जोसेफ","डॉ. सोनिया जोसेफ"],r:["Dentist","दातांचे डॉक्टर","दाँतों के डॉक्टर"],s:[[["10 am to 1 pm","सकाळी 10 ते दुपारी 1","सुबह 10 से दोपहर 1"],600,750],[["5 to 9 pm","सायं. 5 ते रात्री 9","शाम 5 से रात 9"],1020,1230]]}];
+const half=(a,b)=>{const o=[];for(let m=a;m<=b;m+=30)o.push(m);return o};
+let who=0,dayI=0,slot=1110,D=[];const T0=ist();
+{const d=new Date(T0.day);if(T0.min>=1230)d.setDate(d.getDate()+1);while(D.length<6){if(d.getDay())D.push(new Date(d));d.setDate(d.getDate()+1)}}
+const open_=m=>+D[dayI]!==+T0.day||m>T0.min;
+const hm=m=>`${(m/60|0)%12||12}:${String(m%60).padStart(2,'0')}`;
+const clock=m=>pick([hm(m)+(m<720?' am':' pm'),(m<720?'सकाळी ':m<960?'दुपारी ':m<1140?'सायं. ':'रात्री ')+hm(m),(m<720?'सुबह ':m<960?'दोपहर ':m<1140?'शाम ':'रात ')+hm(m)]);
+const TOOTHS='<path d="M160 58c-34-26-104-24-116 34-8 40 14 66 22 100 7 30 6 82 32 82 28 0 20-70 62-70s34 70 62 70c26 0 25-52 32-82 8-34 30-60 22-100-12-58-82-60-116-34z" fill="#fff"/><path d="M74 84c8-16 26-22 42-20" stroke="#ffc4cf" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="122" cy="124" r="9" fill="#0a3037"/><circle cx="198" cy="124" r="9" fill="#0a3037"/><path d="M128 154c16 20 48 20 64 0" stroke="#0a3037" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="98" cy="148" r="12" fill="#ff9fb1"/><circle cx="222" cy="148" r="12" fill="#ff9fb1"/><path d="M226 60c4-34 30-54 66-52-2 36-22 62-60 62" fill="#f45a83"/><path d="M222 74c14-26 34-44 58-56" stroke="#ffd0d9" stroke-width="5" stroke-linecap="round" fill="none"/>',HEAD=`<g transform="translate(17 25) scale(1.1)"><path d="M-2 4C-10 14-6 24-4 34" stroke="#f45a83" stroke-width="13" fill="none"/>${headSvg(1,hue(1))}</g>`;
+const ICON=[HEAD,`<g transform="translate(3 2) scale(.12)">${TOOTHS}</g>`];
+function visit(){
+  const all=DR[who].s.flatMap(g=>half(g[1],g[2]));
+  if(!all.includes(slot)||!open_(slot))slot=[1110,...all].find(m=>all.includes(m)&&open_(m));
+  $('who').innerHTML=DR.map((d,i)=>`<button id="w${i}" data-w="${i}" aria-pressed="${i===who}"><svg viewBox="0 0 44 44" aria-hidden="true">${ICON[i]}</svg><span>${pick(d.n)}<small>${pick(d.r)}</small></span></button>`).join('');
+  $('days').innerHTML=D.map((d,i)=>`<button id="d${i}" data-d="${i}" aria-pressed="${i===dayI}">${nice(d,{weekday:'short'})}<small>${nice(d,{day:'numeric',month:'short'})}</small></button>`).join('');
+  $('times').innerHTML=DR[who].s.map(([l,a,b])=>`<p>${pick(l)}</p><div>${half(a,b).map(m=>`<button id="s${m}" data-s="${m}" aria-label="${clock(m)}" aria-pressed="${m===slot}"${open_(m)?'':' disabled'}>${hm(m)}</button>`).join('')}</div>`).join('');
+  $('tday').textContent=nice(D[dayI],{weekday:'long',day:'numeric',month:'long'})+', '+clock(slot);
+  $('tplace').textContent=pick([`With ${DR[who].n[0]}, ${who?'dentist':'children’s doctor'}, Teeth and Tots Clinic, Airoli`,`${DR[who].n[1]}, ${DR[who].r[1]}, टीथ अँड टॉट्स क्लिनिक, ऐरोली`,`${DR[who].n[2]}, ${DR[who].r[2]}, टीथ एंड टॉट्स क्लिनिक, ऐरोली`]);
+  const am=slot<780,u=am?(slot-600)/150:(slot-1020)/210;$('tsky').style.background=ramp(am?['#ffd9c4','#c9e9ee','#9ad7e6']:['#ffc9bd','#ff9fb1','#a7708f','#24465c'],u);$('tsun').style.top=(am?lerp(92,18,u):lerp(22,168,u))+'px';
+  $('tbird').innerHTML=who?`<g transform="translate(-98 -158) scale(.56)">${TOOTHS}</g>`:`<g transform="scale(.8)">${bird(1,{oneleg:1})}</g>`;
+  $('tout').textContent=T[L].to}
+$('visit').addEventListener('click',e=>{const b=e.target.closest('[data-w],[data-d],[data-s]');if(!b)return;const t=b.dataset;if(t.w)who=+t.w;else if(t.d)dayI=+t.d;else slot=+t.s;const id=b.id;visit();$(id).focus({preventScroll:true})});
+document.querySelectorAll('[data-doc]').forEach(a=>a.addEventListener('click',()=>{who=+a.dataset.doc;visit()}));
+$('askb').addEventListener('click',()=>$('tout').textContent=pick(["That’s how a parent would ask for this time. This is a sample, so nothing was sent.","पालक अशी वेळ मागतील. हा नमुना आहे, म्हणून काहीही पाठवले नाही.","माता-पिता इसी तरह समय माँगेंगे। यह नमूना है, इसलिए कुछ भेजा नहीं गया।"]));
+
+/* ---------- reach and reviews ---------- */
+$('face').innerHTML=`<g transform="translate(17 25) scale(1.1)"><path d="M-2 4C-10 14-6 24-4 34" stroke="#f45a83" stroke-width="13" fill="none"/>${headSvg(1,hue(1))}</g>`;
+const G=document.createElement('div');G.className='gate';G.setAttribute('role','status');
+const ask=(k,btn)=>{G.innerHTML=`<span>${pick(["Has Dr. Antony checked your child recently?","डॉ. एंटोनी यांनी तुमच्या मुलाला नुकतेच तपासले आहे का?","क्या डॉ. एंटोनी ने हाल ही में आपके बच्चे की जाँच की है?"])}</span><div><button class="b" id="g-yes">${pick(["Yes, recently","हो, नुकतेच","हाँ, हाल ही में"])}</button><button class="b two no" id="g-no">${pick(["Not yet","अजून नाही","अभी नहीं"])}</button></div>`;btn.parentElement.append(G);
+  $('g-yes').onclick=()=>{G.textContent=pick(k?["On the live site, this rings the number the doctor gives for emergencies.","प्रत्यक्ष साइटवर डॉक्टरांनी आपत्कालीन कॉलसाठी दिलेल्या क्रमांकावर फोन लागेल.","असली साइट पर डॉक्टर के दिए इमरजेंसी नंबर पर कॉल लगेगी।"]:["On the live site, this opens a WhatsApp chat with the doctor’s number.","प्रत्यक्ष साइटवर डॉक्टरांच्या क्रमांकासह WhatsApp संभाषण उघडेल.","असली साइट पर डॉक्टर के नंबर के साथ WhatsApp चैट खुलेगी।"])};
+  $('g-no').onclick=()=>{G.innerHTML=`<span>${pick(k?["In an emergency, call 108 or go to the nearest hospital now. For anything else, book a first visit.","आपत्कालीन स्थितीत लगेच 108 वर फोन करा किंवा जवळच्या रुग्णालयात जा. इतर गोष्टींसाठी पहिली भेट ठरवा.","इमरजेंसी में तुरंत 108 पर कॉल करें या नज़दीकी अस्पताल जाएँ। बाकी बातों के लिए पहली मुलाक़ात का समय लें।"]:["Let’s start with a visit, so the doctor can get to know your child.","आधी भेट ठरवूया, म्हणजे डॉक्टर तुमच्या मुलाला ओळखतील.","पहले मिलने का समय लें, ताकि डॉक्टर आपके बच्चे को जान सकें।"])}</span><div><a class="b" href="#visit">${T[L].cta}</a></div>`}};
+$('wa').onclick=e=>ask(0,e.currentTarget);$('em').onclick=e=>ask(1,e.currentTarget);
+$('trio').innerHTML=[.1,.55,1].map(t=>`<svg viewBox="-85 -350 180 350"><g transform="translate(-8 0) scale(.92)">${bird(t)}</g></svg>`).join('');
+
+/* ---------- fees, doctor, urgent, hours ---------- */
+const F=[["Consultation with Dr. Antony","डॉ. एंटोनी यांची तपासणी","डॉ. एंटोनी से परामर्श",400],["Dental care with Dr. Joseph","डॉ. जोसेफ यांचे दंत उपचार","डॉ. जोसेफ से दाँतों का इलाज",0]];
+const H=[["2016",["MBBS","एमबीबीएस","एमबीबीएस"],["St. John’s Medical College Hospital","सेंट जॉन्स मेडिकल कॉलेज हॉस्पिटल","सेंट जॉन्स मेडिकल कॉलेज हॉस्पिटल"]],
+["2018–2025",["King Edward Memorial Hospital","किंग एडवर्ड मेमोरियल रुग्णालय","किंग एडवर्ड मेमोरियल अस्पताल"],["Paediatrician","बालरोगतज्ज्ञ","बाल रोग विशेषज्ञ"]],
+["2020",["Diploma in Child Health","डिप्लोमा इन चाइल्ड हेल्थ","डिप्लोमा इन चाइल्ड हेल्थ"],["Maharashtra University of Health Sciences, Nashik","महाराष्ट्र आरोग्य विज्ञान विद्यापीठ, नाशिक","महाराष्ट्र आरोग्य विज्ञान विश्वविद्यालय, नाशिक"]],
+["2024",["MD, Paediatrics","एमडी, बालरोग","एमडी, बाल रोग"],["Maharashtra University of Health Sciences, Nashik","महाराष्ट्र आरोग्य विज्ञान विद्यापीठ, नाशिक","महाराष्ट्र आरोग्य विज्ञान विश्वविद्यालय, नाशिक"]],
+["2025",["Teeth and Tots Clinic, Airoli","टीथ अँड टॉट्स क्लिनिक, ऐरोली","टीथ एंड टॉट्स क्लिनिक, ऐरोली"],["Paediatrician","बालरोगतज्ज्ञ","बाल रोग विशेषज्ञ"]]];
+const U=[["can’t drink or breastfeed","पाणी किंवा दूध पिऊ शकत नाही","पानी या दूध नहीं पी पा रहा"],["vomits everything","सर्व काही उलटून टाकते","सब कुछ उल्टी कर देता है"],["has a fit","झटके येतात","दौरा पड़ता है"],["is very drowsy or won’t wake","खूप सुस्त आहे किंवा जागे होत नाही","बहुत सुस्त है या जाग नहीं रहा"],["is struggling to breathe","श्वास घेण्यास त्रास होतो","साँस लेने में तकलीफ़ है"]];
+const TL=[["Children’s dental care","मुलांच्या दातांची काळजी","बच्चों के दाँतों की देखभाल"],["Root canal","रूट कॅनाल","रूट कैनाल"],["Fillings","दात भरणे (फिलिंग)","दाँत भरना (फिलिंग)"],["Tooth and wisdom tooth removal","दात आणि अक्कलदाढ काढणे","दाँत और अक्ल दाढ़ निकालना"],["Crowns and implants","कॅप (क्राउन) आणि इम्प्लांट","कैप (क्राउन) और इम्प्लांट"],["Dentures and full-mouth work","कवळी आणि संपूर्ण तोंडाचे उपचार","डेंचर और पूरे मुँह का इलाज"]];
+const det=()=>document.querySelectorAll('.dcard details').forEach(d=>d.open=!mq.matches);det();mq.addEventListener('change',det);
+const PIC=c=>`<rect width="560" height="230" fill="${c}"/><circle cx="280" cy="118" r="92" fill="#ffe680"/><rect y="178" width="560" height="52" fill="#0f5c65"/>`;
+function rest(){
+  $('dp0').innerHTML=PIC('#ffc4bd')+`<g transform="translate(262 216) scale(.52)">${bird(1)}</g><g transform="translate(370 218) scale(-.56 .56)">${bird(.05)}</g>`;$('dp1').innerHTML=PIC('#a9dce6')+`<g transform="translate(170 14) scale(.72)"><path d="M160 58c-34-26-104-24-116 34-8 40 14 66 22 100 7 30 6 82 32 82 28 0 20-70 62-70s34 70 62 70c26 0 25-52 32-82 8-34 30-60 22-100-12-58-82-60-116-34z" fill="#fff"/><path d="M74 84c8-16 26-22 42-20" stroke="#ffc4cf" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="122" cy="124" r="9" fill="#0a3037"/><circle cx="198" cy="124" r="9" fill="#0a3037"/><path d="M128 154c16 20 48 20 64 0" stroke="#0a3037" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="98" cy="148" r="12" fill="#ff9fb1"/><circle cx="222" cy="148" r="12" fill="#ff9fb1"/><path d="M226 60c4-34 30-54 66-52-2 36-22 62-60 62" fill="#f45a83"/><path d="M222 74c14-26 34-44 58-56" stroke="#ffd0d9" stroke-width="5" stroke-linecap="round" fill="none"/></g>`;
+  $('tlist').innerHTML=TL.map(t=>`<li>${pick(t)}</li>`).join('');
+  $('care').innerHTML=C.map(([h,p,s])=>`<div><svg viewBox="0 0 72 72" fill="none" aria-hidden="true">${s}</svg><section><h3>${pick(h)}</h3><p>${pick(p)}</p></section></div>`).join('');
+  $('feel').innerHTML=F.map(([e,m,h,r,x])=>`<li><b lang="en">${e}</b><span lang="mr">${m}</span><span lang="hi">${h}</span><strong${r?'':' class="ask0"'}>${r?'₹'+r:pick(['Ask the clinic','क्लिनिकमध्ये विचारा','क्लिनिक से पूछें'])}</strong></li>`).join('');
+  $('path').innerHTML=H.map(([y,a,b])=>`<li><span class="disp">${y}</span><div><b>${pick(a)}</b><br>${pick(b)}</div></li>`).join('');
+  $('urg').innerHTML=U.map(u=>`<li>${pick(u)}</li>`).join('');
+  const td=ist().day.getDay(),c=pick(["Closed","बंद","बंद"]),o=pick(["5:30 to 9 pm","सायं. 5:30 ते रात्री 9","शाम 5:30 से रात 9"]);
+  const q=pick([["10 am to 1 pm","5 to 9 pm"],["सकाळी 10 ते दुपारी 1","सायं. 5 ते रात्री 9"],["सुबह 10 से दोपहर 1","शाम 5 से रात 9"]]).join('<br>');
+  $('hrs').innerHTML=`<li class="h"><span></span><span>${pick(["Children’s doctor","मुलांचे डॉक्टर","बच्चों के डॉक्टर"])}</span><span>${pick(["Dentist","दातांचे डॉक्टर","दाँतों के डॉक्टर"])}</span></li>`+[1,2,3,4,5,6,0].map(i=>`<li class="${i===td?'t':''}"><span>${nice(new Date(2026,0,4+i),{weekday:'long'})}</span><span>${i?o:c}</span><span>${i?q:c}</span></li>`).join('')}
+
+function say(l){L=l;document.documentElement.lang=l;G.remove();document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[l][e.dataset.t]??T.en[e.dataset.t]);document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));now();vaccines();visit();rest()}
+document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(b)say(b.dataset.l)});
+say('en');
+setInterval(now,30000);
+new IntersectionObserver(e=>$('bar').classList.toggle('up',!e[0].isIntersecting)).observe(document.querySelector('.acts'));
+}
+</script>
+</body>
+</html>
