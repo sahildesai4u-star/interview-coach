@@ -198,3 +198,6 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th{t
 .askai textarea{min-height:92px}.ideas button{min-height:42px}
 .dockbar .btn{font-size:16px;line-height:1.2;padding:9px 14px}.dockbar .seg button{padding-inline:12px}}
 .foot nav a{padding:5px 0}
+/* Price lines and the order of the page on a small phone: the name gets a row of its own */
+@media(max-width:480px){.rates li{grid-template-columns:minmax(0,1fr) 44px}.rates li>:first-child{grid-column:1/-1}.rates .x{grid-row:2;grid-column:2;width:44px;height:44px}.rates .opts,.rates .okk{grid-column:1/-1}
+.order li{grid-template-columns:1fr 44px 44px 58px;padding:8px 8px 8px 14px;gap:4px 6px}.order li>span{grid-column:1/-1}.order li>.up{grid-column:2}.order li>.down{grid-column:3}}
