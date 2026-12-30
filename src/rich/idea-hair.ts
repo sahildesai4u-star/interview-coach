@@ -47,7 +47,7 @@ function hair(R: Room, t: number, wind: number) {
 export const hairs: Idea = {
   id: "hair", name: "Hair on the wind", line: "One person's long hair blows across the whole first screen, and a plait runs on down the page.", casts: { loose: "hair salons, cuts, straight and silky", plait: "parlours, bridal hair, traditional", curls: "curly hair, texture, young studios", colour: "hair colour and highlights", mogra: "bridal, flowers, spa and oil" },
   wide: true,
-  scene(R) { const G = lay(R), cloth = R.seed % 2 ? "a" : "b"; return `${backdrop({ ...R, base: R.H * (R.tall ? 0.9 : 0.93), cx: 0.9 }, { ground: false, sun: R.tall ? [R.W * 0.86, R.H * 0.13] : [R.W * 0.93, R.H * 0.16] })}${ground({ ...R, base: R.H * (R.tall ? 0.9 : 0.93) })}${at(G.hx, G.hy, G.s, head(cloth, "g"))}<g data-h="1" class="tapme">${hair(R, 0, 1)}</g>${at(G.hx, G.hy, G.s, ear)}`; },
+  scene(R) { const G = lay(R), cloth = R.seed % 2 ? "a" : "b"; return `${backdrop({ ...R, base: R.H * (R.tall ? 0.9 : 0.93), cx: 0.9 }, { ground: false, sun: R.tall ? [R.W * 0.86, R.H * 0.13] : [R.W * 0.93, R.H * 0.16] })}${ground({ ...R, base: R.H * (R.tall ? 0.9 : 0.93) })}${at(G.hx, G.hy, G.s, head(cloth, "g"))}<g data-h="1" class="tapme">${hair(R, 0, 1)}</g>${at(G.hx, G.hy, G.s, ear)}${R.tall ? ground({ ...R, base: R.H * 0.9 }) : ""}`; },
   live(el, R, t, wind) { const g = el.querySelector(`[data-h="1"]`); if (g) g.innerHTML = hair(R, t, 0.75 + 0.4 * wind); },
   tap: { en: "Tap for a gust of wind", mr: "वाऱ्याची झुळूक येण्यासाठी टॅप करा", hi: "हवा का झोंका लाने को टैप करें" },
   mark: (i, c) => (i % 3 === 1 ? at(0, -12, 1, braid(3, 11, 10)) : flower(0, 0, 1.2, i % 2 ? (DO[c] ?? DO.loose).bloom : "paper", 7)),
