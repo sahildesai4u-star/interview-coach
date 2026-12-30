@@ -52,6 +52,7 @@ test("each mistake gets its own plain answer", async () => {
   assert.match(await say({ "A rashmi.in": ["75.2.60.5", "1.2.3.4"] }, "root"), /second A record with 1\.2\.3\.4/);
   assert.match(await say({ "A rashmi.in": ["104.21.3.4"] }, "root"), /DNS only/);
   assert.match(await say({ "AAAA rashmi.in": ["2001:db8::1"] }, "v6"), /Delete it/);
+  assert.ok(!(await inspect("rashmi.in", "k1", book({ ...good, "A rashmi.in": ["104.21.3.4"], "AAAA rashmi.in": ["2606:4700::1"] }))).some((x) => x.key === "v6"), "Cloudflare's own AAAA isn't theirs to delete");
   assert.match(await say({ "CNAME www.rashmi.in": ["shops.myshopify.com"] }, "www"), /still points to shops\.myshopify\.com/);
   assert.match(await say({ "CNAME www.rashmi.in": ["rashmi.in"], "A rashmi.in": ["1.2.3.4"] }, "www"), /follows your domain/);
   assert.match(await say({ "CAA rashmi.in": ['0 issue "digicert.com"'] }, "caa"), /letsencrypt\.org/);

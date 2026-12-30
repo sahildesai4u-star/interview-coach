@@ -21,7 +21,7 @@ export function OwnDomain({ id, owner, may, ours, days, d, test }: { id: string;
     setBusy(act); setErr(""); setTold("");
     const r = await send<{ domain: { lines: DomainLine[] } | null }>(`/api/clinic/${id}`, { act, ...body });
     setBusy(""); setSure(false);
-    if (r.error) setErr(r.error); else { setTyped(""); if (act === "domain-check") { const n = r.domain?.lines.filter((x) => !x.ok).length ?? 0; setTold(n ? `Checked just now. ${n === 1 ? "One thing is" : `${n} things are`} still to change.` : "Checked just now. Every setting is right."); } }
+    if (r.error) setErr(r.error); else { setTyped(""); if (act === "domain-check") { const n = r.domain?.lines.filter((x) => !x.ok).length ?? 0; setTold(n ? `Checked just now. ${n === 1 ? "One thing is" : `${n} things are`} still to change. Each is explained at its record above.` : "Checked just now. Every setting is right."); } }
     router.refresh();
   }
   // Coming back to this page is usually a wish to know, so an old answer is looked up again by itself, once.
@@ -32,7 +32,7 @@ export function OwnDomain({ id, owner, may, ours, days, d, test }: { id: string;
     <p>Do you own a domain, like yourshop.in? You can connect it, and it opens this same site. It costs nothing more at Proveo. You go on paying the company where you bought it.</p>
     {!may ? <p className="tell">You can connect it here once we have approved your site.</p> : !owner ? <p className="tell">Only the owner can connect a domain here.</p> :
       <form className="stack" noValidate onSubmit={(e) => { e.preventDefault(); void go("domain-set", { domain: typed }); }}>
-        <label>Your domain<input value={typed} maxLength={300} inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="yourshop.in" aria-describedby="dom-e" aria-invalid={Boolean(err)} onChange={(e) => setTyped(e.target.value)} /></label>
+        <label>Your domain<input value={typed} maxLength={300} inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="yourshop.in" aria-describedby="dom-e" aria-invalid={err ? true : undefined} onChange={(e) => setTyped(e.target.value)} /></label>
         <p className="err" id="dom-e" role="alert">{err}</p>
         <button className="btn" disabled={Boolean(busy)}>{busy ? "One moment" : "Show me the steps"}</button>
         <p className="small">Is another website open at this domain today? It stops being shown there once you change the settings. Your email isn’t touched.</p>
@@ -43,6 +43,7 @@ export function OwnDomain({ id, owner, may, ours, days, d, test }: { id: string;
   const out = owner && (sure ? <div className="tell off"><p>Take {d.name} out? It stops opening your site. {ours} goes on as it is. Afterwards you can delete the records at your domain company.</p><div className="row"><button type="button" className="btn red" disabled={Boolean(busy)} onClick={() => go("domain-drop")}>{busy === "domain-drop" ? "Taking it out" : "Take it out"}</button><button type="button" className="btn two" onClick={() => setSure(false)}>Keep it</button></div></div>
     : <button type="button" className="link danger" onClick={() => setSure(true)}>{d.state === "todo" ? "Use another domain" : "Take this domain out"}</button>);
   const check = owner && <button type="button" className="btn" disabled={Boolean(busy)} onClick={() => go("domain-check")}>{busy === "domain-check" ? "Looking it up" : "Check now"}</button>;
+  const after = <><p className="reply" role="status">{told}</p><p className="err" role="alert">{err}</p></>;
   return (<div className="domain">
     <p className="dname"><b>{d.name}</b><span className={`state ${tone}`}>{label}</span></p>
     {d.state === "on" && <><p>People who type {d.name} see your site. {ours} opens it too, so nothing you have printed stops.</p><p><a className="btn two" href={`https://${d.name}`} target="_blank" rel="noopener">Open {d.name}</a></p><p className="small">Keep the domain paid at the company where you bought it, and leave the records you added as they are.</p></>}
@@ -56,17 +57,16 @@ export function OwnDomain({ id, owner, may, ours, days, d, test }: { id: string;
           <li key={n.key} className={l ? (l.ok ? "ok" : "no") : ""}>
             <p className="why">{n.why}</p>
             <dl><div><dt>Type</dt><dd>{n.type}</dd></div><div><dt>Name</dt><dd><code>{n.box}</code><Copy text={n.box} what={`the name ${n.box}`} /></dd></div><div><dt>Value</dt><dd><code>{n.value}</code><Copy text={n.value} what="the value" /></dd></div></dl>
-            {l && <p className="found"><b>{l.ok ? "Right." : "Not yet."}</b> {l.say}</p>}
+            {l && <p className="saw"><b>{l.ok ? "Right." : "Not yet."}</b> {l.say}</p>}
           </li>); })}</ul>
         {d.needs.some((n) => n.box === "@") && <p className="small">@ means the domain itself. Some companies want that box left empty.</p>}
         <p><Copy text={d.text} what="all the records" big="Copy it all as a message" /></p><p className="small">Someone looks after your domain for you? Send them that message.</p></li>
       <li><h3>Check it here</h3><p>New records usually show within an hour. Some take a day.</p>
         {other.map((x) => <p key={x.key} className="tell off">{x.say}</p>)}
-        {check}</li>
+        {check}{after}</li>
       <li><h3>We switch it on</h3><p>Once every setting is right, a person at Proveo adds your domain within {days} working days, and we write to you. {ours} stays open all the time.</p></li>
     </ol>}
-    {!steps && d.state !== "on" && check}
-    <p className="reply" role="status">{told}</p><p className="err" role="alert">{err}</p>
+    {!steps && d.state !== "on" && check}{!steps && after}
     {out}
     {test && owner && /\.(test|example)$/.test(d.root) && <section className="ttools"><h2>Test tools</h2><p>{d.root} is made up. Pick what its settings say, then press Check now.</p><div className="chipset">{([["right", "All right"], ["wrong", "Old address still there"], ["empty", "Nothing added yet"], ["gone", "Domain ran out"], ["added", "Proveo has added it"], ["taken-out", "Not at the host"]] as const).map(([k, t]) => <button key={k} type="button" disabled={Boolean(busy)} onClick={async () => { setBusy(k); const r = await send("/api/test", { id, act: "zone", event: k }); setErr(r.error || ""); setBusy(""); if (!r.error) void go("domain-check"); }}>{t}</button>)}</div></section>}
   </div>);
