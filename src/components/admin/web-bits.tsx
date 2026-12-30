@@ -1,8 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ago, DAY, HOUR, within } from "@/lib/admin/ist";
+import { DOMAIN_IS } from "@/lib/domain-words";
 import type { HandSite } from "@/lib/hand-sites";
-import type { SiteRow, SiteState, Trade } from "@/lib/websites-types";
+import type { SiteDomain, SiteRow, SiteState, Trade } from "@/lib/websites-types";
 import { Page, Pill, Say, type Tone } from "./ui";
 
 export const TONE: Record<SiteState, Tone> = { building: "calm", review: "wait", changes: "calm", ready: "wait", trial: "good", paid: "good", grace: "bad", ending: "wait", paused: "bad", held: "bad", declined: "calm" };
@@ -13,6 +14,9 @@ const SHORT: Record<string, string> = { clinic: "Clinics", salon: "Salons", clas
 export const shortOf = (t: { id: string; label: string } | Trade) => SHORT[t.id] || t.label;
 
 export const State = ({ s }: { s: SiteRow }) => <Pill tone={TONE[s.state]}>{s.label}</Pill>;
+/** A business's own domain. It stands beside the proveo.in address, which always works. */
+export const DomainPill = ({ d }: { d: SiteDomain }) => <Pill tone={({ todo: "calm", ours: "wait", on: "good", down: "bad" } as const)[d.state]}>{DOMAIN_IS[d.state]}</Pill>;
+
 /** What they run, with their own words when it is none of our kinds. */
 export const Runs = ({ s }: { s: { group: string; kind?: string; other: string } }) => <span>{s.other ? <>{s.group}: <b>“{s.other}”</b></> : s.kind || s.group}</span>;
 

@@ -19,7 +19,7 @@ export async function GET(req: Request) {
     admin.from("organizations").select("id, name, plan, status").ilike("name", like).limit(5),
     overview(),
   ]);
-  const sites = "error" in web ? [] : web.sites.filter((s) => [s.name, s.address, s.owner.email, s.owner.phone, s.owner.name, s.owner.area].join(" ").toLowerCase().includes(low)).slice(0, 6);
+  const sites = "error" in web ? [] : web.sites.filter((s) => [s.name, s.address, s.domain?.name ?? "", s.owner.email, s.owner.phone, s.owner.name, s.owner.area].join(" ").toLowerCase().includes(low)).slice(0, 6);
   const groups = [
     { title: "People", hits: (people.data || []).map((p) => ({ href: `/admin/customers/${p.id}`, label: p.full_name || p.email || "No name yet", more: p.email })) },
     { title: "Sites", hits: [...sites.map((s) => ({ href: `/admin/websites/${s.id}`, label: s.name, more: s.label })), ...handFound(low).slice(0, 3).map((s) => ({ href: `/admin/websites/sites?q=${encodeURIComponent(s.name)}`, label: s.name, more: s.label }))] },

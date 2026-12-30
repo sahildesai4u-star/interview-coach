@@ -13,6 +13,7 @@ import { adminState, saveState, turnOff } from "@/lib/second";
 import { saveSetting, siteSettings, NO_MAINTENANCE, type SavedReply } from "@/lib/site-settings";
 import { SITE } from "@/lib/site";
 import { notifyCustomer } from "@/lib/ticket-mail";
+import { DOMAIN_FOUND } from "@/lib/domain-words";
 import { web } from "@/lib/websites";
 import { WORDING, type WordingKey } from "@/lib/wording";
 import { fullDay, inr } from "./ist";
@@ -191,6 +192,9 @@ export const ACTS: Record<string, Do> = {
   "web.message": { run: async (c, i) => { const r = await named({ act: "message", id: i.id, note: need(i.note, "Write your message.", 1500, 2), by: c.user.email }); await log(c, "web_message", { site: i.id, name: r.name }); return { say: "Sent by email, and kept with the site" }; } },
   "web.days": { super: true, run: async (c, i) => { const days = int(i.days, 1, 60, "Choose from 1 to 60 days."), r = await named({ act: "days", id: i.id, days, by: c.user.email }); await log(c, "web_days", { site: i.id, name: r.name, days }); return { say: `${days} more free days` }; } },
   "web.second": { super: true, run: async (c, i) => { const r = await named({ act: "second-off", id: i.id }); await log(c, "web_second_off", { site: i.id, name: r.name }); return { say: "Their authenticator is off. We told them by email" }; } },
+  "web.domain-check": { run: async (c, i) => { const r = await web<{ name: string; domain: string; state: keyof typeof DOMAIN_FOUND }>({ act: "domain-check", id: i.id }); if ("error" in r) throw new Refuse(r.error); await log(c, "web_domain_check", { site: i.id, name: r.name, state: r.state }); return { say: `${r.domain} ${DOMAIN_FOUND[r.state]}` }; } },
+  "web.domain-set": { super: true, run: async (c, i) => { const domain = need(i.domain, "Type their domain, like rashmisalon.in.", 300, 4), r = await named({ act: "domain-set", id: i.id, domain, by: c.user.email }); await log(c, "web_domain_set", { site: i.id, name: r.name }); return { say: "Saved. The owner finds the steps on their page, under Address" }; } },
+  "web.domain-drop": { super: true, run: async (c, i) => { const r = await named({ act: "domain-drop", id: i.id, by: c.user.email }); await log(c, "web_domain_drop", { site: i.id, name: r.name }); return { say: "Taken out. If you added it in Netlify, remove it there too" }; } },
   "web.erase": { super: true, run: async (c, i) => { const r = await named({ act: "erase", id: i.id, typed: str(i.typed, 60), by: c.user.email }); await c.admin.from("admin_notes").delete().eq("about", `site:${str(i.id, 40)}`); await log(c, "web_erase", { name: r.name }); return { say: `${r.name} is deleted`, go: "/admin/websites/sites" }; } },
   "web.price": { super: true, run: async (c, i) => { const price = int(i.price, 99, 15_000, "Choose from ₹99 to ₹15,000. Above that, UPI asks for a PIN every month."); await site({ act: "price", price }); await log(c, "web_price", { price }); return { say: `New sites pay ${inr(price)} a month` }; } },
   "web.accepting": { super: true, run: async (c, i) => { await site({ act: "accepting", on: i.on === true }); await log(c, "web_accepting", { on: i.on === true }); return { say: i.on === true ? "Applications are open" : "Applications are closed" }; } },

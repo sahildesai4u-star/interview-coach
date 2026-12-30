@@ -295,6 +295,7 @@
 
 /* ---------- the street: every site is a shopfront, and its shutter says how it is doing ---------- */
 .adm .street { position: relative; border-radius: 16px; overflow: hidden; background: linear-gradient(#cfe0ff 0, #eef4ff 62%, #c6cfdf 62%, #b8c2d4 100%); border: 1px solid #b7c6e6; }
+.adm .how { list-style: decimal; padding-left: 22px; margin: 10px 0 0; display: grid; gap: 8px; max-width: 62ch; }
 .adm .street ol { display: flex; gap: 12px; align-items: flex-end; overflow-x: auto; padding: 26px 22px 18px; scroll-snap-type: x proximity; scrollbar-width: thin; }
 .adm .shop { flex: 0 0 148px; scroll-snap-align: start; }
 .adm .shop a { display: block; text-decoration: none; border-radius: 8px; }
