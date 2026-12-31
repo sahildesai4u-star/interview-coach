@@ -14,7 +14,7 @@ const base = (extra: { script?: string; connect?: string; frame?: string; ancest
     "font-src 'self' data:",
     `connect-src 'self'${extra.connect || ""}`,
     `frame-src 'self'${extra.frame || ""}`,
-    `frame-ancestors 'self'`,
+    `frame-ancestors ${extra.ancestors}`,
     "base-uri 'self'",
     "object-src 'none'",
     "form-action 'self'",
@@ -28,7 +28,7 @@ const quiet = { key: "Permissions-Policy", value: "camera=(), microphone=(), geo
 
 const PLACE = process.env.PLACE || "";
 /** The public site before WhatsApp is set up: the front then says that requests come by email. Known while building, so that every page agrees. */
-const WA_OFF = (PLACE || process.env.VERCEL_ENV) === "production" && !(process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_ID && process.env.WHATSAPP_APP_SECRET) ? "yes" : "";
+const WA_OFF = "yes";
 
 const config: NextConfig = {
   outputFileTracingRoot: process.cwd(),

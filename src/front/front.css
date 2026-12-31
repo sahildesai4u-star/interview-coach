@@ -304,3 +304,18 @@ h1 > .it { display: inline-block; }
 
 /* Netlify's badge sits over the bottom right corner on its free plan. */
 .hostbadge .mcta { padding-bottom: calc(env(safe-area-inset-bottom) + 64px); }
+
+/* ---------------- Questions, in three languages ---------------- */
+#questions { scroll-margin-top: 60px; }
+.faq-side { min-width: 0; }
+@media (min-width: 901px) { .faq-side { position: sticky; top: 120px; } }
+.faq-tabs { margin-top: 34px; }
+.faq-tabs button { min-height: 48px; padding-inline: 2px; }
+.faq-pane h3 { margin: 46px 0 14px; font-size: 1.02rem; font-weight: 600; letter-spacing: -.01em; color: var(--accent-2); }
+.faq-pane h3:first-child { margin-top: 0; }
+.faq-more, .price-more { margin-top: 26px; }
+.faq-more a, .price-more a { display: inline-block; padding: 10px 0; color: #fff; text-underline-offset: 5px; text-decoration-color: var(--accent); }
+/* Marathi and Hindi letters join along the top, so they are never pulled together, and their lines need more air. */
+.faq-sec :is(:lang(mr), :lang(hi)), .faq-pane:is(:lang(mr), :lang(hi)) :is(h3, summary, p) { letter-spacing: 0; }
+.faq-pane:is(:lang(mr), :lang(hi)) p { line-height: 1.75; }
+.faq-pane:is(:lang(mr), :lang(hi)) summary { line-height: 1.5; }

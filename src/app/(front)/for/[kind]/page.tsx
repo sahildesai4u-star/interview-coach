@@ -47,7 +47,7 @@ export default async function KindPage({ params }: P) {
     <How one />
     <Leaves trade={t} />
     <Tap />
-    <PriceBand open={s.accepting} price={price} />
+    <PriceBand open={s.accepting} price={price} here="/" />
     {t === "clinic" && <Raw html={'<section class="aside-sec"><div class="wrap"><p class="callout soft">Rather have it done for you, with a printed rate board for the waiting room? See our <a href="/clinics">clinic pages built by hand</a>, or the <a href="/clinics/maharashtra-bill">plain guide to Maharashtra’s clinic bill</a>.</p></div></section>'} />}
     <Faq qs={qs} />
     <Last open={s.accepting} trade={t} />

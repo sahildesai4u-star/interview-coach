@@ -1,7 +1,8 @@
-import { ROOT, SUPPORT, TEST, TRIAL_DAYS, WA_OFF } from "@/lib/config";
+import { flat, LANG_NAME, parts } from "@/lib/answers";
+import { BUILT_FROM, GST, ROOT, SUPPORT, TEST, TRIAL_DAYS, WA_OFF } from "@/lib/config";
 import { FRONT } from "@/lib/front-words";
 import { TRADE } from "@/lib/trades";
-import { TRADES, type TradeId } from "@/lib/types";
+import { LANGS, TRADES, type TradeId } from "@/lib/types";
 import { APPROVAL_DAYS } from "@/lib/workdays";
 import { ARROW, enquire, faqHtml, GO, it, steps, WAVE } from "./html";
 import { Raw } from "./raw";
@@ -12,19 +13,15 @@ export const priceText = (p: Price) => (p.set || TEST ? `${rupees(p)} a month${p
 /** Under the first button: the price, and when the free days start. */
 export const priceLine = (p: Price) => { const m = priceText(p); return `${m ? `${m}. ` : ""}${TRIAL_DAYS} days free, from the day your site goes live.`; };
 
-/** The questions everyone asks, answered in the first sentence. The same words go to search engines. */
+const asked = (p: Price) => parts({ amount: p.set || TEST ? rupees(p) : null, note: p.set ? "" : " (a test price, not decided yet)" });
+/** What a page for one kind of business repeats from the front page. The rest is one tap away. */
+const SHARED = ["cost", "gst", "cancel", "refund", "start", "check", "domain", "wrong", "change", "signin", "requests"];
+/** The questions everyone asks, answered in the first sentence, in English. The same words go to search engines. What they say is in lib/answers.ts. */
 export function questions(trade: TradeId, p: Price, home = false): [string, string][] {
-  const m = priceText(p), cost = m ? `Nothing to build it, and nothing for the first 14 days after you turn it on. After that it is ${m}, by Autopay, and you can stop any time.` : "Nothing to build it, and nothing for the first 14 days after you turn it on. You see the monthly price before you turn on Autopay, and you can stop any time.";
-  const own = home ? [] : FRONT[trade].faq.map(([q, a]): [string, string] => [q, a === "PRICE" ? cost : a]);
-  return [...own, ...(own.some(([, a]) => a === cost) ? [] : [[home ? "What does it cost to build it myself?" : "What does it cost?", cost] as [string, string]]),
-    ...(home ? [["And if you build it for me?", "You get a written quote before any work starts, with the price, what’s included and the date. It depends on how many pages you need and whether your content is ready."] as [string, string]] : []),
-    ["When do the 14 free days start?", "On the day you turn your site on, and not before. Building it, and waiting for our check, uses none of them."],
-    ["How long does the check take?", `Up to ${APPROVAL_DAYS} working days, Monday to Friday, public holidays left out. You see the date it will be done by as soon as you send your site in.`],
-    ["Can I use my own domain?", `Yes, if you already own one. Every site gets an address under ${ROOT}, and that one always works. Once we have approved your site, your page shows which settings to change where you bought your domain, and tells you what is still wrong. When they are right, we add it within ${APPROVAL_DAYS} working days. It costs nothing more here, and you go on paying your domain company.${home ? " When we build the site for you, we set it up with you." : ""}`],
-    ["What if AI gets something wrong?", "It may only use what you tell it, and it asks when something is missing. Prices read from a photo need your tick. Then you check the site, and so do we."],
-    ["Can I change my prices later?", "Yes, any time, and prices, hours and the notice line go live at once. New wording or a new photo is checked first."],
-    ["How do I sign in?", "With Google, or with a code we send to your email. There is no password. You can add an authenticator app as a second step."],
-    ["Who can see the requests people send me?", `Only you. They are deleted after 90 days.${WA_OFF ? "" : " If you use WhatsApp, the messages also pass through WhatsApp."}`]];
+  const all = asked(p);
+  if (home) return flat(all);
+  const cost = flat(all, "en", ["cost"])[0][1], own = FRONT[trade].faq.map(([q, a]): [string, string] => [q, a === "PRICE" ? cost : a]), said = own.some(([, a]) => a === cost);
+  return [...own, ...flat(all, "en", SHARED.filter((id) => id !== "cost" || !said)).map(([q, a]): [string, string] => [a === cost ? "What does it cost?" : q, a])];
 }
 export const faqLd = (qs: [string, string][]) => ({ "@type": "FAQPage", mainEntity: qs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
 
@@ -40,7 +37,7 @@ export function Ways({ open, price }: { open: boolean; price: Price }) {
 ${li(["Say what you do, or photograph your price list", "AI writes it in English, Marathi and Hindi, and draws it for your kind of business", "Change anything by asking, or by hand", `A person at Proveo checks it within ${APPROVAL_DAYS} working days`, `Your own address, like <b>yourname.${ROOT}</b>, or a domain you already own`, WA_OFF ? "Requests reach you by email" : "Requests reach your WhatsApp, or your email"])}
 <div class="actions">${open ? `<a class="btn btn-light" href="/register" data-magnet>Start building ${ARROW}</a><a class="btn btn-ghost" data-signin href="/login">Sign in</a>` : `<a class="btn btn-light" href="/interest" data-magnet>Tell me when it opens ${ARROW}</a>`}</div>
 <p class="way-note">The free days start on the day your site goes live. Building it uses none of them.</p></article>
-<article class="way" data-reveal style="--d:110ms"><p class="way-n">02</p><h3>We build it for you</h3><p class="way-price"><b>A written quote</b><span>before any work starts</span></p>
+<article class="way" data-reveal style="--d:110ms"><p class="way-n">02</p><h3>We build it for you</h3><p class="way-price">${BUILT_FROM ? `<b>From ₹${BUILT_FROM.toLocaleString("en-IN")}</b><span>with a written quote before any work starts</span>` : "<b>A written quote</b><span>before any work starts</span>"}</p>
 ${li(["Several branches or many pages", "Clinic pages with a printed rate board", "Web apps, bookings and staff logins", "UPI and card payments, straight to your bank", "Your domain and your content stay yours", "Monthly care, only if you want it"])}
 <div class="actions"><a class="btn btn-primary" href="${enquire()}" data-magnet>Send an enquiry ${ARROW}</a><a class="btn btn-ghost" href="#work">What we build</a></div>
 <p class="way-note">We reply by email, usually with a few questions first.</p></article>
@@ -78,17 +75,25 @@ export const Tap = () => WA_OFF ? <TapMail /> : <Raw html={`<section class="tap-
 <p class="lead" data-reveal style="--d:140ms">Each request reaches one WhatsApp number that you choose. Confirm it, offer another time, or say that you’ll call. The answer goes back on WhatsApp too.</p><p class="muted" data-reveal style="--d:180ms;margin-top:14px">Not on WhatsApp? The request comes by email, and people can always ask for a phone call.</p></div>
 <div class="chat" data-reveal style="--d:160ms" role="img" aria-label="Example: a business confirms a request with one tap, and the customer is told."><p class="in"><b>To you</b>Meera Namuna has asked for Monday, 10:30 am.<span class="taps"><i class="yes">Confirm</i><i>Another time</i><i>We will call</i></span></p><p class="out"><b>To Meera</b>Your visit on Monday at 10:30 am is confirmed.</p></div></div></section>`} />;
 
-export function PriceBand({ open, price }: { open: boolean; price: Price }) {
+export function PriceBand({ open, price, here = "" }: { open: boolean; price: Price; /** "/" on pages that show only some of the questions. */ here?: string }) {
   const m = priceText(price);
   return <Raw html={`<section class="price-sec" id="price" aria-labelledby="price-h"><div class="aura aura-a" aria-hidden="true" style="left:auto;right:-20vw;top:0"></div><div class="wrap price-in"><div><p class="label" data-reveal>Price</p><h2 id="price-h" data-reveal style="--d:80ms">One price, ${it("said up front.")}</h2>
-${m ? `<p class="big-price" data-reveal style="--d:140ms"><b>${rupees(price)}</b><span>a month${price.set ? "" : ", a test price"}</span></p>` : ""}<p class="lead" data-reveal style="--d:180ms">Nothing to build it. Nothing for the first ${TRIAL_DAYS} days after it goes live. No card is asked for until then, and you can stop any time.</p>
-<div class="actions" data-reveal style="--d:220ms">${open ? `<a class="btn btn-primary" href="/register" data-magnet>Start building ${ARROW}</a>` : `<a class="btn btn-primary" href="/interest" data-magnet>Tell me when it opens ${ARROW}</a>`}<a class="btn btn-ghost" href="${enquire("Website")}">Ask for a quote instead</a></div></div>
-<ol class="line-up" data-reveal style="--d:160ms"><li><b>You build it</b><span>Free, for as long as it takes</span></li><li><b>We check it</b><span>Up to ${APPROVAL_DAYS} working days. Uses none of your free days</span></li><li class="on"><b>You turn it on</b><span>Day 1 of ${TRIAL_DAYS} free days</span></li><li><b>Autopay starts</b><span>${m ? `${rupees(price)} on day ${TRIAL_DAYS + 1}, then once a month` : `On day ${TRIAL_DAYS + 1}, then once a month`}. You approve it once in your UPI app or with a card</span></li><li><b>If a payment fails</b><span>Your site stays open for 7 more days while the bank tries again</span></li><li><b>If you stop</b><span>Your name, address and phone number stay up. Nothing you made is deleted</span></li></ol></div></section>`} />;
+${m ? `<p class="big-price" data-reveal style="--d:140ms"><b>${rupees(price)}</b><span>a month${price.set ? "" : ", a test price"}${GST === "none" ? ", and no GST on top" : GST === "included" ? ", GST included" : ""}</span></p>` : ""}<p class="lead" data-reveal style="--d:180ms">Nothing to build it. Nothing for the first ${TRIAL_DAYS} days after it goes live. No card is asked for until then, and you can stop any time.</p>
+<div class="actions" data-reveal style="--d:220ms">${open ? `<a class="btn btn-primary" href="/register" data-magnet>Start building ${ARROW}</a>` : `<a class="btn btn-primary" href="/interest" data-magnet>Tell me when it opens ${ARROW}</a>`}<a class="btn btn-ghost" href="${enquire("Website")}">Ask for a quote instead</a></div>
+<p class="price-more" data-reveal style="--d:260ms"><a href="${here}#questions">Paying, cancelling and refunds, answered ${ARROW}</a></p></div>
+<ol class="line-up" data-reveal style="--d:160ms"><li><b>You build it</b><span>Free, for as long as it takes</span></li><li><b>We check it</b><span>Up to ${APPROVAL_DAYS} working days. Uses none of your free days</span></li><li class="on"><b>You turn it on</b><span>Day 1 of ${TRIAL_DAYS} free days</span></li><li><b>Autopay starts</b><span>${m ? `${rupees(price)} on day ${TRIAL_DAYS + 1}, then once a month` : `On day ${TRIAL_DAYS + 1}, then once a month`}. You approve it once in your UPI app or with a card</span></li><li><b>If a payment fails</b><span>Your site stays open for 7 more days while the bank tries again</span></li><li><b>If you cancel</b><span>Press Stop Autopay on your Plan page. Your site stays open for the days you paid for. After that only your name, address and phone number stay up, and nothing you made is deleted</span></li></ol></div></section>`} />;
 }
 
 export const Marquee = () => { const row = (w: string[], c = "") => `<div class="mq-row${c}">${[...w, ...w].map((x) => `<span>${x}</span>`).join("")}</div>`; return <Raw html={`<div class="marquee" aria-hidden="true">${row(["Price lists in 3 languages", WA_OFF ? "Requests by email" : "Requests on WhatsApp", "Open or closed, live", "Menus with a basket", "Batches by day", "Printed rate boards", "Drawn for you", "Changed in a tap"])}${row(["Clinics", "Salons", "Coaching classes", "Cafes", "Home bakers", "Yoga studios", "Boutiques", "Repairs", "Photographers"], " rev")}</div>`} />; };
 
-export const Faq = ({ qs, h = `Before you ${it("start.")}` }: { qs: [string, string][]; h?: string }) => <Raw html={`<section class="faq-sec" aria-labelledby="faq-h"><div class="wrap faq-grid"><div><p class="label" data-reveal>Questions</p><h2 id="faq-h" data-reveal style="--d:80ms">${h}</h2></div>${faqHtml(qs)}</div></section>`} />;
+const faqSec = (left: string, right: string, attr = "") => `<section class="faq-sec" id="questions" aria-labelledby="faq-h"><div class="wrap faq-grid"${attr}><div class="faq-side"><p class="label" data-reveal>Questions</p><h2 id="faq-h" data-reveal style="--d:80ms">Before you ${it("start.")}</h2>${left}</div>${right}</div></section>`;
+export const Faq = ({ qs }: { qs: [string, string][] }) => <Raw html={faqSec(`<p class="faq-more" data-reveal style="--d:140ms"><a href="/#questions">All questions, also in <span lang="mr">मराठी</span> and <span lang="hi">हिंदी</span> ${ARROW}</a></p>`, faqHtml(qs))} />;
+/** Every question, by subject, in three languages. English stands first and needs no script; the other two are a tap away. */
+export function FaqAll({ price }: { price: Price }) {
+  const all = asked(price);
+  return <Raw html={faqSec(`<div class="tabs faq-tabs" role="tablist" aria-label="Language of the answers">${LANGS.map((l, i) => `<button type="button" role="tab" id="tab-faq-${l}" lang="${l}" aria-controls="pane-faq-${l}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${LANG_NAME[l]}</button>`).join("")}<span class="tab-line" aria-hidden="true"></span></div>`,
+    `<div data-reveal style="--d:120ms">${LANGS.map((l, i) => `<div class="tab-pane faq-pane" role="tabpanel" id="pane-faq-${l}" lang="${l}" aria-labelledby="tab-faq-${l}"${i ? " hidden" : ""}>${all.map((x) => `<h3>${x.h[l]}</h3><div class="faq">${flat([x], l).map(([q, a]) => `<details><summary>${q}</summary><div><p>${a}</p></div></details>`).join("")}</div>`).join("")}</div>`).join("")}</div>`, " data-tabs")} />;
+}
 
 /** The last band: the same two ways again. */
 export const Last = ({ open, trade }: { open: boolean; trade?: TradeId }) => <Raw html={`<section class="closing" id="contact" aria-labelledby="contact-h">${WAVE}<div class="glow" aria-hidden="true"></div><div class="wrap" style="position:relative;z-index:1"><p class="label" data-reveal>${open ? "Your turn" : "Opening soon"}</p><h2 id="contact-h" data-reveal style="--d:60ms">See your name ${it("on the board.")}</h2>

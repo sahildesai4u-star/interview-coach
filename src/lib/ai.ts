@@ -1,5 +1,4 @@
 import "server-only";
-import { answer } from "./stand-in.mjs";
 import Anthropic from "@anthropic-ai/sdk";
 import { GOOD, LETTERS, MOTIONS, OPENINGS, PAINTS, PAYS, PERS, SPOKEN, type Clinic, type Rich, type Site, type TradeId } from "./types";
 import { aiKey, ON_NETLIFY } from "./config";
@@ -18,7 +17,7 @@ const MODEL = (process.env.CLAUDE_MODEL || "claude-sonnet-5-5").trim();
 /** Used once when the main model's safety filter declines, for example over a medical word. */
 const BACKUP = "claude-sonnet-5";
 let client: Anthropic | null = null;
-const api = () => (client ??= new Anthropic({ apiKey: aiKey(), baseURL: "https://stand-in.invalid", maxRetries: 1, timeout: 240_000 }));
+const api = () => (client ??= new Anthropic({ apiKey: aiKey(), baseURL: (process.env.CLINICS_LOCAL_TEST === "1" && process.env.CLINICS_AI_URL) || "https://api.anthropic.com", maxRetries: 1, timeout: 240_000 }));
 
 type Schema = Record<string, unknown>;
 const obj = (properties: Record<string, Schema>): Schema => ({ type: "object", properties, required: Object.keys(properties), additionalProperties: false });
@@ -144,7 +143,6 @@ const guard = (s: string, max: number) => s.slice(0, max).replace(/</g, "‹").r
  */
 export const deadline = () => Date.now() + (ON_NETLIFY ? 52_000 : 230_000);
 async function run(o: { till: number; rules: string; prompt: string; pictures: Picture[]; schema: Schema; max: number; effort: "low" | "medium"; onText?: (all: string) => void }) {
-  const ready = answer(o.prompt); if (ready) { const all = JSON.stringify(ready); for (let i = 1; i < 5; i++) { await new Promise((r) => setTimeout(r, 750)); o.onText?.(all.slice(0, (all.length * i) / 5)); } return { out: ready, cost: () => 0 }; }
   const RULES = o.rules, input = Math.ceil((RULES.length + o.prompt.length + JSON.stringify(o.schema).length) / 2) + o.pictures.length * 2500;
   let cost = 0;
   const { till } = o;
