@@ -311,8 +311,8 @@ h1 > .it { display: inline-block; }
 @media (min-width: 901px) { .faq-side { position: sticky; top: 120px; } }
 .faq-tabs { margin-top: 34px; }
 .faq-tabs button { min-height: 48px; padding-inline: 2px; }
-.faq-pane h3 { margin: 46px 0 14px; font-size: 1.02rem; font-weight: 600; letter-spacing: -.01em; color: var(--accent-2); }
-.faq-pane h3:first-child { margin-top: 0; }
+.faq-part + .faq-part { margin-top: 46px; }
+.faq-pane h3 { margin: 0 0 14px; font-size: 1.02rem; font-weight: 600; letter-spacing: -.01em; color: var(--accent-2); }
 .faq-more, .price-more { margin-top: 26px; }
 .faq-more a, .price-more a { display: inline-block; padding: 10px 0; color: #fff; text-underline-offset: 5px; text-decoration-color: var(--accent); }
 /* Marathi and Hindi letters join along the top, so they are never pulled together, and their lines need more air. */
