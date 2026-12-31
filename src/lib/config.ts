@@ -13,13 +13,13 @@ export const GRACE_DAYS = 7;
 /** The monthly price, decided on 26 December 2026. A price saved on the approvals page wins over it. */
 export const DEFAULT_PRICE = 999;
 /**
- * Two facts that only Sahil can give. Until one is set here, the front page doesn't speak of it.
- * GST: "none" when Proveo isn't registered (nothing is added, no GST invoice), "included" when the price already holds it. There is
- * no word for "added on top", because Razorpay is asked for exactly the price on the page (planFor in pay.ts).
- * BUILT_FROM: what a site that we build starts at, in rupees.
+ * GST: "none" when Proveo isn't registered (nothing is added, no GST invoice), "included" when the price already holds it, "" to say
+ * nothing. Sahil, 31 December 2026: not registered. Change it on the day that changes. There is no word for "added on top", because
+ * Razorpay is asked for exactly the price on the page (planFor in pay.ts).
+ * BUILT_FROM: what a site that we build starts at, in rupees. Sahil, 31 December 2026: keep it private. At 0 no page names a price for it.
  */
 export type GstState = "" | "none" | "included";
-export const GST: GstState = "";
+export const GST: GstState = "none";
 export const BUILT_FROM: number = 0;
 
 /** A test copy: practice payments, no emails, a clock that can be moved. Never true on the public site. */
