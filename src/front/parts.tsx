@@ -92,7 +92,7 @@ export const Faq = ({ qs }: { qs: [string, string][] }) => <Raw html={faqSec(`<p
 export function FaqAll({ price }: { price: Price }) {
   const all = asked(price);
   return <Raw html={faqSec(`<div class="tabs faq-tabs" role="tablist" aria-label="Language of the answers">${LANGS.map((l, i) => `<button type="button" role="tab" id="tab-faq-${l}" lang="${l}" aria-controls="pane-faq-${l}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">${LANG_NAME[l]}</button>`).join("")}<span class="tab-line" aria-hidden="true"></span></div>`,
-    `<div data-reveal style="--d:120ms">${LANGS.map((l, i) => `<div class="tab-pane faq-pane" role="tabpanel" id="pane-faq-${l}" lang="${l}" aria-labelledby="tab-faq-${l}"${i ? " hidden" : ""}>${all.map((x) => `<h3>${x.h[l]}</h3><div class="faq">${flat([x], l).map(([q, a]) => `<details><summary>${q}</summary><div><p>${a}</p></div></details>`).join("")}</div>`).join("")}</div>`).join("")}</div>`, " data-tabs")} />;
+    `<div>${LANGS.map((l, i) => `<div class="tab-pane faq-pane" role="tabpanel" id="pane-faq-${l}" lang="${l}" aria-labelledby="tab-faq-${l}"${i ? " hidden" : ""}>${all.map((x) => `<div class="faq-part" data-reveal><h3>${x.h[l]}</h3><div class="faq">${flat([x], l).map(([q, a]) => `<details><summary>${q}</summary><div><p>${a}</p></div></details>`).join("")}</div></div>`).join("")}</div>`).join("")}</div>`, " data-tabs")} />;
 }
 
 /** The last band: the same two ways again. */

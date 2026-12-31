@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><title>Journey</title><iframe id="f" width="390" height="600" aria-hidden="true" style="float:right"></iframe><pre id="o" style="white-space:pre-wrap"></pre>
+<script type="module">
+const say=(...a)=>o.textContent+=a.join(" ")+"\n",wait=ms=>new Promise(r=>setTimeout(r,ms)),post=async(u,b)=>{const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});return r.json().catch(()=>({error:r.status}))};
+const f=document.getElementById("f"),go=async p=>{await new Promise(r=>{f.onload=r;f.src=p+(p.includes("?")?"&":"?")+"t="+Math.random()});await wait(900);return f.contentDocument};
+const page=async p=>new DOMParser().parseFromString(await(await fetch(p,{cache:"no-store"})).text(),"text/html");
+let bad=0;const ok=(c,what)=>{if(!c)bad++;say(c?"ok  ":"FAIL",what)};
+try{
+await post("/api/test",{act:"seed"});const {go:home}=await post("/api/test",{act:"role-clinic"}),id=home.split("/")[2],plan=`/c/${id}/plan`,T=b=>post("/api/test",{id,...b});
+const head=async()=>{const d=await page(plan);return d.querySelector("h1").textContent+" / "+(d.querySelector(".lead")?.textContent||"")},slug=(await page(plan)).querySelector(".erase label")?.textContent.match(/Type (\S+)/)[1];
+const visit=async()=>{await wait(300);const t=(await page(`/site/${slug}?x=${Math.random()}`)).body.textContent;return t.length};
+const full=await visit();say("start:",await head());
+const on=async()=>{const s=await post(`/api/clinic/${id}/plan`,{act:"start"});if(s.kind!=="practice")return say("start said",JSON.stringify(s));return post(`/api/clinic/${id}/plan`,{act:"practice-approve"})};
+await on();say("Autopay on:",await head());
+// The very words of the answer: Plan, then Stop Autopay
+let d=await go(`/c/${id}`);const tab=[...d.querySelectorAll("nav a")].find(a=>a.textContent==="Plan");ok(tab,"a tab called Plan");d=await go(tab.getAttribute("href"));
+const btn=()=>[...f.contentDocument.querySelectorAll("button")].find(b=>b.textContent==="Stop Autopay");ok(btn(),"a button called Stop Autopay");
+btn().click();await wait(300);say("asks:",f.contentDocument.querySelector(".tell.off")?.textContent);btn().click();await wait(3500);
+say("stopped in the free days:",await head());ok(!btn(),"the stop button is gone");
+await T({act:"travel",days:15});let h=await head();say("15 days later:",h);ok(/paused/.test(h),"paused after the free days, nothing charged");
+const none=/None so far/.test((await page(plan)).body.textContent);ok(none,"no payment was taken");
+await wait(61000*0);await on();await T({act:"bank",event:"charged"});h=await head();say("on again:",h);
+await T({act:"bank",event:"cancelled"});h=await head();say("stopped in the UPI app:",h);ok(/Autopay is off/.test(h)&&/stays open until/.test(h),"open until the end of the paid month");
+await T({act:"travel",days:35});h=await head();say("35 days later:",h);ok(/paused/.test(h),"paused after the paid month");
+const p2=await page(plan);say("payments:",[...p2.querySelectorAll(".pays tbody tr")].map(x=>x.children[1].textContent).join(", "));
+const mails=[...p2.querySelectorAll(".mails b")].map(x=>x.textContent);say("emails:",mails.join(" | "));
+await post("/api/test",{act:"seed"});
+}catch(e){bad++;say("FAIL",e.message)}
+say("finished,",bad,"problems");
+</script>
