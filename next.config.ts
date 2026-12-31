@@ -14,7 +14,7 @@ const base = (extra: { script?: string; connect?: string; frame?: string; ancest
     "font-src 'self' data:",
     `connect-src 'self'${extra.connect || ""}`,
     `frame-src 'self'${extra.frame || ""}`,
-    `frame-ancestors ${extra.ancestors}`,
+    `frame-ancestors 'self'`,
     "base-uri 'self'",
     "object-src 'none'",
     "form-action 'self'",

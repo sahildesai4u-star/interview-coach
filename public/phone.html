@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Phone</title><style>body{margin:0;background:#888;font:13px monospace;display:flex;gap:12px}iframe{border:0;background:#fff;flex:none}pre{white-space:pre-wrap;max-width:520px;margin:8px}</style><iframe id="f"></iframe><pre id="o">working</pre>
+<script>
+const q=new URLSearchParams(location.search),w=+(q.get("w")||390),h=+(q.get("h")||740),f=document.getElementById("f"),o=document.getElementById("o"),wait=ms=>new Promise(r=>setTimeout(r,ms));
+f.width=w;f.height=h;f.src=q.get("p")||"/";
+f.onload=async()=>{const d=f.contentDocument,g=f.contentWindow;await wait(1500);const out=[];
+ if(q.get("lang")){const t=d.getElementById("tab-faq-"+q.get("lang"));t&&t.click()}
+ if(q.get("open"))d.querySelectorAll(q.get("open")==="all"?"#questions details":"#questions "+q.get("open")).forEach(x=>x.open=true);
+ await wait(900);const root=q.get("at")?d.querySelector(q.get("at")):d.body;
+ out.push("page width "+d.documentElement.scrollWidth+" of "+w);
+ const wide=[...root.querySelectorAll("*")].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>w+1||r.left<-1)&&!e.closest("[aria-hidden=true]")}).slice(0,8).map(e=>e.tagName+"."+e.className+" "+Math.round(e.getBoundingClientRect().right));out.push("past the edge: "+(wide.join("; ")||"none"));
+ const small=[...root.querySelectorAll("a,button,summary")].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.height<40}).slice(0,12).map(e=>e.textContent.trim().slice(0,30)+" "+Math.round(e.getBoundingClientRect().height));out.push("low targets: "+(small.join("; ")||"none"));
+ if(q.get("at")){root.scrollIntoView();g.scrollBy(0,+(q.get("by")||0));out.push("part height "+Math.round(root.getBoundingClientRect().height))}
+ o.textContent=out.join("\n")};
+</script>
