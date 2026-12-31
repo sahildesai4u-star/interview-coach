@@ -5,7 +5,7 @@ import { APP_HOST, BRAND, ROOT } from "@/lib/config";
 import { sampleCards } from "@/lib/sample-of";
 import { Gallery } from "@/front/gallery";
 import { Hero } from "@/front/hero";
-import { Faq, faqLd, Fit, How, KindList, Last, Marquee, PriceBand, priceLine, questions, Statement, Tap, Ways, Work } from "@/front/parts";
+import { FaqAll, faqLd, Fit, How, KindList, Last, Marquee, PriceBand, priceLine, questions, Statement, Tap, Ways, Work } from "@/front/parts";
 import { Ld } from "@/front/raw";
 import { DOES, frontSamples } from "@/front/samples";
 import { business, site } from "@/front/seo";
@@ -30,9 +30,9 @@ export default async function Home() {
     <Work />
     <Fit open={s.accepting} price={price} />
     <PriceBand open={s.accepting} price={price} />
-    <Faq qs={qs} />
+    <FaqAll price={price} />
     <Last open={s.accepting} />
     <KindList />
-    <Ld graph={[business, site, { "@type": "Service", name: "A website you build yourself with AI", provider: { "@id": business["@id"] }, areaServed: { "@type": "Country", name: "India" }, url: `https://${APP_HOST}/`, description: "The owner gives prices and timings, AI builds a website in English, Marathi and Hindi at its own address, and a person checks it before it opens.", ...(price.set ? { offers: { "@type": "Offer", price: price.inr, priceCurrency: "INR", description: "A month, after 14 free days that start when the site goes live" } } : {}) }, faqLd(qs)]} />
+    <Ld graph={[business, site, { "@type": "Service", name: "A website you build yourself with AI", provider: { "@id": business["@id"] }, areaServed: { "@type": "Country", name: "India" }, url: `https://${APP_HOST}/`, description: "The owner gives prices and timings, AI builds a website in English, Marathi and Hindi at its own address, and a person checks it before it opens.", ...(price.set ? { offers: { "@type": "Offer", price: price.inr, priceCurrency: "INR", description: "A month, after 14 free days that start when the site goes live. Cancel any time" } } : {}) }, faqLd(qs)]} />
   </Shell>);
 }
