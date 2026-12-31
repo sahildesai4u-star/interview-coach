@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { flat, parts, type Facts } from "../src/lib/answers.ts";
 import { access, emptyBill, dueMails } from "../src/lib/billing.ts";
-import { GRACE_DAYS, TRIAL_DAYS } from "../src/lib/config.ts";
+import { BUILT_FROM, GRACE_DAYS, GST, TRIAL_DAYS } from "../src/lib/config.ts";
 import { LANGS } from "../src/lib/types.ts";
 
 const read = (p: string) => readFileSync(join(import.meta.dirname, "..", p), "utf8");
@@ -28,10 +28,18 @@ test("each question has one id and is asked once", () => {
   const list = parts(all[3]).flatMap((p) => p.list); assert.equal(new Set(list.map((x) => x.id)).size, list.length);
   for (const l of LANGS) assert.equal(new Set(list.map((x) => x.q[l])).size, list.length);
 });
-test("nothing is said about GST or a starting price until the owner has given them", () => {
+test("nothing is said about GST or a starting price while it is not set", () => {
   for (const l of LANGS) { const s = JSON.stringify(flat(parts(base), l)); assert.doesNotMatch(s, /GST/); }
   assert.match(JSON.stringify(flat(parts({ ...base, gst: "none" }))), /isn’t registered for GST/);
   assert.match(flat(parts({ ...base, builtFrom: 12000 }), "en", ["built"])[0][1], /^It starts at ₹12,000\. You get a written quote/);
+});
+test("as decided on 31 December 2026: no GST is charged, and no price is named for a site that we build", () => {
+  assert.equal(GST, "none"); assert.equal(BUILT_FROM, 0);
+  for (const l of LANGS) {
+    const of = (id: string) => flat(parts({ amount: "₹999", waOff: true }), l, [id])[0][1];
+    assert.match(of("gst"), /₹999.*Proveo.*GST/); assert.doesNotMatch(of("built"), /₹|\d/);
+  }
+  for (const f of ["src/front/parts.tsx", "src/front/hand.ts"]) assert.doesNotMatch(read(f), /(?:₹|Rs\.? ?)\s?\d{1,2},\d{3}/, f);
 });
 test("the answers agree with what the site does", () => {
   const say = (id: string) => flat(parts(base), "en", [id])[0][1];

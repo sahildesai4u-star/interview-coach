@@ -4,7 +4,7 @@ import { LANGS, type Lang, type Tri } from "./types.ts";
 
 // What someone asks before signing up, answered in the first sentence, in the three languages. Each answer says what the site and the
 // terms really do; the comment beside it names the place, so that whoever changes one of them changes the other too.
-// An answer that rests on a fact only Proveo's owner knows (GST, what a site built by us starts at) stays away until that fact is set in config.ts.
+// An answer that rests on a fact only Proveo's owner knows (GST, what a site built by us starts at) stays away while that fact is not set in config.ts.
 
 export type Asked = { id: string; q: Tri; a: Tri };
 export type Part = { id: string; h: Tri; list: Asked[] };
