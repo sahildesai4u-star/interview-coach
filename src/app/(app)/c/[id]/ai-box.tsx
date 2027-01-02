@@ -1,7 +1,6 @@
 "use client";
 import { useRef, useState, type ChangeEvent } from "react";
-import { around } from "@/lib/around";
-import type { Change } from "@/lib/diff";
+import { around, type Change } from "@/lib/diff";
 import { shrink } from "@/components/picture";
 import { TRADE } from "@/lib/trades";
 import type { Site, TradeId } from "@/lib/types";

@@ -2,13 +2,13 @@ import { at, dot, f, lerp, line, many, rect, rng, shape, type Room } from "./kit
 import { CAST, KIDS, stand, STAND, type Pose, type Wear } from "./people.ts";
 import { cat, GOODS, pot } from "./things.ts";
 import { backdrop, ground, bulbs } from "./places.ts";
-import type { Drawing } from "./ideas.ts";
+import type { Idea } from "./ideas.ts";
 const V = (k: string) => (k.startsWith("#") ? k : `var(--${k})`);
 const SIT: Pose = { torso: -6, arm: [22, 66], arm2: [16, 60], leg: [82, 6], leg2: [76, 0] };
 const STYLE: Record<string, { hair: Wear["hair"][]; beard: boolean }> = { barber: { hair: ["short", "curls", "short", "bald"], beard: true }, unisex: { hair: ["bob", "curls", "short", "pony"], beard: false }, kids: { hair: ["curls", "pony", "short", "bob"], beard: false } };
 const snip = (o: number, ink = "deep") => `<g><g transform="rotate(${f(-o)})">${line("M0 0L40-10", V("metal"), 5)}${dot(-9, 5, 7, "none", ` stroke="${V(ink)}" stroke-width="4"`)}</g><g transform="rotate(${f(o)})">${line("M0 0L40-4", V("metal2"), 5)}${dot(-9, -7, 7, "none", ` stroke="${V(ink)}" stroke-width="4"`)}</g></g>`;
-export const mirror: Drawing = {
-  id: "mirror", line: "A barber's chair in the open air, a mirror with lights round it, and scissors that never stop.", 
+export const mirror: Idea = {
+  id: "mirror", name: "The chair by the mirror", line: "A barber's chair in the open air, a mirror with lights round it, and scissors that never stop.", casts: { barber: "barber shops, beard and shave, men", unisex: "unisex salons, quick cuts", kids: "children's haircuts, family salons" },
   scene(R) {
     const k = R.k * (R.tall ? 1.02 : 1.36), X = R.cx * R.W - (R.tall ? 26 : 30) * R.k, b = R.base, r = rng(R.seed + 8), S = STYLE[R.cast] ?? STYLE.barber, who = Math.floor(r() * 4), kid = R.cast === "kids", sit = 74 * k, mx = X + 108 * k, mw = (R.tall ? 104 : 150) * k, mh = 220 * k, my = b - 92 * k - mh;
     const wall = `${rect(mx - 22 * k, b - 380 * k * (R.tall ? 0.94 : 1), (R.tall ? 190 : 236) * k, 380 * k * (R.tall ? 0.94 : 1), V("f1"))}${rect(mx - 34 * k, b - 380 * k * (R.tall ? 0.94 : 1) - 12 * k, (R.tall ? 214 : 262) * k, 18 * k, V("b"), 4)}${rect(mx - 22 * k, b - 54 * k, 236 * k, 54 * k, V("f0"))}`;
@@ -23,6 +23,7 @@ export const mirror: Drawing = {
     return `${backdrop(R, { ground: false })}${ground(R)}${R.tall ? "" : bulbs(R.W * 0.5, b - 470 * k * 0.9, mx - 20 * k, b - 380 * k, 40, 10)}${wall}${glass}${shelf}${R.tall ? "" : pole}${chair}${at(X + 6 * k, b - sit - (kid ? 8 * k : 0), 1, "")}${stand(X + 6 * k, b - (kid ? 26 : -46 + 46) * k - (kid ? 0 : 8 * k), k, SIT, guest)}${cape}<g data-c="1">${stand(sx, b, k * 1.04, cut, { ...CAST[(R.cast === "barber" ? [0, 3, 6, 4] : [0, 7, 2, 5])[who]], kit: "apron", second: "leaf" }, false, { hand: `<g data-n="1">${snip(14)}</g>`, hand2: `${line("M0-4L30-12", V("deep"), 4)}${line(many(7, (i) => `M${4 + i * 4} ${-4 - i}v9`), V("deep"), 2)}` })}</g>${R.tall ? "" : `${!R.mid ? "" : stand(X - 268 * k, b + 4, k * 0.98, { ...STAND, arm: [30, 120], head: 14 }, CAST[(who + 4) % 8], false, { hand: at(2, -4, 1, `${rect(-4, -20, 30, 38, V("paper"), 2)}${line("M2-12h18M2-4h18M2 4h12", V("metal2"), 2)}`) })}${pot(X + 372 * k * 0.92, b + 4, 74 * k, 0)}${cat(X - 226 * k, b + 6, 0.001)}`}${many(R.tall ? 4 : 7, (i) => `<g class="mv leaf" opacity="0" style="animation-delay:${f(-i * 0.9)}s;animation-duration:5s;--fall:${f(130 * k)}px;--side:${(i % 3) * 18 - 18}px">${line(`M${f(X + (i * 9 - 20) * k)} ${f(b - 178 * k)}q5 3 3 9`, V("deep"), 3.4)}</g>`)}`;
   },
   live(el, _R, t) { const g = el.querySelector(`[data-n="1"]`); if (g) g.innerHTML = snip(6 + 13 * Math.abs(Math.sin(t * 5)) * (Math.sin(t * 0.9) > -0.3 ? 1 : 0.1)); },
+  tap: { en: "Tap for a snip", mr: "कात्री चालवण्यासाठी टॅप करा", hi: "कैंची चलाने को टैप करें" },
   mark: (i) => (i % 3 === 0 ? at(-4, 4, 0.8, snip(14, "mk"), -50) : i % 3 === 1 ? `${rect(-16, -6, 32, 7, V("mk"), 2)}${line(many(8, (j) => `M${-14 + j * 4} 0v13`), V("mk"), 2)}` : at(0, 2, 0.9, `${rect(-9, -18, 18, 34, V("paper"), 4)}${many(3, (j) => shape(`M-9 ${-8 + j * 11}l18-8v6l-18 8Z`, V(j % 2 ? "b" : "a")))}`)),
   wire: (len) => `${rectWire(len)}`,
   grow(t) { const n = 1 + Math.round(t * 4), L = lerp(0, 1, t); return `${rect(20, 384, 360, 10, V("wood2"), 5)}${GOODS.bottles(200 - n * 30, 384, n * 60 + 6, 250 * lerp(0.7, 1, L), rng(5)).replace(/^/, "")}`; },

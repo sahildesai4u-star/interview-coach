@@ -1,13 +1,13 @@
 "use client";
 import { useState } from "react";
-import { RichMini } from "@/components/rich-mini";
+import { RichMini } from "@/components/mini";
 import { LETTER } from "@/lib/looks";
 import { apartFrom, castsOf, framesOf, IDEAS_FOR, LETTERS_FOR, richFor } from "@/lib/rich";
 import { HEADS } from "@/lib/say-rich";
 import { TRADE } from "@/lib/trades";
 import { DRESSES, LETTERS, SHAPES, type HeadId, type Rich, type Site, type Tri, type Way } from "@/lib/types";
 import { FAMILIES, FAMILY_IDS } from "@/rich/colours";
-import { FACTS } from "@/rich/idea-facts";
+import { IDEAS } from "@/rich/ideas";
 import { LIGHTS, PLACES } from "@/rich/kit";
 import { fresh, Item, none, partName, swap, T3, type P } from "./fields";
 
@@ -25,8 +25,8 @@ export function RichLook({ site: s, edit }: P) {
   const another = () => { const next = apartFrom(richFor(s.trade, `${s.name.en}${seen.length}${r.seed}`, { seed: (r.seed + 131) % 900, idea: IDEAS_FOR[s.trade][seen.length % Math.min(4, IDEAS_FOR[s.trade].length)] }), seen, s.trade); setSeen((l) => [...l.slice(-8), next]); edit({ rich: next, letters: "" }); };
   return (<>
     <div className="f"><b>Your drawing</b><small>One idea runs through the whole page. Change it here, or ask in words above: “a bicycle in the hills, evening”.</small><div className="row"><button type="button" className="btn two" onClick={another}>Try another look</button>{seen.length > 1 && <button type="button" className="link" onClick={() => { edit({ rich: seen[seen.length - 2] }); setSeen((l) => l.slice(0, -1)); }}>Go back one</button>}</div></div>
-    <fieldset className="looks"><legend>What is drawn</legend>{IDEAS_FOR[s.trade].map((i) => { const x: Rich = i === r.idea ? r : { ...r, idea: i, cast: castsOf(s.trade, i)[0], frame: framesOf(i).includes(r.frame) ? r.frame : "right" }; return <label key={i}><input type="radio" name="idea" checked={i === r.idea} onChange={() => edit({ rich: x })} /><RichMini rich={x} trade={s.trade} line={line} letters={s.letters} id={`look${i}`} /><span>{FACTS[i].name}</span></label>; })}</fieldset>
-    {casts.length > 1 && <fieldset className="ideas4"><legend>For</legend>{casts.map((c) => <label key={c}><input type="radio" name="cast" checked={c === r.cast} onChange={() => set({ cast: c })} /><span>{up1(FACTS[r.idea].casts[c])}</span></label>)}</fieldset>}
+    <fieldset className="looks"><legend>What is drawn</legend>{IDEAS_FOR[s.trade].map((i) => { const x: Rich = i === r.idea ? r : { ...r, idea: i, cast: castsOf(s.trade, i)[0], frame: framesOf(i).includes(r.frame) ? r.frame : "right" }; return <label key={i}><input type="radio" name="idea" checked={i === r.idea} onChange={() => edit({ rich: x })} /><RichMini rich={x} trade={s.trade} line={line} letters={s.letters} id={`look${i}`} /><span>{IDEAS[i].name}</span></label>; })}</fieldset>
+    {casts.length > 1 && <fieldset className="ideas4"><legend>For</legend>{casts.map((c) => <label key={c}><input type="radio" name="cast" checked={c === r.cast} onChange={() => set({ cast: c })} /><span>{up1(IDEAS[r.idea].casts[c])}</span></label>)}</fieldset>}
     <Seg legend="Where" all={PLACES} name={PLACE} now={r.place} on={(place) => set({ place })} />
     <Seg legend="Light" all={LIGHTS} name={LIGHT} now={r.light} on={(light) => set({ light })} />
     <label className="tick"><input type="checkbox" checked={s.clock} onChange={(e) => edit({ clock: e.target.checked })} /><span>Show the night drawing after 6 in the evening</span></label>

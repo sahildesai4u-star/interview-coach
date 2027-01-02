@@ -1,4 +1,4 @@
-import Link from "@/components/link";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Clinic } from "@/lib/types";
 import type { Session } from "@/lib/session";

@@ -2,7 +2,7 @@ import { at, dot, f, line, many, move, rect, rng, shape, type Pt, type Room } fr
 import { CAST, KIDS, stand, STAND, type Pose } from "./people.ts";
 import { cat, GOODS, pot, spark, steam } from "./things.ts";
 import { backdrop, ground, palm } from "./places.ts";
-import type { Drawing } from "./ideas.ts";
+import type { Idea } from "./ideas.ts";
 const V = (k: string) => (k.startsWith("#") ? k : `var(--${k})`);
 export const ROOMS = ["bath", "bed", "living", "kitchen", "balcony", "roof"] as const;
 /** The house cut open: two floors of three rooms and a roof. Used big in the scene and again as the thing to tap. */
@@ -38,13 +38,14 @@ const MARKS: Record<string, string[]> = {
   wood: [hammer, `${shape("M-17-3L8-10 16-1-14 8Z", V("metal"))}${line("M-15 7l3 4 3-6 3 4 3-6 3 4 3-6 3 4 3-6", V("metal2"), 1.8)}${line("M8-6l8-4v10l-7 2", V("wood"), 5)}`, `${rect(-15, -12, 30, 5, V("wood"), 1)}${line("M-12-8V16M12-8V16", V("wood2"), 4)}${rect(-12, 2, 24, 4, V("wood"))}`],
   power: [bulb, `${rect(-9, -4, 18, 14, V("paper"), 4)}${line("M-5-4v-9M5-4v-9", V("metal2"), 4)}${line("M0 10v9", V("deep2"), 3.4)}`, spanner],
 };
-export const houses: Drawing = {
-  id: "house", line: "A house with its front wall taken off, so visitors tap the room where something is wrong. A pipe runs down the whole page.", 
+export const houses: Idea = {
+  id: "house", name: "The house, opened up", line: "A house with its front wall taken off, so visitors tap the room where something is wrong. A pipe runs down the whole page.", casts: { water: "plumbing, leaks, tanks", cool: "AC, fridge and appliance repair", paint: "painting, waterproofing", clean: "cleaning, pest-free homes, laundry", wood: "carpentry, furniture, kitchens", power: "small electrical appliances, CCTV, smart home" },
   scene(R) {
     const k = (R.tall ? 0.74 : R.mid ? 0.92 : 1.18) * (R.tall ? R.k / 0.8 : R.k / 1.12), w = W0 * k, x = R.cx * R.W - w / 2 + (R.tall ? -8 : R.mid ? 0 : 10), y = R.base - H0 * k, r = rng(R.seed + 2), who = Math.floor(r() * 4);
     const van = R.tall ? "" : move("arrive", at(x - 196 * k, R.base + 6, k * 0.92, `${rect(-104, -98, 150, 84, V("a"), 10)}${shape("M46-84H78Q92-82 98-58L104-40V-14H46Z", V("a2"))}${shape("M54-76H76Q86-74 90-54H54Z", V("sk1"))}${rect(-104, -44, 208, 9, V("g"))}${at(-30, -66, 1, `${dot(0, 0, 17, V("paper"))}${line("M-7 7L6-6M2-10a7 7 0 1 0 9 9", V("deep"), 4)}`)}${[-62, 62].map((q) => `${dot(q, -12, 19, V("deep"))}${dot(q, -12, 9, V("metal"))}`).join("")}`), 0);
     return `${backdrop(R, { ground: false })}${ground(R)}${R.tall ? "" : palm(x + w + 34 * k, R.base + 3, 330 * k, 1, V("leaf2"), 16)}${at(x, y, k, house(R.cast, R.seed), 0, "tapme")}${van}${R.tall ? "" : stand(x - 60 * k, R.base + 5, k * 0.66, { ...STAND, arm: [120, 146] }, KIDS[who])}`;
   },
+  tap: { en: "Tap a room", mr: "एखाद्या खोलीवर टॅप करा", hi: "किसी कमरे पर टैप करें" },
   mark: (i, cast) => { const l = MARKS[cast] ?? MARKS.water; return l[i % l.length]; },
   wire: (len) => `${line(`M0 0H${len}`, V("metal2"), 15)}${line(`M0-3H${len}`, V("metal"), 5)}${many(Math.ceil(len / 220), (i) => rect(80 + i * 220, -11, 22, 22, V("b"), 4))}`,
   grow(t) { const n = 1 + Math.round(t * 4), P: Pt[] = [[120, 236], [120, 118], [252, 236], [252, 118], [12, 236]], c = ["f0", "f1", "f2", "f3", "sk1"]; return `${rect(20, 382, 360, 10, V("mk"), 5)}${many(n, (i) => { const [x, y] = P[i], up = i === 1 || i === 3 || (i === 0 && n < 2) || (i === 2 && n < 4) || i === 4; return `${rect(x, y, 128, 114 + (i % 2 === 0 ? 32 : 4), V("paper"))}${rect(x + 7, y + 7, 114, (i % 2 === 0 ? 139 : 107), V(c[i]))}${i === 0 ? `${rect(x + 44, y + 58, 42, 88, V("a"), 3)}${dot(x + 78, y + 104, 4, V("g"))}` : `${rect(x + 38, y + 34, 50, 52, V("glow"), 3)}${line(`M${x + 63} ${y + 34}v52M${x + 38} ${y + 60}h50`, V("paper"), 4)}`}${up ? shape(`M${x - 8} ${y + 4}L${x + 64} ${y - 46}L${x + 136} ${y + 4}Z`, V("b")) : ""}`; })}`; },

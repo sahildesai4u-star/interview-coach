@@ -1,4 +1,4 @@
-import Link from "@/components/link";
+import Link from "next/link";
 import { SUPPORT } from "@/lib/config";
 import { SignOut } from "./sign-out";
 import type { Session } from "@/lib/session";

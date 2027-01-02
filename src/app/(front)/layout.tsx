@@ -27,8 +27,8 @@ const FIRST = "try{var r=matchMedia('(prefers-reduced-motion: reduce)').matches,
 export default function FrontLayout({ children }: { children: ReactNode }) {
   return (<html lang="en-IN" suppressHydrationWarning>
     <head>
-      <link rel="preload" href="/front/fonts/mona.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-      <link rel="preload" href="/front/fonts/serif.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      <link rel="preload" href="/front/fonts/mona-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      <link rel="preload" href="/front/fonts/instrument-italic.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       <script dangerouslySetInnerHTML={{ __html: FIRST }} />
       <script src={`/front/motion.js?v=${process.env.MOTION_V}`} defer />
     </head>
