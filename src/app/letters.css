@@ -1,14 +1,4 @@
-@import "@fontsource-variable/eczar/index.css";
-@import "@fontsource-variable/baloo-2/index.css";
-@import "@fontsource/rozha-one/index.css";
-@import "@fontsource/gotu/index.css";
-@import "@fontsource/palanquin-dark/600.css";
-@import "@fontsource/kalam/700.css";
-@import "@fontsource/modak/400.css";
-@import "@fontsource/tillana/700.css";
-@import "@fontsource/yatra-one/index.css";
+@import "./letters/heads.css";
 
-/* Two faces drop their joined letters when a page says it is in Marathi. These are the same Devanagari files with that switched back on,
-   under the same open licence (see letters/README.txt). They come after the imports, so they win for these letters. */
-@font-face{font-family:'Eczar Variable';font-style:normal;font-display:swap;font-weight:400 800;src:url(./letters/eczar-devanagari.woff2) format('woff2-variations');unicode-range:U+20, U+A0, U+900-94D, U+94F-977, U+979-97F, U+200C-200D, U+2044, U+20B9, U+25CC, U+A8FB}
-@font-face{font-family:'Yatra One';font-style:normal;font-display:swap;font-weight:400;src:url(./letters/yatra-devanagari.woff2) format(woff2);unicode-range:U+0, U+D, U+20, U+A0, U+2BC, U+901-90D, U+90F-911, U+913-928, U+92A-933, U+935-939, U+93C-949, U+94B-94D, U+950, U+958-95E, U+960-970, U+972, U+200B-200D, U+2044, U+20A8, U+20B9, U+25CC}
+/* Two faces drop their joined letters when a page says it is in Marathi, so heads.css uses copies of their Devanagari files with that switched
+   back on, under the same open licence (see letters/README.txt). */

@@ -2,7 +2,7 @@ import { at, dot, f, lerp, line, many, rect, rng, shape, spline, type Pt, type R
 import { joints, CAST, KIDS, stand, STAND, type Pose, type Wear } from "./people.ts";
 import { cat, flower, jar, steam } from "./things.ts";
 import { backdrop, bulbs, ground } from "./places.ts";
-import type { Idea } from "./ideas.ts";
+import type { Drawing } from "./ideas.ts";
 const V = (k: string) => (k.startsWith("#") ? k : `var(--${k})`);
 type Cast = { c: string; c2: string; into: "glass" | "davara" | "cake" | "thali" | "kadhai"; from: "pan" | "jug" | "ladle" | "cloth" };
 const POUR: Record<string, Cast> = { chai: { c: "#b8703a", c2: "#d9a06a", into: "glass", from: "pan" }, coffee: { c: "#6a3c22", c2: "#c89a6c", into: "davara", from: "jug" }, cake: { c: "#5b2c1c", c2: "#8a4a30", into: "cake", from: "jug" }, thali: { c: "#e0a02c", c2: "#f4c95a", into: "thali", from: "ladle" }, sweets: { c: "#f08a1c", c2: "#ffc155", into: "kadhai", from: "cloth" } };
@@ -18,8 +18,8 @@ const kadhai = (s: number, c: Cast, n = 3) => at(0, 0, s, `${shape("M-96-52H96C9
 /** The stream itself, thinner in the middle and always moving. */
 const stream = (a: Pt, b: Pt, w: number, t: number, bow: number) => { const m: Pt[] = Array.from({ length: 9 }, (_, i) => { const u = i / 8; return [lerp(a[0], b[0], u) + Math.sin(Math.PI * u) * bow + Math.sin(u * 9 - t * 7) * 1.6 * u, lerp(a[1], b[1], u ** 1.25)]; }); return spline(m); };
 const place = (R: Room) => { const k = R.k * 1.32, x = R.cx * R.W - (R.tall ? 84 : R.mid ? 130 : 168) * R.k, c = cast(R), big = c.into === "cake" || c.into === "thali" || c.into === "kadhai", step = big ? 54 * k : 0, y = R.base - step, j = joints(UP), hy = y - j.low * k; const from: Pt = [x + (j.ha[0] + 34) * k, hy + (j.ha[1] + 2) * k], own: Pt = [x + (j.ha2[0] + 14) * k, hy + (j.ha2[1] - 36) * k], cart = x + 196 * k, top = R.base - 92 * k; return { k, x, y, step, from, big, cart, top, to: big ? ([cart, top - (c.into === "cake" ? 172 : c.into === "thali" ? 34 : 52) * k * 0.9] as Pt) : own, bow: big ? 26 * k : 34 * k }; };
-export const pour: Idea = {
-  id: "pour", name: "The long pour", line: "Somebody pours from as high as they can reach, and the stream runs on through the whole page.", casts: { chai: "tea stall, snacks, any small cafe", coffee: "coffee, filter coffee, breakfast places", cake: "baker, cakes, desserts, chocolates", thali: "restaurant, tiffin, home kitchen, meals", sweets: "mithai, jalebi, farsan, fried snacks" },
+export const pour: Drawing = {
+  id: "pour", line: "Somebody pours from as high as they can reach, and the stream runs on through the whole page.", 
   scene(R) {
     const r = rng(R.seed), c = cast(R), p = place(R), { k } = p, who = Math.floor(r() * 4), wear: Wear = { ...CAST[[0, 2, 3, 7][who]], kit: "apron", second: who === 0 ? "g" : "a", hair: (["cap", "plait", "cap", "bob"] as const)[who], specs: who === 3 };
     const pan = c.from === "pan" ? at(6, -4, 1, `${line("M0 0L16 4", V("wood2"), 7)}${shape("M12-14L46 2 38 22 10 12Z", V("metal"))}${shape("M12-14L46 2 44 7 11-9Z", V("metal2"))}`) : c.from === "jug" ? at(4, -4, 1, `${shape("M-6-14L20-16 34-2 26 26-4 24Z", V("metal"))}${line("M-4-8q-14 10 2 26", V("metal2"), 5)}`) : c.from === "ladle" ? `${line("M0 0L26-4", V("metal2"), 5)}${shape("M18-10h26q-2 18-14 18t-12-18Z", V("metal"))}` : shape("M-10-18Q14-26 20-6 30 0 34 8 14 14 0 8-12 0-10-18Z", V("paper"));
@@ -33,7 +33,6 @@ export const pour: Idea = {
 <path data-p="0" d="${stream(p.from, p.to, 1, 0, p.bow)}" fill="none" stroke="${c.c}" stroke-width="${f((p.big ? 13 : 8) * k)}" stroke-linecap="round" class="tapme"/><path data-p="1" d="${stream(p.from, p.to, 1, 0, p.bow - 2 * k)}" fill="none" stroke="${c.c2}" stroke-width="${f((p.big ? 4 : 2.6) * k)}" stroke-linecap="round"/>${p.big ? "" : steam(p.to[0], p.to[1] - 6 * k, 58 * k, 2)}`;
   },
   live(el, R, t, wind) { const p = place(R), b = p.bow * (0.8 + 0.25 * Math.sin(t * 0.9) * wind); el.querySelector(`[data-p="0"]`)?.setAttribute("d", stream(p.from, p.to, 1, t, b)); el.querySelector(`[data-p="1"]`)?.setAttribute("d", stream(p.from, p.to, 1, t + 0.4, b - 2 * p.k)); },
-  tap: { en: "Tap the pour", mr: "धारेवर टॅप करा", hi: "धार पर टैप करें" },
   mark: (i, k) => { const c = POUR[k] ?? POUR.chai; return c.into === "cake" ? at(0, 18, 0.27, cake(1 + (i % 3), c.c)) : c.into === "thali" ? at(0, 14, 0.15, thali(1 + (i % 6), c)) : c.into === "kadhai" ? at(-2, 2, 0.9, line("M0 0c6-6 12 2 6 7-9 7-22 0-18-11 5-13 27-12 32 2 4 16-18 24-34 16", c.c, 6)) : at(0, 18, 0.8, c.into === "davara" ? davara(0.95, c) : glass(1, c, 0.35 + (i % 3) * 0.3)); },
   wire: (len, k) => { const c = POUR[k] ?? POUR.chai, P = (o: number): Pt[] => Array.from({ length: Math.ceil(len / 70) + 2 }, (_, i) => [i * 70, Math.sin(i * 1.7) * 6 + o]); return `${line(spline(P(0)), c.c, 15)}${line(spline(P(-3)), c.c2, 4)}`; },
   grow(t, k) { const c = POUR[k] ?? POUR.chai; if (c.into === "cake") return at(200, 396, lerp(0.9, 1.55, t), cake(1 + Math.round(t * 3), c.c)); if (c.into === "thali") return at(200, 380, lerp(1, 1.45, t), thali(1 + Math.round(t * 5), c)); if (c.into === "kadhai") return at(200, 390, lerp(0.9, 1.55, t), kadhai(1, c, 1 + Math.round(t * 2))); const n = 1 + Math.round(t * 5); return `${rect(30, 376, 340, 14, V("wood2"), 7)}${many(n, (i) => at(200 + (i - (n - 1) / 2) * 56 - (i > 3 ? 0 : 0), 376, 1, c.into === "davara" ? davara(0.95, c) : glass(1.7, c, 0.9)))}${many(n, (i) => steam(200 + (i - (n - 1) / 2) * 56, 288, 70, 1))}`; },

@@ -6,16 +6,16 @@ import { priceAt, sum } from "@/lib/about";
 import { GOOD_NAME, LETTER, PAY_NAME, SPOKEN_NAME } from "@/lib/looks";
 import { clockText, dateText, dayName, lasts, meets, openText, say, slotText, type Word } from "@/lib/say";
 import { HEADS, rsay, type RWord } from "@/lib/say-rich";
-import { LETTERS_FOR } from "@/lib/rich";
+import { LETTERS_FOR } from "@/rich/letters-for";
 import { TRADE } from "@/lib/trades";
-import { india, minutes, openState, showPhone } from "@/lib/rules";
-import { IDEAS } from "@/rich/ideas";
-import { house } from "@/rich/idea-house";
+import { india, minutes, openState, showPhone } from "@/lib/time";
+import { FACTS } from "@/rich/idea-facts";
+import { IDEA, ROOMS, touched, useArt } from "./art";
 import { Bit, Grow, Growing, lightAt, paint, PlaceStrip, skyVars, Stage, Wire } from "./rich-stage";
 import { Spot, Uniform } from "./rich-spot";
 import type { SpotId } from "@/rich/spots";
 import { GOOD_SPOT, ICON_SPOT, PAY_SPOT, SPOKEN_LETTER, spotOf, spotsFor } from "@/rich/spot-for";
-import { Ask, isEvening, nextBatch, running, type Bag } from "./site-parts";
+import { Ask, isEvening, nextBatch, running, type Bag } from "./ask";
 
 const LANG_NAMES: Record<Lang, string> = { en: "English", mr: "मराठी", hi: "हिंदी" };
 export type RichProps = { site: Site; slug: string; now: number; draft?: boolean; photoBase?: string; base?: string; ahead?: number; wa?: boolean };
@@ -26,7 +26,7 @@ const fit = (h: string) => { const n = h.replace(/\p{M}/gu, "").length; return {
 const GROUNDS: Record<Rich["dress"], string[]> = { fields: ["f1", "bg", "f0", "f2", "bg", "f3", "dk", "f1", "bg", "f2"], paper: ["bg", "f2", "bg", "f0", "bg", "f1", "bg", "f3"], bold: ["dk", "f0", "f1", "bg", "f2", "dk", "f3", "f0", "bg"] };
 
 export function RichView({ site: s, slug, now: at, draft, photoBase = "/photo/", base = "", ahead = 0, wa: byWa = false }: RichProps) {
-  const r = s.rich!, I = IDEAS[r.idea], T = TRADE[s.trade], uid = `r${r.seed}${r.idea}`;
+  const r = s.rich!, I = FACTS[r.idea], T = TRADE[s.trade], uid = `r${r.seed}${r.idea}`;
   const [picked, setPicked] = useState<Lang | null>(null), [gust, setGust] = useState(0), [redraw, setRedraw] = useState(0), [big, setBig] = useState(-1), [bag, setBag] = useState<Bag>({}), [area, setArea] = useState(""), [batch1, setBatch] = useState(""), [step, setStep] = useState(() => Math.min(1, Math.max(0, s.sizes.steps.length - 1))), [way, setWay] = useState(() => s.finder.ways[0]?.id ?? ""), [now, setNow] = useState(at);
   const shift = useRef(0), root = useRef<HTMLDivElement>(null), l: Lang = picked && s.langs.includes(picked) ? picked : s.langs[0];
   useEffect(() => {
@@ -37,6 +37,8 @@ export function RichView({ site: s, slug, now: at, draft, photoBase = "/photo/",
     return () => clearInterval(t);
   }, [at, draft, ahead]);
   useEffect(() => { document.documentElement.lang = l; }, [l]);
+  // Whoever starts to use the page may soon tap something that draws.
+  useEffect(() => touched(() => { IDEA[r.idea].get().catch(() => {}); }), [r.idea]);
   // The thread down the side grows as the page is read.
   useEffect(() => { const el = root.current; if (!el) return; let f = 0; const on = () => { cancelAnimationFrame(f); f = requestAnimationFrame(() => { const b = el.getBoundingClientRect(), all = Math.max(1, b.height - innerHeight); el.style.setProperty("--read", Math.min(1, Math.max(0, -b.top / all)).toFixed(4)); el.classList.toggle("past", -b.top > innerHeight * 0.75); }); }; on(); addEventListener("scroll", on, { passive: true }); addEventListener("resize", on); return () => { cancelAnimationFrame(f); removeEventListener("scroll", on); removeEventListener("resize", on); }; }, []);
 
@@ -54,7 +56,7 @@ export function RichView({ site: s, slug, now: at, draft, photoBase = "/photo/",
   const ticket = (iso: string, time: string) => <Hour rich={r} site={s} l={l} iso={iso} time={time} mins={x.mins} uid={uid} />;
   const form = ask ? <Ask s={s} slug={slug} l={l} now={now} draft={draft} byWa={byWa} bag={bag} area={area} setArea={setArea} batch={batch} setBatch={setBatch} ticket={ticket} step={step} /> : null;
   const choose = (id: string) => { setWay(id); if (id) requestAnimationFrame(() => root.current?.querySelector(".answer")?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" })); };
-  const tap = (el: Element) => { setGust((n) => n + 1); if (r.idea === "hand") setRedraw((n) => n + 1); const room = r.idea === "house" ? el.closest("[data-room]")?.getAttribute("data-room") : null, hit = room && s.finder.ways.find((q) => q.room === room); if (hit && has.finder) { setWay(hit.id); document.getElementById("finder")?.scrollIntoView(); } };
+  const tap = (el: Element) => { setGust((n) => n + 1); if (r.idea === "hand") IDEA.hand.get().then(() => setRedraw((n) => n + 1), () => {}); /* the hand is drawn again once its code is here */ const room = r.idea === "house" ? el.closest("[data-room]")?.getAttribute("data-room") : null, hit = room && s.finder.ways.find((q) => q.room === room); if (hit && has.finder) { setWay(hit.id); document.getElementById("finder")?.scrollIntoView(); } };
 
   const PART: Record<SectionId, () => React.ReactNode> = {
     offers: () => <><Wire rich={r} className="top" /><ul className="tags">{running(s, now).map((o, i) => <li key={o.id}><Bit rich={r} i={i} size={54} /><p>{t(o.text)}</p><span>{l === "en" ? `${w("till")} ${dateText(o.till, l, { day: "numeric", month: "long" })}` : `${dateText(o.till, l, { day: "numeric", month: "long" })} ${w("till")}`}</span></li>)}</ul></>,
@@ -145,13 +147,18 @@ function Prices({ s, l, r, bag, setBag, step, setStep, base, draft, pic, head }:
   </div>);
 }
 
+/** The house whose rooms can be tapped. */
+function Home({ r, at, label, tap }: { r: Rich; at: string; label: string; tap: (room: string | null | undefined) => void }) {
+  const { html, hold } = useArt(ROOMS, `rooms ${r.cast} ${r.seed} ${at}`, (x) => x.house(r.cast, r.seed, at));
+  return <svg ref={hold} className="home" viewBox="-20 -10 600 462" role="img" aria-label={label} onClick={(e) => tap((e.target as Element).closest("[data-room]")?.getAttribute("data-room"))} suppressHydrationWarning dangerouslySetInnerHTML={html} />;
+}
 /** One question that leads to what fits. In the house, the rooms themselves are the answers. */
 function Finder({ s, l, r, way, choose, bag, step, put, setBatch, head }: Base & { way: string; choose: (id: string) => void; bag: Bag; step: number; put: (ids: string[]) => void; setBatch: (id: string) => void }) {
   const w = (k: Word) => say(k, l, s.trade), rw = (k: RWord) => rsay(k, l), t = tr(l), at = s.finder.ways.find((q) => q.id === way), rooms = r.idea === "house" && s.finder.ways.filter((q) => q.room).length > 1, T = TRADE[s.trade];
   const rates = at ? s.rates.filter((q) => at.picks.includes(q.id) && !q.out) : [], jobs = at ? s.services.filter((q) => at.picks.includes(q.id)) : [], batches = at ? s.batches.filter((q) => at.picks.includes(q.id)) : [], canPut = rates.length > 0 && (T.shows === "counter" ? Boolean(s.whatsapp) : T.shows === "menu" && s.ask), all = rates.length > 0 && rates.every((q) => bag[q.id]);
-  const pics = useMemo(() => { const named = (id: string) => s.rates.find((q) => q.id === id)?.name.en ?? s.services.find((q) => q.id === id)?.title.en ?? s.batches.find((q) => q.id === id)?.name.en ?? ""; const l = s.finder.ways.map((q) => spotOf(q.text.en, s.trade) ?? q.picks.map((x) => spotOf(named(x), s.trade)).find(Boolean) ?? null); return l.every(Boolean) && new Set(l).size > l.length / 2 ? (l as SpotId[]) : null; }, [s]), drawn = useMemo(() => (rooms ? house(r.cast, r.seed, at?.room ?? "") : ""), [rooms, r, at?.room]);
+  const pics = useMemo(() => { const named = (id: string) => s.rates.find((q) => q.id === id)?.name.en ?? s.services.find((q) => q.id === id)?.title.en ?? s.batches.find((q) => q.id === id)?.name.en ?? ""; const l = s.finder.ways.map((q) => spotOf(q.text.en, s.trade) ?? q.picks.map((x) => spotOf(named(x), s.trade)).find(Boolean) ?? null); return l.every(Boolean) && new Set(l).size > l.length / 2 ? (l as SpotId[]) : null; }, [s]);
   return (<div className={`finder ${rooms ? "rooms" : ""}`}>{head}
-    {rooms && <svg className="home" viewBox="-20 -10 600 462" role="img" aria-label={rw("tapRoom")} onClick={(e) => { const k = (e.target as Element).closest("[data-room]")?.getAttribute("data-room"), hit = s.finder.ways.find((q) => q.room === k); if (hit) choose(hit.id); }} dangerouslySetInnerHTML={{ __html: drawn }} />}
+    {rooms && <Home {...{ r, at: at?.room ?? "", label: rw("tapRoom"), tap: (k) => { const hit = s.finder.ways.find((q) => q.room === k); if (hit) choose(hit.id); } }} />}
     <div className="ways" role="group" aria-label={t(s.finder.ask)}>{s.finder.ways.map((q, i) => <button key={q.id} type="button" aria-pressed={q.id === way} onClick={() => choose(q.id === way ? "" : q.id)}>{pics ? <Spot id={pics[i]} size={56} /> : <Bit rich={r} i={i} size={48} />}<span>{t(q.text)}</span></button>)}</div>
     <div className={`answer ${at ? "on" : ""}`} aria-live="polite">{!at && !rooms && <Grow rich={r} t={0.62} />}{at && <div key={at.id}><h3>{t(at.text)}</h3>{t(at.note) && <p>{t(at.note)}</p>}
       {(rates.length > 0 || jobs.length > 0) && <ul>{jobs.map((q) => <li key={q.id}><span><b>{t(q.title)}</b><small>{t(q.line)}</small></span></li>)}{rates.map((q) => <li key={q.id}><span><b>{t(q.name)}</b>{q.mins ? <small>{lasts(q.mins, l)}</small> : null}</span><Price r={q} step={step} l={l} w={w} /></li>)}</ul>}

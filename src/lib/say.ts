@@ -1,4 +1,4 @@
-import { india, minutes, type OpenState } from "./rules.ts";
+import { india, minutes, type OpenState } from "./time.ts";
 import { BUSINESS, BY_TRADE } from "./say-trades.ts";
 import type { Lang, Slot, TradeId } from "./types.ts";
 

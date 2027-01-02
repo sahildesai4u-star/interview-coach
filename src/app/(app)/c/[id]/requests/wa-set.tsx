@@ -3,7 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { send } from "@/components/api";
-import { showPhone } from "@/lib/rules";
+import { showPhone } from "@/lib/time";
 import type { Lang, WaSetup } from "@/lib/types";
 const NAMES: Record<Lang, string> = { en: "English", mr: "मराठी", hi: "हिंदी" };
 /** One WhatsApp number per clinic: who gets each request, in which language. */

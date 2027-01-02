@@ -2,7 +2,7 @@ import { at, dot, f, lerp, line, many, move, rect, rng, shape, spline, type Pt, 
 import { CAST, KIDS, stand, STAND, type Pose } from "./people.ts";
 import { cat, flower, pot } from "./things.ts";
 import { backdrop, ground } from "./places.ts";
-import type { Idea } from "./ideas.ts";
+import type { Drawing } from "./ideas.ts";
 const V = (k: string) => (k.startsWith("#") ? k : `var(--${k})`);
 type Kind = { l: [string, string, string]; bloom?: string; fall: string; wide: number; roots?: boolean; hang?: boolean };
 const TREES: Record<string, Kind> = { neem: { l: ["leaf2", "leaf", "leaf3"], fall: "leaf3", wide: 1 }, gulmohar: { l: ["leaf2", "leaf", "#e8432e"], bloom: "#ff6a3d", fall: "#e8432e", wide: 1.16 }, banyan: { l: ["leaf2", "leaf2", "leaf"], fall: "leaf", wide: 1.14, roots: true }, amaltas: { l: ["leaf2", "leaf", "leaf3"], bloom: "#ffcf2e", fall: "#ffcf2e", wide: 1, hang: true }, champa: { l: ["leaf2", "leaf", "leaf3"], bloom: "#fff7e8", fall: "#fff7e8", wide: 0.94 } };
@@ -19,8 +19,8 @@ export function tree(cast: string, t: number, seed: number) {
   return `${trunk}${roots}${leaves}${light}${bloom}`;
 }
 const falling = (R: Room, x: number, top: number, w: number, c: string) => many(R.tall ? 7 : 14, (i) => { const r = rng(R.seed * 31 + i), q = x + (r() - 0.5) * w; return `<g class="mv leaf" style="animation-delay:${f(-r() * 12)}s;animation-duration:${f(8 + r() * 6)}s;--fall:${f(R.base - top)}px;--side:${f((r() - 0.5) * 140)}px" opacity="0">${shape(`M${f(q)} ${f(top)}q9-9 16 0q-7 9-16 0Z`, V(c))}</g>`; });
-export const trees: Idea = {
-  id: "tree", name: "Under the big tree", line: "A great tree by your door, people on the bench beneath it, and leaves that drift down the page.", casts: { neem: "clinics, ayurveda, anything calm", gulmohar: "lively places, summer, children", banyan: "old family places, learning, big groups", amaltas: "bright, cheerful, women and children", champa: "wellness, skin, dental, soft and clean" },
+export const trees: Drawing = {
+  id: "tree", line: "A great tree by your door, people on the bench beneath it, and leaves that drift down the page.", 
   scene(R) {
     const { k, base } = R, X = R.cx * R.W + (R.tall ? 34 : R.mid ? -60 : -34) * k, r = rng(R.seed + 5), T = TREES[R.cast] ?? TREES.neem, tk = k * (R.tall ? 0.92 : 1.2), hx = X + (R.tall ? 74 : 196) * k, hw = (R.tall ? 168 : 250) * k, hh = 236 * k * (R.tall ? 0.86 : 1), who = Math.floor(r() * 4), by = base - 58 * k;
     const place = `${rect(hx, base - hh, hw, hh, V("paper"))}${rect(hx - 14 * k, base - hh - 16 * k, hw + 28 * k, 20 * k, V("a"), 4)}${rect(hx, base - 30 * k, hw, 30 * k, V("f2"))}${rect(hx + 26 * k, base - 160 * k, 78 * k, 160 * k, V("wood2"), 39 * k)}${rect(hx + 34 * k, base - 152 * k, 62 * k, 152 * k, V("glow"), 31 * k)}${line(`M${f(hx + 18 * k)} ${f(base - 176 * k)}H${f(hx + 112 * k)}`, V("b"), 11 * k)}${at(hx + 65 * k, base - 104 * k, k, `${line("M0-46v14", V("deep2"), 2)}${dot(0, -26, 9, V("g"))}`)}${R.tall ? "" : `${rect(hx + 140 * k, base - 150 * k, 78 * k, 72 * k, V("glow"), 5)}${line(`M${f(hx + 179 * k)} ${f(base - 150 * k)}v${f(72 * k)}M${f(hx + 140 * k)} ${f(base - 114 * k)}h${f(78 * k)}`, V("paper"), 5 * k)}${rect(hx + 132 * k, base - 78 * k, 94 * k, 14 * k, V("wood"), 3)}${pot(hx + 156 * k, base - 78 * k, 34 * k, 1)}${pot(hx + 200 * k, base - 78 * k, 34 * k, 0)}`}${at(hx + hw * (R.tall ? 0.72 : 0.5), base - hh + 30 * k, k * 0.9, R.trade === "clinic" ? `${dot(0, 0, 15, V("leaf"))}${line("M0-7V7M-7 0H7", V("paper"), 4.6)}` : flower(0, 0, 1, "b"))}`;
@@ -29,7 +29,6 @@ export const trees: Idea = {
     const swing = R.tall ? "" : move("swing", `${line(`M${f(X - 262 * k)} ${f(base - 372 * k)}V${f(base - 66 * k)}M${f(X - 222 * k)} ${f(base - 372 * k)}V${f(base - 66 * k)}`, V("wood"), 3.5)}${rect(X - 272 * k, base - 68 * k, 60 * k, 9 * k, V("a"), 3)}${stand(X - 246 * k, base - 28 * k, k * 1.02, { ...SIT, arm: [124, 170], leg: [84, 62], leg2: [78, 54] }, KIDS[(who + 2) % 4])}`, 0, `${f(X - 242 * k)}px ${f(base - 372 * k)}px`);
     return `${backdrop(R, { ground: false })}${ground(R)}${place}${at(X, base + 4, tk, tree(R.cast, 1, R.seed), 0, "tapme")}${swing}${sit(X - 136 * k, who)}${sit(X - 62 * k, who + 1, true)}${sit(X + 92 * k, who + 5, false, true)}${bench}${R.tall ? "" : cat(X + 24 * k, by, k * 0.7, "wood")}${R.tall ? "" : stand(hx + 78 * k, base, k * 1.02, { ...STAND, arm: [70, 118] }, R.trade === "clinic" ? { top: "paper", low: "deep2", hair: who % 2 ? "bun" : "short", kit: "coat", second: "deep" } : CAST[(who + 3) % 8], true)}${falling(R, X, base - 420 * tk * 0.9, 560 * tk, T.fall)}`;
   },
-  tap: { en: "Tap the tree", mr: "झाडावर टॅप करा", hi: "पेड़ पर टैप करें" },
   mark: (i, c) => { const T = TREES[c] ?? TREES.neem; return T.bloom && i % 2 ? (c === "champa" ? at(0, 2, 1.25, `${many(5, (j) => `<ellipse cx="0" cy="-8" rx="5" ry="8" fill="${T.bloom}" transform="rotate(${j * 72})"/>`)}${dot(0, 0, 4, "#ffc83d")}`) : flower(0, 0, 1.15, T.bloom, 5)) : at(0, 0, 1, `${shape("M-13 14C-17-8 0-19 16-17 18 2 8 17-13 14Z", V(i % 3 ? "leaf" : "leaf3"))}${line("M-15 17L9-9M-4 5l-1-10M2-1l10 1", V("leaf2"), 2)}`); },
   wire: (len) => `${line(spline(Array.from({ length: Math.ceil(len / 80) + 2 }, (_, i): Pt => [i * 80, i % 2 ? 5 : -5])), V("wood2"), 7)}${many(Math.ceil(len / 40), (i) => at(14 + i * 40, i % 4 < 2 ? (i % 2 ? 1 : -4) : i % 2 ? -1 : 3, 0.62, shape("M0 0C4-14 18-18 28-16 24-2 14 4 0 0Z", V(i % 3 ? "leaf" : "leaf3")), i % 2 ? 70 : -40))}`,
   grow: (t, c) => at(200, 390, lerp(0.9, 0.66, t), `${rect(-260, 0, 520, 12, V("gr"), 6)}${tree(c, t, 4)}`),

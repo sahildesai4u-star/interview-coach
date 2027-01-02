@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { send } from "@/components/api";
-import { showPhone } from "@/lib/rules";
+import { showPhone } from "@/lib/time";
 import { clockText, dateText } from "@/lib/say";
 import { answerText } from "@/lib/wa-words";
 import type { Enquiry } from "@/lib/types";

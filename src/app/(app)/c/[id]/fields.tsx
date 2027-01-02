@@ -1,8 +1,8 @@
 "use client";
 import { partName } from "@/lib/parts";
 import { createContext, useContext, useId, useRef, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import { send } from "@/components/api";
-import { Mini } from "@/components/mini";
 import { shrink } from "@/components/picture";
 import { claimIn, reviewLink, showPhone, socialLink } from "@/lib/rules";
 import { GOOD_NAME, LETTER, PAINT, PAY_NAME, SPOKEN_NAME } from "@/lib/looks";
@@ -196,6 +196,8 @@ export function Page({ site: s, edit }: P) {
     <p className="small">The order, the buttons and the languages go live at once, without a new approval.</p></>);
 }
 
+// The older designs are drawn by code of their own, which only a site that has one needs.
+const Mini = dynamic(() => import("@/components/mini").then((m) => m.Mini));
 export function Look({ site: s, edit }: P) {
   const line = s.name.en || `Your ${TRADE[s.trade].one}`, own = TRADE[s.trade].worlds, [all, setAll] = useState(!own.includes(s.world)), list = all ? [...own, ...WORLDS.filter((w) => !own.includes(w))] : own;
   return (<>

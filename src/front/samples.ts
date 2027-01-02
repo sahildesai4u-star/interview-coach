@@ -1,7 +1,7 @@
-import { FRONT } from "@/lib/front-words";
-import { FULL_SAMPLE, sampleOf } from "@/lib/sample-of";
-import { TRADES, type Rate, type TradeId } from "@/lib/types";
-import type { FrontSample } from "./card";
+import { FRONT } from "../lib/front-words.ts";
+import { FULL_SAMPLE, sampleOf } from "../lib/sample-of.ts";
+import { TRADES, type Rate, type TradeId } from "../lib/types.ts";
+import type { FrontSample } from "./card.tsx";
 /** The sample that opens the page of each kind. The drawing always stands on the right, where the hero has room for it. */
 const FIRST: Record<TradeId, string> = { clinic: "neem", salon: "veni", classes: "kites", food: "chai", gym: "surya", shop: "sarees", home: "house", other: "camera" };
 const money = (n: number, from?: boolean) => `₹${n.toLocaleString("en-IN")}${from ? "+" : ""}`;
