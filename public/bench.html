@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>working</title><style>body{margin:0;font:12px monospace;background:#ccc}iframe{border:0;background:#fff;display:block}pre{white-space:pre-wrap;margin:4px}</style><div id="b"></div><pre id="o"></pre><script type="module">
+<!doctype html><meta charset="utf-8"><title>working</title><style>body{margin:0;font:12px monospace;background:#ccc}iframe{border:0;background:#fff;display:block}pre{white-space:pre-wrap;margin:4px}</style><div id="b" aria-hidden="true"></div><pre id="o"></pre><script type="module">
 // bench.html?p=/,/register&n=3&kbps=400&rtt=400&cpu=4&w=360&h=640 . weigh=1: sizes only, with a scroll to the end.
 const q=new URLSearchParams(location.search),P=(q.get("p")||"/").split(","),N=+(q.get("n")||1),kbps=+(q.get("kbps")||400),rtt=+(q.get("rtt")||400),cpu=+(q.get("cpu")||4),W=+(q.get("w")||360),H=+(q.get("h")||640),weigh=q.get("weigh"),nap=n=>new Promise(r=>setTimeout(r,n)),o=document.getElementById("o"),say=x=>o.textContent+=x+"\n";
 const reg=await navigator.serviceWorker.register("/bench-sw.js",{scope:"/"});await navigator.serviceWorker.ready;while(!navigator.serviceWorker.controller)await nap(50);
@@ -21,5 +21,5 @@ async function open(path,timed){sessionStorage.clear();await tell({set:timed?{kb
 const kind=l=>{const s={};for(const [u,w,,d] of l){const k=/\.woff2/.test(u)?"font":/\.css/.test(u)?"css":/\.js/.test(u)?"js":d==="iframe"||d==="document"?"html":/#rsc/.test(u)?"rsc":"img";s[k]=(s[k]||0)+w}return Object.entries(s).map(([k,v])=>k+" "+(v/1024).toFixed(1)).join(", ")},sum=l=>(l.reduce((a,x)=>a+x[1],0)/1024).toFixed(1);
 for(const p of P){const a=await open(p,false);say(`${p} | open ${sum(a.log)} KB in ${a.log.length} (${kind(a.log)}) | to the end ${sum(a.all)} KB in ${a.all.length} (${kind(a.all)})`);say("   fonts: "+a.fonts.join("; "));if(q.get("files"))say(a.log.map(x=>`   ${x[1]} ${x[0]}`).join("\n"));
  if(weigh)continue;const R=[];for(let i=0;i<N;i++)R.push(await open(p,true));const v=k=>(med(R.map(x=>x[k]))/1000).toFixed(1);say(`   TIMES first paint ${v("fcp")}s, main content ${v("lcp")}s (${R[0].what}), buttons work ${v("ready")}s, shift ${med(R.map(x=>x.cls)).toFixed(3)} | runs ${R.map(x=>[x.fcp,x.lcp,x.ready].map(y=>(y/1000).toFixed(1)).join("/")).join(" ")}${R.some(x=>x.long)?" LONG":""}`)}
-await reg.unregister();document.title="done";say("done");
+await reg.unregister();document.getElementById("b").replaceChildren();document.title="MEASURED";say("MEASURED");
 </script>
