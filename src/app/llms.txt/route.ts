@@ -6,7 +6,7 @@ export const dynamic = "force-static";
 // A short summary of the public pages for AI assistants. Built from the site's address, so the links are always current.
 const TEXT = `# Proveo
 
-> Proveo (${SITE_HOST}) is an AI interview practice platform for job seekers in India. It reads a candidate's CV, asks the questions a hiring manager for that role would ask, and marks up every answer. It also has a hiring workspace for employers. Based in Navi Mumbai, Maharashtra, India.
+> Proveo (${SITE_HOST}) is an AI interview practice platform for job seekers in India. It reads a candidate's CV, asks the questions a hiring manager for that role would ask, and marks up every answer. It also has a hiring workspace for employers. Based in India.
 
 ## For job seekers
 

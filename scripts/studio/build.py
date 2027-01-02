@@ -12,6 +12,7 @@ import hashlib
 import html
 import json
 import re
+from datetime import date
 from pathlib import Path
 from urllib.parse import quote
 
@@ -99,7 +100,7 @@ FOOTER = f"""<footer class="site-footer">
     <div class="foot">
       <div>
         <a class="brand" href="/" aria-label="Proveo Studio home"><span class="wordmark" aria-hidden="true">prove{RING}</span><span class="studio-tag">Studio</span></a>
-        <p style="margin-top:16px;max-width:30rem">Websites, web apps and payment setup for small businesses, from the team behind Proveo. Based in Navi Mumbai, Maharashtra.</p>
+        <p style="margin-top:16px;max-width:30rem">Websites, web apps and payment setup for small businesses, from the team behind Proveo.</p>
         <p style="margin-top:14px"><a href="mailto:{EMAIL}">{EMAIL}</a></p>
       </div>
       <nav aria-label="Services">
@@ -116,7 +117,7 @@ FOOTER = f"""<footer class="site-footer">
         <h2>Guides</h2>
         <ul>
           <li><a href="/clinics/maharashtra-bill">Maharashtra clinic bill explained</a></li>
-          <li><a href="/navi-mumbai">Get found on Google in Navi Mumbai</a></li>
+          <li><a href="/get-found-on-google">Get found on Google</a></li>
         </ul>
       </nav>
       <nav aria-label="Proveo">
@@ -129,8 +130,7 @@ FOOTER = f"""<footer class="site-footer">
       </nav>
     </div>
     <div class="foot-base">
-      <span>&copy; 2026 Proveo Studio, a service of Proveo.</span>
-      <span>Made in Navi Mumbai.</span>
+      <span>&copy; <span data-year>{date.today().year}</span> Proveo Studio, a service of Proveo.</span>
     </div>
   </div>
 </footer>"""
@@ -319,7 +319,7 @@ STATS_HTML = '<dl class="stats fade" style="--d:820ms">' + "".join(
     f'<div><dt class="sr">{n} {t}</dt><dd aria-hidden="true"><b data-count="{n}">{n}</b><span>{t}</span></dd></div>' for n, t in STATS
 ) + "</dl>"
 
-HOME_ART = f"""<span class="kicker fade" style="--d:0ms"><span class="dot" aria-hidden="true"></span>Proveo Studio &middot; Navi Mumbai</span>
+HOME_ART = f"""<span class="kicker fade" style="--d:0ms"><span class="dot" aria-hidden="true"></span>Proveo Studio</span>
 <h1 class="hero-title">{lines("We build the part", "of your business", f"people {it('see first.')}")}</h1>
 <p class="hero-lead fade" style="--d:520ms">Websites, web apps and online payments for <b>clinics, coaching classes, shops and growing teams</b>. We design it, build it and keep it running, so you can get back to your work.</p>
 <div class="actions fade" style="--d:640ms">
@@ -505,8 +505,8 @@ BUSINESS_LD = {
     "image": f"{SITE}/og.png",
     "logo": f"{SITE}/logo.png",
     "description": "Clinic compliance pages, business websites, web apps and Razorpay payment setup for small businesses.",
-    "areaServed": {"@type": "City", "name": "Navi Mumbai"},
-    "address": {"@type": "PostalAddress", "addressLocality": "Navi Mumbai", "addressRegion": "Maharashtra", "addressCountry": "IN"},
+    "areaServed": {"@type": "Country", "name": "India"},
+    "address": {"@type": "PostalAddress", "addressRegion": "Maharashtra", "addressCountry": "IN"},
     "parentOrganization": {"@type": "Organization", "@id": "https://proveo.in/#organization", "name": "Proveo", "url": "https://proveo.in", "sameAs": ["https://www.linkedin.com/company/proveo-in", "https://www.instagram.com/proveo.in/"]},
 }
 HOME_LD = [BUSINESS_LD, {"@type": "WebSite", "@id": f"{SITE}/#website", "name": "Proveo Studio", "url": SITE, "inLanguage": "en-IN", "publisher": {"@id": BUSINESS_LD["@id"]}}]
@@ -516,15 +516,15 @@ def crumbs_ld(*trail: tuple[str, str]) -> dict:
     return {"@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i, "name": n, "item": SITE + ("" if u == "/" else u)} for i, (n, u) in enumerate([("Home", "/"), *trail], 1)]}
 
-page("/", "Proveo Studio | Websites and web apps in Navi Mumbai",
-     "Clinic compliance pages, business websites, web apps and Razorpay payment setup for small businesses in Navi Mumbai, from the team behind Proveo.",
+page("/", "Proveo Studio | Websites and web apps for small businesses",
+     "Clinic compliance pages, business websites, web apps and Razorpay payment setup for small businesses, from the team behind Proveo.",
      HOME, current="/", jsonld=HOME_LD, full_title=True)
 
 
 
-def service_ld(path: str, name: str, description: str, area: str = "Navi Mumbai") -> list:
+def service_ld(path: str, name: str, description: str, area: str = "India") -> list:
     """Structured data for a service page: what the service is, and where the page sits on the site."""
-    kind = "State" if area == "Maharashtra" else "City"
+    kind = "State" if area == "Maharashtra" else "Country"
     return [
         {"@type": "Service", "name": name, "serviceType": name, "description": description,
          "url": SITE + path, "areaServed": {"@type": kind, "name": area},
@@ -757,14 +757,14 @@ WEBSITES = stage("left", "Introduction", service_art("02", "Websites", "Business
       <h2 id="wp-h" data-reveal style="--d:80ms">A written quote, before any work starts</h2>
       <p class="lead" data-reveal style="--d:140ms">The price depends on how many pages you need and whether your content is ready. Tell us about your business, and you'll get the price, what's included and the delivery date in writing.</p>
     </div>
-    <div class="callout soft" data-reveal style="--d:120ms"><b>Want to do some of it yourself?</b> Our <a href="/navi-mumbai">checklist for getting found on Google in Navi Mumbai</a> is free to use, with or without us.<br><br><b>Monthly care is optional.</b> Add it if you'd like us to make changes for you, such as new offers, timings or photos. Otherwise the site is yours to run.</div>
+    <div class="callout soft" data-reveal style="--d:120ms"><b>Want to do some of it yourself?</b> Our <a href="/get-found-on-google">checklist for getting found on Google</a> is free to use, with or without us.<br><br><b>Monthly care is optional.</b> Add it if you'd like us to make changes for you, such as new offers, timings or photos. Otherwise the site is yours to run.</div>
   </div>
 </section>
 
 {closing('Website enquiry', f"Get a quote for {it('your website.')}", 'Tell us your business name, what you do and the pages you have in mind. A link to a site you like helps too.')}"""
 
-page("/websites", "Business websites in Navi Mumbai",
-     "Mobile-first business websites with call, WhatsApp and directions buttons, enquiry forms and search basics, for small businesses in Navi Mumbai.",
+page("/websites", "Websites for small businesses",
+     "Mobile-first business websites with call, WhatsApp and directions buttons, enquiry forms and search basics, for small businesses.",
      WEBSITES, current="/websites", cta_subject="Website enquiry",
      jsonld=service_ld("/websites", "Business websites", "Mobile-first websites for shops, coaching classes, salons, restaurants and local services."))
 
@@ -1037,10 +1037,10 @@ LOCAL_FAQ = [
 LOCAL = f"""<section class="page-hero">
   <div class="aura aura-a" aria-hidden="true"></div>
   <div class="wrap">
-    <p class="crumbs"><a href="/">Home</a> / Get found in Navi Mumbai</p>
+    <p class="crumbs"><a href="/">Home</a> / Get found on Google</p>
     <p class="eyebrow">Free checklist</p>
-    <h1 style="max-width:16ch">Get found on Google {it('in Navi Mumbai.')}</h1>
-    <p class="lead">When someone in Vashi, Nerul, Kharghar or Panvel searches for what you do, these five things help them find you. You can do all of them yourself, free.</p>
+    <h1 style="max-width:16ch">Get found {it('on Google.')}</h1>
+    <p class="lead">When someone near you searches for what you do, these five things help them find you. You can do all of them yourself, free.</p>
     <div class="actions" style="margin-top:28px"><a class="btn btn-primary" href="#steps">Start the checklist {ARROW}</a><a class="btn btn-ghost" href="/websites">See our websites</a></div>
   </div>
 </section>
@@ -1073,7 +1073,7 @@ LOCAL = f"""<section class="page-hero">
   <div class="wrap split">
     <div>
       <p class="eyebrow">If you'd like help</p>
-      <h2 id="l-us">We're based in Navi Mumbai too</h2>
+      <h2 id="l-us">We can do this for you</h2>
       <p class="lead">Proveo Studio builds fast websites for shops, clinics, coaching classes and local services, with page titles, a sitemap and Search Console set up as part of the job.</p>
     </div>
     <ul class="ticks">
@@ -1085,11 +1085,11 @@ LOCAL = f"""<section class="page-hero">
 </section>
 
 {closing('Website enquiry', f"Need a site {it('for step four?')}", 'Tell us your business name, your area and what you do. We will reply with any questions, then a written quote.')}"""
-page("/navi-mumbai", "Get found on Google in Navi Mumbai: free checklist",
-     "Five free steps to help customers in Navi Mumbai find your shop, clinic or class on Google: Business Profile, matching details, reviews, pages and speed.",
+page("/get-found-on-google", "Get found on Google: a free checklist for local businesses",
+     "Five free steps to help local customers find your shop, clinic or class on Google: Business Profile, matching details, reviews, pages and speed.",
      LOCAL, current="/websites", cta_subject="Website enquiry", full_title=True,
-     jsonld=[article_ld("/navi-mumbai", "Get found on Google in Navi Mumbai: a free checklist", "Five steps for local businesses, from Google Business Profile to reviews and page speed."),
-             crumbs_ld(("Get found in Navi Mumbai", "/navi-mumbai"))])
+     jsonld=[article_ld("/get-found-on-google", "Get found on Google: a free checklist", "Five steps for local businesses, from Google Business Profile to reviews and page speed."),
+             crumbs_ld(("Get found on Google", "/get-found-on-google"))])
 
 # ================================================================ Privacy
 PRIVACY = f"""<section class="page-hero">
@@ -1136,8 +1136,8 @@ page("/404", "Page not found", "This page doesn't exist on Proveo Studio.", NOTF
     encoding="utf-8",
 )
 # The sample clinic is left out, and asks not to be listed, because someone looking for a real doctor could find it.
-CHANGED = "2026-12-26"
-pages = {"/": CHANGED, "/clinics": CHANGED, "/clinics/maharashtra-bill": CHANGED, "/navi-mumbai": CHANGED, "/websites": CHANGED,
+CHANGED = "2027-01-02"
+pages = {"/": CHANGED, "/clinics": CHANGED, "/clinics/maharashtra-bill": CHANGED, "/get-found-on-google": CHANGED, "/websites": CHANGED,
          "/web-apps": CHANGED, "/payments": CHANGED, "/enquire": "2026-12-22", "/privacy": "2026-12-22"}
 (ROOT / "sitemap.xml").write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -1168,6 +1168,8 @@ YEAR = [{"key": "Cache-Control", "value": "public, max-age=31536000, immutable"}
     "trailingSlash": False,
     # Skip the build when nothing in studio/ changed since this branch's last good deployment (0 = skip, 1 = build).
     "ignoreCommand": '[ -n "$VERCEL_GIT_PREVIOUS_SHA" ] && git diff --quiet "$VERCEL_GIT_PREVIOUS_SHA" HEAD -- . && exit 0; exit 1',
+    # The guide carried a city's name in its address until January 2027.
+    "redirects": [{"source": "/navi-mumbai", "destination": "/get-found-on-google", "permanent": True}],
     "headers": [
         {"source": "/(.*)", "headers": [
             {"key": "Content-Security-Policy", "value": CSP},

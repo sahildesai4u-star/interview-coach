@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ContactLink } from "@/components/contact-link";
 import { APP_NAME, BUSINESS_ADDRESS } from "@/lib/config";
 
-export const metadata = seo({ title: "Contact Proveo: email and support", description: "How to reach Proveo in Navi Mumbai about your account, payments, refunds or hiring. Email or raise a ticket.", path: "/contact" });
+export const metadata = seo({ title: "Contact Proveo: email and support", description: "How to reach Proveo about your account, payments, refunds or hiring. Email or raise a ticket.", path: "/contact" });
 
 export default function Contact() {
   return (

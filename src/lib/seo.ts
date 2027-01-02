@@ -49,7 +49,7 @@ export const organization = {
   logo: { "@type": "ImageObject", url: `${SITE}/proveo-logo.png`, width: 512, height: 512 },
   description: "Proveo runs AI interview practice for job seekers in India, a first-round hiring tool for employers, and a website service for small businesses.",
   ...(SUPPORT_EMAIL ? { email: SUPPORT_EMAIL } : {}),
-  address: { "@type": "PostalAddress", addressLocality: "Navi Mumbai", addressRegion: "Maharashtra", addressCountry: "IN" },
+  address: { "@type": "PostalAddress", addressRegion: "Maharashtra", addressCountry: "IN" },
   areaServed: { "@type": "Country", name: "India" },
   sameAs: Object.values(SOCIAL),
   subOrganization: { "@type": "Organization", name: "Proveo Studio", url: STUDIO },

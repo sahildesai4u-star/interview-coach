@@ -1,4 +1,4 @@
-"""The street behind the example clinic site: a row of shops in Navi Mumbai, drawn in code.
+"""The street behind the example clinic site: a row of shops, drawn in code.
 
 Two layers, so the far one can drift a little slower than the near one while the site opens out.
 Both use a 1600 x 900 box that is cropped from the sides on narrow screens; the pavement is at y = 812.

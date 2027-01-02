@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ContactLink } from "@/components/contact-link";
 import JsonLd from "@/components/json-ld";
-import { APP_NAME, BUSINESS_ADDRESS, WEEK_PASS } from "@/lib/config";
+import { APP_NAME, WEEK_PASS } from "@/lib/config";
 import { GUIDES } from "@/lib/interview-guides";
 import { getPrices } from "@/lib/pricing";
 import { SITE, SOCIAL, breadcrumbs, graph, organization, seo } from "@/lib/seo";
@@ -9,7 +9,7 @@ import { SITE_HOST } from "@/lib/site";
 import { serverTranscribeEnabled } from "@/lib/transcribe";
 
 export const metadata = seo({
-  title: "About Proveo: AI interview practice from Navi Mumbai",
+  title: "About Proveo: AI interview practice for India",
   description: "What Proveo is, who it is for, what it costs and who runs it, with a short description and logo for anyone writing about it.",
   path: "/about",
 });
@@ -24,7 +24,7 @@ export default async function About() {
     ["For job seekers", <><Link href="/start/practice">Mock interviews</Link> by chat, voice or video, a <Link href="/start/english-test">spoken English test</Link>, a <Link href="/start/typing-test">typing test</Link>, a <Link href="/start/cv-studio">CV check</Link> and <Link href="/interview-questions">{GUIDES.length} free interview guides</Link></>],
     ["For employers", <><Link href="/hire">CV ranking, tests by email and AI interviews</Link>, with a 14-day free trial</>],
     ["What it costs", <>Chat interviews and your overall score are free. Full reports are ₹{prices.modes.audio.price} (voice) and ₹{prices.modes.video.price} (video), or ₹{prices.weekPass} for {WEEK_PASS.reports} reports in a week. <Link href="/pricing">All prices</Link></>],
-    ["Where", <>Online across India. Based in {BUSINESS_ADDRESS}</>],
+    ["Where", <>Online across India</>],
     ["Contact", <ContactLink key="c" />],
   ];
   return (
@@ -66,7 +66,7 @@ export default async function About() {
 
       <h2>Who we are</h2>
       <p>
-        {APP_NAME} is an independent business based in {BUSINESS_ADDRESS}. Reach us through <ContactLink />, or follow{" "}
+        {APP_NAME} is an independent business based in India. Reach us through <ContactLink />, or follow{" "}
         {APP_NAME} on <a href={SOCIAL.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a> and{" "}
         <a href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>. The same team runs{" "}
         <a href="https://studio.proveo.in">Proveo Studio</a>, which builds websites and web apps for small businesses.
