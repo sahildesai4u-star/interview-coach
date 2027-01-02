@@ -2,7 +2,7 @@ import { at, dot, f, line, many, rect, rng, shape, type Pt, type Room } from "./
 import { CAST, figure, KIDS, stand, type Pose, type Wear } from "./people.ts";
 import { dog, EMBLEM, flower, GOODS, parcel, pot } from "./things.ts";
 import { backdrop, ground, palm } from "./places.ts";
-import type { Idea } from "./ideas.ts";
+import type { Drawing } from "./ideas.ts";
 const V = (k: string) => (k.startsWith("#") ? k : `var(--${k})`), D = Math.PI / 180;
 // Everything about the bicycle is measured from the rear hub at 0,0; the front hub is at 150,0.
 const HUB = 150, WHEEL = 47, SEAT: Pt = [34, -108], CRANK: Pt = [62, 4], BAR: Pt = [124, -112];
@@ -27,8 +27,8 @@ export function bicycle(cast: string, a: number, w: Wear, seed = 3) {
 export const stone = (s: number, i: number, sign = "") => at(0, 0, s, `${shape("M-28 0V-52C-28-86 28-86 28-52V0Z", V("paper"))}${shape("M-28-40V-52C-28-86 28-86 28-52V-40Z", V(["g", "leaf", "b"][i % 3]))}${line("M-18-12H18M-18-24H18", V("metal2"), 4)}${sign ? at(0, -56, 0.55, EMBLEM[sign](V("deep"))) : ""}`);
 const spot = (R: Room) => ({ k: R.k * (R.tall ? 1.02 : 1.42), x: R.cx * R.W - (R.tall ? 74 : R.mid ? 90 : 64) * R.k });
 const rider = (R: Room): Wear => { const w = CAST[[0, 2, 7, 3, 5][R.seed % 5]]; return { ...w, kit: w.kit === "dupatta" ? "dupatta" : "tee", second: w.second, shoe: "deep" }; };
-export const road: Idea = {
-  id: "road", name: "On the road to you", line: "A bicycle carries what you do through your part of town. The road runs down the page, with a milestone at each part.", casts: { parcels: "deliveries, gifts, any other business", tiffin: "tiffin, home food", books: "tuition at home, books, library", tools: "repairs and services at home", cloth: "tailor, clothes, laundry", camera: "photographer, video, events", flowers: "florist, decorator, weddings", music: "music, entertainment, classes", paint: "painter, artist, printing", plants: "nursery, garden, farm produce" },
+export const road: Drawing = {
+  id: "road", line: "A bicycle carries what you do through your part of town. The road runs down the page, with a milestone at each part.", 
   scene(R) {
     const { base, W, H } = R, { k, x } = spot(R), r = rng(R.seed + 4), hy = base - (WHEEL + 3) * k;
     const way = `${rect(-10, base - 14, W + 20, H - base + 60, V("deep2"))}${rect(-10, base - 14, W + 20, 6, V("paper"), 0, ` opacity=".5"`)}<g class="mv lane">${many(Math.ceil(W / 130) + 2, (i) => rect(i * 130 - 130, base + (H - base) * 0.42, 66, 7, V("g"), 3))}</g>`;
@@ -36,7 +36,6 @@ export const road: Idea = {
     return `${backdrop(R, { ground: false })}${ground(R)}${side}${way}${at(x + (R.tall ? 236 : 246) * R.k * (R.tall ? 0.96 : 1), base - 12, k * (R.tall ? 0.62 : 0.74), stone(1, R.seed, SIGN[R.cast] ?? "star"))}${R.tall ? "" : `<g class="mv trot">${dog(x - 168 * k, base - 6, k * 0.82, R.seed % 2 ? "wood" : "paper2")}</g>`}<g data-b="1" class="tapme">${at(x, hy, k, bicycle(R.cast, 0.6, rider(R), R.seed))}</g>`;
   },
   live(el, R, t, wind) { const g = el.querySelector(`[data-b="1"]`), { k, x } = spot(R); if (g) g.innerHTML = at(x + Math.sin(t * 0.5) * 14 * k, R.base - (WHEEL + 3) * k + Math.sin(t * 5) * 0.8, k, bicycle(R.cast, t * 2.6 * (0.7 + 0.3 * wind), rider(R), R.seed)); },
-  tap: { en: "Tap the bicycle", mr: "सायकलवर टॅप करा", hi: "साइकिल पर टैप करें" },
   mark: (i, c) => at(0, 18, 0.46, stone(1, i, SIGN[c] ?? "star")),
   wire: (len) => `${line(`M0 0H${len}`, V("deep2"), 30)}${line(`M8 0H${len}`, V("g"), 4, ` stroke-dasharray="24 22"`)}`,
   grow(t, c) { const n = 1 + Math.round(t * 2), L = LOAD[c] ?? LOAD.parcels; return `${rect(10, 384, 380, 10, V("mk"), 5)}${n === 1 ? at(206, 440, 1.35, L(rng(2))) : n === 2 ? `${at(140, 442, 1.2, L(rng(2)))}${at(290, 442, 1.2, L(rng(8)))}` : `${at(118, 436, 1.02, L(rng(2)))}${at(226, 436, 1.02, L(rng(8)))}${at(334, 436, 1.02, L(rng(5)))}${at(172, 312, 1, L(rng(11)))}`}`; },

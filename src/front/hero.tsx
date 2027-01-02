@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
-import { richVars } from "@/components/mini";
-import { Stage } from "@/components/rich-stage";
-import { slugify } from "@/lib/rules";
+import { calm, IDEA, useDrawn } from "@/components/art";
+import { Bit, Stage } from "@/components/rich-stage";
+import { richVars } from "@/components/rich-vars";
+import { slugify } from "@/lib/slug";
 import { TRADES, type Lang, type TradeId } from "@/lib/types";
-import { ASK, CALL, SiteCard, wide, type FrontSample } from "./card";
-import { IDEAS } from "@/rich/ideas";
+import { ASK, CALL } from "./ask";
+import { SiteCard, wide, type FrontSample } from "./card";
 import { Raw } from "./raw";
 
 export const SHORT: Record<TradeId, string> = { clinic: "Clinic", salon: "Salon", classes: "Classes", food: "Cafe", gym: "Gym or yoga", shop: "Shop", home: "Repairs", other: "Other" };
@@ -19,22 +20,25 @@ const late = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
  *  Until someone touches it, it goes through the three languages and then on to the next kind of business. */
 export function Hero({ samples, start, root, open, price }: { samples: Record<TradeId, FrontSample>; start: TradeId; root: string; /** False while Proveo takes only names. */ open: boolean; price: string }) {
   const [at, setAt] = useState<{ trade: TradeId; lang: Lang }>({ trade: start, lang: "en" }), [name, setName] = useState(""), [held, setHeld] = useState(false), [phase, setPhase] = useState("closed"), [ready, setReady] = useState(false), [tall, setTall] = useState(false);
-  const { trade, lang } = at, box = useRef<HTMLDivElement>(null), s = samples[trade], own = name.trim(), called = own || s.name[lang], plate = `${slugify(name) || slugify(s.name.en)}.${root}`;
+  // The card waits for a new drawing and the button doesn’t.
+  const { trade, lang } = useDrawn(at, (x) => [samples[x.trade].rich.idea]), box = useRef<HTMLDivElement>(null), s = samples[trade], own = name.trim(), called = own || s.name[lang], plate = `${slugify(name) || slugify(s.name.en)}.${root}`;
   useEffect(() => {
     const el = box.current!, on = () => setPhase(el.dataset.xp || "closed"), shape = () => setTall(innerWidth < innerHeight * 0.9);
     // The big drawing isn't in the page the server sends: it comes once the screen is up.
-    const t = setTimeout(() => setReady(true), 900); on(); shape();
+    let t: ReturnType<typeof setTimeout> | undefined; const off = calm(() => { t = setTimeout(() => setReady(true), 300); }); on(); shape();
     el.addEventListener("xp", on); addEventListener("resize", shape);
-    return () => { clearTimeout(t); el.removeEventListener("xp", on); removeEventListener("resize", shape); };
+    return () => { off(); clearTimeout(t); el.removeEventListener("xp", on); removeEventListener("resize", shape); };
   }, []);
   useEffect(() => {
     if (held || phase !== "closed" || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
     const t = setInterval(() => { if (!document.hidden) setAt((x) => ({ lang: NEXT[x.lang], trade: x.lang === "hi" ? TRADES[(TRADES.indexOf(x.trade) + 1) % TRADES.length] : x.trade })); }, 3400);
     return () => clearInterval(t);
   }, [held, phase]);
+  // While the last language of one shows, the next one's drawing comes.
+  useEffect(() => { if (!held && at.lang === "hi" && phase === "closed") IDEA[samples[TRADES[(TRADES.indexOf(at.trade) + 1) % TRADES.length]].rich.idea].get().catch(() => {}); }, [at, held, phase, samples]);
   const hold = () => setHeld(true);
   const pick = (t: TradeId) => { hold(); setAt({ trade: t, lang: "en" }); };
-  const query = new URLSearchParams({ trade, ...(own ? { name: own } : {}) }), go = (e: FormEvent) => { e.preventDefault(); location.assign(`/${open ? "register" : "interest"}?${query}`); };
+  const query = new URLSearchParams({ trade: at.trade, ...(own ? { name: own } : {}) }), go = (e: FormEvent) => { e.preventDefault(); location.assign(`/${open ? "register" : "interest"}?${query}`); };
   return (
     <div className="expand" data-expand ref={box}><section className="lstage" data-side="right" data-holo-zone aria-label="Introduction">
       <Raw html={STAGE} />
@@ -52,15 +56,15 @@ export function Hero({ samples, start, root, open, price }: { samples: Record<Tr
       <div className="st-panel" style={{ "--lx": "117.39%" } as CSSProperties}>
         <Raw html={EDGE} />
         <div className="xp-back" aria-hidden="true" />
-        <div className={`xp-scene ${tall ? "tall" : ""} ${wide(s.rich) && !tall ? "wide" : ""}`} aria-hidden="true" style={richVars(s.rich) as CSSProperties}>
+        <div className={`xp-scene ${tall ? "tall" : ""} ${wide(s.rich) && !tall ? "wide" : ""}`} aria-hidden="true" style={richVars(s.rich, "", true) as CSSProperties}>
           <div className="xp-far">{ready && <Stage rich={s.rich} trade={trade} tall={tall} moving={phase === "open"} id="xp" />}</div>
-          <div className="xp-nav"><span className="xp-brand" lang={lang}>{called}</span><span className="xp-links"><span>EN</span><span>मराठी</span><span>हिंदी</span></span></div>
+          <div className="xp-nav"><span className={`xp-brand ${own ? "typed" : ""}`} lang={lang}>{called}</span><span className="xp-links"><span>EN</span><span>मराठी</span><span>हिंदी</span></span></div>
           <div className="xp-copy" lang={lang}><p className="xp-h">{s.line[lang]}</p><p className="xp-t">{s.intro[lang]}</p><p className="xp-b"><span>{ASK[trade][lang]}</span><span>{CALL[lang]}</span></p></div>
         </div>
         <p className="xp-cap"><span>A sample. The business is made up.</span><a href={`/design/${trade}/${s.id}`}>See the whole site <span className="arrow" aria-hidden="true">→</span></a></p>
         <div className="st-panel-in"><div className="holo-wrap fade" style={late(450)} onPointerDown={hold}>
-          <div className="float"><div className="holo" data-holo><SiteCard s={s} id="hero" name={called} lang={lang} onLang={(l) => { hold(); setAt({ trade, lang: l }); }} plate={plate} note={own ? "Sample words and prices" : "Sample site"} moving={phase === "closed"} /></div></div>
-          <fieldset className="live-wrap kindpick"><legend>What do you run?</legend>{TRADES.map((t) => <label key={t}><input type="radio" name="heroKind" checked={t === trade} onChange={() => pick(t)} /><span><svg viewBox="-22 -22 44 44" aria-hidden="true" style={richVars(samples[t].rich) as CSSProperties} dangerouslySetInnerHTML={{ __html: IDEAS[samples[t].rich.idea].mark(1, samples[t].rich.cast) }} />{SHORT[t]}</span></label>)}</fieldset>
+          <div className="float"><div className="holo" data-holo><SiteCard s={s} id="hero" name={called} ours={!own} lang={lang} onLang={(l) => { hold(); setAt((x) => ({ trade: x.trade, lang: l })); }} plate={plate} note={own ? "Sample words and prices" : "Sample site"} moving={phase === "closed"} /></div></div>
+          <fieldset className="live-wrap kindpick"><legend>What do you run?</legend>{TRADES.map((t) => <label key={t}><input type="radio" name="heroKind" checked={t === at.trade} onChange={() => pick(t)} /><span><Bit rich={samples[t].rich} i={1} size={28} style={richVars(samples[t].rich) as CSSProperties} />{SHORT[t]}</span></label>)}</fieldset>
         </div><p className="panel-note xp-note fade" style={late(1000)}>Pick yours<span className="xp-only">, then scroll to open it</span></p></div>
       </div>
     </section></div>);

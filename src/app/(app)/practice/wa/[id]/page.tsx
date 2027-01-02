@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound, redirect } from "next/navigation";
 import { clock, mine } from "@/lib/clinics";
 import { TEST } from "@/lib/config";
 import { enquiries, practiceLog } from "@/lib/requests";
-import { showPhone } from "@/lib/rules";
+import { showPhone } from "@/lib/time";
 import { siteUrl } from "../../../c/[id]/shell";
 import { Phones } from "./phones";
 export const metadata: Metadata = { title: "Practice WhatsApp", robots: { index: false } };

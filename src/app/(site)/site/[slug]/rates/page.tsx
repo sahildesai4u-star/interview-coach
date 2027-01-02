@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { bySlug, publicView } from "@/lib/clinics";
 import { dateText, say } from "@/lib/say";
-import { showPhone } from "@/lib/rules";
+import { showPhone } from "@/lib/time";
 import { PrintButton } from "./print";
 
 export const dynamic = "force-static";

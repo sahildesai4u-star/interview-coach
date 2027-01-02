@@ -1,32 +1,13 @@
-import { HAND } from "./hosts.ts";
 import { cleanRich } from "./rich.ts";
+import { phoneNumber, western } from "./phone.ts";
+import { famous, slugify, slugProblem } from "./slug.ts";
+import { india, minutes, openState, showPhone, type OpenState } from "./time.ts";
 import { TRADE, tradeOf } from "./trades.ts";
 import { ALWAYS, FIRSTS, GOOD, ICONS, LANGS, LETTERS, MOTIONS, OPENINGS, PAINTS, PAYS, PERS, SECTIONS, SPOKEN, type Batch, type Doctor, type Head, type HeadId, type Lang, type Rate, type SectionId, type Service, type Site, type Slot, type TradeId, type Tri } from "./types.ts";
 
 // ---------- addresses ----------
 
-/** Names that Proveo, its mail and its other sites use or may use, and names that would mislead a patient. */
-const RESERVED = new Set(
-  "www mail email smtp imap pop webmail autodiscover autoconfig cpanel ftp ns ns1 ns2 mx dns api app apps admin administrator root desk login signin signup account accounts auth oauth sso billing pay payment payments razorpay autopay checkout support help status docs blog news static assets cdn img images media files studio interview interviews websites website boards partner partners feedback notify notifications whatsapp clinics clinic hospital hospitals doctor doctors health careers jobs test tests testing demo dev staging preview sandbox proveo interviewly employers team teams kit gussa security abuse postmaster hostmaster webmaster info contact about legal terms privacy brevo sendinblue brand em links track click go get my me home web site sites shop store".split(" "),
-);
-const FAMOUS = /proveo|apollo|fortis|aiims|medanta|lilavati|kokilaben|practo|razorpay|phonepe|paytm|whatsapp|(^|-)(manipal|hinduja|jaslok|wockhardt|pharmeasy|1mg|ayushman|abha|govt|government|nmc|mmc|municipal|nmmc|bmc|police|bank|gpay|upi|google|facebook|instagram|amazon|login|verify|secure|kyc|otp|refund)(-|$)/;
-
-/** Whether a name would pass for a bank, a hospital chain, Proveo itself or another big organisation. */
-export const famous = (label: string) => FAMOUS.test(label);
-
-export const slugify = (s: string) =>
-  s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/&/g, " and ").replace(/\bdr\.?\s+/g, "dr ").replace(/['’.]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32).replace(/-+$/, "");
-
-/** Why an address can't be used, or null. */
-export function slugProblem(slug: string): string | null {
-  if (slug.length < 4) return "Use at least 4 letters or numbers.";
-  if (slug.length > 32) return "Keep it to 32 letters or fewer.";
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return "Use small letters, numbers and single hyphens.";
-  if (/^\d+$/.test(slug)) return "Add a few letters.";
-  if (RESERVED.has(slug) || HAND.includes(slug)) return "Proveo keeps this one for itself. Try adding your area.";
-  if (FAMOUS.test(slug)) return "This could be mistaken for another organisation. Try your own name with your area.";
-  return null;
-}
+export { famous, slugify, slugProblem };
 
 /** Names that belong to someone else. A clinic called "Dr Shah" is fine; "Tata Motors service" is not ours to open. */
 const TAKEN = /\b(tata|reliance|jio|airtel|vodafone|amazon|flipkart|meesho|myntra|nykaa|swiggy|zomato|blinkit|zepto|big ?basket|d ?mart|starbucks|mc ?donald'?s?|kfc|domino'?s|pizza hut|subway|burger king|haldiram'?s?|monginis|chaayos|chai point|theobroma|naturals (salon|ice)|lakm[eé]|jawed habib|vlcc|looks salon|toni ?(&|and) ?guy|gold'?s gym|cult ?fit|anytime fitness|talwalkars|byju'?s|unacademy|physics ?wallah|vedantu|allen|aakash|fiitjee|resonance|kumon|british council|urban company|samsung|lg|whirlpool|godrej|voltas|daikin|apple|google|facebook|instagram|whatsapp|nike|adidas|zara|h&m|fab ?india|biba|tanishq|kalyan jewell\w+|ikea|apollo|fortis|max hospital|manipal|lilavati|kokilaben|hinduja|aiims)\b/i;
@@ -92,13 +73,8 @@ export const tri = (v: unknown, max: number): Tri => {
   const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
   return { en: words(o.en, max), mr: words(o.mr, max), hi: words(o.hi, max) };
 };
-const western = (s: string) => s.replace(/[०-९]/g, (d) => String("०१२३४५६७८९".indexOf(d)));
-/** An Indian phone number as 10 digits with a leading +91, or a landline as typed. Empty when it isn't one. */
-export function phoneNumber(v: unknown): string {
-  const d = western(String(v ?? "")).replace(/\D/g, "").replace(/^(0091|91(?=\d{10}$)|0(?=\d{10}$))/, "");
-  return d.length === 10 ? `+91${d}` : "";
-}
-export const showPhone = (p: string) => (/^\+91\d{10}$/.test(p) ? `${p.slice(3, 8)} ${p.slice(8)}` : p);
+export { phoneNumber };
+export { showPhone };
 export const emailOk = (s: string) => /^[^\s@<>"']{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i.test(s) && s.length < 120;
 
 const id = (v: unknown, i: number, p: string) => (/^[a-z0-9]{1,12}$/.test(String(v)) ? String(v) : `${p}${i}${Math.random().toString(36).slice(2, 6)}`);
@@ -273,14 +249,4 @@ export function onlyFactsChanged(a: Site, b: Site) {
 
 // ---------- open now ----------
 
-export const minutes = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3);
-/** Day of the week and minute of the day in India. */
-export function india(now: number) { const d = new Date(now + 330 * 60_000); return { day: d.getUTCDay(), min: d.getUTCHours() * 60 + d.getUTCMinutes(), iso: d.toISOString().slice(0, 10) }; }
-export type OpenState = { open: true; until: string } | { open: false; day: number; inDays: number; at: string } | { open: false; day: null };
-export function openState(hours: Slot[][], now: number): OpenState {
-  const { day, min } = india(now);
-  const on = hours[day]?.find(([a, b]) => min >= minutes(a) && min < minutes(b));
-  if (on) return { open: true, until: on[1] };
-  for (let i = 0; i < 8; i++) { const d = (day + i) % 7; const s = hours[d]?.find(([a]) => i > 0 || minutes(a) > min); if (s) return { open: false, day: d, inDays: i, at: s[0] }; }
-  return { open: false, day: null };
-}
+export { india, minutes, openState, type OpenState };

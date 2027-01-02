@@ -1,7 +1,7 @@
 import { at, clamp, dot, f, lerp, line, many, move, rng, shape, spline, type Pt, type Room } from "./kit.ts";
 import { flower } from "./things.ts";
 import { backdrop, ground } from "./places.ts";
-import type { Idea } from "./ideas.ts";
+import type { Drawing } from "./ideas.ts";
 const V = (k: string) => (k.startsWith("#") ? k : `var(--${k})`);
 type Do = { bloom: string; plait?: boolean; curl?: boolean; streak?: string };
 const DO: Record<string, Do> = { loose: { bloom: "a" }, plait: { bloom: "paper", plait: true }, curls: { bloom: "g", curl: true }, colour: { bloom: "g", streak: "a" }, mogra: { bloom: "paper" } };
@@ -44,12 +44,10 @@ function hair(R: Room, t: number, wind: number) {
   const up = strand(G, 0, t, wind, D.curl), lo = strand(G, 1, t, wind, D.curl), body = `${spline(up)}L${spline(lo.slice().reverse()).slice(1)}Z`;
   return `${shape(body, V(HAIR))}${many(n, (i) => { const v = (i + 0.5) / n, c = D.streak && i % 4 === 1 ? D.streak : i % 5 === 2 ? H3 : H2; return line(spline(strand(G, v, t, wind, D.curl)), V(c), (R.tall ? 4 : 6) * (i % 3 ? 1 : 0.6), ` opacity="${D.streak && i % 4 === 1 ? 0.95 : 0.85}"`); })}${many(R.tall ? 5 : 8, (i) => { const v = 0.12 + r() * 0.76, u = (R.tall ? 0.06 : 0.05) + ((i * 0.618) % 1) * (R.tall ? 0.34 : 0.27), [x, y] = point(G, v, u, t, wind); return flower(x, y, (1.1 + r() * 0.9) * G.s * (R.tall ? 1.1 : 0.9), i % 3 === 2 ? "paper" : D.bloom, 6 + (i % 2)); })}`;
 }
-export const hairs: Idea = {
-  id: "hair", name: "Hair on the wind", line: "One person's long hair blows across the whole first screen, and a plait runs on down the page.", casts: { loose: "hair salons, cuts, straight and silky", plait: "parlours, bridal hair, traditional", curls: "curly hair, texture, young studios", colour: "hair colour and highlights", mogra: "bridal, flowers, spa and oil" },
-  wide: true,
+export const hairs: Drawing = {
+  id: "hair", line: "One person's long hair blows across the whole first screen, and a plait runs on down the page.", 
   scene(R) { const G = lay(R), cloth = R.seed % 2 ? "a" : "b"; return `${backdrop({ ...R, base: R.H * (R.tall ? 0.9 : 0.93), cx: 0.9 }, { ground: false, sun: R.tall ? [R.W * 0.86, R.H * 0.13] : [R.W * 0.93, R.H * 0.16] })}${ground({ ...R, base: R.H * (R.tall ? 0.9 : 0.93) })}${at(G.hx, G.hy, G.s, head(cloth, "g"))}<g data-h="1" class="tapme">${hair(R, 0, 1)}</g>${at(G.hx, G.hy, G.s, ear)}${R.tall ? ground({ ...R, base: R.H * 0.9 }) : ""}`; },
   live(el, R, t, wind) { const g = el.querySelector(`[data-h="1"]`); if (g) g.innerHTML = hair(R, t, 0.75 + 0.4 * wind); },
-  tap: { en: "Tap for a gust of wind", mr: "वाऱ्याची झुळूक येण्यासाठी टॅप करा", hi: "हवा का झोंका लाने को टैप करें" },
   mark: (i, c) => (i % 3 === 1 ? at(0, -12, 1, braid(3, 11, 10)) : flower(0, 0, 1.2, i % 2 ? (DO[c] ?? DO.loose).bloom : "paper", 7)),
   wire: (len) => `<g transform="rotate(-90)">${braid(Math.ceil(len / 17), 15, 17)}</g>`,
   grow(t) { const L = lerp(24, 262, t), e = 170 + L, w = lerp(66, 98, clamp(t * 1.6)); return `${shape("M174 176h52v40C240 232 300 236 322 276 336 316 342 372 344 400H56C58 372 64 316 78 276 100 236 160 232 174 216Z", V("skin"))}${shape("M118 246C150 288 250 288 282 246 320 262 330 300 334 400H66C70 300 80 262 118 246Z", V("a"))}${line("M118 246C150 288 250 288 282 246", V("g"), 5)}${shape("M138 118C134 56 166 30 200 30S266 56 262 118C262 162 234 190 200 190S138 162 138 118Z", V("skin"))}${shape(`M140 140C124 56 160 16 200 16S276 56 260 140C${266 + w * 0.1} ${150 + L * 0.3} ${200 + w} ${140 + L * 0.62} ${200 + w * 0.93} ${e - 14}C${200 + w * 0.6} ${e + 12} ${200 + w * 0.3} ${e} 200 ${e + 14}C${200 - w * 0.3} ${e} ${200 - w * 0.6} ${e + 12} ${200 - w * 0.93} ${e - 14}C${200 - w} ${140 + L * 0.62} ${134 - w * 0.1} ${150 + L * 0.3} 140 140Z`, V(HAIR))}${many(9, (i) => { const x = ((i + 0.5) / 9) * 2 - 1; return line(`M${f(200 + x * 26)} 22C${f(200 + x * 78)} 68 ${f(200 + x * 60)} ${f(138 + L * 0.4)} ${f(200 + x * w * 0.86)} ${f(e - 6 - (i % 3) * 12)}`, V(i % 3 ? H2 : H3), i % 3 ? 5 : 3); })}${flower(236, 60, 1.6, "g", 7)}`; },

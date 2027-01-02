@@ -39,6 +39,7 @@
 .bar0 nav{display:flex;gap:24px}
 .bar0 nav a{text-decoration:none;font-weight:600;font-size:17px;padding:8px 0;border-bottom:3px solid transparent}
 .bar0 nav a:hover{border-color:currentColor}
+.site .langs{font-family:"Hind Labels",Hind,"Noto Sans Devanagari",sans-serif}
 .langs{display:flex;gap:2px;background:color-mix(in srgb,var(--sky3) 40%,transparent);border-radius:8px;padding:3px;flex:none}
 .langs button{border:0;background:none;border-radius:6px;min-height:40px;padding:2px 12px 0;font-weight:600;font-size:16px}
 .langs button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}

@@ -2,7 +2,7 @@ import { at, dot, f, line, many, rect, rng, spline, type Pt, type Room } from ".
 import { joints, CAST, KIDS, stand, type Pose } from "./people.ts";
 import { kite, EMBLEM, pot } from "./things.ts";
 import { backdrop, bulbs } from "./places.ts";
-import type { Idea } from "./ideas.ts";
+import type { Drawing } from "./ideas.ts";
 const V = (k: string) => `var(--${k})`;
 export const SIGNS: Record<string, string[]> = { school: ["sums", "book", "flask", "globe", "star", "sums"], maths: ["sums", "sums", "star", "sums", "globe", "sums"], science: ["flask", "leaf", "globe", "sums", "flask", "star"], language: ["book", "globe", "book", "star", "book", "globe"], computer: ["code", "star", "code", "globe", "code", "sums"], music: ["music", "star", "music", "heart", "music", "music"], art: ["brush", "heart", "brush", "star", "brush", "leaf"], play: ["ball", "star", "ball", "heart", "ball", "star"], plain: ["", "", "", "", "", ""] };
 const FLY: Pose = { torso: -7, head: -16, arm: [146, 160], arm2: [112, 132], leg: [16, 2], leg2: [-12, -16] }, REEL: Pose = { torso: 2, head: -10, arm: [34, 86], arm2: [28, 80], leg: [8, 2], leg2: [-8, -6] }, POINT: Pose = { torso: -4, head: -20, arm: [138, 142], arm2: [-14, 6], leg: [6, 2], leg2: [-8, -6] };
@@ -14,8 +14,8 @@ function spot(R: Room, i: number, t: number, wind = 1): [number, number, number,
 const flyer = (R: Room): Pt => [R.cx * R.W - (R.tall ? 10 : 30) * R.k, R.base];
 const hands = (R: Room): Pt[] => { const [x, y] = flyer(R), k = R.k * 1.28, j = joints(FLY), o = -j.low; return [[x + j.ha[0] * k, y + (j.ha[1] + o) * k], [x + 176 * k, y - 122 * k * 0.86]]; };
 const lineTo = (R: Room, i: number, t: number, w: number) => { const [x, y] = spot(R, i, t, w), h = hands(R)[i === 1 || i === 4 ? 1 : 0], dx = x - h[0], dy = y - h[1]; return i === 2 || i === 3 ? spline([[x, y], [x + dx * 0.1 + 20, y + (R.base - y) * 0.4], [x + 60, R.base - 20]]) : spline([[x, y], [h[0] + dx * 0.62, h[1] + dy * 0.46], h]); };
-export const kites: Idea = {
-  id: "kites", name: "Kites on a string", line: "Kites in the evening sky, each flown by someone on a terrace. The string runs down the whole page.", casts: { school: "school subjects", maths: "sums", science: "flasks and leaves", language: "books and the globe", computer: "code", music: "notes", art: "brushes", play: "balls and sport", plain: "plain paper kites, for anything else" },
+export const kites: Drawing = {
+  id: "kites", line: "Kites in the evening sky, each flown by someone on a terrace. The string runs down the whole page.", 
    scene(R) {
     const { W, base, k, cx } = R, r = rng(R.seed), sign = SIGNS[R.cast] ?? SIGNS.school, [fx, fy] = flyer(R), kk = k * 1.28, who = Math.floor(r() * 4), X = cx * W, h = R.tall ? 34 : 46;
     const fig = (p: Pose, x: number, w: number, child: boolean, flip = false, more = {}) => stand(x, fy, kk, p, (child ? KIDS : CAST)[w], flip, more);
@@ -28,7 +28,6 @@ export const kites: Idea = {
 ${fig(REEL, fx + 178 * kk, who + 1, false, true, { hand: reel })}${fig(FLY, fx, who, false)}${fig(POINT, fx - 96 * kk, who, true)}${R.tall ? "" : fig(POINT, fx + 282 * kk, (who + 1) % 4, true, true)}${pot(X - (R.tall ? 178 : 250) * k, base + 4, 92 * k, 0)}${R.tall ? "" : pot(X - 296 * k, base + 4, 70 * k, 1)}`;
   },
   live(el, R, t, wind) { for (let i = 0; i < 5; i++) { const g = el.querySelector(`[data-k="${i}"]`), s = el.querySelector(`[data-s="${i}"]`), [x, y, , a] = spot(R, i, t, wind); g?.setAttribute("transform", `translate(${f(x)} ${f(y)}) rotate(${f(a)})`); s?.setAttribute("d", lineTo(R, i, t, wind)); } },
-  tap: { en: "Tap a kite", mr: "पतंगावर टॅप करा", hi: "पतंग पर टैप करें" },
   mark: (i, cast) => { const s = (SIGNS[cast] ?? SIGNS.school)[i % 6]; return at(0, -3, 1, kite(i, 0.34, s)); },
   wire: (len) => line(spline(Array.from({ length: Math.ceil(len / 90) + 2 }, (_, i): Pt => [i * 90, i % 2 ? 7 : -7])), V("paper"), 3.4),
   wireTone: "a",
