@@ -138,6 +138,14 @@ export type Bill = {
   failedAt: number | null;
   /** The clinic asked to stop at the end of the paid month. */
   stopping?: boolean;
+  /** When this Autopay was approved. The first payment can take the bank some days. */
+  since?: number | null;
+  /** When Razorpay wrote the newest notice that counted, so that a late one can't undo it. */
+  newsAt?: number;
+  /** A payment window opened to replace an Autopay whose payment failed. The old one counts until this one is approved. */
+  next?: { provider: Bill["provider"]; sub: string; priceInr: number; startAt: number | null } | null;
+  /** Subscriptions that were replaced and that Razorpay hasn't closed yet. Each is tried again until it is, because an open one can still charge. */
+  old?: string[];
   charges: { at: number; inr: number; id: string }[];
 };
 

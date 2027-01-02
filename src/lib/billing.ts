@@ -40,7 +40,8 @@ export function access(c: Pick<Clinic, "live" | "approvedAt" | "held" | "trialEn
   if (b.status === "authenticated" || b.status === "active") {
     if (paid) return { open: true, why: b.stopping ? "ending" : "paid", until: b.paidUntil };
     if (b.stopping) return { open: false, why: "paused", until: null };
-    const until = (b.paidUntil ?? Math.max(b.startAt ?? 0, c.trialEndsAt)) + SETTLE;
+    // Someone who comes back after a break has old paid days, so the wait counts from the newest of these days.
+    const until = Math.max(b.paidUntil ?? 0, b.startAt ?? 0, b.since ?? 0, c.trialEndsAt) + SETTLE;
     return now < until ? { open: true, why: "waiting", until } : { open: false, why: "paused", until: null };
   }
   return paid ? { open: true, why: "ending", until: b.paidUntil } : { open: false, why: "paused", until: null };
@@ -49,10 +50,24 @@ export function access(c: Pick<Clinic, "live" | "approvedAt" | "held" | "trialEn
 /** True while Autopay will take the next payment by itself. */
 export const autopayOn = (b: Bill) => !b.stopping && (b.status === "authenticated" || b.status === "active" || b.status === "pending");
 
+/** The last moment the site stays open without another payment, or null when that is over. */
+export const openUntil = (c: Pick<Clinic, "bill" | "trialEndsAt">, now: number) => { const t = Math.max(c.bill.paidUntil ?? 0, c.trialEndsAt ?? 0); return t > now ? t : null; };
+
+/** Puts a subscription on the list of those still to be closed. */
+export const toClose = (b: Bill, ...subs: string[]): Bill => { const old = [...new Set([...(b.old ?? []), ...subs])].filter(Boolean); return old.length === (b.old ?? []).length ? b : { ...b, old }; };
+/** The window that was opened to replace a failing Autopay has been approved: it takes over, and the old one has to be closed. */
+export function takeNext(bill: Bill): Bill {
+  if (!bill.next) return bill;
+  const { next, ...b } = bill;
+  return toClose({ ...b, ...next, status: "created", stopping: false, failedAt: null, since: null, old: (b.old ?? []).filter((x) => x !== next.sub) }, b.sub);
+}
+
 export type SubEvent = {
   type: string;
   sub: string;
-  payment?: { id: string; inr: number };
+  /** When Razorpay wrote the notice. Notices can arrive late and in any order. */
+  at?: number;
+  payment?: { id: string; inr: number; /** When it was taken, if that isn't now. */ at?: number };
   /** End of the paid month, from Razorpay. */
   currentEnd?: number | null;
 };
@@ -62,29 +77,37 @@ export function applyEvent(bill: Bill, e: SubEvent, now: number): Bill {
   if (e.sub !== bill.sub) return bill;
   const b: Bill = { ...bill, charges: [...bill.charges] };
   const over = b.status === "cancelled" || b.status === "completed";
+  // Older than the newest notice that counted: it says how things stood before, not how they stand.
+  const late = e.at !== undefined && b.newsAt !== undefined && e.at < b.newsAt;
+  if (e.at !== undefined && !late) b.newsAt = e.at;
   switch (e.type) {
     case "subscription.authenticated":
       if (b.status !== "none" && b.status !== "created") return bill;
       b.status = "authenticated";
+      b.since = now;
       return b;
     case "subscription.activated":
     case "subscription.resumed":
-      if (over || b.status === "active") return bill;
+      if (over || late || b.status === "active") return bill;
       b.status = "active";
+      b.since ??= now;
       return b;
     case "subscription.charged": {
       if (!e.payment || b.charges.some((c) => c.id === e.payment!.id)) return bill;
-      b.charges = [{ at: now, inr: e.payment.inr, id: e.payment.id }, ...b.charges].slice(0, 60);
+      b.charges = [{ at: e.payment.at ?? now, inr: e.payment.inr, id: e.payment.id }, ...b.charges].sort((x, y) => y.at - x.at).slice(0, 60);
       const from = b.paidUntil ?? b.startAt ?? now;
       const next = e.currentEnd && e.currentEnd > now ? e.currentEnd : addMonth(from > now - GRACE - SETTLE ? from : now);
       b.paidUntil = Math.max(b.paidUntil ?? 0, next);
+      if (late) return b;
       b.failedAt = null;
       if (!over) b.status = "active";
+      // The bank's own next try worked, so a window that was opened to replace this Autopay isn't needed and must not charge as well.
+      if (b.next) { const { next, ...rest } = b; return toClose(rest, next.sub); }
       return b;
     }
     case "subscription.pending":
     case "subscription.halted":
-      if (over) return bill;
+      if (over || late) return bill;
       b.status = e.type === "subscription.halted" ? "halted" : b.status === "halted" ? "halted" : "pending";
       // A failure from before the last paid month is an old one. The days of patience count from this failure, not from that.
       if (b.failedAt === null || (b.paidUntil !== null && b.failedAt < b.paidUntil)) b.failedAt = now;
@@ -96,14 +119,15 @@ export function applyEvent(bill: Bill, e: SubEvent, now: number): Bill {
       b.status = "completed";
       return b;
     case "subscription.paused":
-      if (!over) b.status = "paused";
+      if (over || late) return bill;
+      b.status = "paused";
       return b;
     default:
       return bill;
   }
 }
 
-export type Mail = { key: string; kind: "trial5" | "trial1" | "paused" | "failed" | "ready1" | "ready2" | "dueToday" | "late" };
+export type Mail = { key: string; kind: "trial5" | "trial1" | "paused" | "failed" | "halted" | "ready1" | "ready2" | "dueToday" | "late" };
 /** Reminder emails that are due now and haven't gone yet. */
 export function dueMails(c: Pick<Clinic, "live" | "approvedAt" | "held" | "trialEndsAt" | "bill" | "sent" | "status" | "dueBy">, now: number): Mail[] {
   const a = access(c, now);
@@ -121,7 +145,8 @@ export function dueMails(c: Pick<Clinic, "live" | "approvedAt" | "held" | "trial
   }
   // Proveo's own promise: a nudge on the morning of the last day, and one more once it has passed.
   if (c.status === "review" && c.dueBy) { const s = standing(c.dueBy, now); if (s === "today") add("dueToday", c.dueBy); else if (s === "late") add("late", c.dueBy); }
-  if (a.why === "grace") add("failed", c.bill.failedAt);
-  if (a.why === "paused") add("paused", c.bill.paidUntil ?? c.trialEndsAt);
+  // The bank tries again by itself at first. Once it has stopped, only the owner can put it right.
+  if (a.why === "grace") add(c.bill.status === "halted" ? "halted" : "failed", c.bill.failedAt);
+  if (a.why === "paused") add("paused", Math.max(c.bill.paidUntil ?? 0, c.trialEndsAt ?? 0));
   return out;
 }

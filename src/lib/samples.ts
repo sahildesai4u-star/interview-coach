@@ -32,7 +32,7 @@ const sunrise: Site = {
     R("neb", T("Nebuliser, one session", "नेब्युलायझर, एक वेळ", "नेब्युलाइज़र, एक बार"), 120), R("cert", T("Medical certificate", "वैद्यकीय प्रमाणपत्र", "मेडिकल सर्टिफ़िकेट"), 200),
   ],
   notice: T("The clinic is closed on 26 January.", "26 जानेवारी रोजी क्लिनिक बंद राहील.", "26 जनवरी को क्लिनिक बंद रहेगा।"),
-  address: T("Shop 4, Sample Chambers, Example Road, Nerul, Navi Mumbai", "दुकान 4, सॅम्पल चेंबर्स, एक्झाम्पल रोड, नेरुळ, नवी मुंबई", "दुकान 4, सैंपल चेंबर्स, एग्ज़ाम्पल रोड, नेरुल, नवी मुंबई"), landmark: T("Next to the vegetable market", "भाजी मार्केटच्या बाजूला", "सब्ज़ी मार्केट के बगल में"),
+  address: T("Shop 4, Sample Chambers, Example Road, Nerul", "दुकान 4, सॅम्पल चेंबर्स, एक्झाम्पल रोड, नेरुळ", "दुकान 4, सैंपल चेंबर्स, एग्ज़ाम्पल रोड, नेरुल"), landmark: T("Next to the vegetable market", "भाजी मार्केटच्या बाजूला", "सब्ज़ी मार्केट के बगल में"),
 };
 const patang: Site = {
   ...emptySite(), world: "mela", tone: 0, good: ["lift", "waiting", "babyroom"], pays: ["cash", "upi"], spoken: ["mr", "hi", "en"], phone: "+910000000002", whatsapp: "+910000000002", ratesOn: "2026-12-22",
@@ -48,7 +48,7 @@ const patang: Site = {
   ],
   doctors: [{ id: "ravi", name: T("Dr. Ravi Udaharan", "डॉ. रवी उदाहरण", "डॉ. रवि उदाहरण"), role: T("Children's doctor", "बालरोगतज्ज्ञ", "बाल रोग विशेषज्ञ"), quals: "MBBS, MD (Paediatrics)", reg: "SAMPLE-0002", council: "Example council", photo: "" }],
   rates: [R("c", T("Consultation", "तपासणी", "जाँच"), 600), R("f", T("Follow-up within 5 days", "5 दिवसांत पुन्हा तपासणी", "5 दिन में दोबारा जाँच"), 300), R("v", T("Vaccine giving charge", "लस देण्याचे शुल्क", "टीका लगाने का शुल्क"), 150), R("n", T("Nebuliser, one session", "नेब्युलायझर, एक वेळ", "नेब्युलाइज़र, एक बार"), 150)],
-  address: T("1st floor, Demo Plaza, Placeholder Lane, Vashi, Navi Mumbai", "पहिला मजला, डेमो प्लाझा, प्लेसहोल्डर लेन, वाशी, नवी मुंबई", "पहली मंज़िल, डेमो प्लाज़ा, प्लेसहोल्डर लेन, वाशी, नवी मुंबई"), landmark: T("", "", ""),
+  address: T("1st floor, Demo Plaza, Placeholder Lane, Vashi", "पहिला मजला, डेमो प्लाझा, प्लेसहोल्डर लेन, वाशी", "पहली मंज़िल, डेमो प्लाज़ा, प्लेसहोल्डर लेन, वाशी"), landmark: T("", "", ""),
 };
 const setu: Site = {
   ...emptySite(), world: "sealink", tone: 1, phone: "+910000000003", whatsapp: "", ratesOn: "2026-11-28",
@@ -59,6 +59,6 @@ const setu: Site = {
   services: [S("back", "bone", T("Back and neck", "पाठ आणि मान", "पीठ और गर्दन"), T("Assessment and a home exercise plan.", "तपासणी आणि घरच्या व्यायामाची योजना.", "जाँच और घर के व्यायाम की योजना।")), S("surg", "bandage", T("After surgery", "शस्त्रक्रियेनंतर", "सर्जरी के बाद"), T("Knee, hip and shoulder, step by step.", "गुडघा, खुबा आणि खांदा, टप्प्याटप्प्याने.", "घुटना, कूल्हा और कंधा, क़दम दर क़दम।"))],
   doctors: [{ id: "meera", name: T("Meera Drishtant (PT)", "मीरा दृष्टांत (PT)", "मीरा दृष्टांत (PT)"), role: T("Physiotherapist", "फिजिओथेरपिस्ट", "फ़िज़ियोथेरेपिस्ट"), quals: "BPT, MPT", reg: "SAMPLE-0003", council: "Example council", photo: "" }],
   rates: [R("a", T("First assessment", "पहिली तपासणी", "पहली जाँच"), 700), R("s", T("One session", "एक सत्र", "एक सेशन"), 500)],
-  address: T("Ground floor, Mock Tower, Test Avenue, Belapur, Navi Mumbai", "तळमजला, मॉक टॉवर, टेस्ट अव्हेन्यू, बेलापूर, नवी मुंबई", "भूतल, मॉक टावर, टेस्ट एवेन्यू, बेलापुर, नवी मुंबई"), landmark: T("", "", ""),
+  address: T("Ground floor, Mock Tower, Test Avenue, Belapur", "तळमजला, मॉक टॉवर, टेस्ट अव्हेन्यू, बेलापूर", "भूतल, मॉक टावर, टेस्ट एवेन्यू, बेलापुर"), landmark: T("", "", ""),
 };
 export const SAMPLES = { sunrise, patang, setu };

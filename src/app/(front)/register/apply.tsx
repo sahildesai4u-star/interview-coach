@@ -81,7 +81,7 @@ export function Apply({ root, name, kind, trade, email, google, back, off }: { r
         </form>}
         {step === 1 && <form className="stack" noValidate onSubmit={(e) => { e.preventDefault(); next(); }}>
           <label>{T.head}<input value={f.doctor} maxLength={70} autoComplete="name" placeholder={tr === "clinic" ? "Dr. " : ""} onChange={(e) => set("doctor", e.target.value)} /></label>
-          <label>Area and city<input value={f.area} maxLength={70} onChange={(e) => set("area", e.target.value)} /><small>For example Nerul, Navi Mumbai</small></label>
+          <label>Area and city<input value={f.area} maxLength={70} onChange={(e) => set("area", e.target.value)} /><small>For example Kothrud, Pune</small></label>
           <label>Phone number for {T.people}<input type="tel" inputMode="tel" autoComplete="tel-national" maxLength={16} value={f.phone} onChange={(e) => set("phone", e.target.value)} /><small>{T.people[0].toUpperCase() + T.people.slice(1)} will call this number. We call it once to confirm it is yours.</small></label>
           <label>You are the<select value={f.role} onChange={(e) => set("role", e.target.value)}>{tr === "clinic" && <option>Doctor</option>}<option>Owner</option><option>Manager</option><option>Family member helping out</option></select></label>
           <label className="tick"><input type="checkbox" checked={f.allowed} onChange={(e) => set("allowed", e.target.checked)} /><span>I may apply for this business, and I agree to the <a href="/terms" target="_blank">terms</a>.</span></label>

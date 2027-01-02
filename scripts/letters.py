@@ -42,9 +42,9 @@ def same(a, b):
         x, y = a["glyf"][n], b["glyf"][n]
         assert x.getCoordinates(a["glyf"]) == y.getCoordinates(b["glyf"]), n
 def raw(f, flavor=None):
-    f.flavor = flavor; o = BytesIO(); f.save(o); return o.getvalue()
+    f.flavor = flavor; f.recalcTimestamp = False; o = BytesIO(); f.save(o); return o.getvalue()
 def put(f, path):
-    f.flavor = "woff2"; f.save(path); return os.path.getsize(path)
+    f.flavor = "woff2"; f.recalcTimestamp = False; f.save(path); return os.path.getsize(path)
 def only(f, codes=(), gids=(), closure=True):
     o = subset.Options(); o.layout_features = ["*"]; o.layout_closure = closure; o.notdef_outline = True; o.hinting = False; o.glyph_names = False; o.name_IDs = [0, 1, 2, 3, 4, 5, 6, 13, 14]; o.legacy_kern = False
     s = subset.Subsetter(o); s.populate(unicodes=codes, glyphs=gids); s.subset(f); return f

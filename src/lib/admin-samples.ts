@@ -35,7 +35,7 @@ export async function plant(again = false) {
   const akhada = named("gym", "Namuna Akhada", {}, "नमुना आखाडा", "नमूना अखाड़ा"), rasoi = named("food", "Udaharan Rasoi", {}, "उदाहरण रसोई"), rasoiNew: Site = { ...rasoi, rates: rasoi.rates.map((r, i) => (i === 0 ? { ...r, price: (r.price ?? 0) + 20 } : r)), offers: [{ id: "new1", text: { en: "Free chai with every breakfast plate", mr: "प्रत्येक नाश्त्यासोबत चहा मोफत", hi: "हर नाश्ते के साथ चाय मुफ़्त" }, till: new Date(now + 20 * DAY).toISOString().slice(0, 10) }] };
   const varga = named("classes", "Drishtant Classes"), dukan = named("shop", "Sample Saree Centre"), ghar = named("home", "Namuna Pest Care"), photo = named("other", "Example Mandap Decorators"), nails = named("salon", "Sample Nail Studio");
   const all = [
-    make(1, "namuna-akhada", akhada, "Vikram Namuna", "Kharghar, Navi Mumbai", "Gym", {
+    make(1, "namuna-akhada", akhada, "Vikram Namuna", "Kharghar", "Gym", {
       status: "review", submittedAt: now - 5 * DAY, dueBy: now - 20 * H, talk: [{ at: now - 3 * H, from: "clinic", text: "We open the new floor on Friday. Will the site be ready by then?" }],
       log: [{ at: now - 5 * DAY, what: "Site sent for approval" }, { at: now - 6 * DAY, what: "Applied" }], mails: [m(now - 3 * H, "Namuna Akhada wrote to you", "test", "proveo"), m(now - 5 * DAY, "we have your site"), m(now - 6 * DAY, "your address is kept")],
     }),

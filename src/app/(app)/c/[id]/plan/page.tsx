@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { access, autopayOn, readyToTurnOn } from "@/lib/billing";
+import { access, autopayOn, openUntil, readyToTurnOn } from "@/lib/billing";
 import { clock, date, mine, settings } from "@/lib/clinics";
 import { enquiries } from "@/lib/requests";
 import { addressOf, TEST, TRIAL_DAYS } from "@/lib/config";
@@ -29,13 +29,13 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     : a.why === "grace" ? ["The last payment didn’t go through", `Your site stays open until ${date(a.until!)}. ${b.status === "halted" ? "The bank has stopped trying, so please set up Autopay again." : "The bank is trying again. If your balance was low, topping it up is enough."}`]
     : a.why === "ending" ? ["Autopay is off", `Your site stays open until ${date(a.until!)}, then it pauses. Turn Autopay back on to keep it open.`]
     : ["Your site is paused", "People see only your name, address and phone number. Everything you made is kept, and the site opens again as soon as Autopay is on."];
-  const canStart = Boolean(c.trialEndsAt) && !c.held && (!on || b.status === "pending");
+  const stays = openUntil(c, now), canStart = Boolean(c.trialEndsAt) && !c.held && (!on || b.status === "pending" || a.why === "paused");
   return <Shell c={c} who={who} at="plan" open={open}><main className="narrow split plan">
     <div>
       <h1>{title}</h1>{!ready && <p className="lead">{text}</p>}
       {ready && <TurnOn id={id} owner={c.email === who.email} days={TRIAL_DAYS} address={addressOf(c.slug)} url={siteUrl(c)} />}
       {canStart && <div className="price"><b>{rupees(s.priceInr)}</b><span>a month, by UPI Autopay or card{TEST && !s.priceSet ? ". Test price, not decided yet" : ""}</span></div>}
-      {(canStart || (on && b.status !== "pending") || b.status === "pending") && <Autopay id={id} on={on} start={canStart} price={rupees(s.priceInr)} first={a.why === "trial" ? date(Math.max(c.trialEndsAt!, b.paidUntil ?? 0)) : b.paidUntil && b.paidUntil > now ? date(b.paidUntil) : "today"} until={date(Math.max(b.paidUntil ?? 0, c.trialEndsAt ?? 0, 0) || now)} name={c.draft.name.en || c.apply.clinic} email={c.email} phone={c.apply.phone} test={testPayments()} off={modeFor(id) === "off"} />}
+      {(canStart || on) && <Autopay id={id} on={on} start={canStart} price={rupees(s.priceInr)} first={a.why === "trial" ? date(Math.max(c.trialEndsAt!, b.paidUntil ?? 0)) : b.paidUntil && b.paidUntil > now ? date(b.paidUntil) : "today"} until={stays ? date(stays) : ""} name={c.draft.name.en || c.apply.clinic} email={c.email} phone={c.apply.phone} test={testPayments()} off={modeFor(id) === "off"} />}
       {on && next && <p className="small">Your bank or UPI app also lists this under Autopay, and you can stop it there too.</p>}
       <h2>Payments</h2>
       {b.charges.length ? <table className="pays"><thead><tr><th>Date</th><th>Amount</th><th>Reference</th></tr></thead><tbody>{b.charges.map((x) => <tr key={x.id}><td>{date(x.at)}</td><td>{rupees(x.inr)}</td><td>{x.id}</td></tr>)}</tbody></table> : <p>None so far.</p>}

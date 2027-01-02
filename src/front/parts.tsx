@@ -4,7 +4,7 @@ import { FRONT } from "@/lib/front-words";
 import { TRADE } from "@/lib/trades";
 import { LANGS, TRADES, type TradeId } from "@/lib/types";
 import { APPROVAL_DAYS } from "@/lib/workdays";
-import { ARROW, enquire, faqHtml, GO, it, steps, WAVE } from "./html";
+import { ARROW, chat, enquire, faqHtml, GO, it, steps, WAVE } from "./html";
 import { Raw } from "./raw";
 
 export type Price = { inr: number; set: boolean };
@@ -99,7 +99,7 @@ export function FaqAll({ price }: { price: Price }) {
 export const Last = ({ open, trade }: { open: boolean; trade?: TradeId }) => <Raw html={`<section class="closing" id="contact" aria-labelledby="contact-h">${WAVE}<div class="glow" aria-hidden="true"></div><div class="wrap" style="position:relative;z-index:1"><p class="label" data-reveal>${open ? "Your turn" : "Opening soon"}</p><h2 id="contact-h" data-reveal style="--d:60ms">See your name ${it("on the board.")}</h2>
 <p class="lead" data-reveal style="--d:120ms">${open ? "Type it in and start building. It costs nothing until your site has been live for 14 days." : "Building opens soon. Leave your name, and we write to you on the day you can build yours."}</p>
 <div class="actions" data-reveal style="--d:180ms"><a class="btn btn-light" href="/${open ? "register" : "interest"}${trade ? `?trade=${trade}` : ""}" data-magnet>${open ? "Build it yourself" : "Tell me when it opens"} ${ARROW}</a><a class="btn btn-ghost" href="${enquire()}">Have us build it</a>${open ? `<a class="btn btn-ghost" href="/interest${trade ? `?trade=${trade}` : ""}">Not today? Leave your name</a>` : ""}</div>
-<p class="closing-mail" data-reveal style="--d:240ms">Questions? <a href="mailto:${SUPPORT}">${SUPPORT}</a></p></div></section>`} />;
+<p class="closing-mail" data-reveal style="--d:240ms">Questions? <a href="mailto:${SUPPORT}">${SUPPORT}</a>${chat("WhatsApp us").replace(/^(?=.)/, " or ")}</p></div></section>`} />;
 
 export const KindList = ({ but }: { but?: TradeId }) => <Raw html={`<section class="kinds-sec" aria-labelledby="kinds-h"><div class="wrap"><h2 id="kinds-h" class="kinds-h">${but ? "Something else?" : "Websites by kind of business"}</h2><ul class="kindlinks">${TRADES.filter((t) => t !== but).map((t) => `<li><a href="/for/${FRONT[t].path}">${t === "other" ? "Any small business" : TRADE[t].label}</a></li>`).join("")}</ul></div></section>`} />;
 /** What a kind's site leaves out, and why. */

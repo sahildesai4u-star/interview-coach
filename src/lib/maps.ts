@@ -57,5 +57,5 @@ export async function lookUp(link: string): Promise<{ found: Found } | { error: 
 }
 
 /** A made-up answer for test copies without a key. Every number starts with zeros and no such address exists. */
-const practice = (name: string, link: string): Found => ({ practice: true, place: "", name, kind: "Medical clinic", address: "Shop 7, Practice Plaza, Sample Road, Nerul, Navi Mumbai, Maharashtra 400706", phone: "+910000000077",
+const practice = (name: string, link: string): Found => ({ practice: true, place: "", name, kind: "Medical clinic", address: "Shop 7, Practice Plaza, Sample Road, Nerul, Maharashtra 400706", phone: "+910000000077",
   hours: [[], ...Array.from({ length: 5 }, () => [["10:00", "13:30"], ["18:00", "21:00"]] as [string, string][]), [["10:00", "14:00"]]], website: "", map: googleUrl(link)?.toString() || "", reviews: "https://search.google.com/local/reviews?placeid=practice", closed: false });

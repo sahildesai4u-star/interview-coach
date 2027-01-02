@@ -209,6 +209,19 @@ h1 > .it { display: inline-block; }
 .closing .btn-ghost { border-color: rgba(255, 255, 255, .35); }
 .closing-mail { margin-top: 30px; color: rgba(255, 255, 255, .76); }
 .closing-mail a { color: #fff; }
+/* Writing to Proveo on WhatsApp: beside the other button in the bar on phones, and a small one in the empty left margin on wide screens (the
+   host's badge sits on the right). On pages with a bar it comes and goes with the bar, so it never covers the opening screen or the last band. */
+.foot-chat { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 4px; }
+.chat-float { display: none; }
+@media (max-width: 1099px) { .mcta:has(.chat-bar) { display: flex; gap: 10px; } .mcta .btn:not(.chat-bar) { flex: 1; } .mcta .chat-bar { flex: none; width: auto; gap: 8px; } }
+@media (max-width: 400px) { .mcta:has(.chat-bar) .btn { padding-inline: 12px; white-space: nowrap; } }
+@media (max-width: 350px) { .mcta .chat-bar svg { display: none; } }
+@media (min-width: 1320px) {
+  .chat-float { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; position: fixed; left: min(24px, calc((100vw - 1152px) / 4 - 36px)); bottom: 24px; z-index: 90; width: 72px; height: 62px; border-radius: 16px; border: 1.5px solid rgba(255, 255, 255, .28); background: #0b3b2d; color: #fff; font-size: .72rem; font-weight: 600; line-height: 1; text-decoration: none; box-shadow: 0 16px 36px -14px rgba(0, 0, 0, .7); transition: opacity .3s, transform .4s var(--ease), visibility .3s, background-color .25s; }
+  .chat-float:hover { background: #0f4f3c; color: #fff; }
+  .mcta:not(.show) ~ .chat-float { opacity: 0; visibility: hidden; transform: translateY(14px); }
+}
+@media print { .chat-float { display: none; } }
 .kinds-sec { background: #040507; padding: 56px 0 52px; }
 .kinds-h { font-size: 1.28rem; letter-spacing: -.025em; }
 .kindlinks { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }

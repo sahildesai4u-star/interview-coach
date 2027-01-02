@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { addressOf, OPEN_FIRST, DEFAULT_PRICE, DAY, TEST, TRIAL_DAYS, TRY_FREE, trySite, APP_HOST, SUPPORT } from "./config";
-import { access, autopayOn, dueMails, emptyBill, isOn, readyToTurnOn } from "./billing";
+import { access, autopayOn, dueMails, emptyBill, isOn, readyToTurnOn, toClose } from "./billing";
 import { cleanSite, emailOk, emptySite, findings, nameProblem, onlyFactsChanged, lines, phoneNumber, slugProblem, words } from "./rules";
 import { kindIn, leftOut, TRADE, tradeOf } from "./trades";
 import { apartFrom, hash, richForKind } from "./rich";
@@ -213,7 +213,9 @@ export async function extendTrial(id: string, days: number, by = ""): Promise<{ 
     if (x.held) { why = "Proveo has switched this site off. Switch it on first."; return null; }
     why = "";
     // A checkout that was opened but never finished has the old day in it, so the next one starts afresh.
-    const bill = x.bill.status === "created" ? { ...x.bill, status: "none" as const, sub: "", startAt: null } : x.bill;
+    // That old one is closed too (shut in pay.ts), or it could still be approved and charge before the new last day.
+    const { next, ...b } = x.bill, left = next ? toClose(b, next.sub) : x.bill;
+    const bill = left.status === "created" ? toClose({ ...left, status: "none" as const, sub: "", startAt: null }, left.sub) : left;
     return note({ ...x, bill, trialEndsAt: Math.max(x.trialEndsAt, x.bill.paidUntil ?? 0, clock(x)) + days * DAY }, `${days} more free ${days === 1 ? "day" : "days"} from Proveo`, by);
   });
   if (!c || why) return { error: why || "Please reload the page and try again." };
@@ -224,7 +226,8 @@ export async function extendTrial(id: string, days: number, by = ""): Promise<{ 
 
 // ---------- email ----------
 
-const later = (f: () => Promise<unknown>) => { try { after(f); } catch { void f(); } };
+/** Work that can wait until the answer has gone out. */
+export const later = (f: () => Promise<unknown>) => { try { after(f); } catch { void f(); } };
 /** Sends one email about a clinic. On a test copy it is also kept with the clinic, so that the test tools can show it. */
 export function tell(c: Clinic, l: Letter) {
   later(async () => {
@@ -265,7 +268,7 @@ export async function remind(c: Clinic) {
     if (!ours || !x) continue;
     if (m.kind === "dueToday" || m.kind === "late") { tell(x, toProveo[m.kind](x)); continue; }
     tell(x, toClinic[m.kind](x, `₹${(await settings()).priceInr.toLocaleString("en-IN")}`));
-    if (m.kind === "failed") tell(x, toProveo.failing(x));
+    if (m.kind === "failed" || m.kind === "halted") tell(x, toProveo.failing(x));
   }
 }
 

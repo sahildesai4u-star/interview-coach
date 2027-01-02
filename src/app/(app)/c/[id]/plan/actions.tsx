@@ -35,7 +35,7 @@ export function Autopay({ id, on, start, price, first, until, name, email, phone
     {start && (off ? <p className="tell">Autopay isn’t switched on yet. Your site and your free days are not affected.</p> : <>
       <button type="button" className="btn big" disabled={busy} onClick={go}>{busy ? "Opening the payment window" : on ? "Set up Autopay again" : "Turn on Autopay"}</button>
       <p className="small">First payment: {first === "today" ? `${price} today` : `${price} on ${first}, nothing before that`}. To confirm your account, ₹5 or so may be taken now and given back. The payment window shows an end date about 10 years away, but you can stop any time.{test ? " This is a test, so no money moves." : ""}</p></>)}
-    {on && (sure ? <div className="tell off"><p>Stop Autopay? Your site stays open until {until}. After that it pauses, and nothing is deleted.</p><div className="row"><button type="button" className="btn red" disabled={busy} onClick={stop}>{busy ? "Stopping" : "Stop Autopay"}</button><button type="button" className="btn two" onClick={() => setSure(false)}>Keep it on</button></div></div>
+    {on && (sure ? <div className="tell off"><p>Stop Autopay? {until ? `Your site stays open until ${until}. After that it pauses, and nothing is deleted.` : "Your paid days are over, so your site pauses right away. Nothing is deleted."}</p><div className="row"><button type="button" className="btn red" disabled={busy} onClick={stop}>{busy ? "Stopping" : "Stop Autopay"}</button><button type="button" className="btn two" onClick={() => setSure(false)}>Keep it on</button></div></div>
       : <button type="button" className="btn two" onClick={() => setSure(true)}>Stop Autopay</button>)}
     <p className="err" role="alert">{err}</p></div>);
 }

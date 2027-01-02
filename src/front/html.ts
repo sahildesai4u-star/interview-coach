@@ -1,7 +1,7 @@
 // Small pieces of the front pages that are plain HTML. They are written as text, not as React parts, for one reason: the script that
 // moves the pages (public/front/motion.js) may then split words, count figures and draw waves inside them without React objecting.
 // Nothing a visitor types ever goes in here.
-import { SUPPORT } from "../lib/config.ts";
+import { CHAT, SUPPORT } from "../lib/config.ts";
 
 export const RING = '<svg class="ring-o" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14.5" fill="none" stroke-width="7"/><circle cx="20" cy="20" r="14.5" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="68 91" transform="rotate(-90 20 20)"/></svg>';
 export const ARROW = '<span class="arrow" aria-hidden="true">&rarr;</span>';
@@ -18,6 +18,12 @@ export const lines = (...parts: string[]) => parts.map((p, i) => `<span class="l
 /** The enquiry form, with a service already ticked and an optional first line for the message. */
 export const enquire = (need = "", about = "") => { const q = [need && `need=${encodeURIComponent(need)}`, about && `about=${encodeURIComponent(about)}`].filter(Boolean); return `/enquire${q.length ? `?${q.join("&amp;")}` : ""}`; };
 const mailto = (subject: string) => `mailto:${SUPPORT}?subject=${encodeURIComponent(subject)}`;
+
+/** A speech bubble, for writing to Proveo on WhatsApp. */
+export const BUBBLE = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.6a7.2 7.2 0 0 0-6.2 10.9L2.8 17.2l3.8-1A7.2 7.2 0 1 0 10 2.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7 8.6h6M7 11.4h3.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+/** Opens a chat with Proveo on WhatsApp, its first line already typed. Nothing is sent until the visitor presses send there.
+ *  Without a number it gives nothing at all, so a page never shows a button that leads nowhere. */
+export const chat = (inside: string, cls = "", label = "", to = CHAT) => to ? `<a${cls ? ` class="${cls}"` : ""} href="https://wa.me/${to}?text=${encodeURIComponent("Hello Proveo Studio, I have a question about a website.")}" target="_blank" rel="noopener"${label ? ` aria-label="${label}"` : ""}>${inside}</a>` : "";
 
 /** The liquid stage: a green panel with a moving edge on one side, the words on the other. Moving between pages whose panels sit on
  *  opposite sides sweeps the panel across. */
@@ -40,7 +46,7 @@ export const closing = (subject: string, need: string, heading: string, text: st
 <h2 id="contact-h" data-reveal style="--d:60ms">${heading}</h2>
 <p class="lead" data-reveal style="--d:120ms">${text}</p>
 <a class="mail-big" href="${mailto(subject)}" data-reveal style="--d:180ms">${SUPPORT} ${ARROW}</a>
-<div class="actions" data-reveal style="--d:240ms"><a class="btn btn-light" href="${enquire(need)}" data-magnet>Send an enquiry ${ARROW}</a><button class="copy" type="button" data-copy="${SUPPORT}">Copy address</button></div>
+<div class="actions" data-reveal style="--d:240ms"><a class="btn btn-light" href="${enquire(need)}" data-magnet>Send an enquiry ${ARROW}</a><button class="copy" type="button" data-copy="${SUPPORT}">Copy address</button>${chat(`${BUBBLE} WhatsApp us`, "btn btn-ghost")}</div>
 </div></section>`;
 
 export const faqHtml = (items: [string, string][]) => `<div class="faq" data-reveal style="--d:120ms">${items.map(([q, a]) => `<details><summary>${q}</summary><div><p>${a}</p></div></details>`).join("")}</div>`;

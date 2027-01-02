@@ -13,6 +13,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (b.act === "start") { if (!owner) return oops("Only the owner can turn on Autopay.", 403); const r = await startAutopay(m.c); return "error" in r ? oops(r.error) : json(r); }
   if (b.act === "stop") { const e = await stopAutopay(m.c); return e ? oops(e, 409) : json({ ok: true }); }
   if (b.act === "confirm") return (await confirm(m.c, { payment: String(b.razorpay_payment_id), signature: String(b.razorpay_signature) })) ? json({ ok: true }) : oops("We couldn't confirm this yet. Please reload in a minute.");
-  if (b.act === "practice-approve") return (await practice(id, "authenticated")) && (m.c.bill.startAt !== null || (await practice(id, "charged"))) ? json({ ok: true }) : oops("The practice bank didn't answer.");
+  if (b.act === "practice-approve") return (await practice(id, "authenticated")) && ((m.c.bill.next ?? m.c.bill).startAt !== null || (await practice(id, "charged"))) ? json({ ok: true }) : oops("The practice bank didn't answer.");
   return oops("Unknown change.");
 }

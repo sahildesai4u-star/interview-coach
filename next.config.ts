@@ -44,7 +44,7 @@ const config: NextConfig = {
     CLINICS_REAL_PAYMENTS: process.env.CLINICS_REAL_PAYMENTS || "",
     HOST_BADGE: process.env.HOST_NAME === "netlify" && process.env.HOST_BADGE !== "off" ? "yes" : "" },
   // proveo.in was the interview site's address: see src/lib/moved.ts.
-  async redirects() { return movedRedirects(); },
+  async redirects() { return [...movedRedirects(), { source: "/navi-mumbai", destination: "/get-found-on-google", permanent: true }]; }, // The guide's old address, until January 2027.
   async rewrites() { return { beforeFiles: movedPasses(), afterFiles: [], fallback: [] }; },
   async headers() {
     return [

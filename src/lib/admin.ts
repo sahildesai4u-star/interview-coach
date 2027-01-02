@@ -15,7 +15,7 @@ import { HAND } from "./hosts";
 import { lookFor } from "./look";
 import { mapsMode } from "./maps";
 import { canSend } from "./mail";
-import { mode, stopAutopay, testPayments } from "./pay";
+import { endAutopay, mode, shut, stopAutopay, testPayments } from "./pay";
 import { enquiries, waMode } from "./requests";
 import { findings, showPhone } from "./rules";
 import { DAILY, ledgers } from "./spend";
@@ -125,7 +125,7 @@ const ACTS: Record<string, (b: Record<string, unknown>) => Promise<object>> = {
   approve: (b) => choose(b, "approve"), changes: (b) => choose(b, "changes"), decline: (b) => choose(b, "decline"), hold: (b) => choose(b, "hold"), release: (b) => choose(b, "release"),
   async message(b) { const c = await write(String(b.id), "proveo", String(b.note ?? ""), by(b)); if (typeof c === "string") throw new No(c); return { name: c.apply.clinic }; },
   /** More free days, for a site that is on. It goes by email only: a line in the conversation would make a question that nobody has answered look answered. */
-  async days(b) { const r = await extendTrial(String(b.id), Number(b.days), by(b)); if ("error" in r) throw new No(r.error); return { name: r.c.apply.clinic, until: r.c.trialEndsAt }; },
+  async days(b) { const r = await extendTrial(String(b.id), Number(b.days), by(b)); if ("error" in r) throw new No(r.error); await shut(r.c); return { name: r.c.apply.clinic, until: r.c.trialEndsAt }; },
   async "autopay-stop"(b) { const c = await need(b.id), e = await stopAutopay(c); if (e) throw new No(e); return { name: c.apply.clinic }; },
   async "second-off"(b) {
     const c = await need(b.id); if (!(await account(c.email))?.second?.on) throw new No("Their authenticator is already off.");
@@ -137,7 +137,7 @@ const ACTS: Record<string, (b: Record<string, unknown>) => Promise<object>> = {
   async "domain-drop"(b) { const c = await need(b.id), was = c.domain?.name ?? "", r = await dropDomain(c.id, by(b)); if ("error" in r) throw new No(r.error); return { name: r.c.apply.clinic, domain: was }; },
   async erase(b) {
     const c = await need(b.id); if (String(b.typed ?? "").trim().toLowerCase() !== c.slug) throw new No(`Type ${c.slug} to delete this site.`);
-    if (["authenticated", "active", "pending", "halted", "paused"].includes(c.bill.status)) { const e = await stopAutopay(c); if (e) throw new No(e); }
+    const e = await endAutopay(c); if (e) throw new No(e);
     await erase(c); return { name: c.apply.clinic };
   },
   async price(b) { const p = Number(b.price); if (!Number.isInteger(p) || p < 99 || p > 15_000) throw new No("Choose a price from ₹99 to ₹15,000. Above that, UPI asks for a PIN every month."); await setSettings({ priceInr: p, priceSet: true }); return { ok: true }; },

@@ -4,7 +4,7 @@ import { brake } from "@/lib/brake";
 import { changeWa, clinicAnswers, enquiries, markEnquiry, setWa } from "@/lib/requests";
 import { checkDomain, dropDomain, mayCheck, setDomain } from "@/lib/domains";
 import { lookUp } from "@/lib/maps";
-import { stopAutopay } from "@/lib/pay";
+import { endAutopay } from "@/lib/pay";
 import { findings, india, phoneNumber } from "@/lib/rules";
 import type { Lang, Site } from "@/lib/types";
 import { dayName } from "@/lib/workdays";
@@ -99,7 +99,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     case "erase": {
       if (m.who.admin && m.c.email !== m.who.email) return oops("Only the owner can delete this site.", 403);
       if (String(b.name || "").trim().toLowerCase() !== m.c.slug) return oops("Type the address name exactly to delete the site.");
-      if (["authenticated", "active", "pending", "halted", "paused"].includes(m.c.bill.status)) { const e = await stopAutopay(m.c); if (e) return oops(e); }
+      const e = await endAutopay(m.c);
+      if (e) return oops(e);
       await erase(m.c);
       return json({ ok: true });
     }

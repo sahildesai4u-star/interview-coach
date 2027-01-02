@@ -7,6 +7,9 @@ export const APP_HOST = (process.env.CLINICS_APP_HOST || ROOT).toLowerCase();
 /** Proveo's other site, interview practice. */
 export const INTERVIEW = `https://interview.${ROOT}`;
 export const SUPPORT = "support@proveo.in";
+/** Proveo's own number on the WhatsApp Business app: 91 and ten digits, nothing else. Everyone can read it on proveo.in, so it is only ever
+ *  the one Sahil gave for this. Empty means that no page shows a WhatsApp button for writing to Proveo. */
+export const CHAT: string = "917021372313";
 export const TRIAL_DAYS = 14;
 /** Days a site stays up after a first failed charge. Razorpay itself tries again on the next 3 days. */
 export const GRACE_DAYS = 7;

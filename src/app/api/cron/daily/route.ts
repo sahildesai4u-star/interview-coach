@@ -1,4 +1,4 @@
-import { change, clock, everyone, extendTrial, load, remind, sweepInterest } from "@/lib/clinics";
+import { clock, everyone, extendTrial, load, remind, sweepInterest } from "@/lib/clinics";
 import { access, autopayOn } from "@/lib/billing";
 import { DAY } from "@/lib/config";
 import type { Clinic } from "@/lib/types";
@@ -20,7 +20,7 @@ export async function GET(req: Request) {
   if (!secret || !same(req.headers.get("authorization") || "", `Bearer ${secret}`)) return new Response("Not found", { status: 404 });
   let n = 0;
   for (const c of await everyone()) {
-    try { await reconcile(c); await keepFree(c); await remind((await change(c.id, () => null)) ?? c); await daily((await load(c.id)) ?? c); n++; } catch (e) { console.error("Daily job", (e as Error).message); }
+    try { await reconcile(c); await keepFree(c); await remind((await load(c.id)) ?? c); await daily((await load(c.id)) ?? c); n++; } catch (e) { console.error("Daily job", (e as Error).message); }
   }
   await sweepInterest().catch((e) => console.error("Daily job", (e as Error).message));
   await sweepBrakes().catch((e) => console.error("Daily job", (e as Error).message));
