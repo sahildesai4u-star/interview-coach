@@ -1,19 +1,15 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { send } from "@/components/api";
-import { useDrawn } from "@/components/art";
 import { SiteCard } from "@/front/card";
 import { richForKind } from "@/lib/rich";
-import { slugify, slugProblem } from "@/lib/slug";
-import { phoneNumber } from "@/lib/phone";
+import { phoneNumber, slugify, slugProblem } from "@/lib/rules";
 import { kindIn, leftOut, TRADE } from "@/lib/trades";
 import { TRADES, type TradeId } from "@/lib/types";
 import { CodeForm } from "../code-form";
 import { GoogleButton } from "../google-button";
 const KEEP = "clinic-application";
 
-/** The drawing for a kind, from "salon 2". */
-const drawing = (x: string) => { const [t, n] = x.split(" ") as [TradeId, string]; return { trade: t, rich: richForKind(t, Number(n)) }; };
 type Check = { slug: string; free?: boolean; why?: string; ideas?: string[] };
 export function Apply({ root, name, kind, trade, email, google, back, off }: { root: string; name: string; kind: string; trade: TradeId | null; email: string; google: boolean; back: boolean; /** Kinds that Proveo has closed for now. */ off: TradeId[] }) {
   const [step, setStep] = useState(0), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
@@ -21,7 +17,6 @@ export function Apply({ root, name, kind, trade, email, google, back, off }: { r
   const [own, setOwn] = useState(false), [check, setCheck] = useState<Check>({ slug: "" });
   const top = useRef<HTMLHeadingElement>(null), first = useRef(true);
   const slug = own ? slugify(f.slug) : slugify(f.clinic), tr: TradeId = f.trade || "other", T = TRADE[tr], k = kindIn(tr, f.kind), out = f.trade && f.trade !== "clinic" ? leftOut(f.kind) ?? leftOut(f.clinic) : null;
-  const look = useDrawn(`${tr} ${Math.max(0, T.kinds.indexOf(k))}`, (x) => [drawing(x).rich.idea]), art = useMemo(() => drawing(look), [look]);
   const set = <K extends keyof typeof f>(key: K, v: (typeof f)[K]) => { setErr(""); setF((x) => ({ ...x, [key]: v })); };
   useEffect(() => { if (first.current) first.current = false; else { top.current?.focus(); scrollTo({ top: 0 }); } }, [step]);
   useEffect(() => {
@@ -81,7 +76,7 @@ export function Apply({ root, name, kind, trade, email, google, back, off }: { r
         </form>}
         {step === 1 && <form className="stack" noValidate onSubmit={(e) => { e.preventDefault(); next(); }}>
           <label>{T.head}<input value={f.doctor} maxLength={70} autoComplete="name" placeholder={tr === "clinic" ? "Dr. " : ""} onChange={(e) => set("doctor", e.target.value)} /></label>
-          <label>Area and city<input value={f.area} maxLength={70} onChange={(e) => set("area", e.target.value)} /><small>For example Nerul, Navi Mumbai</small></label>
+          <label>Area and city<input value={f.area} maxLength={70} onChange={(e) => set("area", e.target.value)} /><small>For example Kothrud, Pune</small></label>
           <label>Phone number for {T.people}<input type="tel" inputMode="tel" autoComplete="tel-national" maxLength={16} value={f.phone} onChange={(e) => set("phone", e.target.value)} /><small>{T.people[0].toUpperCase() + T.people.slice(1)} will call this number. We call it once to confirm it is yours.</small></label>
           <label>You are the<select value={f.role} onChange={(e) => set("role", e.target.value)}>{tr === "clinic" && <option>Doctor</option>}<option>Owner</option><option>Manager</option><option>Family member helping out</option></select></label>
           <label className="tick"><input type="checkbox" checked={f.allowed} onChange={(e) => set("allowed", e.target.checked)} /><span>I may apply for this business, and I agree to the <a href="/terms" target="_blank">terms</a>.</span></label>
@@ -91,7 +86,7 @@ export function Apply({ root, name, kind, trade, email, google, back, off }: { r
           : <>{google && <><GoogleButton next="/register" before={keep} /><p className="or">or with a code by email</p></>}<CodeForm busyText="Setting it up" note="We send a code now, and later a reminder before the free days end. No newsletters." onDone={finish} /><p><button type="button" className="link" onClick={() => setStep(1)}>Back</button></p></>)}
         <p className="err" role="alert">{err}</p>
       </div>
-      <aside className="apply-side" data-holo-zone aria-label="How it starts to look"><div className="holo" data-holo><SiteCard s={{ ...art, line: { en: k.line, mr: k.line, hi: k.line }, rows: [] }} rows={0} id="apply" name={f.clinic.trim() || `Your ${T.one}`} kind={f.trade && f.trade !== "other" ? k.short : undefined} lang="en" plate={`${slug || `your-${T.one}`}.${root}`} note={check.free ? "is free to take" : undefined} moving /></div>
+      <aside className="apply-side" data-holo-zone aria-label="How it starts to look"><div className="holo" data-holo><SiteCard s={{ trade: tr, rich: richForKind(tr, Math.max(0, T.kinds.indexOf(k))), line: { en: k.line, mr: k.line, hi: k.line }, rows: [] }} rows={0} id="apply" name={f.clinic.trim() || `Your ${T.one}`} kind={f.trade && f.trade !== "other" ? k.short : undefined} lang="en" plate={`${slug || `your-${T.one}`}.${root}`} note={check.free ? "is free to take" : undefined} moving /></div>
         <p>{["A first look. AI picks a drawing of your own from what you tell it.", "Next we write the site in English, Marathi and Hindi.", "One step left, and you can start building."][step]}</p></aside>
     </div>);
 }

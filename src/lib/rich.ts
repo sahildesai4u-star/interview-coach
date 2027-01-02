@@ -1,7 +1,6 @@
 import { FAMILY_IDS } from "../rich/colours.ts";
 import { FRAMES, LIGHTS, PLACES } from "../rich/kit.ts";
-import { FACTS } from "../rich/idea-facts.ts";
-import { LETTERS_FOR } from "../rich/letters-for.ts";
+import { IDEAS } from "../rich/ideas.ts";
 import { DRESSES, SHAPES, type IdeaId, type LetterId, type Rich, type TradeId } from "./types.ts";
 
 /** Which ideas suit which kind, the most fitting first. An idea may serve several kinds with another cast. */
@@ -14,7 +13,7 @@ const NOT: Partial<Record<TradeId, Partial<Record<IdeaId, string[]>>>> = {
   clinic: { road: ["tiffin", "cloth", "camera", "flowers", "music", "paint", "plants", "tools", "books"], rain: ["petals"] }, salon: { shutter: ["cloth", "books", "jars", "plants", "toys", "pots", "cakes", "shoes", "tools"] }, classes: { rep: ["gym", "rope"], road: ["tiffin", "tools", "cloth", "flowers", "plants", "paint"] },
   food: { shutter: ["cloth", "books", "plants", "toys", "bottles", "shoes", "tools"], road: ["books", "tools", "cloth", "camera", "music", "paint"] }, gym: { kites: ["school", "maths", "science", "language", "computer", "music", "art"] }, shop: { road: ["tiffin", "camera", "music"], kites: ["school", "maths", "science", "language", "computer"] }, home: { road: ["tiffin", "books", "camera", "flowers", "music"], rain: ["petals"] },
 };
-export const castsOf = (t: TradeId, i: IdeaId) => Object.keys(FACTS[i].casts).filter((c) => !NOT[t]?.[i]?.includes(c));
+export const castsOf = (t: TradeId, i: IdeaId) => Object.keys(IDEAS[i].casts).filter((c) => !NOT[t]?.[i]?.includes(c));
 export const framesOf = (i: IdeaId) => FRAMES.filter((f) => f !== "middle" || i === "kites");
 export const hash = (s: string) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.codePointAt(0)!, 16777619) >>> 0; return h; };
 const of = <T>(l: readonly T[], n: number) => l[n % l.length];
@@ -44,7 +43,8 @@ export function apartFrom(r: Rich, others: Rich[], trade: TradeId): Rich {
   const cost = (x: Rich) => worst(x) * 10 + (x.idea !== r.idea ? 6 : 0) + (x.family !== r.family ? 2 : 0) + (x.place !== r.place ? 3 : 0) + (x.frame !== r.frame ? 1 : 0);
   return tries.reduce((m, x) => (cost(x) < cost(m) ? x : m), r);
 }
-export { LETTERS_FOR };
+/** Lettering that sits well with each family, used until someone picks another. */
+export const LETTERS_FOR: Record<string, LetterId> = { aboli: "rozha", neel: "khand", kesar: "yatra", jamun: "baloo", peepal: "palanquin", rani: "baloo", barkha: "eczar", sindoor: "khand", mogra: "gotu", kokum: "rozha", tamba: "tillana", samudra: "palanquin", haldi: "baloo", chandni: "eczar" };
 /** What the front pages draw for each kind an owner can pick, in the order of TRADE[..].kinds. */
 const KIND: Record<TradeId, [IdeaId, string, Rich["place"], Rich["family"], Rich["light"]][]> = {
   clinic: [["tree", "neem", "lane", "peepal", "dawn"], ["tree", "gulmohar", "garden", "sindoor", "day"], ["tree", "champa", "hills", "mogra", "dawn"], ["road", "parcels", "towers", "samudra", "day"], ["rain", "sun", "garden", "chandni", "day"], ["road", "parcels", "sea", "neel", "dawn"], ["tree", "amaltas", "towers", "haldi", "day"], ["tree", "banyan", "farm", "tamba", "dusk"], ["rain", "rain", "towers", "barkha", "day"], ["tree", "banyan", "towers", "samudra", "day"]],

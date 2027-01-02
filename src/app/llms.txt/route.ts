@@ -8,7 +8,7 @@ export const GET = () => new Response(`# ${BRAND}
 
 > ${BRAND} (${APP_HOST}) makes websites for small businesses in India, in two ways. Owners can build one themselves: they give prices and timings in any language, or a photo of the price list, and AI writes the site in English, Marathi and Hindi at their own address under ${APP_HOST}. They can also connect a domain they already own. A person at Proveo checks it within 2 working days, and the ${TRIAL_DAYS} free days start on the day the owner turns the site on. After that a monthly Autopay keeps it open, and it can be stopped any time. Or Proveo builds it by hand, for bigger or custom work, with a written quote before work starts.
 
-${BRAND} is a service of Proveo, based in Navi Mumbai, Maharashtra, India. Questions: ${SUPPORT}
+${BRAND} is a service of Proveo, based in India. Questions: ${SUPPORT}
 
 ## Paying and cancelling
 ${flat(parts({ amount: null }), "en", ["gst", "extra", "pay", "cancel", "after", "refund"]).map(([q, a]) => `- ${q} ${a}`).join("\n")}
@@ -26,7 +26,7 @@ ${TRADES.map((t) => `- [${TRADE[t].label}](https://${APP_HOST}/for/${FRONT[t].pa
 
 ## Guides
 - [Maharashtra clinic bill explained](https://${APP_HOST}/clinics/maharashtra-bill)
-- [Get found on Google in Navi Mumbai](https://${APP_HOST}/navi-mumbai): free checklist
+- [Get found on Google](https://${APP_HOST}/get-found-on-google): free checklist
 
 ## Other
 - [Leave your name](https://${APP_HOST}/interest): for owners who aren't ready to build yet

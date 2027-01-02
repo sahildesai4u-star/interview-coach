@@ -2,15 +2,15 @@ import { at, dot, f, lerp, line, many, rect, rng, shape, type Room } from "./kit
 import { CAST, KIDS, stand, STAND, type Pose } from "./people.ts";
 import { cat, GOODS, parcel, pot } from "./things.ts";
 import { backdrop, bulbs, ground } from "./places.ts";
-import type { Drawing } from "./ideas.ts";
+import type { Idea } from "./ideas.ts";
 const V = (k: string) => `var(--${k})`;
 const GIVE: Pose = { torso: 6, head: 2, arm: [52, 92], arm2: [44, 86], leg: [6, 2], leg2: [-6, -4] }, TAKE: Pose = { torso: 4, arm: [40, 84], arm2: [-8, 4], leg: [10, 4], leg2: [-10, -12] };
 const kindOf = (c: string) => (GOODS[c] ? c : "gifts");
 const shop = (R: Room) => { const k = R.k * (R.tall ? 0.9 : R.mid ? 1.12 : 1.04), w = 470 * k * (R.tall ? 0.84 : 1), x = R.cx * R.W - w / 2 + (R.tall ? -6 : R.mid ? 0 : 126), h = (R.tall ? 384 : 418) * k; return { k, w, x, h, y: R.base - h }; };
 /** The rolled steel door. u is how much of the opening it still covers. */
 const door = (R: Room, u: number) => { const s = shop(R), t = s.y + 62 * s.k, full = s.h - 62 * s.k; return `${u > 0.02 ? rect(s.x + 14 * s.k, t, s.w - 28 * s.k, full * u, V("metal2")) : ""}${many(Math.ceil((full * u) / (13 * s.k)), (i) => rect(s.x + 14 * s.k, t + full * u - (i + 1) * 13 * s.k, s.w - 28 * s.k, 12 * s.k, V(i % 2 ? "metal" : "metal2")))}${u > 0.02 ? rect(s.x + 14 * s.k, t + full * u - 8 * s.k, s.w - 28 * s.k, 9 * s.k, V("deep2")) : ""}`; };
-export const shutter: Drawing = {
-  id: "shutter", line: "Your shutter rolls up and the shelves behind it are full. Paper parcels and twine carry on down the page.", 
+export const shutter: Idea = {
+  id: "shutter", name: "The shutter goes up", line: "Your shutter rolls up and the shelves behind it are full. Paper parcels and twine carry on down the page.", casts: { cloth: "sarees, clothes, fabric, tailor", books: "books and stationery", jars: "grocery, spices, sweets, pickles", plants: "plants and flowers", toys: "toys and games", pots: "kitchen and home things", cakes: "cakes and sweets", bottles: "beauty, hair and skin products, salons", shoes: "shoes and bags", tools: "hardware, electrical, repairs", gifts: "gifts, or any other shop" },
   scene(R) {
     const s = shop(R), { k, x, y, w, h } = s, r = rng(R.seed + 7), g = GOODS[kindOf(R.cast)], who = Math.floor(r() * 4), in1 = y + 62 * k, sh = 74 * k, ix = x + 22 * k, iw = w - 44 * k, awn = R.seed % 2 ? "a" : "b", cx = x + w * 0.62;
     const shelves = many(3, (i) => { const yy = in1 + (i + 1) * (sh + 9 * k); return `${g(ix + 4, yy, iw - 8, sh, r)}${rect(ix, yy, iw, 8 * k, V("wood"))}`; });
@@ -22,6 +22,7 @@ export const shutter: Drawing = {
     return `${backdrop(R, { ground: false })}${ground(R)}${upper}${rect(x, y, w, h, V("deep"))}${rect(ix - 8 * k, in1, iw + 16 * k, h - 62 * k, V("glow"))}${rect(ix - 8 * k, in1, iw + 16 * k, h - 62 * k, V("b"), 0, ` opacity=".2"`)}${shelves}${stand(cx, R.base - 2 * k, k * 1.06, GIVE, { ...CAST[who] }, true, { hand: at(-4, 12, 1, parcel(8, 0, 34)) })}${counter}${scale}<g data-d="1">${door(R, 0.1)}</g>${sign}${awning}${R.tall ? "" : bulbs(x - 230 * k, y + 90 * k, x - 20 * k, y + 40 * k, 34, 7)}${stand(x - (R.tall ? 6 : 42) * k, R.base + 5, k * 1.16, TAKE, CAST[(who + 5) % 8], false, { hand: at(2, 8, 1, `${line("M-8 0q8-14 16 0", V("deep"), 3)}${rect(-15, 0, 30, 34, V("a"), 3)}`) })}${R.tall ? "" : `${stand(x - 118 * k, R.base + 5, k * 1.16, { ...STAND, arm: [60, 96], head: -8 }, KIDS[(who + 1) % 4])}${cat(x + w + 20 * k, R.base + 4, k, "wood")}${pot(x - 10 * k, R.base + 6, 0.1, 0)}`}`;
   },
   live(el, R, t) { const g = el.querySelector(`[data-d="1"]`) as (Element & { u?: string }) | null; if (!g) return; const u = t < 0.3 ? 1 : lerp(1, 0.1, Math.min(1, ((t - 0.3) / 1.7) ** 0.6)), key = u.toFixed(3); if (g.u !== key) { g.u = key; g.innerHTML = door(R, u); } },
+  tap: { en: "Tap to roll the shutter up again", mr: "शटर पुन्हा उघडण्यासाठी टॅप करा", hi: "शटर फिर से खोलने को टैप करें" },
   mark: (i, c) => (i % 3 === 1 ? at(0, 17, 1, parcel(0, 0, 34)) : `<g transform="translate(-19 18) scale(.56)">${GOODS[kindOf(c)](0, 0, 62, 60, rng(i * 7 + 3))}</g>`),
   wire: (len) => `${line(`M0 0H${len}`, "#a9743a", 7)}${line(many(Math.ceil(len / 12), (i) => `M${i * 12} 3l8-6`), "#e0b277", 2.4)}`,
   grow(t, c) { const n = 1 + Math.round(t * 5), P = [[200, 388, 170], [96, 388, 118], [310, 388, 126], [196, 266, 122], [106, 303, 88], [206, 178, 84]]; return `${many(n, (i) => parcel(P[i][0], P[i][1], P[i][2] * (n === 1 ? 1 : 0.98), ["#c9935a", V("a"), V("b"), V("leaf"), V("g"), "#c9935a"][i], ["a", "g", "deep2", "g", "a", "leaf"][i]))}<g transform="translate(${n > 5 ? 178 : n > 3 ? 160 : 150} ${n > 5 ? 118 : n > 3 ? 178 : 266}) scale(.9)">${GOODS[kindOf(c)](0, 0, 66, 60, rng(4))}</g>`; },

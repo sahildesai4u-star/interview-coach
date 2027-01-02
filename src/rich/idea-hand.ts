@@ -1,7 +1,7 @@
 import { at, dot, f, lerp, line, many, move, shape, spline, type Pt, type Room } from "./kit.ts";
 import { flower, spark } from "./things.ts";
 import { backdrop, ground } from "./places.ts";
-import type { Drawing } from "./ideas.ts";
+import type { Idea } from "./ideas.ts";
 const V = (k: string) => (k.startsWith("#") ? k : `var(--${k})`);
 const INK: Record<string, [string, string]> = { mehendi: ["henna", "a"], nails: ["", "a"], bridal: ["henna", "a"], glow: ["", "paper"] };
 /** An open hand, fingers up, about 300 wide and 640 high, wrist at 0,0. `t` is how far the pattern has grown. */
@@ -14,13 +14,14 @@ export function hand(cast: string, t: number, seed: number, grow = false) {
   const bangles = [0, 1, 2, 3, 4].map((i) => line(`M-78 ${22 + i * 17}Q0 ${40 + i * 17} 78 ${22 + i * 17}`, V(["g", "a", "leaf", "a", "g"][i]), i % 2 ? 11 : 13)).join("");
   return `${thumb}${palm}${fingers}${rosette}${shape("M-76 46Q0 62 76 46L104 620H-104Z", V("skin"))}${bangles}${many(9, (i) => dot(-64 + i * 16, 100 + Math.sin((i / 8) * Math.PI) * 15, 5, V("paper")))}`;
 }
-export const hands: Drawing = {
-  id: "hand", line: "A raised hand with bangles, and a henna pattern that draws itself, then winds on through every part.", 
+export const hands: Idea = {
+  id: "hand", name: "Henna that grows", line: "A raised hand with bangles, and a henna pattern that draws itself, then winds on through every part.", casts: { mehendi: "mehendi artists, festive parlours", bridal: "bridal make-up and wedding work", nails: "nail studios, manicure, bright and modern", glow: "skin care, facials, spa, clean and simple" },
   scene(R) {
     const k = R.k * (R.tall ? 0.72 : R.mid ? 0.8 : 1.0), X = R.cx * R.W + (R.tall ? 6 : 34) * R.k, y = R.H - (R.tall ? 74 : 104) * k, petals = R.tall ? 5 : 9;
     const other = R.tall ? "" : `<g transform="translate(${f(X - 226 * k)} ${f(R.H - 6)}) rotate(-13) scale(${f(k * 0.8)})">${hand(R.cast, 1, R.seed + 1)}</g>`;
     return `${backdrop(R, { ground: false })}${ground(R)}${dot(X - (R.tall ? 0 : 60 * k), R.H * 0.5, (R.tall ? 210 : 380) * R.k * (R.mid ? 0.86 : 1), V("orb"), ` opacity=".3"`)}${many(petals, (i) => move("leaf", shape(`M${f(X + (i - petals / 2) * 88)} -20q9-10 18 0q-9 10-18 0Z`, V(i % 2 ? "a" : "g")), i * 1.3).replace("<g ", `<g opacity="0" `).replace('style="', `style="--fall:${f(R.H)}px;--side:${(i % 3) * 60 - 60}px;`))}${other}<g class="tapme" transform="translate(${f(X + (R.tall ? 0 : 60 * k))} ${f(y)}) rotate(6) scale(${f(k)})">${hand(R.cast, 1, R.seed, true)}</g>${spark(R.tall ? [[60, 130], [386, 210]] : [[X + 236 * k, 150], [X - 330 * k, 250], [X + 262 * k, 420]])}`;
   },
+  tap: { en: "Tap the hand to draw it again", mr: "नक्षी पुन्हा काढण्यासाठी हातावर टॅप करा", hi: "फिर से रचाने को हाथ पर टैप करें" },
   mark: (i, c) => (c === "nails" || c === "glow" ? `${shape("M-11 16V-4Q-11-18 0-19 11-18 11-4V16Q0 22-11 16Z", V(["a", "g", "leaf", "b"][i % 4]))}${line("M-5-2q0-9 5-11", V("paper"), 3, ` opacity=".8"`)}` : `${many(8, (j) => `<g transform="rotate(${j * 45})">${line("M0-5C-6-11-5-16 0-19 5-16 6-11 0-5Z", V("a"), 2.6)}</g>`)}${dot(0, 0, 4, V("a"))}`),
   wire: (len) => `${line(spline(Array.from({ length: Math.ceil(len / 44) + 2 }, (_, i): Pt => [i * 44, i % 2 ? 9 : -9])), V("a"), 4)}${many(Math.ceil(len / 44), (i) => `${dot(i * 44 + 4, i % 2 ? -6 : 6, 5, V("a"))}${many(3, (j) => dot(i * 44 + 16 + j * 9, (i % 2 ? -9 : 9) + j * (i % 2 ? 1 : -1), 3 - j * 0.6, V("a")))}`)}`,
   grow: (t, c) => (c === "nails" || c === "glow" ? at(200, 384, lerp(0.5, 0.62, t), hand(c, t, Math.round(t * 5))) : at(200, 400, 0.62, hand(c, t, 2))),

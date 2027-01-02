@@ -821,6 +821,7 @@
 
   function init() {
     doc.classList.add("js");
+    document.querySelectorAll("[data-year]").forEach((y) => { y.textContent = String(Math.max(+y.textContent, new Date().getFullYear())); });
     pageNav();
     document.querySelectorAll(".lstage[data-side]").forEach(liquidStage);
     doc.classList.remove("sweeping");

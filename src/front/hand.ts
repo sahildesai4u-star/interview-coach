@@ -2,7 +2,7 @@
 // Each one is ready-made HTML: see html.ts for why.
 import { ARROW, closing, TICK } from "./html.ts";
 
-export type HandPage = { path: string; title: string; desc: string; body: string; /** Ticked in the enquiry form when someone comes from here. */ need: string; crumbs: [string, string][]; staged: boolean; service?: { name: string; area: "City" | "State" }; article?: string };
+export type HandPage = { path: string; title: string; desc: string; body: string; /** Ticked in the enquiry form when someone comes from here. */ need: string; crumbs: [string, string][]; staged: boolean; service?: { name: string; area: "Country" | "State" }; article?: string };
 
 export const CLINICS: HandPage = {
   path: "/clinics", title: "Clinic compliance pages in Maharashtra", need: "Clinic page", staged: true, crumbs: [["Clinic pages", "/clinics"]], service: { name: "Clinic compliance pages", area: "State" },
@@ -141,8 +141,8 @@ ${closing("Clinic page enquiry", "Clinic page", "Ask about <em class=\"it\">your
 };
 
 export const WEBSITES: HandPage = {
-  path: "/websites", title: "Business websites in Navi Mumbai", need: "Website", staged: true, crumbs: [["Websites", "/websites"]], service: { name: "Business websites", area: "City" },
-  desc: "Mobile-first business websites with call, WhatsApp and directions buttons, enquiry forms and search basics, for small businesses in Navi Mumbai.",
+  path: "/websites", title: "Websites for small businesses, built for you", need: "Website", staged: true, crumbs: [["Websites", "/websites"]], service: { name: "Business websites", area: "Country" },
+  desc: "Mobile-first business websites with call, WhatsApp and directions buttons, enquiry forms and search basics, for small businesses.",
   body: `<section class="lstage" data-side="left" data-holo-zone aria-label="Introduction">
   <svg class="stage-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
     <path class="lq-back"/><path class="lq-front"/>
@@ -222,7 +222,7 @@ export const WEBSITES: HandPage = {
       <h2 id="wp-h" data-reveal style="--d:80ms">A written quote, before any work starts</h2>
       <p class="lead" data-reveal style="--d:140ms">The price depends on how many pages you need and whether your content is ready. Tell us about your business, and you'll get the price, what's included and the delivery date in writing.</p>
     </div>
-    <div class="callout soft" data-reveal style="--d:120ms"><b>Want to do some of it yourself?</b> Our <a href="/navi-mumbai">checklist for getting found on Google in Navi Mumbai</a> is free to use, with or without us.<br><br><b>Monthly care is optional.</b> Add it if you'd like us to make changes for you, such as new offers, timings or photos. Otherwise the site is yours to run.</div>
+    <div class="callout soft" data-reveal style="--d:120ms"><b>Want to do some of it yourself?</b> Our <a href="/get-found-on-google">checklist for getting found on Google</a> is free to use, with or without us.<br><br><b>Monthly care is optional.</b> Add it if you'd like us to make changes for you, such as new offers, timings or photos. Otherwise the site is yours to run.</div>
   </div>
 </section>
 
@@ -230,7 +230,7 @@ ${closing("Website enquiry", "Website", "Get a quote for <em class=\"it\">your w
 };
 
 export const WEB_APPS: HandPage = {
-  path: "/web-apps", title: "Web apps, dashboards and SaaS products", need: "Web app", staged: true, crumbs: [["Web apps", "/web-apps"]], service: { name: "Web apps and SaaS", area: "City" },
+  path: "/web-apps", title: "Web apps, dashboards and SaaS products", need: "Web app", staged: true, crumbs: [["Web apps", "/web-apps"]], service: { name: "Web apps and SaaS", area: "Country" },
   desc: "Customer portals, booking systems, internal dashboards and SaaS products with logins, databases, Razorpay payments and AI features, from the team behind Proveo.",
   body: `<section class="lstage" data-side="left" data-holo-zone aria-label="Introduction">
   <svg class="stage-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
@@ -315,7 +315,7 @@ ${closing("Web app enquiry", "Web app", "Tell us what you want <em class=\"it\">
 };
 
 export const PAYMENTS: HandPage = {
-  path: "/payments", title: "Razorpay payment setup for your website", need: "Payments", staged: true, crumbs: [["Payments", "/payments"]], service: { name: "Razorpay payment setup", area: "City" },
+  path: "/payments", title: "Razorpay payment setup for your website", need: "Payments", staged: true, crumbs: [["Payments", "/payments"]], service: { name: "Razorpay payment setup", area: "Country" },
   desc: "Razorpay checkout, payment links, subscriptions and automatic order updates on your website. You keep your Razorpay account and payments go to your bank.",
   body: `<section class="lstage" data-side="left" data-holo-zone aria-label="Introduction">
   <svg class="stage-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
@@ -389,16 +389,16 @@ export const PAYMENTS: HandPage = {
 ${closing("Payment setup enquiry", "Payments", "Start taking payments <em class=\"it\">online.</em>", "Tell us your website and what your customers pay for. If you already have a Razorpay account, mention that too.")}`,
 };
 
-export const NAVI_MUMBAI: HandPage = {
-  path: "/navi-mumbai", title: "Get found on Google in Navi Mumbai: free checklist", need: "Website", staged: false, crumbs: [["Get found in Navi Mumbai", "/navi-mumbai"]], article: "Get found on Google in Navi Mumbai: a free checklist",
-  desc: "Five free steps to help customers in Navi Mumbai find your shop, clinic or class on Google: Business Profile, matching details, reviews, pages and speed.",
+export const FOUND: HandPage = {
+  path: "/get-found-on-google", title: "Get found on Google: a free checklist for local businesses", need: "Website", staged: false, crumbs: [["Get found on Google", "/get-found-on-google"]], article: "Get found on Google: a free checklist",
+  desc: "Five free steps to help local customers find your shop, clinic or class on Google: Business Profile, matching details, reviews, pages and speed.",
   body: `<section class="page-hero">
   <div class="aura aura-a" aria-hidden="true"></div>
   <div class="wrap">
-    <p class="crumbs"><a href="/">Home</a> / Get found in Navi Mumbai</p>
+    <p class="crumbs"><a href="/">Home</a> / Get found on Google</p>
     <p class="eyebrow">Free checklist</p>
-    <h1 style="max-width:16ch">Get found on Google <em class="it">in Navi Mumbai.</em></h1>
-    <p class="lead">When someone in Vashi, Nerul, Kharghar or Panvel searches for what you do, these five things help them find you. You can do all of them yourself, free.</p>
+    <h1 style="max-width:16ch">Get found <em class="it">on Google.</em></h1>
+    <p class="lead">When someone near you searches for what you do, these five things help them find you. You can do all of them yourself, free.</p>
     <div class="actions" style="margin-top:28px"><a class="btn btn-primary" href="#steps">Start the checklist ${ARROW}</a><a class="btn btn-ghost" href="/websites">See our websites</a></div>
   </div>
 </section>
@@ -431,7 +431,7 @@ export const NAVI_MUMBAI: HandPage = {
   <div class="wrap split">
     <div>
       <p class="eyebrow">If you'd like help</p>
-      <h2 id="l-us">We're based in Navi Mumbai too</h2>
+      <h2 id="l-us">We can do this for you</h2>
       <p class="lead">Proveo Studio builds fast websites for shops, clinics, coaching classes and local services, with page titles, a sitemap and Search Console set up as part of the job.</p>
     </div>
     <ul class="ticks">

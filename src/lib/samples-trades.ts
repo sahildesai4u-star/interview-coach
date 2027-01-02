@@ -30,7 +30,7 @@ const salon: Site = {
   doctors: [person("rhea", T("Rhea Namuna", "रिया नमुना", "रिया नमूना"), T("Cuts and colour", "कट आणि कलर", "कट और कलर")), person("imran", T("Imran Udaharan", "इम्रान उदाहरण", "इमरान उदाहरण"), T("Men's hair and beards", "पुरुषांचे केस आणि दाढी", "पुरुषों के बाल और दाढ़ी")), person("sunita", T("Sunita Sample", "सुनीता सॅम्पल", "सुनीता सैंपल"), T("Skin, hands and feet", "त्वचा, हात आणि पाय", "त्वचा, हाथ और पैर"))],
   good: ["womenstaff", "ac", "kids", "parking"], pays: ["cash", "upi", "card"], spoken: ["mr", "hi", "en"],
   faq: [Q("late", T("What if I am running late?", "मला उशीर झाला तर?", "देर हो जाए तो?"), T("Call us. We keep your chair for 10 minutes and then take the next person.", "फोन करा. आम्ही 10 मिनिटे खुर्ची ठेवतो, मग पुढच्या व्यक्तीला घेतो.", "फ़ोन कर दें। हम 10 मिनट कुर्सी रखते हैं, फिर अगले को बैठाते हैं।"))],
-  address: T("Shop 4, Sample Plaza, Sector 21, Nerul, Navi Mumbai", "दुकान 4, सॅम्पल प्लाझा, सेक्टर 21, नेरूळ, नवी मुंबई", "दुकान 4, सैंपल प्लाज़ा, सेक्टर 21, नेरुल, नवी मुंबई"), landmark: T("Above the bakery", "बेकरीच्या वर", "बेकरी के ऊपर"), first: "ask",
+  address: T("Shop 4, Sample Plaza, Sector 21, Nerul", "दुकान 4, सॅम्पल प्लाझा, सेक्टर 21, नेरूळ", "दुकान 4, सैंपल प्लाज़ा, सेक्टर 21, नेरुल"), landmark: T("Above the bakery", "बेकरीच्या वर", "बेकरी के ऊपर"), first: "ask",
 };
 
 const classes: Site = {
@@ -49,7 +49,7 @@ const classes: Site = {
   doctors: [person("kavita", T("Kavita Namuna", "कविता नमुना", "कविता नमूना"), T("Maths", "गणित", "गणित"), "MSc (Maths), BEd"), person("arun", T("Arun Udaharan", "अरुण उदाहरण", "अरुण उदाहरण"), T("Science", "विज्ञान", "विज्ञान"), "BSc (Physics)")],
   good: ["trial", "fewer", "online", "water", "toilet"], pays: ["cash", "upi", "netbank"], spoken: ["mr", "hi", "en"],
   faq: [Q("miss", T("What happens if my child misses a class?", "मुलाचा क्लास चुकला तर?", "बच्चे की क्लास छूट जाए तो?"), T("They can sit in the same lesson with another batch that week.", "त्या आठवड्यात दुसऱ्या बॅचसोबत तोच धडा करता येतो.", "उसी हफ़्ते दूसरे बैच के साथ वही पाठ कर सकते हैं।"))],
-  address: T("2nd floor, Example Arcade, Sector 9, Vashi, Navi Mumbai", "दुसरा मजला, एक्झाम्पल आर्केड, सेक्टर 9, वाशी, नवी मुंबई", "दूसरी मंज़िल, एग्ज़ाम्पल आर्केड, सेक्टर 9, वाशी, नवी मुंबई"), landmark: T("Opposite the library", "ग्रंथालयासमोर", "लाइब्रेरी के सामने"),
+  address: T("2nd floor, Example Arcade, Sector 9, Vashi", "दुसरा मजला, एक्झाम्पल आर्केड, सेक्टर 9, वाशी", "दूसरी मंज़िल, एग्ज़ाम्पल आर्केड, सेक्टर 9, वाशी"), landmark: T("Opposite the library", "ग्रंथालयासमोर", "लाइब्रेरी के सामने"),
 };
 
 const chai = T("Chai and coffee", "चहा आणि कॉफी", "चाय और कॉफ़ी"), snack = T("Something hot", "गरमागरम", "गरमागरम"), sweet = T("Something sweet", "गोड", "मीठा");
@@ -67,7 +67,7 @@ const food: Site = {
   offers: [{ id: "am", text: T("Before 9 in the morning, bun maska with any chai for ₹55", "सकाळी 9 च्या आधी, कोणत्याही चहासोबत बन मस्का ₹55", "सुबह 9 से पहले, किसी भी चाय के साथ बन मस्का ₹55"), till: "2027-03-31" }],
   good: ["takeaway", "delivery", "outdoor", "jain", "wifi", "toilet"], pays: ["cash", "upi", "card"], spoken: ["mr", "hi", "en", "gu"],
   faq: [Q("group", T("Can we come with ten people?", "आम्ही दहा जण येऊ शकतो का?", "क्या हम दस लोग आ सकते हैं?"), T("Yes, before 6 in the evening. Ask for a table a day ahead.", "हो, संध्याकाळी 6 च्या आधी. एक दिवस आधी टेबल मागा.", "हाँ, शाम 6 से पहले। एक दिन पहले टेबल माँग लें।"))],
-  address: T("Shop 12, Sample Station Road, CBD Belapur, Navi Mumbai", "दुकान 12, सॅम्पल स्टेशन रोड, सीबीडी बेलापूर, नवी मुंबई", "दुकान 12, सैंपल स्टेशन रोड, सीबीडी बेलापुर, नवी मुंबई"), landmark: T("Two minutes from the station", "स्टेशनपासून दोन मिनिटे", "स्टेशन से दो मिनट"),
+  address: T("Shop 12, Sample Station Road, CBD Belapur", "दुकान 12, सॅम्पल स्टेशन रोड, सीबीडी बेलापूर", "दुकान 12, सैंपल स्टेशन रोड, सीबीडी बेलापुर"), landmark: T("Two minutes from the station", "स्टेशनपासून दोन मिनिटे", "स्टेशन से दो मिनट"),
 };
 
 const gym: Site = {
@@ -85,7 +85,7 @@ const gym: Site = {
   doctors: [person("meera", T("Meera Namuna", "मीरा नमुना", "मीरा नमूना"), T("Teaches the morning classes", "सकाळचे वर्ग घेतात", "सुबह की क्लास लेती हैं"), "Yoga teacher, 500 hours")],
   good: ["trial", "mats", "changing", "womenstaff", "kids"], pays: ["upi", "cash", "card"], spoken: ["mr", "hi", "en"],
   faq: [Q("eat", T("Should I eat before a class?", "क्लासआधी खावे का?", "क्लास से पहले खाना चाहिए?"), T("Leave two hours after a meal. A banana or tea is fine.", "जेवणानंतर दोन तास थांबा. केळे किंवा चहा चालेल.", "खाने के बाद दो घंटे रुकें। केला या चाय चलेगी।")), Q("wear", T("What do I bring?", "काय आणायचे?", "क्या लाना है?"), T("Loose clothes and water. Mats are here.", "सैल कपडे आणि पाणी. मॅट इथे आहेत.", "ढीले कपड़े और पानी। मैट यहाँ हैं।"))],
-  address: T("Terrace hall, Example Heights, Sector 42, Seawoods, Navi Mumbai", "टेरेस हॉल, एक्झाम्पल हाइट्स, सेक्टर 42, सीवूड्स, नवी मुंबई", "टेरेस हॉल, एग्ज़ाम्पल हाइट्स, सेक्टर 42, सीवुड्स, नवी मुंबई"), landmark: none,
+  address: T("Terrace hall, Example Heights, Sector 42, Seawoods", "टेरेस हॉल, एक्झाम्पल हाइट्स, सेक्टर 42, सीवूड्स", "टेरेस हॉल, एग्ज़ाम्पल हाइट्स, सेक्टर 42, सीवुड्स"), landmark: none,
 };
 
 const sarees = T("Sarees", "साड्या", "साड़ियाँ"), kurta = T("Kurtas and sets", "कुर्ते आणि सेट", "कुर्ते और सेट"), stitch = T("Stitching", "शिलाई", "सिलाई");
@@ -103,7 +103,7 @@ const shop: Site = {
   offers: [{ id: "fall", text: T("Fall and pico free with every saree above ₹2,000", "₹2,000 वरील प्रत्येक साडीवर फॉल आणि पिको मोफत", "₹2,000 से ऊपर की हर साड़ी पर फ़ॉल और पिको मुफ़्त"), till: "2027-03-15" }],
   good: ["alter", "exchange", "delivery", "ac", "parking"], pays: ["cash", "upi", "card"], spoken: ["mr", "hi", "en", "gu"],
   faq: [Q("time", T("How long does a blouse take?", "ब्लाउजला किती दिवस लागतात?", "ब्लाउज़ में कितने दिन लगते हैं?"), T("Five working days. Tell us if there is a wedding.", "पाच कामाचे दिवस. लग्न असेल तर सांगा.", "पाँच कामकाजी दिन। शादी हो तो बताएँ।"))],
-  address: T("Shop 7, Example Market, Sector 17, Vashi, Navi Mumbai", "दुकान 7, एक्झाम्पल मार्केट, सेक्टर 17, वाशी, नवी मुंबई", "दुकान 7, एग्ज़ाम्पल मार्केट, सेक्टर 17, वाशी, नवी मुंबई"), landmark: T("Behind the flower sellers", "फुलवाल्यांच्या मागे", "फूल वालों के पीछे"),
+  address: T("Shop 7, Example Market, Sector 17, Vashi", "दुकान 7, एक्झाम्पल मार्केट, सेक्टर 17, वाशी", "दुकान 7, एग्ज़ाम्पल मार्केट, सेक्टर 17, वाशी"), landmark: T("Behind the flower sellers", "फुलवाल्यांच्या मागे", "फूल वालों के पीछे"),
 };
 
 const cool = T("AC", "एसी", "एसी"), wash = T("Washing machine and fridge", "वॉशिंग मशीन आणि फ्रिज", "वॉशिंग मशीन और फ़्रिज"), area = (id: string, n: Tri) => ({ id, name: n });
@@ -123,18 +123,18 @@ const home: Site = {
   doctors: [person("dev", T("Dev Namuna", "देव नमुना", "देव नमूना"), T("Comes to your door", "तुमच्या घरी येतात", "आपके घर आते हैं"), "ITI, refrigeration and AC")],
   good: ["warranty", "sameday", "tools", "small", "gstbill"], pays: ["cash", "upi"], spoken: ["hi", "mr", "en"],
   faq: [Q("part", T("Do you bring spare parts?", "सुटे भाग आणता का?", "पुर्ज़े साथ लाते हैं?"), T("The usual ones, yes. For others we show you the price first.", "नेहमीचे हो. इतरांसाठी आधी दर दाखवतो.", "आम पुर्ज़े हाँ। बाक़ी का दाम पहले दिखाते हैं।"))],
-  address: T("Sector 11, Nerul, Navi Mumbai", "सेक्टर 11, नेरूळ, नवी मुंबई", "सेक्टर 11, नेरुल, नवी मुंबई"), landmark: none,
+  address: T("Sector 11, Nerul", "सेक्टर 11, नेरूळ", "सेक्टर 11, नेरुल"), landmark: none,
 };
 
 const other: Site = {
   ...emptySite("other"), world: "bazaar", phone: "+910000000027", whatsapp: "+910000000027", ratesOn: "2026-12-20",
   name: T("Click Kaka Photos", "क्लिक काका फोटो", "क्लिक काका फ़ोटो"), kind: T("Family photographer", "कौटुंबिक फोटोग्राफर", "फ़ैमिली फ़ोटोग्राफ़र"),
   tagline: T("Birthdays, naming days and the good chaos between", "वाढदिवस, बारसे आणि मधला सगळा गोड गोंधळ", "जन्मदिन, नामकरण और बीच की प्यारी हलचल"),
-  intro: T("One photographer, two cameras, no stage lights. We come to your home or hall anywhere in Navi Mumbai.", "एक फोटोग्राफर, दोन कॅमेरे, स्टेज लाइट नाही. नवी मुंबईत कुठेही घरी किंवा हॉलवर येतो.", "एक फ़ोटोग्राफ़र, दो कैमरे, कोई स्टेज लाइट नहीं। नवी मुंबई में कहीं भी घर या हॉल पर आते हैं।"),
+  intro: T("One photographer, two cameras, no stage lights. We come to your home or hall anywhere in the city.", "एक फोटोग्राफर, दोन कॅमेरे, स्टेज लाइट नाही. शहरात कुठेही घरी किंवा हॉलवर येतो.", "एक फ़ोटोग्राफ़र, दो कैमरे, कोई स्टेज लाइट नहीं। शहर में कहीं भी घर या हॉल पर आते हैं।"),
   hours: days([0, 2, 3, 4, 5, 6], [["10:00", "19:00"]]),
   services: [S("bday", "gift", T("Birthdays", "वाढदिवस", "जन्मदिन"), T("Three hours, from the balloons to the last guest.", "तीन तास, फुग्यांपासून शेवटच्या पाहुण्यापर्यंत.", "तीन घंटे, ग़ुब्बारों से आख़िरी मेहमान तक।")), S("name", "heart", T("Naming days", "बारसे", "नामकरण"), T("Quiet, close and without a flash.", "शांतपणे, जवळून, फ्लॅशशिवाय.", "शांति से, पास से, बिना फ़्लैश।")), S("print", "book", T("Printed albums", "छापील अल्बम", "छपे एल्बम"), T("Thirty pages, ready in two weeks.", "तीस पाने, दोन आठवड्यांत तयार.", "तीस पन्ने, दो हफ़्ते में तैयार।"))],
   rates: [R("h3", undefined, T("Three hours, 100 photos", "तीन तास, 100 फोटो", "तीन घंटे, 100 फ़ोटो"), 6000, { mins: 180 }), R("day", undefined, T("Full day", "पूर्ण दिवस", "पूरा दिन"), 14000, { mins: 480 }), R("album", undefined, T("Album of 30 pages", "30 पानांचा अल्बम", "30 पन्नों का एल्बम"), 3500)],
   doctors: [person("kaka", T("Ramesh Namuna", "रमेश नमुना", "रमेश नमूना"), T("Behind the camera", "कॅमेऱ्यामागे", "कैमरे के पीछे"))], good: ["atyours", "kids"], pays: ["upi", "netbank"], spoken: ["mr", "hi", "en"],
-  address: T("Sector 6, Sanpada, Navi Mumbai", "सेक्टर 6, सानपाडा, नवी मुंबई", "सेक्टर 6, सानपाड़ा, नवी मुंबई"), landmark: none,
+  address: T("Sector 6, Sanpada", "सेक्टर 6, सानपाडा", "सेक्टर 6, सानपाड़ा"), landmark: none,
 };
 export const TRADE_SAMPLES: Record<Exclude<TradeId, "clinic">, Site> = { salon, classes, food, gym, shop, home, other };

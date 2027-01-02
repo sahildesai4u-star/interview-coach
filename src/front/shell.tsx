@@ -21,12 +21,12 @@ const header = (at: string, solid: boolean) => `<a class="skip" href="#main">Ski
 const column = (title: string, items: [string, string][]) => `<nav aria-label="${title}"><h2>${title}</h2><ul>${items.map(([h, t]) => `<li><a href="${h}">${esc(t)}</a></li>`).join("")}</ul></nav>`;
 const FOOTER = `<footer class="site-footer"><div class="wrap"><div class="foot">
 <div><a class="brand" href="/" aria-label="Proveo Studio home">${BRANDMARK}</a>
-<p style="margin-top:16px;max-width:26rem">Websites for small businesses. Build yours with AI, or have us build it. Based in Navi Mumbai, Maharashtra.</p>
+<p style="margin-top:16px;max-width:26rem">Websites for small businesses. Build yours with AI, or have us build it.</p>
 <p style="margin-top:14px"><a href="mailto:${SUPPORT}">${SUPPORT}</a></p></div>
 ${column("Build it yourself", TRADES.map((t) => [`/for/${FRONT[t].path}`, t === "other" ? "Any small business" : TRADE[t].label]))}
 ${column("We build it", [["/clinics", "Clinic pages"], ["/websites", "Business websites"], ["/web-apps", "Web apps and SaaS"], ["/payments", "Razorpay payments"], ["/enquire", "Send an enquiry"]])}
-${column("More", [["/navi-mumbai", "Get found on Google"], ["/clinics/maharashtra-bill", "Maharashtra clinic bill"], ["/interest", "Leave your name"], ["/terms", "Terms"], ["/privacy", "Privacy"], [INTERVIEW, "Interview practice"]])}
-</div><div class="foot-base"><span>&copy; 2026 Proveo Studio, a service of Proveo.</span><span>Made in Navi Mumbai. We don’t give medical or legal advice.</span></div></div></footer>`;
+${column("More", [["/get-found-on-google", "Get found on Google"], ["/clinics/maharashtra-bill", "Maharashtra clinic bill"], ["/interest", "Leave your name"], ["/terms", "Terms"], ["/privacy", "Privacy"], [INTERVIEW, "Interview practice"]])}
+</div><div class="foot-base"><span>&copy; <span data-year>${new Date().getFullYear()}</span> Proveo Studio, a service of Proveo.</span><span>We don’t give medical or legal advice.</span></div></div></footer>`;
 
 /** The menu, the page and the foot. `stick` is the button that stays in reach on phones; pages that are a form have none. */
 export function Shell({ at, staged, stick, children }: { at: string; /** Opens on the liquid stage, so the menu starts clear. */ staged?: boolean; stick?: "build" | "enquire"; children: ReactNode }) {

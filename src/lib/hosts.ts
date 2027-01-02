@@ -1,9 +1,9 @@
 // One app, many addresses. proveo.in is where businesses register, sign in and build. Any other name under it that reaches us
 // is one business, and there only that business's own pages answer: nothing of the builder opens on a customer's address.
 import { HOST_OK } from "./domain-rules.ts";
-import { HAND } from "./hand-names.ts";
 export type Way = { go: "next" } | { go: "away"; to: string } | { go: "show"; path: string } | { go: "none" };
-export { HAND };
+/** Addresses whose page was drawn by hand: clinics/hand/<name>.html. The builder can't give these names out. */
+export const HAND = ["teethandtots"];
 export const TEST_TAIL = "-proveo.vercel.app";
 /** Addresses of our hosts, where the builder itself may open: the live one, test copies and a developer's machine. */
 const HOSTS = /(^|\.)(netlify\.app|vercel\.app)$|^[^.]*$|^[\d.]+$|^\[/;

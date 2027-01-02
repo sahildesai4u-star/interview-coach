@@ -2,10 +2,9 @@ import { clockText, dateText, dayName } from "./say.ts";
 import { GOOD_NAME, LETTER, PAINT, PAY_NAME, SPOKEN_NAME } from "./looks.ts";
 import { WORLD } from "./worlds.ts";
 import { FAMILIES } from "../rich/colours.ts";
-import { FACTS } from "../rich/idea-facts.ts";
+import { IDEAS } from "../rich/ideas.ts";
 import { partName } from "./parts.ts";
 import type { HeadId, SectionId, Site, Slot, Tri } from "./types.ts";
-export { around } from "./around.ts";
 export type Change = { what: string; was: string; now: string };
 const t = (x?: Tri) => (x ? [x.en, x.mr, x.hi].filter(Boolean).join(" / ") : "");
 const h = (s: Slot[]) => s.map(([a, b]) => `${clockText(a, "en")} to ${clockText(b, "en")}`).join(", ") || "Closed";
@@ -38,7 +37,7 @@ export function changes(a: Site, b: Site): Change[] {
   pair(a.offers, b.offers, "Offer", (x) => `${t(x.text)}, until ${x.till ? dateText(x.till, "en") : "no date"}`);
   pair(a.praise, b.praise, "Customer’s words", (x) => `“${x.text}” ${x.by}${x.when && `, ${x.when}`}${x.ok ? "" : " (not confirmed)"}`);
   pair(a.areas, b.areas, "Area", (x) => t(x.name));
-  const R = (r: Site["rich"]) => (r ? [FACTS[r.idea].name, r.cast, r.place, r.light, FAMILIES[r.family].name, r.frame, r.shape, r.dress].join(", ") : "");
+  const R = (r: Site["rich"]) => (r ? [IDEAS[r.idea].name, r.cast, r.place, r.light, FAMILIES[r.family].name, r.frame, r.shape, r.dress].join(", ") : "");
   add("How the page is drawn", R(a.rich), R(b.rich));
   add("The question that changes prices", [t(a.sizes.ask), ...a.sizes.steps.map(t)].filter(Boolean).join("; "), [t(b.sizes.ask), ...b.sizes.steps.map(t)].filter(Boolean).join("; "));
   add("Question to visitors", t(a.finder.ask), t(b.finder.ask)); pair(a.finder.ways, b.finder.ways, "Answer to pick", (x) => [t(x.text), t(x.note)].filter(Boolean).join(": "));
@@ -55,4 +54,12 @@ export function pickItem(items: { id: string; name: string }[], id: string, was:
   if (byId >= 0 && same(items[byId].name, was)) return byId;
   const named = items.map((x, i) => (was && same(x.name, was) ? i : -1)).filter((i) => i >= 0);
   return named.length === 1 ? named[0] : -1;
+}
+
+/** A long text before and after, cut so that the first word that differs is always in view. */
+export function around(was: string, now: string, max = 110): [string, string] {
+  let i = 0; while (i < was.length && i < now.length && was[i] === now[i]) i++;
+  const long = Math.max(was.length, now.length) > max, from = long && was && now && i > max / 2 ? was.lastIndexOf(" ", i - 30) + 1 : 0;
+  const cut = (s: string) => { const x = s.slice(from); return `${from ? "…" : ""}${x.length > max ? `${x.slice(0, max - 2)}…` : x}`; };
+  return [was && cut(was), now && cut(now)];
 }

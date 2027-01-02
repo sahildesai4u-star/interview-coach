@@ -1,7 +1,7 @@
 // Needs a build started with CLINICS_LOCAL_TEST=1. node scripts/front-check.mjs [address of a running copy]: reads every front page the way a search engine does.
 const B = process.argv[2] || "http://localhost:4010";
 const FOR = ["clinics", "salons", "coaching-classes", "cafes-and-home-bakers", "gyms-and-yoga", "shops-and-boutiques", "repairs-and-home-services", "small-businesses"].map((p) => `/for/${p}`);
-const PAGES = ["/", "/clinics", "/clinics/maharashtra-bill", "/websites", "/web-apps", "/payments", "/navi-mumbai", "/enquire", "/interest", "/terms", "/privacy", ...FOR], FORMS = ["/register", "/login"];
+const PAGES = ["/", "/clinics", "/clinics/maharashtra-bill", "/websites", "/web-apps", "/payments", "/get-found-on-google", "/enquire", "/interest", "/terms", "/privacy", ...FOR], FORMS = ["/register", "/login"];
 let bad = 0; const no = (p, what) => { bad++; console.log("FAIL", p, what); };
 const text = (s) => s.replace(/&amp;/g, "&").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"');
 const seen = new Map(), ids = new Map(), titles = new Map();

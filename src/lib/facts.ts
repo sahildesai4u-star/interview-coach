@@ -1,11 +1,10 @@
-import { western } from "./phone.ts";
 import { claimIn, cleanSite, slots, tri, words } from "./rules.ts";
 import type { Batch, HeadId, Offer, Rate, Site, Slot, Tri } from "./types.ts";
 
 // The AI writes sentences and translations. Facts (prices, degrees, registration numbers) may only come from the clinic.
 // These checks compare every such fact with the clinic's own words and drop what isn't there.
 
-export { western };
+export const western = (s: string) => s.replace(/[०-९]/g, (d) => String("०१२३४५६७८९".indexOf(d)));
 const squash = (s: string) => western(s).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "");
 /** Every whole number the clinic wrote, with "1,500", "1.5k" and "2 lakh" understood. */
 export function numbersIn(text: string) {
