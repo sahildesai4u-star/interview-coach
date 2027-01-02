@@ -4,7 +4,7 @@ self.addEventListener("install",()=>self.skipWaiting());self.addEventListener("a
 self.addEventListener("message",e=>{const m=e.data;if(m.set){conf=m.set;log=[];free=0}if(m.drop)kept=new Map();e.ports[0]?.postMessage({log:log.slice(),active,idle:performance.now()-last,kept:kept.size})});
 async function take(req){const u=req.url.split("#")[0];if(kept.has(u))return kept.get(u);
  const r=await fetch(u,{cache:"reload",credentials:"include",headers:req.headers.get("rsc")?{rsc:"1"}:{}}),body=new Uint8Array(await r.arrayBuffer());await nap(5);
- const t=performance.getEntriesByName(u).at(-1),h=new Headers(r.headers);h.delete("content-encoding");h.delete("content-length");
+ const t=performance.getEntriesByName(u).at(-1),h=new Headers(r.headers);h.delete("content-encoding");h.delete("content-length");h.set("cache-control","no-store");
  const k={body,wire:(t&&t.encodedBodySize)||body.length,h,status:r.status};if(performance.getEntries().length>150)performance.clearResourceTimings();kept.set(u,k);return k}
 self.addEventListener("fetch",e=>{const q=e.request,u=new URL(q.url);if(q.method!=="GET"||u.origin!==location.origin||/^\/(bench|bench-sw\.js|api\/)/.test(u.pathname))return;
  e.respondWith((async()=>{active++;last=performance.now();try{const k=await take(q);log.push([u.pathname+(q.headers.get("rsc")?"#rsc":""),k.wire,k.body.length,q.destination||"?"]);

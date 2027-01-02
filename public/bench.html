@@ -19,7 +19,7 @@ async function open(path,timed){sessionStorage.clear();await tell({set:timed?{kb
  if(!timed){const d=g.document.documentElement;for(let y=0;y<d.scrollHeight;y+=H*.7){g.scrollTo(0,y);await nap(70)}await nap(1500);while((await tell({})).active)await nap(200);m.all=(await tell({})).log}
  return m}
 const kind=l=>{const s={};for(const [u,w,,d] of l){const k=/\.woff2/.test(u)?"font":/\.css/.test(u)?"css":/\.js/.test(u)?"js":d==="iframe"||d==="document"?"html":/#rsc/.test(u)?"rsc":"img";s[k]=(s[k]||0)+w}return Object.entries(s).map(([k,v])=>k+" "+(v/1024).toFixed(1)).join(", ")},sum=l=>(l.reduce((a,x)=>a+x[1],0)/1024).toFixed(1);
-for(const p of P){const a=await open(p,false);say(`${p} | open ${sum(a.log)} KB in ${a.log.length} (${kind(a.log)}) | to the end ${sum(a.all)} KB in ${a.all.length} (${kind(a.all)})`);say("   fonts: "+a.fonts.join("; "));if(q.get("files"))say(a.log.map(x=>`   ${x[1]} ${x[0]}`).join("\n"));
+for(const p of P){const a=await open(p,false);say(`${p} | open ${sum(a.log)} KB in ${a.log.length} (${kind(a.log)}) | to the end ${sum(a.all)} KB in ${a.all.length} (${kind(a.all)})`);say("   fonts: "+a.fonts.join("; "));if(q.get("files"))say(a.log.map(x=>`   ${x[1]} ${x[0]} ${x[3]}`).join("\n"));
  if(weigh)continue;const R=[];for(let i=0;i<N;i++)R.push(await open(p,true));const v=k=>(med(R.map(x=>x[k]))/1000).toFixed(1);say(`   TIMES first paint ${v("fcp")}s, main content ${v("lcp")}s (${R[0].what}), buttons work ${v("ready")}s, shift ${med(R.map(x=>x.cls)).toFixed(3)} | runs ${R.map(x=>[x.fcp,x.lcp,x.ready].map(y=>(y/1000).toFixed(1)).join("/")).join(" ")}${R.some(x=>x.long)?" LONG":""}`)}
 await reg.unregister();document.getElementById("b").replaceChildren();document.title="MEASURED";say("MEASURED");
 </script>
