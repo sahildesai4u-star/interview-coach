@@ -37,7 +37,7 @@ export const WA_OFF = process.env.WA_OFF === "yes";
  * The AI's key. Netlify fills in ANTHROPIC_API_KEY by itself when nobody has, and then every AI step would use up the hosting
  * plan's credits until all its sites stop. So there only a key under our own name counts, and it goes straight to Anthropic.
  */
-export const aiKey = () => "";
+export const aiKey = () => "stand-in";
 
 /**
  * Proveo's own businesses for trying out Autopay on the public site. Only while Razorpay's test keys are in: they alone can

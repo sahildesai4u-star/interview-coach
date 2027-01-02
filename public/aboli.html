@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aboli salon sample site</title>
+<meta name="claude:search" content="A sample website for a made-up hair salon in Matunga, Mumbai, labelled as a sample throughout. A woman's long hair blows across the whole first screen, and visitors can tuck flowers into it. They set their hair length to see prices and minutes, plan wedding dates along a plait, and pick a time on a clock mirror. In English, Marathi and Hindi. Salon website mock-up, beauty parlour homepage.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Rozha+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1d0b1b);--ink:light-dark(#2a0f26,#fdf1ea);--soft:light-dark(#6a4b63,#cdb0c4);--line:light-dark(#ead9e4,#4b2a45);
+--hair:light-dark(#2a0f26,#1a0818);--hair2:light-dark(#4a1f42,#43203f);--lit:light-dark(#8d4a6b,#9a5f86);
+--skin:light-dark(#b9704c,#a3603f);--skin2:light-dark(#96543a,#834731);--rani:#d81e5b;--rani2:#a8124a;--gold:#ffc23d;
+--ab:#ff8552;--ab2:#ffa071;--ab3:#d9542b;
+--sky1:light-dark(#8fd6cc,#0d2f45);--sky2:light-dark(#fff0c4,#2f6670);--orb:light-dark(#ffd968,#ffe9ad);
+--far:light-dark(#a5dccb,#1f5160);--far2:light-dark(#8ccab9,#184453);--mid:light-dark(#6fb9a4,#153c4b);--mid2:light-dark(#529c89,#0f303d);--palm:light-dark(#1f7a5c,#0c3a3a);--glow:light-dark(#fff0b8,#ffd06a);
+--coral:light-dark(#ff9d78,#7d332b);--coral2:light-dark(#ffb595,#94443a);--sun:light-dark(#ffcf4d,#5d3d0a);--aqua:light-dark(#a9e2d5,#134a4c);--night:light-dark(#2a0f26,#120510);
+--btn:light-dark(#2a0f26,#ffc23d);--btnink:light-dark(#ffffff,#2a0f26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Hind,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.d{font-family:"Rozha One",Hind,"Noto Serif Devanagari",serif;font-weight:400;margin:0;text-wrap:balance}
+h1{font-size:clamp(50px,7.6vw,112px);line-height:.94;letter-spacing:-.015em}
+h2{font-size:clamp(36px,4.8vw,66px);line-height:1;letter-spacing:-.01em}
+h3{font-size:27px;line-height:1.1}
+:lang(mr) h1,:lang(hi) h1{line-height:1.12;font-size:clamp(46px,5.6vw,82px);letter-spacing:0}
+:lang(mr) h2,:lang(hi) h2{line-height:1.22;font-size:clamp(32px,4.2vw,58px);letter-spacing:0}
+:lang(mr) h3,:lang(hi) h3{line-height:1.3}
+p{margin:0}ul,ol{list-style:none;margin:0;padding:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;box-shadow:0 0 0 6px #2a0f26}
+.band{padding:clamp(60px,8vw,120px) max(5vw,18px);position:relative}
+.in{max-width:1220px;margin:0 auto;position:relative}
+.lede{max-width:52ch;margin-top:16px;font-size:clamp(17px,1.45vw,20px)}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:8px 28px;border:0;border-radius:4px 27px 27px 27px;background:var(--btn);color:var(--btnink);font-weight:600;font-size:18px;line-height:1.2;text-decoration:none;text-align:center;transition:border-radius .25s,transform .2s}
+.b:hover{border-radius:27px 27px 4px 27px}.b:active{transform:scale(.97)}
+.sample{position:sticky;top:0;z-index:40;background:var(--gold);color:#2a0f26;font-size:14px;line-height:1.3;font-weight:600;text-align:center;padding:8px 16px}
+
+header{position:absolute;left:0;right:0;z-index:20;display:flex;align-items:center;gap:10px 30px;padding:16px max(5vw,18px,(100vw - 1220px)/2);color:light-dark(#2a0f26,#fdf1ea)}
+.brand{font:400 32px/1 "Rozha One",Hind,serif;color:inherit;text-decoration:none;margin-right:auto}
+nav{display:flex;gap:26px}nav a{color:inherit;font-weight:600;text-decoration:none;padding:11px 0;background:linear-gradient(currentColor,currentColor) 0 80%/0 2px no-repeat;transition:background-size .25s}nav a:hover{background-size:100% 2px}
+.lang{display:flex;gap:2px}.lang button{border:0;background:none;min-height:44px;padding:0 11px;font-weight:600;font-size:15.5px;border-radius:4px 14px 14px 14px}.lang button[aria-pressed=true]{background:#2a0f26;color:#fff}
+
+/* first screen */
+.hero{position:relative;overflow:hidden;min-height:min(calc(100svh - 35px),880px);display:grid;align-items:center;background:linear-gradient(var(--sky1),var(--sky2));color:#fff6ef}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero>svg .hit{cursor:copy;touch-action:manipulation}
+.say{position:relative;width:100%;max-width:1220px;margin:0 auto;padding:190px 0 70px;pointer-events:none}
+.pad{padding:0 max(5vw,18px);pointer-events:none}
+.say>*{max-width:min(620px,45vw)}.say a,.say button{pointer-events:auto}
+.say p{font-size:clamp(18px,1.5vw,21px);line-height:1.45;margin-top:20px;max-width:min(40ch,45vw)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.hero .b{background:var(--ab);color:#2a0f26}.hero .b.two{background:none;color:#fff6ef;box-shadow:inset 0 0 0 2px #fff6ef}
+.now{display:flex;align-items:center;gap:10px;font-weight:600;margin-top:24px}.now i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 3px #fff6ef}.now.on i{background:#5fe08f;box-shadow:0 0 0 4px rgba(95,224,143,.3)}
+.hint{position:absolute;right:max(5vw,18px);bottom:18px;z-index:5;background:#fff6ef;color:#2a0f26;font-size:15px;font-weight:600;line-height:1.3;padding:9px 14px;border-radius:14px 14px 4px 14px;max-width:270px}
+.str{animation:sw 5s ease-in-out infinite alternate}@keyframes sw{from{transform:rotate(-2.4deg)}to{transform:rotate(3deg)}}
+.jh{transform-box:fill-box;transform-origin:50% 0;animation:jh 2.6s ease-in-out infinite alternate}@keyframes jh{from{transform:rotate(-9deg)}to{transform:rotate(8deg)}}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .5s cubic-bezier(.3,1.7,.5,1)}@keyframes pop{from{scale:0}}
+
+/* hair length and prices */
+.len{background:var(--coral);padding-bottom:0}
+.len .in{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1.12fr) minmax(0,.9fr);gap:20px clamp(20px,3vw,44px);align-items:end}
+.lhead{grid-column:2/4;grid-row:1;align-self:end;padding-bottom:10px}
+.fig{grid-column:1;grid-row:1/3;position:relative;align-self:end;touch-action:pan-y}
+.fig svg{display:block;width:124%;margin-left:-20%;height:auto;overflow:visible;cursor:ns-resize}
+.fig .mk{font:600 17px Hind,sans-serif;fill:var(--ink)}
+.ctl{display:grid;gap:4px;margin-top:22px;font-weight:600}
+.ctl output{font:400 27px/1.2 "Rozha One",Hind,serif}
+input[type=range]{appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:repeating-linear-gradient(115deg,var(--hair) 0 13px,var(--hair2) 13px 26px)}
+input[type=range]::-moz-range-track{height:14px;border-radius:7px;background:repeating-linear-gradient(115deg,var(--hair) 0 13px,var(--hair2) 13px 26px)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:36px;height:36px;margin-top:-11px;border-radius:50%;background:#fffdf4;border:9px solid var(--rani);box-shadow:0 0 0 3px #fffdf4}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fffdf4;border:9px solid var(--rani);box-shadow:0 0 0 3px #fffdf4}
+.menu{grid-column:2;grid-row:2;padding-bottom:clamp(40px,5vw,72px)}
+.menu label{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:11px 0;border-bottom:1.5px solid light-dark(rgba(42,15,38,.22),rgba(255,255,255,.2));cursor:pointer;line-height:1.25}
+.menu input{position:absolute;opacity:0}.menu svg{width:30px;height:30px;transition:scale .3s cubic-bezier(.3,1.8,.5,1)}.menu svg use:last-child,.menu input:checked+svg use:first-child{display:none}.menu input:checked+svg use:last-child{display:inline}
+.menu input:checked+svg{scale:1.25}.menu input:focus-visible+svg{outline:3px solid var(--ink);border-radius:50%}
+.menu b{font-weight:600;font-size:18.5px}.menu small{display:block;font-size:15px;font-weight:400}
+.menu strong{font:400 24px/1 "Rozha One",serif;text-align:right}.menu strong small{font:500 14px/1.3 Hind,sans-serif;margin-top:3px}
+.slip{grid-column:3;grid-row:2;align-self:start;background:#fffdf8;color:#2a0f26;padding:24px 22px 30px;margin-bottom:clamp(40px,5vw,72px);-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/18px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/18px 100%}
+.slip li{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px dashed #cbb2c4;line-height:1.3}
+.slip .tot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:14px;font-weight:600}.slip .tot b{font:400 44px/1 "Rozha One",serif}
+.slip .b{width:100%;margin-top:16px;background:#d81e5b;color:#fff}.slip .em{padding:12px 0}
+
+/* wedding */
+.wed{background:var(--sun)}
+.whead{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px 64px;align-items:end}
+.when label{font-weight:600;display:grid;gap:6px}.when input{min-height:54px;border:0;border-radius:4px 16px 16px 16px;background:#fffdf4;color:#2a0f26;padding:0 16px;font-size:19px;font-weight:600;color-scheme:light;width:100%}
+.when small{display:block;margin-top:8px;font-size:15px;line-height:1.4}
+.plan{position:relative;margin-top:clamp(28px,4vw,54px)}
+#rope{position:absolute;left:calc(50% - 50vw);top:0;width:100vw;height:118px;overflow:visible;display:block}
+.plan ol{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0 18px}
+.plan li{padding-top:140px;position:relative;line-height:1.35;font-size:16px}
+.plan li>svg{position:absolute;top:8px;left:-12px;width:100px;height:100px;overflow:visible;transition:scale .5s cubic-bezier(.3,1.6,.5,1)}
+.plan li:not(.done):not(.next)>svg{scale:.74}
+.plan time{display:block;font:400 25px/1.1 "Rozha One",Hind,serif;margin-bottom:6px}
+.plan b{display:block;font-weight:600;font-size:18px;line-height:1.25}
+.plan em{display:inline-block;font-style:normal;font-weight:600;font-size:14.5px;margin-top:8px;padding:3px 10px;border-radius:3px 11px 11px 11px;background:var(--ink);color:var(--bg)}
+.plan .done{opacity:.86}
+.wed .b{margin-top:clamp(28px,4vw,48px)}
+
+/* time */
+.time{background:var(--night);color:#fdf1ea}
+.time .in{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:36px 72px;align-items:center}
+fieldset{border:0;padding:0;margin:24px 0 0}legend{font-weight:600;padding:0;margin-bottom:9px}
+.ch{display:flex;flex-wrap:wrap;gap:8px}
+.ch button{border:0;min-height:50px;padding:6px 15px;border-radius:4px 16px 16px 16px;background:#4a1f42;color:#fdf1ea;font-weight:600;line-height:1.2;transition:border-radius .2s}
+.ch button small{display:block;font-size:14px;font-weight:400}
+.ch button[aria-pressed=true]{background:var(--ab);color:#2a0f26;border-radius:16px 16px 4px 16px}
+.ch button:disabled{opacity:.45;cursor:not-allowed}
+.mir{text-align:center}.mir svg{display:block;width:min(100%,470px);height:auto;margin:0 auto;overflow:visible}
+.mir circle.bu{transition:fill .5s}
+.mir .d{font-size:clamp(27px,2.7vw,36px);line-height:1.15;margin-top:22px}
+.mir p{margin-top:6px;font-size:18px}.mir .b{margin-top:18px;background:var(--gold);color:#2a0f26}
+.mir output{display:block;min-height:50px;margin-top:12px;font-size:16px;line-height:1.4}
+
+/* people */
+.ppl{background:linear-gradient(var(--aqua) 0 100%);padding-bottom:0}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:clamp(20px,3vw,40px)}
+.row4 svg{display:block;width:100%;height:auto;transition:translate .35s}.row4 li{position:relative;overflow:hidden;padding-top:12px}.row4 li:hover svg{translate:0 -8px}
+.who4{background:var(--rani2);color:#fff;margin-inline:calc(-1*max(5vw,18px));padding:26px max(5vw,18px) 40px}
+.who4 ul{max-width:1220px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 28px}
+.who4 li{line-height:1.4;display:flex;flex-direction:column;align-items:flex-start}.who4 small{font-size:15px;margin-top:4px}
+.who4 button{margin-top:auto;border:0;background:none;color:#fff;font-weight:600;padding:12px 0;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;min-height:44px;text-align:left}
+
+/* before colour */
+.pre .in{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px 72px;align-items:start}
+.qs{margin-top:clamp(18px,3vw,34px)}
+.qs li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;align-items:center;padding:18px 0;border-top:3px solid var(--ink)}
+.qs p{font-size:20px;font-weight:600;line-height:1.3}
+.qs div{display:flex}.qs button{border:2px solid var(--ink);background:none;min-height:46px;min-width:66px;font-weight:600;padding:4px 14px}.qs button:first-child{border-radius:4px 0 0 16px}.qs button:last-child{border-radius:0 16px 16px 0;border-left:0}
+.qs button[aria-pressed=true]{background:var(--rani);border-color:var(--rani);color:#fff}
+.qs output{grid-column:1/-1;font-size:17px;line-height:1.45;color:var(--soft);max-width:60ch}.qs output:empty{display:none}
+.wa{position:sticky;top:70px;background:light-dark(#dff3ea,#123c36);border-radius:30px 30px 30px 6px;padding:26px}
+.wa blockquote{margin:12px 0 0;background:light-dark(#fff,#0b2623);border-radius:4px 20px 20px 20px;padding:16px 18px;white-space:pre-line;line-height:1.45}
+.wa .b{margin-top:16px;width:100%;background:#0c6b4f;color:#fff}.wa output{display:block;margin-top:10px;font-size:15.5px;line-height:1.4;min-height:44px}
+
+/* where */
+.where{background:var(--aqua)}
+.where .in{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:36px 72px}
+.place{font-size:clamp(20px,2vw,26px);line-height:1.35;font-weight:600;margin-top:18px}
+.good{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:22px}.good li{display:flex;align-items:center;gap:8px;font-weight:600}.good svg{width:26px;height:26px;flex:none}
+.hrs li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1.5px solid light-dark(rgba(42,15,38,.2),rgba(255,255,255,.2))}
+.hrs li.t{font-weight:700}.hrs li.t span:first-child::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--rani);margin-right:9px}
+
+footer{background:var(--rani2);color:#fff;padding:clamp(44px,6vw,80px) max(5vw,18px) 120px}
+footer h2{font-size:36px}footer .in{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px 64px}footer p{margin-top:12px;max-width:66ch}
+footer .big{font:400 clamp(60px,12vw,170px)/.8 "Rozha One",Hind,serif;align-self:end;text-align:right;color:var(--gold)}
+
+#plait{position:fixed;right:max(12px,calc(2.5vw - 22px));top:20px;width:44px;height:calc(100vh - 20px);z-index:15;overflow:visible;pointer-events:none;opacity:0;transition:opacity .4s;filter:none}
+#plait.on{opacity:1}#plait use{transition:scale .4s}
+.bar{display:none}
+@media(max-width:1239px){#plait{display:none}}
+@media(max-width:980px){
+ nav{display:none}
+ .hero{display:block;min-height:0}
+ .say{padding:min(104vw,585px) 0 96px}.say>*,.say p{max-width:none}.say p{max-width:46ch}
+ .hint{top:min(84vw,470px);bottom:auto;left:18px;right:auto;max-width:200px;font-size:14px;border-radius:14px 14px 14px 4px}
+ .len .in{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.lhead{grid-column:1/3;grid-row:1}.fig{grid-row:2/4}.fig svg{width:100%;margin-left:0}.menu{padding-bottom:0}.slip{grid-column:2;grid-row:3}
+ .whead,.time .in,.pre .in,.where .in,footer .in{grid-template-columns:minmax(0,1fr)}
+ .plan ol{grid-template-columns:minmax(0,1fr);gap:26px}.plan li{padding:4px 0 0 92px;min-height:86px}.plan li>svg{top:-6px;left:-6px;width:84px;height:84px}
+ #rope{left:0;top:0;width:72px;height:100%;overflow:hidden}
+ .wa{position:static}footer .big{text-align:left}
+}
+@media(max-width:640px){
+ .sample{font-size:13px;padding:6px 12px}header{padding-block:10px}.brand{font-size:27px}.lang button{padding:0 9px}
+ .len .in{grid-template-columns:minmax(0,1fr)}.lhead,.menu,.slip,.fig{grid-column:1;grid-row:auto}.fig{order:2;width:min(100%,330px);margin:0 auto}.fig svg{margin-bottom:0}.lhead{order:1}.menu{order:3}.slip{order:4;margin-top:6px}
+ .len{padding-bottom:0}
+ .acts .b{flex:1 1 auto}
+ .row4,.who4 ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .row4{display:none}.who4{margin-top:24px}.who4 li::before{content:none}
+ .who4 .mini{display:block}
+ .qs li{grid-template-columns:minmax(0,1fr)}
+ .bar{display:flex;position:fixed;z-index:30;left:0;right:0;bottom:0;gap:12px;align-items:center;justify-content:space-between;background:var(--bg);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));transform:translateY(110%);transition:transform .3s;font-size:15px;line-height:1.25;font-weight:600;border-top:3px solid var(--rani)}
+ .bar.up{transform:none}.bar .b{min-height:48px;font-size:16px;padding:4px 18px;flex:none}
+}
+.mini{display:none;width:100%;max-width:190px;height:auto;background:var(--aqua);border-radius:4px 40px 0 0;margin-bottom:12px}
+@media(max-width:640px){.mini{display:block}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="sample" data-t="sample">Sample by Proveo. Aboli is a made-up salon, so its people and prices are invented and nothing here is booked or sent.</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<svg id="plait" viewBox="0 0 44 800" preserveAspectRatio="xMidYMin meet" aria-hidden="true"></svg>
+<header>
+  <a class="brand" href="#top" data-t="name">Aboli</a>
+  <nav aria-label="Main"><a href="#prices" data-t="n1">Prices</a><a href="#wedding" data-t="n2">Weddings</a><a href="#time" data-t="n3">Pick a time</a><a href="#people" data-t="n4">Who’s here</a></nav>
+  <div class="lang" role="group" aria-label="Language"><button id="l-en" data-l="en" aria-pressed="true">EN</button><button id="l-mr" data-l="mr" aria-pressed="false" lang="mr">मराठी</button><button id="l-hi" data-l="hi" aria-pressed="false" lang="hi">हिंदी</button></div>
+</header>
+
+<section class="hero" id="top">
+  <svg id="scene" role="img" aria-label="A woman in a pink saree, eyes closed, her long dark hair blowing across the whole screen in front of the round balconies and palm trees of Matunga"></svg>
+  <div class="pad"><div class="say">
+    <h1 data-t="h1">Let your hair down</h1>
+    <p data-t="sub">Aboli is a salon near King’s Circle in Matunga, for cuts, colour and wedding hair. For women and men, Tuesday to Sunday.</p>
+    <div class="acts"><a class="b" href="#prices" data-t="cta">See the price for your hair</a><a class="b two" href="#time" data-t="cta2">Pick a time</a></div>
+    <div class="now"><i></i><span class="nowt"></span></div>
+  </div></div>
+  <div class="hint" data-t="hint">Tap her hair to tuck in a flower</div>
+</section>
+
+<section class="len band" id="prices"><div class="in">
+  <div class="fig"><svg id="fig" viewBox="-190 -120 440 492" role="img" aria-label="A woman seen from behind. Her hair is as long as you set it."></svg></div>
+  <div class="lhead"><h2 data-t="ph">How long is your hair?</h2><p class="lede" data-t="pp">Longer hair takes more time and more colour, so it costs more. Drag the hair, or use the plait below, and every price follows.</p>
+    <div class="ctl"><label for="hl" data-t="pl">Your hair comes down to</label><output id="hlo" for="hl"></output><input type="range" id="hl" min="0" max="100" value="46"></div></div>
+  <div class="menu" id="menu" role="group"></div>
+  <div class="slip"><h3 data-t="sh">Your visit</h3><ul id="sl"></ul><div class="tot"><span id="st"></span><b id="sp" aria-live="polite"></b></div><a class="b" href="#time" data-t="sb">Choose a time for this</a></div>
+</div></section>
+
+<section class="wed band" id="wedding"><div class="in">
+  <div class="whead"><div><h2 data-t="wh">From today to your wedding, one plait at a time</h2><p class="lede" data-t="wp">Tell us the date and every visit falls into place. We’re closed on Mondays, so those move to the Sunday before.</p></div>
+  <div class="when"><label for="wd"><span data-t="wl">Your wedding date</span><input type="date" id="wd"></label><small data-t="wn">Filled in with an example. The date stays on this page and isn’t saved.</small></div></div>
+  <div class="plan"><svg id="rope" aria-hidden="true"></svg><ol id="plan"></ol></div>
+  <button class="b" id="wask"></button>
+</div></section>
+
+<section class="time band" id="time"><div class="in">
+  <div><h2 data-t="th">See when you’ll be back out</h2><p class="lede" data-t="tp">Pick when you’d like to come in. The pink on the clock is how long your visit takes.</p>
+    <fieldset><legend data-t="t1">Day</legend><div class="ch" id="days"></div></fieldset>
+    <fieldset><legend data-t="t2">Time</legend><div class="ch" id="slots"></div></fieldset>
+    <fieldset><legend data-t="t3">With</legend><div class="ch" id="with"></div></fieldset></div>
+  <div class="mir"><svg id="mir" viewBox="-240 -240 480 480" aria-hidden="true"></svg><div class="d" id="mday" aria-live="polite"></div><p id="mout"></p><button class="b" id="mask" data-t="tb">Ask for this time</button><output id="mto" data-t="to">On a real site, this request reaches the salon’s phone.</output></div>
+</div></section>
+
+<section class="ppl band" id="people"><div class="in"><h2 data-t="eh">Four pairs of hands</h2><p class="lede" data-t="ep">You’ll mostly see the backs of heads here. It’s what they look at all day.</p><ul class="row4" id="row4" aria-hidden="true"></ul></div>
+  <div class="who4"><ul id="who4"></ul></div></section>
+
+<section class="pre band" id="colour"><div class="in">
+  <div><h2 data-t="ch">Three questions before colour</h2><p class="lede" data-t="cp">Henna and straightening change how colour takes. Answer here and we’ll know what to plan for.</p><ol class="qs" id="qs"></ol></div>
+  <div class="wa"><h3 data-t="ah">Your message to us</h3><blockquote id="msg"></blockquote><button class="b" id="wab" data-t="ab">Send it on WhatsApp</button><output id="wao"></output></div>
+</div></section>
+
+<section class="where band" id="where"><div class="in">
+  <div><h2 data-t="gh">Follow the smell of jasmine</h2><p class="place" data-t="ga">First floor, above the flower stalls, near King’s Circle, Matunga, Mumbai</p><p class="lede" data-t="gp">On a real site, tap to call, WhatsApp and the map pin sit here, with the salon’s own address and number.</p><ul class="good" id="good"></ul></div>
+  <ul class="hrs" id="hrs"></ul>
+</div></section>
+
+<footer><div class="in"><div><h2 data-t="fh">About this sample</h2><p data-t="f1">Proveo made this to show what a salon can build here. Aboli isn’t a real business. Its people, prices and timings are invented.</p><p data-t="f2">Aboli is the orange flower woven into a veni, the string of flowers worn in the hair.</p></div><div class="big" aria-hidden="true" data-t="name">Aboli</div></div></footer>
+<div class="bar" id="bar"><span id="bart"></span><a class="b" href="#time" data-t="cta2">Pick a time</a></div>
+
+<script>
+{
+/* Drawing kit: every picture on the page comes from these few functions. */
+const lerp=(a,b,t)=>a+(b-a)*t,fx=n=>Math.round(n*10)/10,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const spline=(P,k=.5)=>{let d=`M${fx(P[0][0])} ${fx(P[0][1])}`;for(let i=0;i<P.length-1;i++){const a=P[i-1]||P[i],b=P[i],c=P[i+1],e=P[i+2]||c;d+=`C${fx(b[0]+(c[0]-a[0])*k/3)} ${fx(b[1]+(c[1]-a[1])*k/3)} ${fx(c[0]-(e[0]-b[0])*k/3)} ${fx(c[1]-(e[1]-b[1])*k/3)} ${fx(c[0])} ${fx(c[1])}`}return d};
+/* flowers: aboli (the orange one the salon is named after), mogra (jasmine), a bud and a leaf */
+const petals=(n,rx,ry,off,fill,rot=0,op=1)=>[...Array(n)].map((_,i)=>`<ellipse cx="0" cy="${-off}" rx="${rx}" ry="${ry}" fill="${fill}" opacity="${op}" transform="rotate(${rot+i*360/n})"/>`).join('');
+const FLOWERS=`<symbol id="f-ab" viewBox="-22 -22 44 44"><path d="M0 2C-5-6-19-12-20-4-21 3-12 6-6 6-14 10-14 19-7 19 -2 19 0 13 0 8 0 13 2 19 7 19 14 19 14 10 6 6 12 6 21 3 20-4 19-12 5-6 0 2Z" fill="var(--ab)"/><path d="M0 3C-6-3-9-19 0-20 9-19 6-3 0 3Z" fill="var(--ab2)"/><path d="M0 4C-6 0-13-3-16-2M0 4C6 0 13-3 16-2M0 5C-3 9-7 13-8 15M0 5C3 9 7 13 8 15M0 3V-14" stroke="var(--ab3)" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle r="3" cy="3" fill="#ffe08a"/></symbol>
+<symbol id="f-mo" viewBox="-20 -20 40 40">${petals(7,5.6,9,10,'#e3efd9')}${petals(6,5.4,8,7,'#fbfdf2',26)}${petals(4,4.2,5.4,3,'#ffffff',10)}<circle r="2.4" fill="#f3e9a6"/></symbol>
+<symbol id="f-bu" viewBox="-10 -14 20 28"><path d="M0-12C7-6 7 5 0 9-7 5-7-6 0-12Z" fill="#fbfdf2"/><path d="M0-12C3-5 3 3 0 9" stroke="#cfe0bd" stroke-width="1.5" fill="none"/><path d="M-4 6C-2 13 2 13 4 6 2 9-2 9-4 6Z" fill="#3f9a5f"/></symbol>
+<symbol id="f-lf" viewBox="-10 -20 20 40"><path d="M0-19C10-8 9 9 0 19-9 9-10-8 0-19Z" fill="#2c8a58"/><path d="M0-15V17" stroke="#7cc48f" stroke-width="1.6"/></symbol>`;
+const use=(id,x,y,s,r=0,c='')=>`<use href="#f-${id}" x="${-s/2}" y="${-s/2}" width="${s}" height="${s}" transform="translate(${fx(x)} ${fx(y)}) rotate(${fx(r)})"${c?` class="${c}"`:''}/>`;
+/* a plait of three strands, hanging down from 0,0. n lobes, w half width, h lobe height */
+function braid(n,w,h,o={}){let back='',s='';const a=o.a||'var(--hair)',b=o.b||'var(--hair2)',c=o.c||'var(--lit)';
+  for(let i=0;i<n;i++){const k=i%2?1:-1,y=i*h,tw=w*(o.taper?lerp(1,o.taper,i/n):1),q=x=>fx(k*x*tw);
+    const d=`M${q(-.62)} ${fx(y-h*.55)}C${q(-.1)} ${fx(y-h*.85)} ${q(.98)} ${fx(y-h*.45)} ${q(1)} ${fx(y+h*.45)}C${q(1)} ${fx(y+h*1.05)} ${q(.55)} ${fx(y+h*1.75)} ${q(-.3)} ${fx(y+h*2.35)}C${q(-.02)} ${fx(y+h*1.5)} ${q(-.1)} ${fx(y+h*.4)} ${q(-.62)} ${fx(y-h*.55)}Z`;
+    s+=`<path d="${d}" fill="${i%2?a:b}" stroke="${a}" stroke-width="${fx(w*.05)}"/><path d="M${q(-.12)} ${fx(y-h*.42)}C${q(.5)} ${fx(y-h*.2)} ${q(.62)} ${fx(y+h*.7)} ${q(.08)} ${fx(y+h*1.75)}M${q(.32)} ${fx(y-h*.42)}C${q(.86)} ${fx(y-h*.05)} ${q(.88)} ${fx(y+h*.75)} ${q(.36)} ${fx(y+h*1.5)}" fill="none" stroke="${c}" stroke-width="${fx(w*.055)}" stroke-linecap="round" opacity=".75"/>`}
+  return s}
+/* the red tassel that ends a plait */
+const tassel=(y,s=1)=>`<g transform="translate(0 ${y}) scale(${s})"><path d="M-9 0h18l3 14h-24z" fill="var(--gold)"/>${[-14,-7,0,7,14].map((x,i)=>`<path d="M${x*.5} 14C${x*.8} 34 ${x*1.2} 50 ${x*1.3} ${66+(i%2)*8}" stroke="${i%2?'var(--rani)':'var(--rani2)'}" stroke-width="8" stroke-linecap="round" fill="none"/>`).join('')}<path d="M-8 5h16" stroke="#fff" stroke-width="2" opacity=".6"/></g>`;
+
+/* ---- the woman in the wind. Hair is a field of strands between two edges; both edges and every strand move with the same wind ---- */
+const headArt=`<path d="M-58 130C-112 168-190 178-214 330V900H176V330C168 236 120 178 36 160Z" fill="var(--rani)"/><path d="M36 160C74 172 118 196 142 232 60 214-60 236-120 330V900H176V330C168 236 120 178 36 160Z" fill="var(--rani2)"/><path d="M142 232C60 214-60 236-120 330" fill="none" stroke="var(--gold)" stroke-width="9"/><path d="M130 250C58 236-44 256-98 334" fill="none" stroke="var(--gold)" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/>
+<path d="M-60 40C-58 90-62 130-74 160-30 196 20 190 42 164 24 140 20 116 26 84Z" fill="var(--skin2)"/><path d="M-70 156C-34 190 18 186 42 164" stroke="var(--gold)" stroke-width="5" fill="none" stroke-dasharray=".1 9" stroke-linecap="round"/>
+<path d="M30-100C58-94 71-72 72-47 72-39 66-35 67-28 71-14 84 1 88 12 90 20 84 24 77 25 77 29 78 31 80 33 88 35 90 40 84 45 90 48 90 56 80 58 76 61 77 65 79 70 81 84 72 95 57 96 34 97 8 86-8 64L-60 70-70-60Z" fill="var(--skin)"/>
+<path d="M79 70C81 84 72 95 57 96 34 97 8 86-8 64-2 60 6 62 10 66 30 84 58 88 79 70Z" fill="var(--skin2)" opacity=".55"/>
+<path d="M69 45C74 39 80 34 84 36 90 39 88 43 84 45 91 48 89 57 81 57 75 56 71 51 69 45Z" fill="var(--rani)"/><path d="M69 45C75 44 80 45 85 45" stroke="var(--skin2)" stroke-width="1.6" fill="none"/>
+<path d="M36-17C43-8 55-7 63-14" stroke="var(--hair)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M63-14l8 3M58-10l6 6M51-8.500l3 7" stroke="var(--hair)" stroke-width="2.600" stroke-linecap="round"/><path d="M32-38C42-49 57-50 67-42" stroke="var(--hair)" stroke-width="5" fill="none" stroke-linecap="round"/>
+<ellipse cx="70" cy="-55" rx="3" ry="5" fill="var(--rani)"/><circle cx="80" cy="17" r="3" fill="var(--gold)"/><ellipse cx="42" cy="22" rx="17" ry="11" fill="var(--rani)" opacity=".16"/>`;
+const earArt=`<path d="M-4-8C-20-14-24 6-16 20-12 28-4 27-4 18 2 10 6-4-4-8Z" fill="var(--skin)"/><path d="M-6 0C-14-2-15 8-10 14" stroke="var(--skin2)" stroke-width="2.600" fill="none" stroke-linecap="round"/><g class="jh"><circle cx="-9" cy="29" r="4.500" fill="var(--gold)"/><path d="M-22 50C-22 36 4 36 4 50Z" fill="var(--gold)"/><path d="M-20 54h.1M-14.500 56h.1M-9 57h.1M-3.500 56h.1M2 54h.1" stroke="#fffdf2" stroke-width="5.500" stroke-linecap="round"/></g>`;
+const ROOTS=[[46,-94],[22,-74],[6,-46],[-1,-18],[-9,-8],[-20,10],[-24,36],[-18,66]];
+const root=v=>{const x=v*(ROOTS.length-1),i=Math.min(ROOTS.length-2,x|0);return[lerp(ROOTS[i][0],ROOTS[i+1][0],x-i),lerp(ROOTS[i][1],ROOTS[i+1][1],x-i)]};
+/* G: where the head is, its size, and the two edges of the hair as functions of u */
+function layout(W,H,tall){
+  if(tall){const c=Math.min(W,560),s=c/640*1.34,hx=W-c*.40,hy=c*.43;return{W,H,tall,s,hx,hy,a:[[hx-142*s,hy-26*s],[hx-Math.max(240*s,W*.5),hy+110*s],[-W*.30,hy+330*s],[-W*.3,H+60]],b:[[hx-60*s,hy+128*s],[hx+18*s,hy+205*s],[W*1.02,hy+250*s],[W*1.3,H+60]]}}
+  const s=clamp(H/820,.8,1.15)*1.52,hx=W-Math.max(300*s*.82,W*.235),hy=H*.43;
+  return{W,H,tall,s,hx,hy,a:[[hx-190*s,hy-92*s],[hx-W*.30,hy-128*s],[hx-W*.50,hy-196*s],[-60,H*.15]],b:[[hx-108*s,hy+150*s],[hx-W*.26,hy+240*s],[hx-W*.50,H*1.02],[-60,H*1.22]]}}
+const bez=(p,u)=>{const v=1-u;return[0,1].map(i=>v**3*p[0][i]+3*v*v*u*p[1][i]+3*v*u*u*p[2][i]+u**3*p[3][i])};
+function at(G,v,u,t,wind=1){
+  const a=bez(G.a,u),b=bez(G.b,u),s=G.s,k=Math.min(1,u*2.2)**1.5*(G.tall?.62:1),ph=u*(G.tall?6:7.5)-t*.9+v*1.7;
+  const w=(Math.sin(ph)*26+Math.sin(ph*.53+v*4)*15)*k*wind*s*.7,x=lerp(a[0],b[0],v),y=lerp(a[1],b[1],v);
+  return G.tall?[x+w,y+w*.3]:[x+w*.2,y+w]}
+function strand(G,v,t,wind=1,m=12){
+  const r=root(v),s=G.s,P=[[G.hx+r[0]*s,G.hy+r[1]*s],[G.hx+lerp(-30,-50,v)*s,G.hy+lerp(-128,44,v)*s],[G.hx+lerp(G.tall?-98:-116,-84,v)*s,G.hy+lerp(G.tall?-96:-116,88,v)*s]];
+  for(let i=0;i<=m;i++)P.push(at(G,v,i/m,t,wind));
+  return P}
+function hairPaths(G,t,wind){
+  const up=strand(G,0,t,wind),lo=strand(G,1,t,wind),d=spline(up,1)+'L'+spline(lo.slice().reverse(),1).slice(1);
+  return{d:d+'Z'}}
+
+/* ---- seen from behind: L is how far the hair falls, 0 at the ears to 1 at the hips ---- */
+function back(o){const {L=.5,style='open',skin='var(--skin)',top='var(--rani)',top2='var(--rani2)',t=0,shirt}=o,len=lerp(26,330,L);
+  const body=`<path d="M-26 60h52v44C40 122 104 126 124 168 140 214 146 300 150 372H-150C-146 300-140 214-124 168-104 126-40 122-26 104Z" fill="${skin}"/><path d="M-80 134${shirt?"C-40 118 40 118 80 134":"C-60 176 60 176 80 134"} 112 146 122 160 128 186L112 252C104 300 104 330 106 372H-106C-104 330-104 300-112 252L-128 186C-122 160-112 146-80 134Z" fill="${top}"/>${shirt?`<path d="M-128 186L-142 268-104 278-112 240ZM128 186L142 268 104 278 112 240Z" fill="${top}"/><path d="M-44 118C-20 104 20 104 44 118L52 150C20 166-20 166-52 150Z" fill="${top}"/><path d="M-46 122C-20 138 20 138 46 122" stroke="${top2}" stroke-width="5" fill="none"/>`:`<path d="M-80 134C-60 176 60 176 80 134" stroke="var(--gold)" stroke-width="5" fill="none"/>`}`;
+  const head=`<path d="M-62 0C-66-62-34-88 0-88S66-62 62 0C62 46 34 74 0 74S-62 46-62 0Z" fill="${skin}"/>`;
+  const ears=`<ellipse cx="-62" cy="8" rx="9" ry="15" fill="${skin}"/><ellipse cx="62" cy="8" rx="9" ry="15" fill="${skin}"/>${shirt?"":`<circle cx="-63" cy="29" r="5" fill="var(--gold)"/><circle cx="63" cy="29" r="5" fill="var(--gold)"/>`}`;
+  const lines=(n,f)=>[...Array(n)].map((_,i)=>f((i+.5)/n*2-1,i)).join('');
+  let hair='';
+  if(style==='open'){const e=54+len,wd=lerp(70,104,Math.min(1,L*1.5));
+    const wv=k=>Math.sin(t*1.3+k)*lerp(1,7,L);
+    hair=`<path d="M-60 26C-76-62-40-102 0-102S76-62 60 26C${66+wd*.1} ${40+len*.3} ${wd+wv(0)} ${30+len*.62} ${wd*.93+wv(1)} ${e-14}C${wd*.7+wv(1)} ${e+14} ${wd*.52+wv(2)} ${e-2} ${wd*.36+wv(2)} ${e+18}C${wd*.18+wv(2)} ${e+2} ${-wd*.04+wv(3)} ${e+10} ${-wd*.18+wv(3)} ${e+20}C${-wd*.36+wv(3)} ${e+2} ${-wd*.62+wv(4)} ${e+20} ${-wd*.93+wv(4)} ${e-14}C${-wd+wv(5)} ${30+len*.62} ${-66-wd*.1} ${40+len*.3} -60 26Z" fill="var(--hair)"/>`+
+    lines(9,(x,i)=>`<path d="M${fx(x*26)} -96C${fx(x*78)} -50 ${fx(x*60+wv(i)*.4)} ${fx(20+len*.4)} ${fx(x*wd*.86+wv(i))} ${fx(e-6-(i%3)*12)}" fill="none" stroke="var(--${i%3?'hair2':'lit'})" stroke-width="${i%3?5:3}" stroke-linecap="round"/>`)}
+  if(style==='bun')hair=`<path d="M-62 16C-72-58-40-98 0-98S72-58 62 16C44 44 20 56 0 58-20 56-44 44-62 16Z" fill="var(--hair)"/>${lines(8,(x,i)=>`<path d="M${fx(x*56)} ${fx(-60+Math.abs(x)*70)}Q${fx(x*30)} 4 0 14" fill="none" stroke="var(--${i%3?'hair2':'lit'})" stroke-width="4" stroke-linecap="round"/>`)}<ellipse cx="0" cy="18" rx="44" ry="38" fill="var(--hair)"/><path d="M-30 22C-26-8 24-10 30 16 32 40-12 46-18 24-18 8 10 4 14 18" fill="none" stroke="var(--lit)" stroke-width="4" stroke-linecap="round"/>${[...Array(15)].map((_,i)=>{const a=(i/15)*Math.PI*2;return use(i%3===0?'ab':'mo',Math.cos(a)*48,18+Math.sin(a)*42,i%3===0?26:21,i*40)}).join('')}`;
+  if(style==='bob')hair=`<path d="M-66 62C-84-50-44-102 0-102S84-50 66 62C58 80 44 74 30 82 10 74-10 74-30 82-44 74-58 80-66 62Z" fill="var(--hair)"/>${lines(8,(x,i)=>`<path d="M${fx(x*20)} -98C${fx(x*84)} -50 ${fx(x*74)} 10 ${fx(x*60)} 70" fill="none" stroke="var(--${i%3===1?'lit':'hair2'})" stroke-width="4" stroke-linecap="round"/>`)}`;
+  if(style==='curl')hair=[[0,-58,58],[-48,-34,44],[48,-34,44],[-66,10,40],[66,10,40],[-58,54,38],[58,54,38],[0,0,62],[-24,68,38],[24,68,38],[0,92,32]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--hair)"/>`).join('')+[[-40,-52],[8,-78],[42,-40],[-66,4],[-22,-14],[24,-6],[66,14],[-44,46],[0,42],[46,56],[-14,88],[22,86]].map(([x,y],i)=>`<path d="M${x-12} ${y}C${x-12} ${y-18} ${x+14} ${y-16} ${x+12} ${y}C${x+10} ${y+12} ${x-4} ${y+10} ${x-3} ${y+1}" fill="none" stroke="var(--${i%3?'hair2':'lit'})" stroke-width="4" stroke-linecap="round"/>`).join('');
+  if(style==='fade')hair=`<path d="M-60 6C-66-60-38-94 0-94S66-60 60 6C52 30 40 40 28 44H-28C-40 40-52 30-60 6Z" fill="var(--hair)" opacity=".42"/><path d="M-62-14C-70-70-40-108 4-106 46-106 70-66 61-14 50-2 34 4 0 4S-50-2-62-14Z" fill="var(--hair)"/>${lines(8,(x,i)=>`<path d="M${fx(x*24)} -100C${fx(x*66)} -74 ${fx(x*62)} -40 ${fx(x*50)} -8" fill="none" stroke="var(--${i%3?'hair2':'lit'})" stroke-width="3.500" stroke-linecap="round"/>`)}`;
+  if(style==='plait')hair=`<path d="M-62 18C-72-60-40-102 0-102S72-60 62 18C48 52 24 66 14 82H-14C-24 66-48 52-62 18Z" fill="var(--hair)"/><path d="M0-102V-40" stroke="${skin}" stroke-width="3"/>${lines(8,(x,i)=>`<path d="M${fx(x*56)} ${fx(-66+Math.abs(x)*74)}Q${fx(x*40)} 30 0 70" fill="none" stroke="var(--${i%3?'hair2':'lit'})" stroke-width="4" stroke-linecap="round"/>`)}<g transform="translate(0 84)">${braid(12,27,17,{taper:.72})}${tassel(222,.72)}</g>${[-2,-1,0,1,2].map(i=>use(i%2?'ab':'mo',i*20,74+Math.abs(i)*-6,i%2?34:28,i*20)).join('')}`;
+  return body+(style==='open'?'':head+ears)+(style==='open'?head:'')+hair}
+
+/* the street behind her: the round balconies and palms around King's Circle, and strings of flowers from the market */
+function street(W,H,u,few){const y=H,b=(x,w,h,f,g)=>{let o=`<path d="M${x} ${y}V${y-h}h${w*.62}c${w*.26} 0 ${w*.38} ${w*.16} ${w*.38} ${w*.38}V${y}Z" fill="${f}"/>`;for(let i=0;i<Math.floor(h/62);i++){const q=y-h+34+i*62;o+=`<path d="M${x-7} ${q+34}h${w*.66}c${w*.27} 0 ${w*.4} ${w*.02} ${w*.41} 12h-${w*1.07}z" fill="${g}"/>`;for(let j=0;j<3;j++)o+=`<path d="M${x+w*(.1+j*.25)} ${q+30}v-20a${w*.075} ${w*.075} 0 0 1 ${w*.15} 0v20z" fill="${(i*3+j+Math.round(x))%4===0?'var(--glow)':g}"/>`}return o};
+  const palm=(x,h,s)=>`<path d="M${x} ${y}Q${x+10*s} ${y-h*.5} ${x-6*s} ${y-h}" stroke="var(--palm)" stroke-width="${8*s}" fill="none" stroke-linecap="round"/><g class="pl" fill="none" stroke="var(--palm)" stroke-width="${9*s}" stroke-linecap="round">${[[-70,-14],[-58,30],[-22,-46],[30,-44],[64,-8],[56,34]].map(([a,c])=>`<path d="M${x-6*s} ${y-h}q${a*.5*s} ${(-22+c*.2)*s} ${a*s} ${c*s}"/>`).join('')}</g>`;
+  const X=f=>W-f*u;
+  return `<g class="far">${b(X(560),150,230,'var(--far)','var(--far2)')}${b(X(400),130,300,'var(--far)','var(--far2)')}${b(X(150),190,340,'var(--far)','var(--far2)')}</g><g class="mid">${b(X(300),160,190,'var(--mid)','var(--mid2)')}${b(X(96),170,220,'var(--mid)','var(--mid2)')}${few?'':palm(X(330),250,1)}${palm(X(118),330,1.15)}</g>`}
+const string=(x,len,k)=>`<g class="str" style="animation-delay:${-k*1.3}s;transform-origin:${fx(x)}px 0"><path d="M${fx(x)} 0V${len}" stroke="#2c8a58" stroke-width="2"/>${[...Array(Math.floor(len/19))].map((_,i)=>(i+k)%5===0?use('ab',x,14+i*19,36,i*70):use('mo',x+(i%2?4:-4),14+i*19,27,i*40)).join('')}${use('lf',x,len+14,30,180)}</g>`;
+
+
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let L='en';$('defs').innerHTML=FLOWERS;
+/* ---------- words ---------- */
+const T={en:{},
+mr:{sample:"Proveo चा नमुना. अबोली हे काल्पनिक सलून आहे. येथील माणसे आणि किमती काल्पनिक आहेत, आणि येथून काहीही बुक होत नाही किंवा पाठवले जात नाही.",name:"अबोली",n1:"किमती",n2:"लग्न",n3:"वेळ निवडा",n4:"इथे कोण आहे",
+h1:"केस मोकळे सोडा",sub:"अबोली हे माटुंग्यात किंग्ज सर्कलजवळचे सलून आहे. हेअरकट, कलर आणि लग्नाची केशरचना. महिला आणि पुरुषांसाठी, मंगळवार ते रविवार.",cta:"तुमच्या केसांसाठी किंमत पहा",cta2:"वेळ निवडा",hint:"केसांवर टॅप करा आणि एक फूल माळा",
+ph:"तुमचे केस किती लांब आहेत?",pp:"केस लांब असतील तर वेळ आणि कलर दोन्ही जास्त लागतात, म्हणून किंमतही वाढते. केस ओढा किंवा खालची वेणी सरकवा, सगळ्या किमती बदलतील.",pl:"तुमचे केस पोहोचतात",sh:"तुमची भेट",sb:"यासाठी वेळ निवडा",
+wh:"आजपासून लग्नापर्यंत, एकेक पेड गुंफत",wp:"तारीख सांगा, प्रत्येक भेट आपोआप ठरेल. सोमवारी आम्ही बंद असतो, म्हणून ती भेट आधीच्या रविवारी येते.",wl:"तुमच्या लग्नाची तारीख",wn:"उदाहरण म्हणून एक तारीख भरली आहे. ती या पानावरच राहते आणि साठवली जात नाही.",
+th:"परत कधी निघाल ते पहा",tp:"कधी यायचे ते निवडा. घड्याळावरचा गुलाबी भाग म्हणजे तुमच्या भेटीला लागणारा वेळ.",t1:"दिवस",t2:"वेळ",t3:"कोणासोबत",tb:"ही वेळ मागा",to:"खऱ्या साइटवर ही विनंती सलूनच्या फोनवर पोहोचते.",
+eh:"चार जणांचे कुशल हात",ep:"इथे तुम्हाला पाठमोरे चेहरेच दिसतील. ते दिवसभर तेच तर पाहतात.",ch:"कलर करण्याआधी तीन प्रश्न",cp:"मेंदी आणि स्ट्रेटनिंगमुळे कलर वेगळा बसतो. इथे उत्तर द्या, म्हणजे आम्हाला तयारी करता येईल.",ah:"तुमचा आम्हाला संदेश",ab:"WhatsApp वर पाठवा",
+gh:"मोगऱ्याचा सुगंध येईल तिकडे या",ga:"पहिला मजला, फुलवाल्यांच्या वर, किंग्ज सर्कलजवळ, माटुंगा, मुंबई",gp:"खऱ्या साइटवर एका टॅपवर कॉल, WhatsApp आणि नकाशा इथे असतो, सलूनच्या स्वतःच्या पत्त्यासह आणि नंबरसह.",fh:"या नमुन्याविषयी",f1:"सलून इथे काय बनवू शकते हे दाखवण्यासाठी Proveo ने हा नमुना केला आहे. अबोली हा खरा व्यवसाय नाही. माणसे, किमती आणि वेळा काल्पनिक आहेत.",f2:"अबोली म्हणजे वेणीत माळतात ते केशरी फूल."},
+hi:{sample:"Proveo का नमूना। अबोली एक काल्पनिक सैलून है। यहाँ के लोग और दाम काल्पनिक हैं, और यहाँ से कुछ भी बुक या भेजा नहीं जाता।",name:"अबोली",n1:"दाम",n2:"शादी",n3:"समय चुनें",n4:"यहाँ कौन है",
+h1:"बाल खुले छोड़िए",sub:"अबोली माटुंगा में किंग्स सर्कल के पास एक सैलून है। हेयरकट, कलर और शादी का हेयरस्टाइल। महिलाओं और पुरुषों के लिए, मंगलवार से रविवार।",cta:"अपने बालों का दाम देखें",cta2:"समय चुनें",hint:"बालों पर टैप करें और एक फूल सजाएँ",
+ph:"आपके बाल कितने लंबे हैं?",pp:"लंबे बालों में समय और कलर दोनों ज़्यादा लगते हैं, इसलिए दाम भी बढ़ता है। बालों को खींचें या नीचे की चोटी सरकाएँ, सारे दाम बदल जाएँगे।",pl:"आपके बाल यहाँ तक आते हैं",sh:"आपकी विज़िट",sb:"इसके लिए समय चुनें",
+wh:"आज से शादी तक, एक-एक लट गूँथते हुए",wp:"तारीख बताइए, हर विज़िट अपने आप तय हो जाएगी। सोमवार को हम बंद रहते हैं, इसलिए वह विज़िट उससे पहले के रविवार को आती है।",wl:"आपकी शादी की तारीख",wn:"उदाहरण के लिए एक तारीख भरी है। यह इसी पेज पर रहती है और सहेजी नहीं जाती।",
+th:"देखिए, आप कब तक निकलेंगे",tp:"चुनें कि कब आना है। घड़ी पर गुलाबी हिस्सा आपकी विज़िट में लगने वाला समय है।",t1:"दिन",t2:"समय",t3:"किसके साथ",tb:"यह समय माँगें",to:"असली साइट पर यह अनुरोध सैलून के फ़ोन पर पहुँचता है।",
+eh:"चार जोड़ी हुनरमंद हाथ",ep:"यहाँ आपको ज़्यादातर पीठ ही दिखेगी। वे भी दिन भर यही देखते हैं।",ch:"कलर से पहले तीन सवाल",cp:"मेहंदी और स्ट्रेटनिंग से कलर अलग चढ़ता है। यहाँ जवाब दें, ताकि हम पहले से तैयारी कर सकें।",ah:"हमें आपका संदेश",ab:"WhatsApp पर भेजें",
+gh:"मोगरे की ख़ुशबू की ओर चले आइए",ga:"पहली मंज़िल, फूलवालों के ऊपर, किंग्स सर्कल के पास, माटुंगा, मुंबई",gp:"असली साइट पर एक टैप में कॉल, WhatsApp और नक्शा यहाँ होता है, सैलून के अपने पते और नंबर के साथ।",fh:"इस नमूने के बारे में",f1:"सैलून यहाँ क्या बना सकता है, यह दिखाने के लिए Proveo ने यह नमूना बनाया है। अबोली असली कारोबार नहीं है। लोग, दाम और समय काल्पनिक हैं।",f2:"अबोली वह नारंगी फूल है जो वेणी में, यानी बालों के गजरे में गूँथा जाता है।"}};
+document.querySelectorAll('[data-t]').forEach(e=>T.en[e.dataset.t]=e.textContent);
+const pick=a=>a[{en:0,mr:1,hi:2}[L]],loc=()=>({en:'en-IN',mr:'mr-IN-u-nu-latn',hi:'hi-IN-u-nu-latn'})[L];
+const nice=(d,o)=>new Intl.DateTimeFormat(loc(),o||{weekday:'long',day:'numeric',month:'long'}).format(d);
+const dm=d=>nice(d,{day:'numeric',month:L==='en'?'short':'long'});
+const rs=n=>'₹'+n.toLocaleString('en-IN');
+const lasts=m=>{const h=m/60|0,r=m%60;return pick([[h&&h+' h',r&&r+' min'],[h&&h+' तास',r&&r+' मिनिटे'],[h&&h+' घंटे',r&&r+' मिनट']]).filter(Boolean).join(' ')};
+const clock=m=>{const h=((m/60|0)+11)%12+1,s=h+(m%60?':'+String(m%60).padStart(2,'0'):'');return pick([s+(m<720?' am':' pm'),(m<720?'सकाळी ':m<960?'दुपारी ':m<1200?'सायंकाळी ':'रात्री ')+s,(m<720?'सुबह ':m<960?'दोपहर ':m<1200?'शाम ':'रात ')+s])};
+
+/* ---------- the hair in the wind ---------- */
+const S=$('scene'),STR=still?22:30;let G,wind=1,gust=0,FL=[[.1,.30,'mo'],[.2,.335,'ab'],[.32,.35,'mo'],[.44,.34,'ab'],[.56,.31,'mo'],[.68,.27,'ab'],[.8,.23,'mo']].map((f,i)=>[...f,i*50]);
+let mass,locks,strs,flw;
+function scene(){
+  const r=S.getBoundingClientRect(),W=Math.max(320,r.width),H=Math.max(400,r.height),tall=W<=980;G=layout(W,H,tall);
+  S.setAttribute('viewBox',`0 0 ${W} ${H}`);const s=G.s,base=tall?G.hy+330*s:H;
+  S.innerHTML=`<circle cx="${G.hx+96*s}" cy="${G.hy+34*s}" r="${165*s}" fill="var(--orb)"/>${street(W,base,tall?.62:1,tall)}${tall?'':[[44,150],[84,250],[122,110]].map(([x,l],i)=>string(W-x,l+60,i)).join('')}<g transform="translate(${G.hx} ${G.hy}) scale(${s})">${headArt}</g><g class="hit"><path id="mass" fill="var(--hair)"/>${[0,1,2,3,4,5].map(i=>`<path class="lk" fill="none" stroke="var(--hair2)" stroke-width="${(i%2?30:18)*s*.7}" opacity=".38" stroke-linecap="round"/>`).join('')}${[...Array(STR-1)].map((_,i)=>`<path class="st" fill="none" stroke="var(--${i%5===1?'lit':'hair2'})" stroke-width="${i%5===1?2.4:[5,3,7][(i+1)%3]}" opacity=".8"/>`).join('')}</g><g transform="translate(${G.hx} ${G.hy}) scale(${s})">${earArt}</g><g id="flw" pointer-events="none"></g>`;
+  mass=$('mass');locks=[...S.querySelectorAll('.lk')];strs=[...S.querySelectorAll('.st')];flw=$('flw');flowers();blow(2)}
+const fsize=k=>(k==='ab'?62:46)*(G.tall?.8:1);
+function flowers(pop){flw.innerHTML=FL.map(([v,u,k,r],i)=>`<g><g class="${pop&&i===FL.length-1?'pop':''}">${use(k,0,0,fsize(k),r)}</g></g>`).join('')}
+function blow(t){
+  mass.setAttribute('d',hairPaths(G,t,wind).d);
+  locks.forEach((p,i)=>p.setAttribute('d',spline(strand(G,.09+i*.16,t,wind),1)));
+  strs.forEach((p,i)=>{const j=i+1;p.setAttribute('d',spline(strand(G,j/STR+(j%3-1)*.007,t,wind),1))});
+  [...flw.children].forEach((g,i)=>{const p=at(G,FL[i][0],FL[i][1]*(i<7&&!G.tall?.52:1),t,wind);g.setAttribute('transform',`translate(${fx(p[0])} ${fx(p[1])})`)})}
+let T0=2,last=0,seen=true;
+const loop=n=>{const d=Math.min(60,n-last);if(G.tall&&d<30){requestAnimationFrame(loop);return}last=n;if(seen&&!document.hidden){gust*=.965;wind=1+gust;T0+=d/1000*(1+gust*.9);blow(T0)}requestAnimationFrame(loop)};
+S.addEventListener('click',e=>{if(!e.target.closest('.hit'))return;const r=S.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=[1e9];
+  for(let v=.05;v<1;v+=.05)for(let u=.02;u<1;u+=.02){const p=at(G,v,u,T0,wind),q=(p[0]-x)**2+(p[1]-y)**2;if(q<best[0])best=[q,v,u]}
+  if(FL.length>26)FL.splice(7,1);FL.push([best[1],best[2],FL.length%2?'ab':'mo',Math.random()*360]);flowers(true);gust=Math.min(1.1,gust+.4);blow(T0)});
+let px=0;S.parentElement.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){gust=Math.min(.9,gust+Math.abs(e.clientX-px)/2600);px=e.clientX}});
+const ro=new ResizeObserver(()=>scene());ro.observe(S);
+const io=new IntersectionObserver(e=>{seen=e[0].isIntersecting});io.observe(S);
+
+/* ---------- open now, Mumbai time ---------- */
+const ist=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,+x.value]));return{day:new Date(p.year,p.month-1,p.day),min:p.hour*60+p.minute}};
+const HRS=[[600,1080],null,[600,1230],[600,1230],[600,1230],[600,1230],[600,1230]];
+const plus=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+function now(){const {day,min}=ist(),h=HRS[day.getDay()],on=h&&min>=h[0]&&min<h[1];let s;
+  if(on)s=pick(['Open now, until ','आता उघडे, ','अभी खुला है, '])+clock(h[1])+pick(['',' पर्यंत',' बजे तक']);
+  else if(h&&min<h[0])s=pick(['Opens today at ','आज उघडेल, ','आज खुलेगा, '])+clock(h[0])+pick(['',' वाजता',' बजे']);
+  else{let i=1;while(!HRS[plus(day,i).getDay()])i++;const w=i===1?pick(['tomorrow','उद्या','कल']):nice(plus(day,i),{weekday:'long'});s=pick([`Closed now, opens ${w} at ${clock(600)}`,`आता बंद, ${w} ${clock(600)} वाजता उघडेल`,`अभी बंद है, ${w} ${clock(600)} बजे खुलेगा`])}
+  document.querySelectorAll('.nowt').forEach(e=>e.textContent=s);document.querySelector('.now').classList.toggle('on',!!on)}
+
+/* ---------- hair length and prices ---------- */
+const M=[["cut",["Haircut and blow-dry","हेअरकट आणि ब्लो-ड्राय","हेयरकट और ब्लो-ड्राय"],[450,550,650,750],[40,45,50,60]],
+["champi",["Warm oil champi","कोमट तेलाची चंपी","गुनगुने तेल की चंपी"],[350],[30]],
+["spa",["Hair spa","हेअर स्पा","हेयर स्पा"],[800,1000,1300,1600],[50,60,70,80]],
+["root",["Root touch-up","रूट टच-अप","रूट टच-अप"],[900],[75]],
+["col",["Colour, full length","पूर्ण केसांना कलर","पूरे बालों का कलर"],[2200,2900,3700,4500],[90,105,120,150]],
+["sm",["Smoothening","स्मूदनिंग","स्मूदनिंग"],[3500,4800,6200,7500],[180,210,240,300]],
+["veni",["Plait or bun with fresh flowers","ताज्या फुलांची वेणी किंवा अंबाडा","ताज़े फूलों वाली चोटी या जूड़ा"],[500,600,700,800],[40,45,50,60]],
+["brow",["Eyebrow threading","आयब्रो थ्रेडिंग","आइब्रो थ्रेडिंग"],[60],[10]]];
+const LEN=[["your ears","कानापर्यंत","कानों तक"],["your shoulders","खांद्यापर्यंत","कंधों तक"],["the middle of your back","पाठीच्या मध्यापर्यंत","पीठ के बीच तक"],["your waist","कमरेपर्यंत","कमर तक"]];
+let len=.46,bag=new Set(['cut','spa']);const bandOf=x=>x<.13?0:x<.42?1:x<.75?2:3,val=a=>a[Math.min(a.length-1,bandOf(len))];
+const total=()=>M.filter(m=>bag.has(m[0])).reduce((a,m)=>({p:a.p+val(m[2]),m:a.m+val(m[3])}),{p:0,m:0});
+$('menu').innerHTML=M.map(([k])=>`<label><input type="checkbox" id="m-${k}" data-m="${k}"><svg viewBox="-20 -20 40 40" aria-hidden="true">${use('bu',0,0,30)}${use('mo',0,0,40)}</svg><b></b><strong></strong></label>`).join('');
+let ft=0;
+function figure(){const c=bag.has('col')?'--hair:light-dark(#5c2412,#4a1c0f);--hair2:light-dark(#8a3d1c,#75331a);--lit:#d9803f;':bag.has('spa')?'--lit:#c48aa8;':'';
+  const tick=(y,i)=>`<path d="M${bandOf(len)===i?108:126} ${y}H146" stroke="var(--ink)" stroke-width="${bandOf(len)===i?5:2.5}" stroke-linecap="round"/><text class="mk" x="154" y="${y+6}">${pick([["Ears","कान","कान"],["Shoulders","खांदे","कंधे"],["Mid back","पाठ","पीठ"],["Waist","कंबर","कमर"]][i])}</text>`;
+  $('fig').innerHTML=`<g style="${c}">${back({L:len,t:ft})}${bag.has('veni')?[-2,-1,0,1,2].map(i=>use(i%2?'mo':'ab',i*23,34-Math.abs(i)*9,i%2?38:46,i*24)).join(''):''}</g>`+[80,162,250,340].map(tick).join('')}
+function prices(){
+  const b=bandOf(len);$('hlo').textContent=pick(LEN[b]);$('hl').setAttribute('aria-valuetext',pick(LEN[b]));$('hl').value=Math.round(len*100);
+  M.forEach(([k,n,p,m])=>{const e=$('m-'+k),l=e.parentElement;e.checked=bag.has(k);l.children[2].textContent=pick(n);l.children[3].innerHTML=`${rs(val(p))}<small>${lasts(val(m))}</small>`});
+  const t=total();$('sl').innerHTML=bag.size?M.filter(m=>bag.has(m[0])).map(m=>`<li><span>${pick(m[1])}</span><b>${rs(val(m[2]))}</b></li>`).join(''):`<li class="em">${pick(['Tick what you’d like done.','तुम्हाला काय हवे ते निवडा.','जो करवाना है, चुनें।'])}</li>`;
+  $('st').textContent=t.m?pick(['About ','सुमारे ','लगभग '])+lasts(t.m):'';$('sp').textContent=rs(t.p);
+  $('bart').textContent=t.m?rs(t.p)+', '+lasts(t.m):'';figure()}
+$('menu').addEventListener('change',e=>{const k=e.target.dataset.m;bag.has(k)?bag.delete(k):bag.add(k);prices();book()});
+const setLen=x=>{len=clamp(x,0,1);prices();book()};
+$('hl').addEventListener('input',e=>setLen(e.target.value/100));
+{const f=$('fig');let on=false;const to=e=>{const r=f.getBoundingClientRect(),y=(e.clientY-r.top)/r.height*492-120;setLen((y-80)/304)};
+ f.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;on=true;f.setPointerCapture(e.pointerId);to(e)});f.addEventListener('pointermove',e=>on&&to(e));for(const x of['pointerup','pointercancel'])f.addEventListener(x,()=>on=false);f.addEventListener('click',to)}
+
+/* ---------- wedding plait ---------- */
+const W7=[[84,["First visit","पहिली भेट","पहली विज़िट"],["We look at your hair and make the plan with you.","तुमचे केस पाहून तुमच्यासोबत योजना ठरवतो.","आपके बाल देखकर आपके साथ योजना बनाते हैं।"]],
+[56,["Haircut and hair spa","हेअरकट आणि हेअर स्पा","हेयरकट और हेयर स्पा"],["Early, so it has time to grow into shape.","आधीच, म्हणजे केसांना छान आकार यायला वेळ मिळतो.","पहले से, ताकि बालों को अच्छा आकार लेने का समय मिले।"]],
+[28,["The trial","ट्रायल","ट्रायल"],["Hair, make-up and draping, with your own jewellery.","केस, मेकअप आणि साडी, तुमच्या दागिन्यांसह.","बाल, मेकअप और साड़ी, आपके अपने गहनों के साथ।"]],
+[14,["Colour","कलर","कलर"],["Two weeks before, so there’s time to change your mind.","दोन आठवडे आधी, म्हणजे मन बदलायला वेळ राहतो.","दो हफ़्ते पहले, ताकि मन बदलने का समय रहे।"]],
+[4,["Threading and nails","थ्रेडिंग आणि नखे","थ्रेडिंग और नाख़ून"],["The small things, done calmly.","छोट्या गोष्टी, घाई न करता.","छोटी-छोटी चीज़ें, बिना हड़बड़ी के।"]],
+[2,["Mehendi","मेंदी","मेहंदी"],["Here, or at your home.","इथे किंवा तुमच्या घरी.","यहाँ या आपके घर पर।"]],
+[0,["The day","लग्नाचा दिवस","शादी का दिन"],["Hair, make-up, saree and a fresh veni.","केस, मेकअप, साडी आणि ताजी वेणी.","बाल, मेकअप, साड़ी और ताज़ी वेणी।"]]];
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+{const t=ist().day;$('wd').min=iso(t);$('wd').value=iso(plus(t,75))}
+const wday=()=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec($('wd').value);return m&&+m[1]>2020&&+m[1]<2100?new Date(+m[1],m[2]-1,+m[3]):null};
+let nextV=null;
+function wedding(){const w=wday(),t=ist().day;nextV=null;
+  $('plan').innerHTML=W7.map(([n,h,p],i)=>{let d=w&&plus(w,-n);if(d&&n&&d.getDay()===1)d=plus(d,-1);const past=d&&d<t,nx=d&&!past&&!nextV;if(nx)nextV=[d,h];const last=i===6;
+    const f=(past||nx||last)?[0,1,2,3,4,5,6].map(j=>{const a=j/7*6.283;return use(last||j%2?'mo':'ab',Math.cos(a)*25,Math.sin(a)*25,30,j*51)}).join('')+use(last?'ab':'mo',0,0,40):use('bu',0,-14,34)+use('bu',-14,10,34,-120)+use('bu',14,10,34,120);
+    return`<li class="${past?'done':nx?'next':''}"><svg viewBox="-50 -50 100 100" aria-hidden="true">${f}</svg><time>${d?dm(d):''}</time><b>${pick(h)}</b>${pick(p)}${past?`<br><em>${pick(!i?['Come in this week','या आठवड्यात या','इसी हफ़्ते आइए']:['Passed, so we fit it into the first visit','वेळ गेली, म्हणून पहिल्या भेटीतच करू','समय निकल गया, इसलिए पहली विज़िट में ही करेंगे'])}</em>`:nx?`<br><em>${pick(['Next for you','आता पुढचे','अब आगे'])}</em>`:''}</li>`}).join('');
+  $('wask').hidden=!nextV;if(nextV)$('wask').textContent=pick([`Ask for ${nice(nextV[0],{weekday:'long',day:'numeric',month:'long'})}`,`${nice(nextV[0])} ही तारीख मागा`,`${nice(nextV[0])} की तारीख माँगें`]);rope()}
+function rope(){const e=$('rope'),r=e.getBoundingClientRect();if(!r.width)return;const v=r.width<200;e.setAttribute('viewBox',`0 0 ${r.width} ${r.height}`);
+  const n=Math.ceil((v?r.height:r.width)/(v?22:27))+3;e.innerHTML=v?`<g transform="translate(36 -20)">${braid(n,24,22)}</g>`:`<g transform="translate(-40 58) rotate(-90)">${braid(n,31,27)}</g>`}
+$('wd').addEventListener('input',wedding);const ro2=new ResizeObserver(rope);ro2.observe($('rope'));
+
+/* ---------- time, on the mirror clock ---------- */
+const P4=[["Meenal","मीनल","मीनल"],["Farida","फरीदा","फ़रीदा"],["Kavya","काव्या","काव्या"],["Rohan","रोहन","रोहन"]],OFF=[2,3,4,0],STY=['bun','bob','curl','fade'],TOP=[['#d81e5b','#a8124a'],['#ffb627','#d98f0c'],['#2c8a58','#1d6b42'],['#3b5bb5','#29438d']];
+const DO=[["Wedding hair and make-up, saree draping","लग्नाची केशरचना, मेकअप, साडी नेसवणे","शादी का हेयरस्टाइल, मेकअप, साड़ी पहनाना"],["Cuts and colour","हेअरकट आणि कलर","हेयरकट और कलर"],["Curly hair, cut dry, one curl at a time","कुरळे केस, कोरडे असतानाच, एकेक कुरळी बट","घुँघराले बाल, सूखे ही, एक-एक लट"],["Men’s cuts and beards","पुरुषांचे हेअरकट आणि दाढी","पुरुषों के हेयरकट और दाढ़ी"]];
+let D=[],dI=0,slot=1050,wh=-1;
+function book(){
+  const {day,min}=ist(),dur=Math.max(30,total().m||30);
+  if(!D.length){let d=new Date(day);if(min>900)d=plus(d,1);while(D.length<6){if(HRS[d.getDay()])D.push(new Date(d));d=plus(d,1)}}
+  const h=HRS[D[dI].getDay()],sl=[];for(let m=h[0];m+dur<=h[1];m+=90)if(+D[dI]!==+day||m>min+45)sl.push(m);
+  if(!sl.length)sl.push(h[0]);if(!sl.includes(slot))slot=sl.reduce((a,b)=>Math.abs(b-slot)<Math.abs(a-slot)?b:a);
+  if(wh>=0&&OFF[wh]===D[dI].getDay())wh=-1;
+  $('days').innerHTML=D.map((d,i)=>`<button id="d${i}" data-d="${i}" aria-pressed="${i===dI}">${nice(d,{weekday:'short'})}<small>${dm(d)}</small></button>`).join('');
+  $('slots').innerHTML=sl.map(m=>`<button id="s${m}" data-s="${m}" aria-pressed="${m===slot}">${clock(m)}</button>`).join('');
+  $('with').innerHTML=[-1,0,1,2,3].map(i=>{const off=i>=0&&OFF[i]===D[dI].getDay();return`<button id="w${i}" data-w="${i}" aria-pressed="${i===wh}"${off?' disabled':''}>${i<0?pick(['Anyone','कोणीही','कोई भी']):pick(P4[i])}${off?`<small>${pick(['day off','सुट्टी','छुट्टी'])}</small>`:''}</button>`}).join('');
+  $('mday').textContent=nice(D[dI]);
+  const end=Math.ceil((slot+dur)/5)*5;$('mout').textContent=pick([`In at ${clock(slot)}, out by about ${clock(end)}`,`${clock(slot)} वाजता या, सुमारे ${clock(end)} पर्यंत मोकळे`,`${clock(slot)} बजे आइए, लगभग ${clock(end)} बजे तक फ़्री`]);
+  $('mto').textContent=T[L].to;mirror(slot,dur)}
+let ca=null,cd=60,raf=0;
+function mirror(m,dur){const goal=m/720*360;if(ca===null||still){ca=goal;cd=dur;draw(m);return}cancelAnimationFrame(raf);const a=ca,b=cd,s=performance.now();const f=n=>{const x=clamp((n-s)/650,0,1),e=1-(1-x)**3;ca=lerp(a,goal,e);cd=lerp(b,dur,e);draw(m);if(x<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+function draw(m){
+  const pt=(a,r)=>[Math.sin(a*Math.PI/180)*r,-Math.cos(a*Math.PI/180)*r].map(fx).join(' '),e=clamp((m-600)/600,0,1),sw=Math.min(359.9,cd/2),lit=Math.round(lerp(4,18,e));
+  const mixc=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(lerp(parseInt(a.substr(i,2),16),parseInt(b.substr(i,2),16),t)).toString(16).padStart(2,'0')).join('');
+  const sky=e<.55?mixc('#a9e2d5','#ffc79a',e/.55):mixc('#ffc79a','#3a5f8a',(e-.55)/.45),ink=e>.86?'#fdf1ea':'#2a0f26';
+  $('mir').innerHTML=`<circle r="226" fill="#5c2648"/><circle r="172" fill="#ffc23d"/><circle r="163" fill="${sky}"/>${[...Array(18)].map((_,i)=>{const p=pt(i*20,199).split(' ');return(i<lit?`<circle cx="${p[0]}" cy="${p[1]}" r="21" fill="#ffd98a" opacity=".28"/>`:'')+`<circle class="bu" cx="${p[0]}" cy="${p[1]}" r="12.500" fill="${i<lit?'#fff3cf':'#83476c'}"/>`}).join('')}
+  <path d="M0 0L${pt(ca,128)}A128 128 0 ${sw>180?1:0} 1 ${pt(ca+sw,128)}Z" fill="#d81e5b"/><path d="M${pt(ca,128)}A128 128 0 ${sw>180?1:0} 1 ${pt(ca+sw,128)}" fill="none" stroke="#fffdf4" stroke-width="5" stroke-linecap="round"/>
+  ${[...Array(12)].map((_,i)=>{const p=pt(i*30,146).split(' ');return i%3?`<circle cx="${p[0]}" cy="${p[1]}" r="3.500" fill="${ink}"/>`:use('mo',+p[0],+p[1],25,i*20)}).join('')}
+  <path d="M0 0L${pt(ca,84)}" stroke="#2a0f26" stroke-width="11" stroke-linecap="round"/><path d="M0 0L${pt((ca*12)%360,118)}" stroke="#2a0f26" stroke-width="6" stroke-linecap="round"/>${use('ab',0,0,46)}
+  <path d="M-128-72C-104-124-60-146-22-150" stroke="#fff" stroke-width="9" opacity=".5" fill="none" stroke-linecap="round"/>`}
+$('time').addEventListener('click',e=>{const b=e.target.closest('[data-d],[data-s],[data-w]');if(!b)return;const x=b.dataset;if(x.d)dI=+x.d;else if(x.s)slot=+x.s;else wh=+x.w;const id=b.id;book();$(id)?.focus({preventScroll:true})});
+const nothing=()=>pick(['That’s how a customer would ask. This is a sample, so nothing was sent.','ग्राहक अशी विनंती करतील. हा नमुना आहे, म्हणून काहीही पाठवले नाही.','ग्राहक इसी तरह पूछेंगे। यह नमूना है, इसलिए कुछ भेजा नहीं गया।']);
+$('mask').addEventListener('click',()=>$('mto').textContent=nothing());
+$('wask').addEventListener('click',()=>{if(!nextV)return;D=[nextV[0]];let d=plus(nextV[0],1);while(D.length<6){if(HRS[d.getDay()])D.push(d);d=plus(d,1)}dI=0;wh=OFF[0]===D[0].getDay()?-1:0;book();$('time').scrollIntoView({behavior:still?'auto':'smooth'})});
+
+/* ---------- people ---------- */
+const manS=i=>back({style:STY[i],top:TOP[i][0],top2:TOP[i][1],shirt:i===3,skin:['#b9704c','#d79a72','#8a4d34','#a3603f'][i]});
+$('row4').innerHTML=STY.map((_,i)=>`<li><svg viewBox="-165 -128 330 440">${manS(i)}</svg></li>`).join('');
+function people(){$('who4').innerHTML=P4.map((p,i)=>`<li><svg class="mini" viewBox="-165 -128 330 330" aria-hidden="true">${manS(i)}</svg><h3>${pick(p)}</h3><span>${pick(DO[i])}</span><small>${pick(['Off on ','सुट्टी: ','छुट्टी: '])+nice(new Date(2026,0,4+OFF[i]),{weekday:'long'})}</small><button data-p="${i}" id="p${i}">${pick([`Pick a time with ${p[0]}`,`${p[1]} सोबत वेळ निवडा`,`${p[2]} के साथ समय चुनें`])}</button></li>`).join('')}
+$('who4').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wh=+b.dataset.p;if(D[dI].getDay()===OFF[wh])dI=D.findIndex(d=>d.getDay()!==OFF[wh]);book();$('time').scrollIntoView({behavior:still?'auto':'smooth'})});
+
+/* ---------- before colour ---------- */
+const Q=[[["Henna on your hair in the last year?","गेल्या वर्षभरात केसांना मेंदी लावली आहे का?","पिछले एक साल में बालों में मेहंदी लगाई है?"],["Then we test one strand first, because colour can turn out differently over henna.","मग आधी एका बटेवर तपासून पाहू, कारण मेंदीवर कलर वेगळा येऊ शकतो.","तो पहले एक लट पर जाँच करेंगे, क्योंकि मेहंदी पर कलर अलग आ सकता है।"],["henna in the last year","वर्षभरात मेंदी","एक साल में मेहंदी"]],
+[["Straightened or smoothened in the last six months?","गेल्या सहा महिन्यांत स्ट्रेटनिंग किंवा स्मूदनिंग केले आहे का?","पिछले छह महीनों में स्ट्रेटनिंग या स्मूदनिंग करवाई है?"],["Then come for a short look first. We may ask you to wait before colouring.","मग आधी थोडा वेळ दाखवायला या. कलरसाठी थांबायला सांगू शकतो.","तो पहले थोड़ी देर दिखाने आइए। हम कलर के लिए रुकने को कह सकते हैं।"],["straightening in the last six months","सहा महिन्यांत स्ट्रेटनिंग","छह महीनों में स्ट्रेटनिंग"]],
+[["Has colour ever made your skin itch or swell?","कलरमुळे कधी खाज किंवा सूज आली आहे का?","कलर से कभी खुजली या सूजन हुई है?"],["Then please don’t colour your hair before you’ve asked a doctor.","मग डॉक्टरांना विचारल्याशिवाय कृपया केसांना कलर करू नका.","तो डॉक्टर से पूछे बिना कृपया बालों में कलर न करवाएँ।"],["a skin reaction to colour before","आधी कलरमुळे त्वचेला त्रास","पहले कलर से त्वचा को परेशानी"]]];
+let ans=[true,null,null];
+function ask(){const y=pick(['Yes','हो','हाँ']),n=pick(['No','नाही','नहीं']);
+  $('qs').innerHTML=Q.map(([q,a],i)=>`<li><p id="q${i}">${pick(q)}</p><div role="group" aria-labelledby="q${i}"><button id="q${i}y" data-q="${i}" data-a="1" aria-pressed="${ans[i]===true}">${y}</button><button id="q${i}n" data-q="${i}" data-a="0" aria-pressed="${ans[i]===false}">${n}</button></div><output>${ans[i]?pick(a):''}</output></li>`).join('');
+  $('msg').textContent=pick(['Hello Aboli, I’d like to colour my hair.','नमस्कार अबोली, मला केसांना कलर करायचा आहे.','नमस्ते अबोली, मुझे बालों में कलर करवाना है।'])+'\n'+pick(['Length: to ','लांबी: ','लंबाई: '])+pick(LEN[bandOf(len)])+Q.map((q,i)=>ans[i]===null?'':'\n'+(L==='en'?q[2][0][0].toUpperCase()+q[2][0].slice(1):pick(q[2]))+': '+(ans[i]?y:n)).join('');$('wao').textContent=''}
+$('qs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ans[+b.dataset.q]=b.dataset.a==='1';const id=b.id;ask();$(id).focus({preventScroll:true})});
+$('wab').addEventListener('click',()=>$('wao').textContent=nothing());
+$('hl').addEventListener('change',ask);
+
+/* ---------- where ---------- */
+const GD=[["Women and men","महिला आणि पुरुष","महिलाएँ और पुरुष"],["UPI, cards and cash","UPI, कार्ड आणि रोख","UPI, कार्ड और नकद"],["Lift to the first floor","पहिल्या मजल्यापर्यंत लिफ्ट","पहली मंज़िल तक लिफ़्ट"],["Women stylists on request","मागितल्यास महिला स्टायलिस्ट","कहने पर महिला स्टाइलिस्ट"]];
+function rest(){$('good').innerHTML=GD.map((g,i)=>`<li><svg viewBox="-20 -20 40 40" aria-hidden="true">${use(i%2?'mo':'ab',0,0,40)}</svg>${pick(g)}</li>`).join('');
+  const td=ist().day.getDay();$('hrs').innerHTML=[1,2,3,4,5,6,0].map(i=>{const h=HRS[i];return`<li class="${i===td?'t':''}"><span>${nice(new Date(2026,0,4+i),{weekday:'long'})}</span><span>${h?`${clock(h[0])} ${pick(['to','ते','से'])} ${clock(h[1])}`:pick(['Closed','बंद','बंद'])}</span></li>`}).join('')}
+
+/* ---------- the plait that grows as you read ---------- */
+let pn=-1;const SEC=['wedding','time','people','colour','where'];
+function plait(){const e=$('plait');if(innerWidth<1240)return;const m=document.documentElement,p=clamp((scrollY-innerHeight*.75)/(m.scrollHeight-innerHeight*1.75),0,1),n=Math.round(lerp(3,(innerHeight-170)/19,p));e.classList.toggle('on',scrollY>innerHeight*.8);
+  if(n===pn)return;pn=n;const fl=SEC.filter(i=>$(i).getBoundingClientRect().top<innerHeight*.5).length;
+  e.setAttribute('viewBox',`0 0 44 ${innerHeight-20}`);e.innerHTML=`<g transform="translate(22 0)" stroke="light-dark(#fff,#fff)" stroke-opacity=".0">${braid(n,17,19)}${tassel(n*19+10,.8)}</g>`+[...Array(fl)].map((_,i)=>use(i%2?'mo':'ab',22+(i%2?-9:9),50+i*(innerHeight-250)/5,i%2?26:32,i*60)).join('')}
+addEventListener('scroll',()=>requestAnimationFrame(plait),{passive:true});addEventListener('resize',()=>{pn=-1;plait()});
+
+function say(l){L=l;document.documentElement.lang=l;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[l][e.dataset.t]??T.en[e.dataset.t]);document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));now();prices();wedding();book();people();ask();rest()}
+document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(b)say(b.dataset.l)});
+scene();say('en');
+if(!still)requestAnimationFrame(n=>{last=n;loop(n)});
+{const h=window.claude?.hot;h?.snapshot(()=>({L,len,bag:[...bag],wd:$('wd').value,dI,slot,wh,ans,FL}));h?.ready?.(d=>{if(!d||!d.L)return;len=d.len;bag=new Set(d.bag);if(d.wd)$('wd').value=d.wd;dI=d.dI;slot=d.slot;wh=d.wh;ans=d.ans;FL=d.FL;flowers();say(d.L)})}
+setInterval(now,30000);
+const io2=new IntersectionObserver(e=>$('bar').classList.toggle('up',!e[0].isIntersecting));io2.observe(document.querySelector('.acts'));
+}
+</script>
+</body>
+</html>

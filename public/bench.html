@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>working</title><style>body{margin:0;font:12px monospace;background:#ccc}iframe{border:0;background:#fff;display:block}pre{white-space:pre-wrap;margin:4px}</style><div id="b"></div><pre id="o"></pre><script type="module">
+// bench.html?p=/,/register&n=3&kbps=400&rtt=400&cpu=4&w=360&h=640 . weigh=1: sizes only, with a scroll to the end.
+const q=new URLSearchParams(location.search),P=(q.get("p")||"/").split(","),N=+(q.get("n")||1),kbps=+(q.get("kbps")||400),rtt=+(q.get("rtt")||400),cpu=+(q.get("cpu")||4),W=+(q.get("w")||360),H=+(q.get("h")||640),weigh=q.get("weigh"),nap=n=>new Promise(r=>setTimeout(r,n)),o=document.getElementById("o"),say=x=>o.textContent+=x+"\n";
+const reg=await navigator.serviceWorker.register("/bench-sw.js",{scope:"/"});await navigator.serviceWorker.ready;while(!navigator.serviceWorker.controller)await nap(50);
+const tell=m=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=e=>r(e.data);navigator.serviceWorker.controller.postMessage(m,[c.port2])});
+// A slow processor, simulated: whatever the page did on this thread since the last look, the thread is then kept busy for (cpu-1) times as long.
+let slow=false,seen=performance.now();const hog=new MessageChannel();(function beat(){const now=performance.now(),late=now-seen-5;if(slow&&late>1){const end=now+late*(cpu-1);while(performance.now()<end);}seen=performance.now();setTimeout(beat,4)})();
+const role=q.get("role");if(role){const [act,trade]=role.split(":");const r=await fetch("/api/test",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({act:act==="clinic"?"role-clinic":act==="proveo"?"role-proveo":"blank",trade})}).then(r=>r.json());const id=(r.go||"").split("/")[2]||"";P.forEach((x,i)=>P[i]=x.replace("ID",id))}
+const med=a=>a.sort((x,y)=>x-y)[a.length>>1];
+async function open(path,timed){sessionStorage.clear();await tell({set:timed?{kbps,rtt}:{kbps:0,rtt:0}});slow=timed;seen=performance.now();
+ const f=document.createElement("iframe");f.width=W;f.height=H;const t0=performance.now();f.src=path;document.getElementById("b").replaceChildren(f);const m={fcp:0,lcp:0,cls:0,ready:0};let win;
+ while(!(win=f.contentWindow)||win.location.href==="about:blank"){await nap(10);if(performance.now()-t0>30000)break}
+ const g=f.contentWindow,z=g.performance.timeOrigin-performance.timeOrigin;
+ const see=(type,fn)=>{try{new g.PerformanceObserver(l=>l.getEntries().forEach(fn)).observe({type,buffered:true})}catch{}};
+ see("paint",e=>{if(e.name==="first-contentful-paint")m.fcp=e.startTime});see("largest-contentful-paint",e=>{m.lcp=e.startTime;m.what=(e.element?.tagName||"")+"."+(e.element?.className||"")});see("layout-shift",e=>{if(!e.hadRecentInput)m.cls+=e.value});
+ for(;;){await nap(60);if(!m.ready){const b=g.document.querySelector("button,input,form");if(b&&Object.keys(b).some(k=>k.startsWith("__reactProps")))m.ready=performance.now()-z}
+  const s=await tell({});if(!s.active&&s.idle>(timed?1800:1200)&&g.document.readyState==="complete"){m.log=s.log;break}if(performance.now()-t0>90000){m.log=s.log;m.long=1;break}}
+ slow=false;m.fonts=[...g.document.fonts].filter(x=>x.status==="loaded").map(x=>x.family.replace(/"/g,"")+" "+x.weight+(x.unicodeRange.includes("U+9")?" deva":x.unicodeRange.includes("U+0-FF")||x.unicodeRange==="U+0-10FFFF"?"":" ext"));
+ if(!timed){const d=g.document.documentElement;for(let y=0;y<d.scrollHeight;y+=H*.7){g.scrollTo(0,y);await nap(70)}await nap(1500);while((await tell({})).active)await nap(200);m.all=(await tell({})).log}
+ return m}
+const kind=l=>{const s={};for(const [u,w,,d] of l){const k=/\.woff2/.test(u)?"font":/\.css/.test(u)?"css":/\.js/.test(u)?"js":d==="iframe"||d==="document"?"html":/#rsc/.test(u)?"rsc":"img";s[k]=(s[k]||0)+w}return Object.entries(s).map(([k,v])=>k+" "+(v/1024).toFixed(1)).join(", ")},sum=l=>(l.reduce((a,x)=>a+x[1],0)/1024).toFixed(1);
+for(const p of P){const a=await open(p,false);say(`${p} | open ${sum(a.log)} KB in ${a.log.length} (${kind(a.log)}) | to the end ${sum(a.all)} KB in ${a.all.length} (${kind(a.all)})`);say("   fonts: "+a.fonts.join("; "));if(q.get("files"))say(a.log.map(x=>`   ${x[1]} ${x[0]}`).join("\n"));
+ if(weigh)continue;const R=[];for(let i=0;i<N;i++)R.push(await open(p,true));const v=k=>(med(R.map(x=>x[k]))/1000).toFixed(1);say(`   TIMES first paint ${v("fcp")}s, main content ${v("lcp")}s (${R[0].what}), buttons work ${v("ready")}s, shift ${med(R.map(x=>x.cls)).toFixed(3)} | runs ${R.map(x=>[x.fcp,x.lcp,x.ready].map(y=>(y/1000).toFixed(1)).join("/")).join(" ")}${R.some(x=>x.long)?" LONG":""}`)}
+await reg.unregister();document.title="done";say("done");
+</script>
